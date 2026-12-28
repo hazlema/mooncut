@@ -9,7 +9,7 @@
   </picture>
 </p>
 
-**[Download Mooncut and the examples](https://github.com/hazlema/mooncut/archive/refs/heads/main.zip)** · [Full guide](doc/guide.md)
+**[Download Mooncut and the examples](https://github.com/hazlema/mooncut/archive/refs/heads/main.zip)** · [Full guide](doc/guide.md) · [Roadmap](doc/roadmap.md)
 
 Unzip the download, open the folder, and double-click **Mooncut.html**. You can make the cartoon above entirely offline, with nothing to install and no account to set up.
 
