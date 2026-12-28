@@ -4,10 +4,10 @@ import {constants} from 'node:fs';
 import {lstat,mkdir,open,readdir,rename,unlink,writeFile} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import Catalog from './src/catalog.js';
-import ShaderSpec from './src/shader-spec.js';
-const workspaceRoot=fileURLToPath(new URL('./Workspaces/',import.meta.url));
-const sharedBackgrounds=fileURLToPath(new URL('./Backgrounds',import.meta.url));
+import Catalog from '../src/catalog.js';
+import ShaderSpec from '../src/shader-spec.js';
+const workspaceRoot=fileURLToPath(new URL('../Workspaces/',import.meta.url));
+const sharedBackgrounds=fileURLToPath(new URL('../Backgrounds',import.meta.url));
 
 async function directory(path){
   try{await mkdir(path,{mode:0o700})}catch(e){if(e.code!=='EEXIST')throw e}

@@ -5,8 +5,8 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import Catalog from './src/catalog.js';
 import Movie from './src/movie.js';
-import {makeLibrary} from './library.mjs';
-import {makeHandler} from './server.mjs';
+import {makeLibrary} from './server/library.mjs';
+import {makeHandler} from './server/server.mjs';
 
 const lamp=await readFile(new URL('./Examples/Lamp-rigged.svg',import.meta.url),'utf8');
 const add={action:'add',name:'Lamp',kind:'rig',digest:'a'.repeat(64),source:lamp,preview:'data:image/png;base64,AA=='};

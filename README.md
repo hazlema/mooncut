@@ -118,11 +118,13 @@ For the finished example offline, open **Mooncut.html** and choose **New → Fir
 
 ## Start with Codex
 
-From the extracted Mooncut folder, use a terminal where Node 22 or later and the Codex CLI are available. Run `codex login` once if you haven’t signed in yet. No npm install or separate API key is needed for a ChatGPT login.
+Open a terminal in the folder containing **Mooncut.html**. Use Node 22 or later and the Codex CLI. Run `codex login` once if you haven’t signed in yet. No npm install or separate API key is needed for a ChatGPT login.
 
 ```sh
-node server.mjs
+npm start
 ```
+
+You can also run `node server/server.mjs` directly. The server reads **Mooncut.html**, **Workspaces/** and **Backgrounds/** from the project root.
 
 Open [Mooncut](http://127.0.0.1:4318/) and look for **Codex** under the prompt. Leave the terminal open while editing, then use Ctrl C to stop the server. After rebuilding the editor, save your project and refresh the page. Restart the server if you update the server code or its settings. If your terminal cannot find Codex, set `MOONCUT_CODEX_BIN` to the absolute executable path. The CLI flags target Codex 0.179.0.
 
@@ -132,7 +134,7 @@ The server listens only on the loopback address. Each direction runs `codex exec
 
 Mooncut allows **10 minutes per animation request** and **10 minutes per drawing** by default. The clock beside **Cancel** shows how long the director has been working. You can cancel and revise your prompt at any time. Mooncut never resends a request automatically.
 
-For longer requests, start the server with `MOONCUT_EDIT_TIMEOUT_SECONDS=900 node server.mjs` to give the director 15 minutes. Use `MOONCUT_ASSET_TIMEOUT_SECONDS` to change the drawing limit independently. Both settings accept whole seconds from 1 to 3600. Save your project and reload the editor after restarting the server. These limits do not change how long a scene plays.
+For longer requests, start the server with `MOONCUT_EDIT_TIMEOUT_SECONDS=900 npm start` to give the director 15 minutes. Use `MOONCUT_ASSET_TIMEOUT_SECONDS` to change the drawing limit independently. Both settings accept whole seconds from 1 to 3600. Save your project and reload the editor after restarting the server. These limits do not change how long a scene plays.
 
 **New** offers a blank video, a photo slideshow, a saved project or a demo. The previous opening scene is available under **New → Bear & Moon demo**. The **…** beside the scene number opens the project menu for renaming, scene length, saving, opening and shortcuts.
 
@@ -260,7 +262,7 @@ Model context includes layer metadata, text, vector coordinates, animation track
 Setting MOONCUT_MODEL explicitly switches the server from Codex to an OpenAI-compatible provider. For an existing local server, replace the placeholder with your installed model ID.
 
 ```sh
-MOONCUT_BASE_URL=http://127.0.0.1:11434/v1 MOONCUT_MODEL=your-model-id node server.mjs
+MOONCUT_BASE_URL=http://127.0.0.1:11434/v1 MOONCUT_MODEL=your-model-id npm start
 ```
 
 For a hosted provider set MOONCUT_BASE_URL to its HTTPS API base including the version, MOONCUT_MODEL to your model ID and MOONCUT_API_KEY in the environment. The endpoint must accept Chat Completions with JSON object output. Open [the local editor](http://127.0.0.1:4318/). When a model is configured its name appears beside Send. The API key stays in the server process. The configured provider receives the model context when you send a direction in this mode. Stop the server with Ctrl C.

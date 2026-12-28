@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {mkdtemp,writeFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {direct,makeHandler} from './server.mjs';
-import {directCodex} from './codex.mjs';
+import {direct,makeHandler} from './server/server.mjs';
+import {directCodex} from './server/codex.mjs';
 import RequestTime from './src/request-time.js';
 import S from './src/scene.js';
 

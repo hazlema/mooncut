@@ -2,9 +2,9 @@
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
-import contract from './src/contract.js';
-import AssetSpec from './src/asset-spec.js';
-import RequestTime from './src/request-time.js';
+import contract from '../src/contract.js';
+import AssetSpec from '../src/asset-spec.js';
+import RequestTime from '../src/request-time.js';
 import {directCodex,drawCodex,DirectorError,CodexTimeout} from './codex.mjs';
 import {makeLibrary} from './library.mjs';
 const {MOONCUT_MODEL:model='',MOONCUT_API_KEY:key='',MOONCUT_BASE_URL:base='http://127.0.0.1:11434/v1',PORT='4318'}=process.env;
@@ -36,7 +36,7 @@ export async function draw(body,config,request=fetch,signal,timeout=AssetSpec.ti
 }
 // An explicit compatible model opts into the previous HTTP provider.
 export function makeHandler({name=model||'Codex',library=makeLibrary(),assetTimeoutMs=drawingLimit,editTimeoutMs=editLimit,
-  editor=new URL('./Mooncut.html',import.meta.url),
+  editor=new URL('../Mooncut.html',import.meta.url),
   run=model?(data,{signal,timeout})=>direct(data,{model,base,key},fetch,signal,timeout):directCodex,
   generate=model?(data,{signal,timeout})=>draw(data,{model,base,key},fetch,signal,timeout):drawCodex}={}) {
   return async function handle(req,res) {

@@ -331,7 +331,7 @@ const AssetBrowser=(()=>{
     };
     refresh.onclick=()=>run('Refreshing backgrounds…',async()=>{
       await reload();
-      if(!folderError)message('Refreshed Mooncut/Backgrounds/. Add .glsl or .frag files there to share them across workspaces.');
+      if(!folderError)message('Refreshed the Backgrounds folder. Add .glsl or .frag files there to share them across workspaces.');
     });
     function createFolder(episode){
       if(busy)return;

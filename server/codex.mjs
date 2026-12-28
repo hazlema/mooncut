@@ -3,9 +3,9 @@ import {execFile} from 'node:child_process';
 import {mkdtemp,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import contract from './src/contract.js';
-import AssetSpec from './src/asset-spec.js';
-import RequestTime from './src/request-time.js';
+import contract from '../src/contract.js';
+import AssetSpec from '../src/asset-spec.js';
+import RequestTime from '../src/request-time.js';
 
 export class DirectorError extends Error {}
 export class CodexTimeout extends DirectorError {}

@@ -13,7 +13,7 @@ import S from './src/scene.js';
 import Template from './src/template.js';
 import Commands from './src/commands.js';
 import Geometry from './src/canvas-geometry.js';
-import {direct} from './server.mjs';
+import {direct} from './server/server.mjs';
 globalThis.Scene=S;globalThis.Template=Template;
 const edit=(s,text,id)=>S.apply(s,Commands.plan(text,s,id,90).edits);
 const segment=(s,id,action,frame,to)=>S.apply(s,[{id,segment:{action,frame,...(to==null?{}:{to})}}]);

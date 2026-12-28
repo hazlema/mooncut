@@ -5,8 +5,8 @@ import {mkdtemp,readFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {chromium} from 'playwright-core';
-import {makeHandler} from './server.mjs';
-import {makeLibrary} from './library.mjs';
+import {makeHandler} from './server/server.mjs';
+import {makeLibrary} from './server/library.mjs';
 
 const html=new URL('./Mooncut.html',import.meta.url).href;
 const url='http://127.0.0.1:'+(process.env.PORT||'4318')+'/';

@@ -362,7 +362,7 @@ function modelSettings(){
   popup('Choose a director','<p><b>Quick edits</b> handles simple commands offline. Name a layer and a change, or click an object and say “Make it blue”.</p>'+
     (browser?'<p><b>Browser AI</b> uses your device for free-form directions. '+(nativeState==='available'?'The model is ready.':'The first request may download a large browser model.')+'</p>':'<p>This browser hasn’t made an on-device model available.</p>')+
     (modelName?'<p><b>'+esc(modelName)+'</b> sends layer metadata, text and recent directions to your configured provider. Your media stays here.</p>':'')+
-    (!modelName?'<p><b>Codex</b> is available in the portable project. Run <code>node server.mjs</code> in the extracted folder and open the address it prints.</p>':'')+
+    (!modelName?'<p>To use <b>Codex</b>, run <code>npm start</code> in the project folder containing Mooncut.html and open the address it prints.</p>':'')+
     '<p>To use your own chat, type an unsent direction and choose “Use another chat”.</p>',items);
 }
 $('#settings').onclick=$('#engine').onclick=modelSettings;

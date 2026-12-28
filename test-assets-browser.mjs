@@ -5,8 +5,8 @@ import {mkdtemp,readFile,rm,unlink} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {chromium} from 'playwright-core';
-import {makeHandler} from './server.mjs';
-import {makeLibrary} from './library.mjs';
+import {makeHandler} from './server/server.mjs';
+import {makeLibrary} from './server/library.mjs';
 
 const html=new URL('./Mooncut.html',import.meta.url).href;
 const lamp={name:'Lamp-rigged.svg',mimeType:'image/svg+xml',buffer:await readFile(new URL('./Examples/Lamp-rigged.svg',import.meta.url))};
