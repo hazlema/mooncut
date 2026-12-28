@@ -22,7 +22,9 @@ To try an existing movie, choose **New → Open project** and open [Three-Scenes
 4. **Space** plays the scene you are editing. **Scenes → Play movie** plays every scene in order. Scrub through the cuts or press **Escape** to return to the grid. The editor stays on your original frame.
 5. Press **Ctrl S** or **Command S** in the editor or grid to download an editable `.mooncut` project with all scenes, their order, timing and media. **New → Open project** restores the selected scene. To revise the third shot, open **Scenes**, click **Scene 3**, choose **Done** and edit it. **Export → Video · WebM** always records the entire movie from the first scene. **Current frame · PNG** saves just the frame you are viewing.
 
-Timeline edits, director prompts and length changes apply to the active scene. Conversation, drafts and undo history last for this editing session. Save your project before starting a new video or closing the tab.
+To try another take, click **Duplicate** (the overlapping squares beside the trash button) under any thumbnail. The copy becomes the next scene and opens at the same frame, with its own layers, animation and sound settings. Choose **Done** to start editing. The two shots have a straight cut between them. Any transition into the following shot stays with that shot.
+
+Timeline edits, director prompts and length changes apply to the active scene. Conversation, drafts and undo history stay with the original when you duplicate a scene. They last for this editing session. Save your project before starting a new video or closing the tab.
 
 ### Add a scene transition
 
@@ -314,7 +316,7 @@ Run `node build.mjs` to regenerate the standalone HTML and `npm test` for the lo
 
 For browser checks after building, use `playwright-core` and its Chromium browser. The tests run without live model calls.
 
-- `node tests/test-scenes-browser.mjs` checks scene creation, selection, independent editing history, deletion, keyboard and touch reordering, scrolling, legacy files and saving from the grid.
+- `node tests/test-scenes-browser.mjs` checks scene creation, duplication, selection, independent editing history, deletion, keyboard and touch reordering, scrolling, legacy files and saving from the grid.
 - `node tests/test-movie-browser.mjs` reopens a rigged movie, edits its third scene, tests preview and export cancellation, then decodes the WebM to check the order of the shots and the timing of the sound.
 - `node tests/test-transitions-browser.mjs` checks transition settings, previews, reopening and the picture and sound of an exported movie.
 - `node tests/test-audio-browser.mjs` checks waveform selection, audition, cuts, short recordings, touch, project reopening, the beats sent to the director and the audio in the exported WebM.

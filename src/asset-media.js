@@ -91,7 +91,7 @@ const AssetMedia=(()=>{
   }
   async function layer(source){
     const doc=layerDoc(source),images=new Map();
-    await loadMedia(doc.scene,doc.media,new Map(),images);
+    await loadMedia(doc.scene.layers,doc.media,new Map(),images);
     const preferred=Number.isInteger(doc.frame)?doc.frame:0;
     const l=doc.scene.layers.find(l=>!l.parent);
     const start=Scene.start(doc.scene,l),end=Scene.finish(doc.scene,l);
@@ -178,7 +178,7 @@ const AssetMedia=(()=>{
     }else if(item.kind==='layer'){
       const doc=layerDoc(source);
       check(doc.scene.layers.length);
-      await loadMedia(doc.scene,doc.media);
+      await loadMedia(doc.scene.layers,doc.media);
       check(doc.scene.layers.length);
       return insertRig(doc.scene,name);
     }else{

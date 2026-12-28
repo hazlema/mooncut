@@ -153,14 +153,26 @@ try{
     },contents);
     assert.deepEqual(result,{oldGrid:false,enabled:true});
   }
-  await open();assert.equal(await tiles.count(),3);await done();
+  await open();assert.equal(await tiles.count(),3);
+  await grid.getByRole('button',{name:'Duplicate Scene 1'}).press('Enter');
+  assert.equal(await tiles.count(),4);assert.equal(await active(),'Scene 2');
+  assert.equal(await q('#currentScene').textContent(),'Scene 2');
+  const copy=await state();
+  assert.deepEqual(copy.scene,red.scene);assert.equal(copy.frame,red.frame);
+  assert.equal(copy.undo,0);assert.equal(copy.draft,'');
+  await done();await edit('#43bedd');
+  await open();await tiles.first().click();assert.deepEqual((await state()).scene,red.scene);
+  await tiles.nth(1).click();assert.equal((await state()).scene.layers[0].color,'#43bedd');
+  await done();
 
   const phone=await browser.newPage({hasTouch:true,isMobile:true,viewport:{width:375,height:712}});
   phone.on('pageerror',e=>errors.push(e));phone.setDefaultTimeout(4000);
   await phone.goto(html);
   const p=s=>phone.locator(s),mobileActive=()=>p('.sceneSelect[aria-current=true]').getAttribute('aria-label');
   await p('#openScenes').tap();
-  for(let i=0;i<3;i++)await p('#newScene').tap();
+  await p('.duplicateScene').tap();
+  assert.equal(await mobileActive(),'Scene 2');
+  for(let i=0;i<2;i++)await p('#newScene').tap();
   const session=await phone.context().newCDPSession(phone);
   const touch=(type,...touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints});
   const grip=async i=>{const [x,y]=await center(p('.sceneName svg').nth(i));return {x,y}};

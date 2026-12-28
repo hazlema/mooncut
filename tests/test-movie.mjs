@@ -22,6 +22,37 @@ test('a new movie has one scene, and a new scene starts empty without changing t
   assert.deepEqual(film.scenes[1].scene.layers.map(l=>l.type),['background']);
   assert.equal(film.scenes[1].frame,0);
 });
+test('duplicate inserts an independent shot and keeps the transitions into its neighbors',()=>{
+  const film=three(),original=film.scenes[1],last=film.scenes[2];
+  const wipe={type:'wipe',direction:'left',length:8},snow={type:'static',length:1};
+  film.transitions=[wipe,snow];
+  original.scene.layers.push(S.layer('actor','image','Actor',61,{asset:'picture',keys:{x:[[0,10],[60,380]]}}));
+  original.frame=28;original.folded=['actor'];
+  original.session={draft:'private',replay:()=>{}};
+  const length=Movie.sequence(film).length;
+  Movie.duplicate(film,1);
+  const copy=film.scenes[2];
+  assert.equal(film.active,2);
+  assert.equal(film.scenes[3],last);
+  assert.deepEqual(film.transitions,[wipe,null,snow]);
+  assert.equal(Movie.sequence(film).length,length+61);
+  assert.deepEqual(copy,{scene:original.scene,frame:28,folded:['actor']});
+  copy.scene.layers[1].keys.x[1][1]=50;
+  copy.folded.length=0;
+  assert.equal(original.scene.layers[1].keys.x[1][1],380);
+  assert.deepEqual(original.folded,['actor']);
+  assert.throws(()=>Movie.duplicate(film,-1));
+  assert.throws(()=>Movie.duplicate(film,4));
+});
+test('duplicate works on the only shot and the final shot of a movie',()=>{
+  const film=Movie.read({version:2,scene:S.blank(90),frame:42});
+  Movie.duplicate(film,0);
+  Movie.duplicate(film,1);
+  assert.equal(film.active,2);
+  assert.equal(Movie.sequence(film).length,270);
+  assert.deepEqual(film.transitions,[null,null]);
+  assert.deepEqual(Movie.read(Movie.encode(film,new Map())),film);
+});
 test('the selected scene follows its artwork across moves and deletions',()=>{
   const film=three(),selected=film.scenes[2];
   Movie.move(film,2,0);

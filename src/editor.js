@@ -213,7 +213,7 @@ $('#mention').onclick=e=>dropdown(e.currentTarget,trackList().map(l=>[l.name,()=
 $('#help').onclick=()=>popup('Direct a video',
   '<p><strong>Canvas</strong> opens ready for your artwork. Drop files, choose Import, or use + for text and shapes. Enter a direction like “Create a 15 second video. Make the lamp extend, pause, then switch on.” Choose the director beside the prompt for AI options.</p>'+
   '<p>Click the <strong>workspace name</strong> at the top left to open or create a folder. Save and switch keeps the current movie in the folder you’re leaving. To save without leaving, choose <strong>… → Save to workspace</strong>. Click the <strong>scene number</strong> to browse the movie.</p>'+
-  '<p><strong>Scenes</strong> shows your movie in order. Choose New scene to add a blank shot. Click a thumbnail to edit that scene, then choose Done. Drag the six dots to reorder scenes or focus a thumbnail and press Alt + ← or →. The trash button removes a scene after confirmation.</p>'+
+  '<p><strong>Scenes</strong> shows your movie in order. Choose New scene to add a blank shot. Click a thumbnail to edit that scene, then choose Done. The overlapping squares beside the trash button duplicate the scene and select the copy. Drag the six dots to reorder scenes or focus a thumbnail and press Alt + ← or →. The trash button removes a scene after confirmation.</p>'+
   '<p>Choose <strong>No transition</strong> under a scene to try a burst of static, a dissolve or a wipe into the next shot. Adjust the length, preview the change and click <strong>Apply</strong>.</p>'+
   '<p>Space plays the current scene. Use <strong>Scenes → Play movie</strong> to preview all the scenes with sound. Ctrl S downloads an editable copy of the project. <strong>Export → Video</strong> records the whole movie in grid order.</p>'+
   '<p><strong>Assets (A)</strong> opens your library. Click thumbnails to add layers, then choose Done. Drop files inside Assets to save them for later. Choose an episode for its own files, or Shared for art you use across episodes.</p>'+
@@ -384,28 +384,24 @@ $('#load').onchange=$('#savedRig').onchange=e=>{
   const file=e.target.files[0];e.target.value='';
   if(file)openProject(file,e.target.id==='savedRig');
 };
-// Allocate fresh asset IDs for each instance. Library thumbnails use private
-// maps, so simply browsing or creating an asset never changes the scene.
-async function loadMedia(next,media,fileMap=files,images=assets,allocate=()=>fileMap===files?'file'+(++serial):'preview'+(fileMap.size+1)){
-  const svgIds=new Map();
-  for(const l of next.layers){
-    if(Scene.isShader(l)){
-      const text=ShaderSpec.check(media?.[l.asset]);
-      l.asset=allocate();fileMap.set(l.asset,text);images.set(l.asset,text);
-      continue;
-    }
-    if(l.svg){
-      const id=l.svg.asset;
-      if(!svgIds.has(id)){
-        const xml=media[id],key=allocate();
-        if(!SvgRig.parse(xml).hasAttribute('data-mooncut-rig'))throw Error('Missing SVG rig.');
-        svgIds.set(id,key);fileMap.set(key,xml);
-      }
-      l.svg.asset=svgIds.get(id);
-    }
-    if(!['image','audio'].includes(l.type)||l.asset==='chime')continue;
-    const data=media[l.asset],decoded=await decode(l.type,data);
-    l.asset=allocate();fileMap.set(l.asset,data);images.set(l.asset,decoded);
+// Allocate fresh IDs per import, but keep shared media shared across copies
+// of a scene. Library thumbnails use private maps.
+async function loadMedia(layers,media,fileMap=files,images=assets,allocate=()=>fileMap===files?'file'+(++serial):'preview'+(fileMap.size+1)){
+  const ids=new Map();
+  async function load(type,id){
+    const ref=type+':'+id;
+    if(ids.has(ref))return ids.get(ref);
+    const data=media?.[id],key=allocate();
+    if(type==='svg'){
+      if(!SvgRig.parse(data).hasAttribute('data-mooncut-rig'))throw Error('Missing SVG rig.');
+    }else images.set(key,type==='shader'?ShaderSpec.check(data):await decode(type,data));
+    fileMap.set(key,data);ids.set(ref,key);
+    return key;
+  }
+  for(const l of layers){
+    if(l.svg)l.svg.asset=await load('svg',l.svg.asset);
+    if(Scene.isShader(l))l.asset=await load('shader',l.asset);
+    else if(['image','audio'].includes(l.type)&&l.asset!=='chime')l.asset=await load(l.type,l.asset);
   }
 }
 function openProject(file,append=false){
@@ -415,8 +411,7 @@ function openProject(file,append=false){
 // file imports and workspace switches can fail on a later scene's artwork.
 async function prepareMovie(doc){
   const movie=Movie.read(doc),incoming=new Map(),decoded=new Map();
-  for(const entry of movie.scenes)
-    await loadMedia(entry.scene,doc.media,incoming,decoded,()=>'file'+(++serial));
+  await loadMedia(movie.scenes.flatMap(entry=>entry.scene.layers),doc.media,incoming,decoded,()=>'file'+(++serial));
   return {movie,incoming,decoded};
 }
 function publishMedia({incoming,decoded}){

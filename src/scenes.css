@@ -98,26 +98,33 @@ dialog:has(.scenesLayout:not([hidden]) .sceneCard:nth-child(2):last-child){width
 .editing{display:none;top:8px;left:8px;background:var(--lav);color:#231735;font-weight:600;padding:0 7px 0 5px}
 .sceneSelect[aria-current=true] .editing{display:flex}
 .editing svg{stroke-width:2.4}
-.sceneName{height:41px;display:flex;align-items:center;gap:6px;touch-action:none;padding-right:32px}
+.sceneName{height:41px;display:flex;align-items:center;gap:6px;touch-action:none;padding-right:62px}
 .sceneName svg{color:#a8a5bb;stroke-width:3.4;margin-left:-3px}
 .sceneCard:only-child .sceneName svg{display:none}
 .sceneSelect[aria-current=true] .sceneName{color:#d6c7ff}
 .emptyScene{color:#aaa8c1;font-size:13px;font-weight:400}
-.scenePiece .deleteScene{position:absolute;bottom:4px;right:-5px;color:#a8a6b8}
+.sceneActions{position:absolute;display:flex;bottom:4px;right:-5px}
+.sceneActions button{color:#a8a6b8}
+.scenePiece .duplicateScene:hover{color:#d5c4ff;background:#3b344c}
 .scenePiece .deleteScene:hover{color:#ff97b2;background:#512e3c}
 .sceneTransition{
-  position:absolute;right:32px;bottom:6px;height:29px;max-width:calc(100% - 112px);
+  position:absolute;right:64px;bottom:6px;height:29px;max-width:calc(100% - 144px);
   padding:0 7px;gap:5px;font-size:12px;color:#bdbacb;font-variant-numeric:tabular-nums
 }
 .sceneTransition span{overflow:hidden;text-overflow:ellipsis}
 .sceneTransition.active{background:#30293f;color:#d5c4ff}
 .sceneTransition:hover:not(:disabled){background:#3b344c}
+@container (min-width:274px) and (max-width:305px){
+  .sceneTransition.active{gap:3px;padding:0 4px}
+  .sceneTransition.active svg:first-child{display:none}
+}
 @container (max-width:274px){
   .sceneTransition{position:static;width:100%;max-width:none;background:#25252d;gap:4px;font-size:11px;padding:0 3px}
-  .scenePiece:has(.sceneTransition:not([hidden])) .deleteScene{bottom:33px}
+  .scenePiece:has(.sceneTransition:not([hidden])) .sceneActions{bottom:33px}
 }
 @container (max-width:161px){
   .sceneTransition svg:first-child{display:none}
+  .sceneName{font-size:12px}
 }
 .sceneCard.lifting{border-radius:9px;outline:1px dashed #8d80ac;outline-offset:-1px}
 .sceneCard.lifting .scenePiece{

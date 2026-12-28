@@ -40,6 +40,15 @@ const Movie=(()=>{
   function check(movie,i){
     if(!Number.isInteger(i)||!movie.scenes[i])throw Error('Choose a scene in this movie.');
   }
+  function duplicate(movie,i){
+    check(movie,i);
+    // Copy the editable shot, never its live chat, undo stack or DOM nodes.
+    const copy=structuredClone(entry(movie.scenes[i]));
+    movie.scenes.splice(i+1,0,copy);
+    // Cut to the copy and keep the old transition into the following shot.
+    movie.transitions.splice(i,0,null);
+    movie.active=i+1;
+  }
   function move(movie,from,to){
     check(movie,from);check(movie,to);
     const list=movie.scenes,current=list[movie.active];
@@ -95,6 +104,6 @@ const Movie=(()=>{
     if(movie.transitions?.some(Boolean))shared.transitions=transitions(movie);
     return {version:3,name,active,scenes,...shared};
   }
-  return {create,read,media,encode,add,remove,move,sequence,effects,transitionLimit};
+  return {create,read,media,encode,add,duplicate,remove,move,sequence,effects,transitionLimit};
 })();
 if(typeof module!=='undefined')module.exports=Movie;

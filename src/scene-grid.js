@@ -35,7 +35,9 @@ function openScenes(){
       '<span class="sceneStill"><canvas width="480" height="270"></canvas>'+
       '<span class="editing">'+icon('check',14)+'Editing</span><span class="sceneTime">'+movieTime(s.length)+'</span></span>'+
       '<span class="sceneName">'+icon('grip',18)+'<strong></strong></span></button>'+
-      '<button class="deleteScene">'+icon('trash',16)+'</button><button class="sceneTransition" hidden></button></div>';
+      '<button class="sceneTransition" hidden></button><div class="sceneActions">'+
+      '<button class="duplicateScene">'+icon('duplicate',17)+'</button>'+
+      '<button class="deleteScene">'+icon('trash',16)+'</button></div></div>';
     sceneStill(still,entry);
     el.querySelector('canvas').getContext('2d').drawImage(still,0,0,480,270);
     if(emptyScene(entry))
@@ -60,13 +62,15 @@ function openScenes(){
   function refreshGrid(focus=film.active){
     const list=film.scenes.map((entry,i)=>{
       if(!cards.has(entry))cards.set(entry,card(entry));
-      const el=cards.get(entry),select=el.querySelector('.sceneSelect'),del=el.querySelector('.deleteScene');
+      const el=cards.get(entry),select=el.querySelector('.sceneSelect');
+      const duplicate=el.querySelector('.duplicateScene'),del=el.querySelector('.deleteScene');
       const name='Scene '+(i+1);
       el.dataset.index=i;
       select.querySelector('strong').textContent=name;
       select.setAttribute('aria-label',name);
       select.setAttribute('aria-current',i===film.active);
       select.title='Open '+name+'. Drag to reorder or press Alt + ← / →.';
+      duplicate.title='Duplicate '+name;duplicate.setAttribute('aria-label',duplicate.title);
       del.title='Delete '+name;del.setAttribute('aria-label',del.title);
       return el;
     });
@@ -128,6 +132,9 @@ function openScenes(){
       if(save)refreshTransitions();
       transition.focus();
     });
+    else if(e.target.closest('.duplicateScene')){
+      Scenes.change(m=>Movie.duplicate(m,+el.dataset.index));refreshGrid();
+    }
     else if(e.target.closest('.deleteScene'))askDelete(el);
     else selectCard(el);
   };

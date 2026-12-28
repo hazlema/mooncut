@@ -1220,26 +1220,33 @@ dialog:has(.scenesLayout:not([hidden]) .sceneCard:nth-child(2):last-child){width
 .editing{display:none;top:8px;left:8px;background:var(--lav);color:#231735;font-weight:600;padding:0 7px 0 5px}
 .sceneSelect[aria-current=true] .editing{display:flex}
 .editing svg{stroke-width:2.4}
-.sceneName{height:41px;display:flex;align-items:center;gap:6px;touch-action:none;padding-right:32px}
+.sceneName{height:41px;display:flex;align-items:center;gap:6px;touch-action:none;padding-right:62px}
 .sceneName svg{color:#a8a5bb;stroke-width:3.4;margin-left:-3px}
 .sceneCard:only-child .sceneName svg{display:none}
 .sceneSelect[aria-current=true] .sceneName{color:#d6c7ff}
 .emptyScene{color:#aaa8c1;font-size:13px;font-weight:400}
-.scenePiece .deleteScene{position:absolute;bottom:4px;right:-5px;color:#a8a6b8}
+.sceneActions{position:absolute;display:flex;bottom:4px;right:-5px}
+.sceneActions button{color:#a8a6b8}
+.scenePiece .duplicateScene:hover{color:#d5c4ff;background:#3b344c}
 .scenePiece .deleteScene:hover{color:#ff97b2;background:#512e3c}
 .sceneTransition{
-  position:absolute;right:32px;bottom:6px;height:29px;max-width:calc(100% - 112px);
+  position:absolute;right:64px;bottom:6px;height:29px;max-width:calc(100% - 144px);
   padding:0 7px;gap:5px;font-size:12px;color:#bdbacb;font-variant-numeric:tabular-nums
 }
 .sceneTransition span{overflow:hidden;text-overflow:ellipsis}
 .sceneTransition.active{background:#30293f;color:#d5c4ff}
 .sceneTransition:hover:not(:disabled){background:#3b344c}
+@container (min-width:274px) and (max-width:305px){
+  .sceneTransition.active{gap:3px;padding:0 4px}
+  .sceneTransition.active svg:first-child{display:none}
+}
 @container (max-width:274px){
   .sceneTransition{position:static;width:100%;max-width:none;background:#25252d;gap:4px;font-size:11px;padding:0 3px}
-  .scenePiece:has(.sceneTransition:not([hidden])) .deleteScene{bottom:33px}
+  .scenePiece:has(.sceneTransition:not([hidden])) .sceneActions{bottom:33px}
 }
 @container (max-width:161px){
   .sceneTransition svg:first-child{display:none}
+  .sceneName{font-size:12px}
 }
 .sceneCard.lifting{border-radius:9px;outline:1px dashed #8d80ac;outline-offset:-1px}
 .sceneCard.lifting .scenePiece{
@@ -2766,6 +2773,15 @@ const Movie=(()=>{
   function check(movie,i){
     if(!Number.isInteger(i)||!movie.scenes[i])throw Error('Choose a scene in this movie.');
   }
+  function duplicate(movie,i){
+    check(movie,i);
+    // Copy the editable shot, never its live chat, undo stack or DOM nodes.
+    const copy=structuredClone(entry(movie.scenes[i]));
+    movie.scenes.splice(i+1,0,copy);
+    // Cut to the copy and keep the old transition into the following shot.
+    movie.transitions.splice(i,0,null);
+    movie.active=i+1;
+  }
   function move(movie,from,to){
     check(movie,from);check(movie,to);
     const list=movie.scenes,current=list[movie.active];
@@ -2821,7 +2837,7 @@ const Movie=(()=>{
     if(movie.transitions?.some(Boolean))shared.transitions=transitions(movie);
     return {version:3,name,active,scenes,...shared};
   }
-  return {create,read,media,encode,add,remove,move,sequence,effects,transitionLimit};
+  return {create,read,media,encode,add,duplicate,remove,move,sequence,effects,transitionLimit};
 })();
 if(typeof module!=='undefined')module.exports=Movie;
 
@@ -4254,6 +4270,7 @@ const shapes={
   rig:'M7 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0Zm16 2a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM15 19a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM6 8l4.5 8.5M14 16.5 18.5 10',
   cut:'M9 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM9 18a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM8 8l13 13M8 16 21 3',
   removeClip:'M3 4v16M21 4v16M6 7h12v10H6zM10 12h4',
+  duplicate:'M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM4 16a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 1M11.5 14.5h6m-3-3v6',
   trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7M14 10v7',
   grip:'M9 5h.1M15 5h.1M9 12h.1M15 12h.1M9 19h.1M15 19h.1',
   lock:'M6 10h12a2 2 0 0 1 2 2v8H4v-8a2 2 0 0 1 2-2ZM7 10V7a5 5 0 0 1 10 0v3M12 14v2',
@@ -7420,7 +7437,7 @@ const AssetMedia=(()=>{
   }
   async function layer(source){
     const doc=layerDoc(source),images=new Map();
-    await loadMedia(doc.scene,doc.media,new Map(),images);
+    await loadMedia(doc.scene.layers,doc.media,new Map(),images);
     const preferred=Number.isInteger(doc.frame)?doc.frame:0;
     const l=doc.scene.layers.find(l=>!l.parent);
     const start=Scene.start(doc.scene,l),end=Scene.finish(doc.scene,l);
@@ -7507,7 +7524,7 @@ const AssetMedia=(()=>{
     }else if(item.kind==='layer'){
       const doc=layerDoc(source);
       check(doc.scene.layers.length);
-      await loadMedia(doc.scene,doc.media);
+      await loadMedia(doc.scene.layers,doc.media);
       check(doc.scene.layers.length);
       return insertRig(doc.scene,name);
     }else{
@@ -8954,7 +8971,9 @@ function openScenes(){
       '<span class="sceneStill"><canvas width="480" height="270"></canvas>'+
       '<span class="editing">'+icon('check',14)+'Editing</span><span class="sceneTime">'+movieTime(s.length)+'</span></span>'+
       '<span class="sceneName">'+icon('grip',18)+'<strong></strong></span></button>'+
-      '<button class="deleteScene">'+icon('trash',16)+'</button><button class="sceneTransition" hidden></button></div>';
+      '<button class="sceneTransition" hidden></button><div class="sceneActions">'+
+      '<button class="duplicateScene">'+icon('duplicate',17)+'</button>'+
+      '<button class="deleteScene">'+icon('trash',16)+'</button></div></div>';
     sceneStill(still,entry);
     el.querySelector('canvas').getContext('2d').drawImage(still,0,0,480,270);
     if(emptyScene(entry))
@@ -8979,13 +8998,15 @@ function openScenes(){
   function refreshGrid(focus=film.active){
     const list=film.scenes.map((entry,i)=>{
       if(!cards.has(entry))cards.set(entry,card(entry));
-      const el=cards.get(entry),select=el.querySelector('.sceneSelect'),del=el.querySelector('.deleteScene');
+      const el=cards.get(entry),select=el.querySelector('.sceneSelect');
+      const duplicate=el.querySelector('.duplicateScene'),del=el.querySelector('.deleteScene');
       const name='Scene '+(i+1);
       el.dataset.index=i;
       select.querySelector('strong').textContent=name;
       select.setAttribute('aria-label',name);
       select.setAttribute('aria-current',i===film.active);
       select.title='Open '+name+'. Drag to reorder or press Alt + ← / →.';
+      duplicate.title='Duplicate '+name;duplicate.setAttribute('aria-label',duplicate.title);
       del.title='Delete '+name;del.setAttribute('aria-label',del.title);
       return el;
     });
@@ -9047,6 +9068,9 @@ function openScenes(){
       if(save)refreshTransitions();
       transition.focus();
     });
+    else if(e.target.closest('.duplicateScene')){
+      Scenes.change(m=>Movie.duplicate(m,+el.dataset.index));refreshGrid();
+    }
     else if(e.target.closest('.deleteScene'))askDelete(el);
     else selectCard(el);
   };
@@ -9923,7 +9947,7 @@ $('#mention').onclick=e=>dropdown(e.currentTarget,trackList().map(l=>[l.name,()=
 $('#help').onclick=()=>popup('Direct a video',
   '<p><strong>Canvas</strong> opens ready for your artwork. Drop files, choose Import, or use + for text and shapes. Enter a direction like “Create a 15 second video. Make the lamp extend, pause, then switch on.” Choose the director beside the prompt for AI options.</p>'+
   '<p>Click the <strong>workspace name</strong> at the top left to open or create a folder. Save and switch keeps the current movie in the folder you’re leaving. To save without leaving, choose <strong>… → Save to workspace</strong>. Click the <strong>scene number</strong> to browse the movie.</p>'+
-  '<p><strong>Scenes</strong> shows your movie in order. Choose New scene to add a blank shot. Click a thumbnail to edit that scene, then choose Done. Drag the six dots to reorder scenes or focus a thumbnail and press Alt + ← or →. The trash button removes a scene after confirmation.</p>'+
+  '<p><strong>Scenes</strong> shows your movie in order. Choose New scene to add a blank shot. Click a thumbnail to edit that scene, then choose Done. The overlapping squares beside the trash button duplicate the scene and select the copy. Drag the six dots to reorder scenes or focus a thumbnail and press Alt + ← or →. The trash button removes a scene after confirmation.</p>'+
   '<p>Choose <strong>No transition</strong> under a scene to try a burst of static, a dissolve or a wipe into the next shot. Adjust the length, preview the change and click <strong>Apply</strong>.</p>'+
   '<p>Space plays the current scene. Use <strong>Scenes → Play movie</strong> to preview all the scenes with sound. Ctrl S downloads an editable copy of the project. <strong>Export → Video</strong> records the whole movie in grid order.</p>'+
   '<p><strong>Assets (A)</strong> opens your library. Click thumbnails to add layers, then choose Done. Drop files inside Assets to save them for later. Choose an episode for its own files, or Shared for art you use across episodes.</p>'+
@@ -10094,28 +10118,24 @@ $('#load').onchange=$('#savedRig').onchange=e=>{
   const file=e.target.files[0];e.target.value='';
   if(file)openProject(file,e.target.id==='savedRig');
 };
-// Allocate fresh asset IDs for each instance. Library thumbnails use private
-// maps, so simply browsing or creating an asset never changes the scene.
-async function loadMedia(next,media,fileMap=files,images=assets,allocate=()=>fileMap===files?'file'+(++serial):'preview'+(fileMap.size+1)){
-  const svgIds=new Map();
-  for(const l of next.layers){
-    if(Scene.isShader(l)){
-      const text=ShaderSpec.check(media?.[l.asset]);
-      l.asset=allocate();fileMap.set(l.asset,text);images.set(l.asset,text);
-      continue;
-    }
-    if(l.svg){
-      const id=l.svg.asset;
-      if(!svgIds.has(id)){
-        const xml=media[id],key=allocate();
-        if(!SvgRig.parse(xml).hasAttribute('data-mooncut-rig'))throw Error('Missing SVG rig.');
-        svgIds.set(id,key);fileMap.set(key,xml);
-      }
-      l.svg.asset=svgIds.get(id);
-    }
-    if(!['image','audio'].includes(l.type)||l.asset==='chime')continue;
-    const data=media[l.asset],decoded=await decode(l.type,data);
-    l.asset=allocate();fileMap.set(l.asset,data);images.set(l.asset,decoded);
+// Allocate fresh IDs per import, but keep shared media shared across copies
+// of a scene. Library thumbnails use private maps.
+async function loadMedia(layers,media,fileMap=files,images=assets,allocate=()=>fileMap===files?'file'+(++serial):'preview'+(fileMap.size+1)){
+  const ids=new Map();
+  async function load(type,id){
+    const ref=type+':'+id;
+    if(ids.has(ref))return ids.get(ref);
+    const data=media?.[id],key=allocate();
+    if(type==='svg'){
+      if(!SvgRig.parse(data).hasAttribute('data-mooncut-rig'))throw Error('Missing SVG rig.');
+    }else images.set(key,type==='shader'?ShaderSpec.check(data):await decode(type,data));
+    fileMap.set(key,data);ids.set(ref,key);
+    return key;
+  }
+  for(const l of layers){
+    if(l.svg)l.svg.asset=await load('svg',l.svg.asset);
+    if(Scene.isShader(l))l.asset=await load('shader',l.asset);
+    else if(['image','audio'].includes(l.type)&&l.asset!=='chime')l.asset=await load(l.type,l.asset);
   }
 }
 function openProject(file,append=false){
@@ -10125,8 +10145,7 @@ function openProject(file,append=false){
 // file imports and workspace switches can fail on a later scene's artwork.
 async function prepareMovie(doc){
   const movie=Movie.read(doc),incoming=new Map(),decoded=new Map();
-  for(const entry of movie.scenes)
-    await loadMedia(entry.scene,doc.media,incoming,decoded,()=>'file'+(++serial));
+  await loadMedia(movie.scenes.flatMap(entry=>entry.scene.layers),doc.media,incoming,decoded,()=>'file'+(++serial));
   return {movie,incoming,decoded};
 }
 function publishMedia({incoming,decoded}){
