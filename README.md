@@ -1,302 +1,55 @@
 # Mooncut
 
-The top left shows **default / Scene 1** on first launch. Drop in your art or choose a drawing from **Assets**, describe the shot under the picture, then preview it. Click **Scene 1** or **Scenes** to see the movie in order. The **Rig** menu is beside the **+** under the prompt. Select **Advanced** or press **T** outside a text field for the timeline, layers, keyframes, clip tools and full conversation. Use the same button to return to Canvas.
+**Turn your drawings and photos into short animated movies, right in your browser.** Drag your cast into place, type a change in plain English, and press Play. Add sound, put your scenes in order, and send the finished movie to a friend.
 
-## Switch workspaces
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: no-preference)" srcset="doc/media/northern-lights.webp">
+    <img src="doc/media/northern-lights.png" width="640" alt="A bear follows a golden spaceship with its eyes and waves as it flies over a lake under the northern lights.">
+  </picture>
+</p>
 
-Click the workspace name to the left of the slash. Each folder shows a preview, its last change and the number of assets across all its episodes. Use the pencil to edit its description. Choose a folder or **New workspace**.
+**[Download Mooncut and the examples](https://github.com/hazlema/mooncut/archive/refs/heads/main.zip)** · [Full guide](doc/guide.md)
 
-- **Save and switch** saves the whole movie in the workspace you’re leaving. When you come back, Mooncut restores its scenes, artwork, sound, playheads and selected episode.
-- **Don’t save** opens the destination and leaves the previous save and library assets alone. **Cancel** keeps you in the current movie.
-- **… → Save to workspace** updates the folder’s saved movie without switching. Each workspace keeps one current movie. **… → Download project** or **Ctrl S** downloads a separate editable copy for a backup or another version.
+Unzip the download, open the folder, and double-click **Mooncut.html**. You can make the cartoon above entirely offline, with nothing to install and no account to set up.
 
-New folders start with a blank Scene 1. Mooncut starts in **default** and reopens its saved movie if there is one. Save before closing the app. Draft prompts, chat and undo history last only while that movie is open.
+## Make the bear wait
 
-## Build a movie from scenes
+Choose **New → Wave goodbye · rig demo** and press **Play**. Watch the bear’s eyes as the spaceship goes by. The ship is the bear’s cue to wave. What happens if the ship is late?
 
-To try an existing movie, choose **New → Open project** and open [Three-Scenes.mooncut](Examples/Three-Scenes.mooncut). It starts with a postcard, cuts to a shooting star, then ends by the fireplace. Choose **Scenes → Scene 3 → Done** to adjust the rocking chair, then export all 25 seconds.
+![Mooncut with the purple spaceship selected and “Make the spaceship bigger” typed below the picture.](doc/media/wave-goodbye.png)
 
-1. Make your first shot. Choose **Scenes → New scene** to add a blank five-second scene at the end. Its thumbnail gets the **Editing** marker. Choose **Done** to return to the canvas.
-2. Open **Scenes** and click any thumbnail to load that scene in the editor. The grid stays open until you choose **Done**, click **×** or press **Escape**. Each scene has its own playhead, layers, timeline, drafts and undo history. The scenes share your asset library.
-3. Drag a thumbnail to another slot to change the movie order. On a touchscreen, drag the six dots under the thumbnail to move between rows. With a thumbnail focused, **Alt + ← / →** moves it one slot. The numbers follow the new order. Use the trash button and confirm to remove a scene. Deleting the only scene leaves a blank Scene 1. The original assets stay in the library.
-4. **Space** plays the scene you are editing. **Scenes → Play movie** plays every scene in order. Scrub through the cuts or press **Escape** to return to the grid. The editor stays on your original frame.
-5. Press **Ctrl S** or **Command S** in the editor or grid to download an editable `.mooncut` project with all scenes, their order, timing and media. **New → Open project** restores the selected scene. To revise the third shot, open **Scenes**, click **Scene 3**, choose **Done** and edit it. **Export → Video · WebM** always records the entire movie from the first scene. **Current frame · PNG** saves just the frame you are viewing.
+1. **Make the ship bigger.** Pause while the ship is in view. With **Quick edits** selected below the picture, type “Make the spaceship bigger” and press **Enter**.
+2. **Delay the flyby.** Click **Advanced** and drag the [purple bar beside **Spaceship**](doc/media/timeline.png) a little to the right. Play from the start. The bear waits to wave, even though you only moved the ship. Click **Advanced** again to go back.
+3. **Give the ship a new paint job.** Type “Make the saucer gold” and press **Enter**. Try swapping “gold” for your favorite color.
+4. **Bring out the northern lights.** Type “Hide the night sky” and press **Enter** to clear the original sky. Choose **Assets → Backgrounds**, click **Aurora Lake**, then **Done**. Press **Play** to see the lights move across the water.
 
-Each cut starts the next scene at its own frame zero. Sound stops at the end of its scene. Timeline edits, director prompts and length changes apply to the active scene. Conversation, drafts and undo history last for this editing session. Save your project before starting a new video or closing the tab.
+![Six of Mooncut’s 15 animated backgrounds, including Aurora Lake in the top left and Midnight Run in the bottom right.](doc/media/backgrounds.png)
 
-## Move, resize and rotate artwork
+**Save your version** with **Export → Editable project**. To open the version shown at the top, choose **New → Open project** and pick [Northern-Lights.mooncut](Examples/Northern-Lights.mooncut) from the **Examples** folder.
 
-Click a drawing in **Canvas** or **Advanced** to see its four corner handles. Drag the artwork to move it. Drag any corner to resize it proportionally while the opposite corner stays put. The size appears in video pixels as you drag. Press **Escape** to cancel or **Ctrl Z** to undo the whole drag. For finer control, focus a handle and use the arrow keys. Hold **Shift** for larger steps.
+## What will you make next?
 
-Drag the **round arrow** to rotate the selection. A dot marks the pivot and the angle appears beside the handle. Hold **Shift** to snap to 15° increments. With the round handle focused, use the left and right arrows for 1° adjustments or **Shift + arrows** for 15° steps. The handle moves to another edge when space is tight.
+- **A birthday greeting.** Choose **New → Photo slideshow** and pick up to 20 photos. Mooncut adds gentle zooms and fades. Use **+ → Add text** for the birthday message, then drag it into place.
+- **A cartoon with a recurring cast.** Drop your artwork onto the picture. Mooncut keeps it in **Assets** for the next scene. You can even [give a drawing moving parts](doc/guide.md#rig-an-svg-once-and-reuse-it) so a lamp bends at the elbow or a character turns its head.
+- **A story with sound.** Pause where the door should slam, then drop in a sound file. Open **Advanced** to [pick just the part you want](doc/guide.md#choose-part-of-a-song). Add music and watch an animated background respond to the sound.
 
-Clicking any part of a rig gives you handles for the whole drawing. Rotation uses the drawing’s pivot if you placed one. Otherwise it turns around the center of the artwork. To turn a single pinned joint at the playhead, **Alt-drag** that part. Moving, resizing or rotating changes that copy throughout the scene. Your library drawing stays the same, and adding more files leaves your placement alone.
+Open **Scenes** to add another shot, drag scenes into order, and choose **Play movie** to watch them together. Try swapping the opening and closing shots in [Three-Scenes.mooncut](Examples/Three-Scenes.mooncut).
 
-For example, tilting the rocking chair by 35° preserves its 10° rocking motion on either side. For drawings with joint limits, use **Edit → Timing & placement → Drawing tilt** on the top layer to enter the tilt separately from the joint’s rotation. **Reset angle** on the SVG drawing clears that tilt and keeps its animated rocking.
+![The Scenes view shows an animated postcard, a shooting star, and Grandma by the fireplace, ready to play as one 25-second movie.](doc/media/scenes.png)
 
-When you move a drawing or drag a corner, nearby edges snap to the video frame. A mint line appears along each aligned edge while you drag. Move farther to release it, or hold **Ctrl** or **Command** to place the drawing freely. The middle of the canvas stays free of snap points.
+## Keep a copy and share your movie
 
-To use an image as a background, right-click it or select it and choose **Arrange → Fill canvas**. Mooncut centers the image and scales it proportionally to cover the frame at the current playhead. Excess artwork extends beyond the frame, so you can drag it to adjust the crop. Choose **Arrange → Send to back** to put the background behind your other drawings.
+- **To edit again later**, choose **Export → Editable project** before you close the tab. The `.mooncut` file keeps your scenes, artwork, and sound together. Reopen it with **New → Open project**.
+- **To send the movie to someone**, choose **Export → Video · WebM**. Keep the tab open and visible until the video downloads.
+- **To save a picture**, pause on your favorite moment and choose **Export → Current frame · PNG**.
 
-## Reuse assets across episodes
+## Give more detailed directions
 
-Open **Assets** in the header or press **A** outside a text field. Mooncut starts in the **default** workspace. Search by name, type or episode. Click a thumbnail to insert a fresh layer, or type a search and press Enter for the first match. Click more thumbnails, including the same one again, without losing your place. The check marks and counts show what you added during this visit.
+**Quick edits** handles simple changes to size, color, and movement. For more elaborate directions, you can [choose an AI assistant](doc/guide.md#how-directions-work) or [connect Codex](doc/guide.md#start-with-codex). Try giving the bear a little stage fright.
 
-Choose **Done** or press Escape to return to the canvas. Each drawing or sound gets its own layer and undo step. A rig comes in as one expandable layer with its pins, starting pose and editable parts. Animated backgrounds share the fixed layer behind your artwork.
+> Have the bear start to wave, hesitate, then wave twice as fast to catch up with the spaceship.
 
-- **All assets** shows the workspace, sorted by **Most used**. Use the sort menu for newest first or alphabetical order. Examples appear separately until you use one.
-- **Shared** holds artwork available in every episode of this workspace. Files added while browsing **All assets** go here too.
-- Use **+** beside **Episodes** to create a folder such as **Pilot**. Select it to see its own assets alongside Shared. New imports now go to Pilot. Inside **Assets**, you can browse another workspace to borrow a drawing while keeping your movie open. Use the workspace name in the top bar to switch movies.
+You can adjust the result by hand or undo the whole change at once. Need a pilot for that spaceship? Open **Assets → New asset → Generate asset** to [describe a new character](doc/guide.md#generate-a-drawing) and choose which parts you want to move.
 
-Drop files **on the canvas** to add them to the video and save them in the movie’s workspace. Drop files **inside Assets** or choose **New asset → Import files** to store them in the folder you’re browsing without changing the video. Reimporting the same artwork in the same folder keeps one entry. Adding it to a video again increments its use count.
-
-To save artwork from an existing scene, select it and choose **Assets → New asset → Save selection**. For an SVG part, this saves the whole drawing with its rig. To create a rig, use **New asset → Rig an SVG** and choose **Save to Assets** in the rig editor. The browser returns to the saved drawing. Plain SVGs insert as a single image until you rig them.
-
-Use the **…** beside a name to rename the entry, edit an SVG rig or remove the library copy. Saving a changed rig creates another version. Existing scenes and the original file you imported keep their own copies.
-
-### Use an animated background
-
-Open **Assets → Backgrounds** or **+ → Backgrounds**. Hover over a tile or focus it with the keyboard to see it move. Try **Context Window** or **Aurora Lake** from the 15 Unit 404 examples. Click to fill the scene, choose **Done** and press **Space**. Choosing a different background replaces the previous one in one undo step, keeping your actors, background settings and keyframes in place.
-
-- Drop a Shadertoy or Unit 404 `.glsl` or `.frag` file on the canvas to use it immediately. Drop it inside Assets to save it for later. The library’s **… → Download .glsl** gives you the source. Each saved movie embeds a copy of every background it uses.
-- Choose **Edit background** when the background is selected, or open its row in **Advanced**. Play or scrub the scene to check your artwork against it. Set **Speed** from 0× to 4× and **Opacity** to blend it with the base color. Some backgrounds set their own palette. Under **Animation**, set a speed or opacity keyframe at the preview frame. **Remove background** restores the solid fill.
-- **React to** follows scene audio by default. Pick a particular sound layer or **Nothing**. The response follows the clip timing, cuts, volume and layer visibility. Muting preview sound leaves the animation and exported audio intact. Sound affects playback speed for Shadertoy backgrounds. Unit 404 backgrounds can also react directly to loudness, even at zero speed.
-- The lighter preview setting reduces shader resolution during playback. Paused frames, PNGs and movie exports use full resolution. Animated backgrounds need WebGL. If unavailable, the project opens with a solid fill so you can edit it or remove the background.
-
-### Paste a shader
-
-1. Copy the whole **Image** tab in Shadertoy. Open **Assets → Backgrounds** and paste with **Ctrl V** or **Command V**. You can also choose **Paste shader** there or under **New asset**. The editor runs the preview locally. No model request is involved.
-2. Edit the code if needed. **Preview shader** or **Ctrl / Command Enter** checks changes before saving. Errors refer to lines in the pasted source.
-3. Give it a name. **Save & use** fills the current scene and saves the source to the selected asset folder. **Save to Assets** keeps the scene unchanged.
-
-Mooncut supports self-contained Shadertoy Image passes with `void mainImage(out vec4 fragColor, in vec2 fragCoord)`. It supplies `iResolution`, `iTime`, `iGlobalTime`, `iFrame`, `iTimeDelta`, `iFrameRate` and a centered, unpressed `iMouse`. Speed and audio response drive the shader clock. The shader supplies RGB, and the layer’s opacity blends it over the base color. For effects that need WebGL 2, use a browser with graphics acceleration enabled.
-
-Use a single pass up to 32 KB. Simple single-line `#define` expressions and separate fixed loops up to 128 steps each (256 total) are supported. Copy any required helper functions into the same source. Channel textures, external files, feedback buffers, audio textures, video and multiple passes are unsupported.
-
-### Share a folder of backgrounds
-
-With the local server, put `.glsl` or `.frag` files directly in [Backgrounds/](Backgrounds/README.md) beside **Mooncut.html**. Reopen **Assets → Backgrounds** or click the refresh arrow beside **Backgrounds/** to see new or changed files without rebuilding. The **Backgrounds folder** section is available across workspaces and episodes. Identical files already visible in your library appear once.
-
-Selecting a folder file leaves the original in place and copies its source into the scene. To update that scene after editing the file, refresh and select it again. Removing a file leaves saved movies intact. Opening the standalone HTML supports pasting and file drops. Folder scanning requires the local server.
-
-### Generate a background
-
-Choose **Assets → New asset → Generate background**. Try “A dark pine forest in silhouette. Let warm fireflies drift between the trunks and glow more brightly when someone speaks. Keep the center quiet for my characters.” Attach up to four optional references for the look. Generation can take a few minutes. The generator sends the background instructions, description and chosen references to the selected model. Your movie and soundtrack stay local.
-
-Use **Test audio response** to simulate a pulse in the preview. Give the result a name and choose **Save & use** to put it in this scene, or **Save to Assets** to keep it for later. If a retry fails, the last working preview is still available. With **Another chat**, copy the prompt and paste back the GLSL or JSON reply, then choose **Preview background**.
-
-For the Unit 404 format, see [Context-Window.glsl](Examples/Backgrounds/Context-Window.glsl). Mooncut expects a self-contained WebGL 1 function `vec3 bg(vec2 p, float t, float lvl, vec3 a, vec3 b)` up to 32 KB. Coordinates are centered with positive Y up, `t` is scene animation time, `lvl` is smoothed loudness from 0 to 1, and `a` and `b` are the palette. Mooncut provides `hash(vec2)`, `rot(float)` and `line(float,float)`. Use short, separate loops such as `for(int i=0;i<6;i++)`. Omit main, uniforms, directives and textures.
-
-### Generate a drawing
-
-1. In the destination workspace and episode, choose **New asset → Generate asset**. Describe one drawing and name the pieces you want to move. Try “A mint-green desk fan with three orange blades and a brass hub, seen from the front. Keep the blades together so I can spin them.”
-2. Optionally choose **Add reference images**, drop files on the generator or paste a screenshot. Attach up to four images. Use the numbers in your prompt, for example “Use image 1 for the shape and image 2 for the colors.” Click **×** to remove a reference. The remaining images are renumbered.
-3. Choose the model and click **Generate**. The local server sends the drawing instructions, your description and the attached image copies to Codex or your configured model. Generation uses the selected provider’s account and limits. **Browser AI** runs on the device when supported. If a model cannot use images, choose another model or remove the references.
-4. Generation can take a few minutes. The clock beside **Stop** shows elapsed time. **Stop** or Escape cancels the request. After a cancellation, timeout or failed attempt, the description, references and last preview stay available for another try.
-5. Check the preview and part count, then give the drawing a name. Edit the description or change the references and choose **Generate again** for another version.
-6. Choose **Save to Assets** for a plain SVG, or **Rig drawing** to place joints and pins first. Cancelling the rig editor returns to the draft with its references. Saving returns to the library. Click the new thumbnail when you want to insert it into the scene.
-
-Reference images are temporary. Mooncut prepares a still PNG of each image, up to 1,024 pixels on its longest side. Original filenames, metadata and SVG rig instructions stay out of the request. References are cleared when you return to Assets. Only the generated drawing is saved.
-
-For the standalone HTML without a connected model, choose **Another chat**. **Copy prompt** copies text only. Paste it into your preferred chat and attach the reference images there in the same order. Paste the SVG or JSON reply into Mooncut and click **Preview SVG**. Mooncut checks the drawing before you save. Use a static, self-contained SVG with a viewBox, named groups, simple shapes and presentation attributes.
-
-### Where the artwork lives
-
-With the local server, Mooncut keeps originals beside the app in **Workspaces**. The saved movie is a managed `.mooncut` file in the workspace folder. A shared lamp lives under `Workspaces/default/Assets/`. Pilot’s own artwork lives under `Workspaces/default/Episodes/Pilot/Assets/`. Import through Mooncut. When backing up or updating, keep the whole Workspaces folder, including its hidden `.mooncut-library.json` catalog. If a managed asset goes missing, import the same file into its folder again to restore it.
-
-Opening **Mooncut.html** directly uses this browser’s local storage. This library is separate from the server’s Workspaces folder. Clearing browser data can erase it. **Export → Editable project** embeds the media used in the video and remembers the workspace and episode when available. It opens even if the library is missing. Library files and thumbnails stay local.
-
-## Try the fireplace scene
-
-1. On a blank canvas, open **Assets**, click **Fireplace**, **Rocking chair** and **Grandma**, then click **Done**. You can also choose **Try example files** or drop the three saved SVGs from **Examples/Fireplace** together. Each drawing appears separately with its name. The names are editor controls and stay out of exports. After you position or animate the drawings, later imports leave your placements alone.
-2. With Codex connected, choose **Use fireplace prompt**. The **15 s** beside Animate is the requested running time. Edit the direction as you like, then choose **Animate**.
-3. Preview the result. Type a revision like “Slow down the rocking and hold the sign higher.” Open the conversation button beside **@** for past directions, replies and replay controls.
-4. To change just the sign, click it on the canvas and turn on **Advanced**. Mooncut opens the folders leading to the selected part. Scrub to a frame, click the layer name, open **Animation** and set a keyframe. Return to Canvas to keep directing. The same scene, draft, playhead, selection, zoom and undo history carry across views.
-5. Choose **Export → Editable project** to keep the art and animation together, or **Export → Video** for a WebM.
-
-For the finished example offline, open **Mooncut.html** and choose **New → Fireside break · 15 s demo**. Press Space to play. The editable project is also in **Examples/Fireside-break.mooncut**. The standalone file supports manual editing, SVG rigging, Quick edits and export. To direct a new animation with Codex, use the local server below.
-
-## Start with Codex
-
-Open a terminal in the folder containing **Mooncut.html**. Use Node 22 or later and the Codex CLI. Run `codex login` once if you haven’t signed in yet. No npm install or separate API key is needed for a ChatGPT login.
-
-```sh
-npm start
-```
-
-You can also run `node server/server.mjs` directly. The server reads **Mooncut.html**, **Workspaces/** and **Backgrounds/** from the project root.
-
-Open [Mooncut](http://127.0.0.1:4318/) and look for **Codex** under the prompt. Leave the terminal open while editing, then use Ctrl C to stop the server. After rebuilding the editor, save your project and refresh the page. Restart the server if you update the server code or its settings. If your terminal cannot find Codex, set `MOONCUT_CODEX_BIN` to the absolute executable path. The CLI flags target Codex 0.179.0.
-
-Try a direction like “Add a shooting star from the right edge to the left between frames 0 and 40, with a bright core and a fading tail.” Or open **New → Open project** and choose **Examples/Shooting-Star.mooncut** for a ready-made example. Drag the star down at frame 17, then ask “Make its trail gold and keep the same flight path.” Dragging shifts all 14 parts and their paths. Hold Alt while dragging to move a single part. Set the same **Drag group** name in any two visual layers to link them for dragging, or clear it to detach one.
-
-The server listens only on the loopback address. Each direction runs `codex exec` in a fresh temporary directory with read-only sandboxing and an ephemeral session. It uses the saved login, skips the user config and disables shell, apps, plugins and hooks for that request. Animation directions include the current scene metadata and recent conversation. Drawing requests include the drawing instructions, description and any images you explicitly attach. Mooncut removes the temporary reference copies when the request finishes or is cancelled. Codex usage counts toward the signed-in account. Cancel stops a pending request. If the scene changes while Codex is working, Mooncut discards the stale edit. Errors leave the scene intact and the direction available to retry.
-
-Mooncut allows **10 minutes per animation request** and **10 minutes per drawing** by default. The clock beside **Cancel** shows how long the director has been working. You can cancel and revise your prompt at any time. Mooncut never resends a request automatically.
-
-For longer requests, start the server with `MOONCUT_EDIT_TIMEOUT_SECONDS=900 npm start` to give the director 15 minutes. Use `MOONCUT_ASSET_TIMEOUT_SECONDS` to change the drawing limit independently. Both settings accept whole seconds from 1 to 3600. Save your project and reload the editor after restarting the server. These limits do not change how long a scene plays.
-
-**New** offers a blank video, a photo slideshow, a saved project or a demo. The previous opening scene is available under **New → Bear & Moon demo**. The **…** beside the scene number opens the project menu for renaming, scene length, saving, opening and shortcuts.
-
-## Try a sight gag
-
-Choose **New → Wave goodbye · rig demo** and press Space. The bear follows a passing spaceship with its eyes, turns its head, raises an arm and waves. Turn on **Advanced** and drag the purple Spaceship clip one second (30 frames) to the right. Replay to see the reaction move with it. The same setup works with other actors and moving objects.
-
-Expand Bear and Right arm. Click the thin green strip on Right hand to change the wave’s delay or the rotation at each beat. With Codex selected, try “Have the bear wave twice as fast after the spaceship passes. Keep the ship on its current path.”
-
-## Make a video
-
-1. Choose **New → Photo slideshow** and select up to 20 photos. Each gets three seconds, a gentle push in and a fade. The order follows the browser’s file list.
-2. Choose **+ → Add text**, enter a line of text and drag it into place. Double-click an object to edit it or use **Advanced** and click a layer name for color, timing and motion. Click the total time or choose **Scene length** in the project menu to retime the current scene.
-3. Scrub to a cue, then import a sound. Pictures start at frame zero. Sound starts at the playhead.
-4. Click **Export → Video**. For movies with sound or animated backgrounds, Mooncut renders every frame at 1280 × 720 and mixes the audio offline when your browser supports WebCodecs VP8 and, for movies with sound, Opus. A complex shader may take longer than the movie to render. If Mooncut reports real-time recording, keep the tab visible and expect that slow effects can skip frames. To mute an exported track, hide the sound layer.
-5. Choose **Export → Editable project** to keep working later. Exporting a PNG saves a single frame.
-
-**New → Blank video** starts with only a background. Add shapes, text or media using **+**. Drop a picture or SVG over the preview. Click an object to select it. Try “Make it blue”, “Spin it”, “Move it to the top left”, “Set it to 50% opacity” or “Add title Hello there”. Use @ to refer to a named layer.
-
-The project menu opens **Examples/Postcard.mooncut**, a second editable scene. Try “Make the wing blue” or click Greeting to change the message. The corresponding JSON file is the editable transaction used to build it. To reproduce it, start blank and paste the JSON file contents into the composer.
-
-## Choose part of a song
-
-Open **Advanced** and click the green waveform on the timeline. The highlight shows how much of the full recording fits in the clip. For a five-second scene and a one-minute song, drag the highlight to **0:55** to use the last five seconds. If the sound starts two seconds into that scene, the selection is three seconds long.
-
-- Click the waveform to choose a starting point or drag the highlight to hear short samples. You can type **32.5** or **0:32.50** in **Start**. With the waveform focused, use **← / →** for one frame, **Shift + ← / →** for one second, and **Home / End** for the earliest or latest start.
-- **Preview** plays just the selection. Turn on the loop button to repeat it while adjusting. **Apply** saves the change in one undo step. **Cancel** or **Escape** leaves the audio unchanged.
-- Dragging the clip on the timeline still moves it. **Timing & placement** changes the length of an uncut clip and the selection follows. Click a split piece to pick a passage just for that piece. The original recording stays intact in the library and the editable movie.
-
-### Time a move to the music
-
-Add a song, then ask for something on the beat, like “The @Lamp light gets brighter with every beat of the music.” The director cannot hear audio. Mooncut finds the frames where each sound hits, such as kicks, claps and strong accents, and includes them with the direction. The beats follow the passage you chose, the clip’s start and every cut, so pick the part of the song first.
-
-Hits closer than a fifth of a second count as one. A drone, soft ambience or silence has no beats, and the director is told to say so rather than guess. The keys it writes are ordinary keyframes. If you later move the clip or choose another passage, send the direction again to match the new timing.
-
-## Cut, move and delete
-
-Turn on **Advanced**. Click a clip to select its layer and set the playhead. The outlined segment is the one the toolbar will edit. Scrub on the ruler or in a gap. Use the arrow keys to step one frame. Cutting, deleting and nudging clips with the keyboard only work while the timeline is visible.
-
-- **Cut** (`S` or `Ctrl+B`) splits the segment at the playhead on the same row. The current frame starts the right piece. A cut keeps the animation, fades and sound continuous.
-- **Delete segment** (`Delete` or `Backspace`) leaves a gap. To remove just the middle, cut at both ends, click between the cuts and press Delete. If the row is empty, **Restore** brings back the original clip.
-- **Drag the body** of a clip left or right to move it with its keyframes. Drag a diamond to retime that keyframe. Hold near the edge to scroll while zoomed, or press Escape to cancel a move. `Alt+←` and `Alt+→` nudge one frame. A piece stops at the next piece or the video edge. Make space first if a clip fills the row.
-- **Delete layer** (`Shift+Delete`) removes the row and every segment on it. The solid background stays in place.
-
-Each gesture takes one undo step. The editable project saves the cuts, gaps and positions. Pieces on one row share the layer’s properties. You can also select a segment and ask the director to cut or move it.
-
-## Stack and lock layers
-
-Right-click a drawing or select **Arrange** next to **Edit**. **Raise layer** and **Lower layer** move it one step. **Bring to front** and **Send to back** move it all the way. The drawing stays selected even if another layer covers it. On the canvas these commands move a whole rig together. To reorder individual parts, use the timeline in **Advanced**.
-
-The top visual row draws in front. Drag its six-dot handle and release at the purple line. Hold near the top or bottom to scroll, or press Escape to cancel. Click the handle for move commands. With the handle focused, use ↑ or ↓ for one step, or Home and End for the top and bottom. Audio rows move within the audio section. A solid background stays at the back.
-
-Click the padlock next to the eye to protect a layer. Its clip gets diagonal stripes. You can still play and scrub, and move other layers around it. Unlock it before editing, hiding, removing or moving it. The agent can’t override locks. Locked cues keep their timing, and retiming the entire video requires unlocking all layers.
-
-A locked part stops a group drag. Alt-drag an unlocked part to move it or turn it around its pin. Undo and redo include locks and stacking order. Both are saved with the editable project.
-
-## Group and pose parts
-
-- Open **Rig → Group layers** or press **Ctrl+G**. Name a folder and check the layers to include. You can also Ctrl-click layer names first. A folder can contain other folders. Click its arrow to expand or collapse it.
-- Drag a row’s six-dot handle onto the center of a folder to drop it inside. Drop beside a row outside the group or choose **Move out one level** on the handle. A folder moves and draws as one unit. Its clip spans its contents. Moving it shifts the child clips and keys together. A locked parent protects its descendants.
-- Click a folder name to animate the group’s position, size, rotation or opacity. Ordinary canvas dragging moves the whole actor. Alt-drag moves a free part and its children. On a pinned SVG part, **Alt-drag** keys a turn at the playhead. Older **Drag group** labels still work for independent parts.
-- For ordinary scene layers, **Rig → Rig & pivots** lets you choose a part, its parent, its role and optional joint limits. Click in the picture to place the hinge. The slider tests rotation. Select another part to continue, then apply the whole rig in one undoable edit. Reparenting preserves placement at the current frame. Ungrouping removes the controller and its animation, so keep the folder if you want to retain its motion.
-- **Shift-drag** a hand or foot on the canvas to pose two connected hinges. Place the pivots first. For example, parent a hand to a forearm, and the forearm to an upper arm. The solver keys the elbow and shoulder at the playhead. Reach and joint limits can stop the endpoint short of the pointer. Use the inspector or timeline to adjust the resulting keys.
-
-### Rig an SVG once and reuse it
-
-1. Drop **Examples/Lamp.svg** on Mooncut, or choose **Import → SVG rig**. The drawing opens on its own. Nothing is added to the timeline yet.
-2. Use **Move** to select and drag pieces. You can also select a part or a whole group in the parts list. Drag empty space to pan, scroll to zoom, and use the fit button to see the whole drawing.
-3. Select **Base**, choose **Pin**, click the round hinge where the arm meets the base (213, 334), then select **Lower arm**. Pick the part on the drawing, in **Parts** or in the **Attach** list. Press Escape to cancel a pin.
-4. Select **Lower arm**, choose **Pin**, click the elbow (329, 194) and choose **Upper arm**. Repeat from **Upper arm** at the collar (173, 95) to attach **Shade**. Set **Bulb**’s parent to **Shade** and **Switch**’s parent to **Base** for the pieces that simply travel with them.
-5. Select **Lower arm** and drag it in **Move** or use **Test turn**. The elbow, shade and bulb follow. Use **Set as start** to keep the turn as the starting angle. To keep the shade aimed down as the arms turn, select **Shade** and check **Keep angle**. It can still turn independently and follows rotation of the whole drawing.
-6. Choose **Save to Assets** to reuse the lamp in Mooncut. **Save rig** (Ctrl S) downloads **Lamp-rigged.svg**, which you can drop into any scene, even after restarting Mooncut or renaming the file. **Add to scene** places a copy in the current video.
-
-**If you already placed pivots**, choose a part, set its **Parent**, then click **Pin to parent**. The mint pin holds that pivot on the parent through every frame. When you use the **Pin** tool, a piece with an existing pivot snaps that pivot to the new pin, carrying its children with it. A piece without a pivot gets one at the clicked point and stays where it is. Each piece can carry several others and has one parent.
-
-Use **Place joint** or enter **Pivot** coordinates to refine a contact. With the canvas focused, arrow keys nudge the hinge in **Place joint** mode. Shift moves ten pixels. Set angle limits or give the joint a name if needed. **Unpin** releases the piece to the drawing’s root and keeps its pivot. Undo and redo in this window affect only the drawing.
-
-#### Set a starting pose or recover a missing piece
-
-Select a piece in **Parts** or the **Part** menu, even if it is off-screen. **Find part** centers the view without moving anything. For a lost lamp bulb, select **Bulb** and click **Reset position**. This clears the bulb’s own offset and fits the drawing back into view. The shade and both arms keep their poses, pins and animation. **Reset angle** clears only the selected piece’s starting turn.
-
-In **Starting pose**, X and Y are offsets from the original SVG artwork, measured in SVG units along the parent’s axes. Zero keeps the piece in its original place relative to its parent, even after the parent has moved or turned. In **Move**, drag a free piece or Alt-drag a pinned piece to reposition it along with its pin and children. Arrow keys nudge the selection when the canvas has focus.
-
-Enter an **Angle** in degrees, or use **Test turn** and click **Set as start**. Each part turns around its own pivot, or its center if it has no pivot. Test turns, rotation keys and joint limits are relative to the new starting angle. **Save rig** stores the starting pose in the SVG.
-
-If a piece went missing only in one scene, click its name in the timeline. Under **Saved SVG**, use **Reset position** or **Reset angle**. This restores the selected part to the saved rig in that copy. A manual move carries its existing animation path back with it. If only keyframes changed, the reset sets the saved value at the playhead and leaves other keys in place. A pinned part takes its position from the pin, which you can adjust in **Rig & pivots**.
-
-In the scene, **Alt-drag** the lower arm to turn it, or **Shift-drag** the shade to pose both arms. A pin takes precedence over local position animation. Existing position keys remain available if you release the pin.
-
-To try the finished example, drop **Examples/Lamp-rigged.svg** directly into a shot. **Rig → Edit SVG file** opens an already rigged drawing for editing. To edit a copy in a shot, select one of its parts and choose **Rig → Rig & pivots**. **Save rig** downloads an updated SVG. **Apply to scene** updates only that copy, preserving its animation. **Export → Selected rig** on an SVG part downloads the bound drawing. Test turns, scene placement, clips, keyframes and reactions stay out of the SVG. **Download project** keeps the entire movie, including a copy of each drawing.
-
-The original artwork remains in the SVG. Mooncut writes file-local part IDs, parent links, labels and rest offsets as `data-mooncut-*` attributes. A part’s local starting turn is stored in degrees as `data-mooncut-angle`. A pinned part stores `data-mooncut-pin="follow"` or `data-mooncut-pin="keep-angle"`. Its pivot gives the shared contact in the root viewBox, which also supplies the units for layout offsets. Other SVG viewers display the source artwork. Keep custom attributes when optimizing a rigged drawing. **Examples/Bear.svg** also shows the supported hand-authored tags `data-base-type`, `data-role`, `data-joint`, `data-facing`, `data-actions`, `data-pivot="x y"` and `data-limits="-45 45"` in degrees. Drawings with existing joints or pivots open ready to animate.
-
-Use a self-contained static SVG under 3 MB with a viewBox or pixel dimensions. Groups become folders and painted shapes become parts. Labels come from Inkscape labels, accessible names, titles and IDs. Put `data-part=""` on a group to keep its shapes together as one part. A flattened path stays one piece. Effects spanning multiple parts can look different when separated. Scripts, embedded media, external resources and animated SVGs are unsupported. **Import → SVG as image** keeps the drawing flat.
-
-For groups built from ordinary scene layers, **Export → Selected rig** still saves a `.rig.mooncut` file. **Import → Saved rig** accepts those files and rigged SVGs.
-
-### Reactions
-
-Choose **Rig → Link reaction**. Pick the part that reacts, an object to watch, and an event. Delay is in frames. A negative delay starts the gesture early. Use the relative keys to add changes to one or more properties. For example, a rotation of 20 at frame 6 turns the joint 20 degrees further six frames after the gesture starts. Return to zero for a smooth recovery.
-
-The first matching event controls the gesture. **Passes** means the centers cross on the selected axis. **Enters** and **Exits** use the center of the object. **Comes within range** measures center distance in pixels. **Reaches** checks a horizontal or vertical coordinate. **Finishes** uses the last visible key, falling back to the clip end. The calculation samples underlying motion before reactions, preventing feedback loops. A missing event shows as waiting. Each part has one reaction with multiple property tracks. Deleting an event source or reference removes dependent reactions. Undo restores them.
-
-## How directions work
-
-The director button under the prompt shows the active engine. In Canvas, a new AI animation starts playing unless you prefer reduced motion. Advanced keeps the playhead in place. When a reply includes **Show frame**, click it to jump to a useful preview. New visual layers appear above existing ones.
-
-To let the director choose the running time, add “Choose the length and pacing of this scene.” A direction about individual actions keeps the current scene length. A locked layer prevents whole-scene retiming.
-
-You can ask for “a 15-second video” or “make the whole video 12 seconds long.” Mooncut prepares the requested length for the director, including existing cues, then applies the timing and edits together. Undo reverses the entire direction. A cue such as “raise the sign at 2 seconds” is a local instruction. For a duration change alone, “set video length to 8.5 seconds” also works offline.
-
-- **Quick edits** is a limited offline parser. It matches layer names, tags, simple commands, basic colors and existing animation controls. It can ask which object you meant. It cannot invent arbitrary actions.
-- **Browser AI** is offered when the browser reports a usable on-device language model. If it is installed and ready, Mooncut selects it automatically when no server is configured. If a download is needed, choose Browser AI before sending your first request. The download can be large. Model availability and output quality depend on the browser and device.
-- **Use another chat** works with an existing assistant. Type a direction without sending it. Click the director button and choose Use another chat. Copy the prompt, send it to your agent, then paste the JSON response into Mooncut and press Enter.
-- **Codex** is the default when you start the local server. The editor accepts a list of changes and checks the whole list before applying it. Undo reverses the entire edit.
-
-Try this with a model in a blank video.
-
-> Make a five-second animated postcard of a paper boat on a lake at sunset. Build the boat from separate vector shapes. Let the hull bob and the sun slowly set. Fade in “See you soon” at the end.
-
-Model context includes layer metadata, text, vector coordinates, animation tracks, the beat frames of each sound, the selected object, current frame and recent directions. It excludes imported file bytes. Rename ambiguous layers for better results. The model cannot see the content of a photograph.
-
-## Alternative model server
-
-Setting MOONCUT_MODEL explicitly switches the server from Codex to an OpenAI-compatible provider. For an existing local server, replace the placeholder with your installed model ID.
-
-```sh
-MOONCUT_BASE_URL=http://127.0.0.1:11434/v1 MOONCUT_MODEL=your-model-id npm start
-```
-
-For a hosted provider set MOONCUT_BASE_URL to its HTTPS API base including the version, MOONCUT_MODEL to your model ID and MOONCUT_API_KEY in the environment. The endpoint must accept Chat Completions with JSON object output. Open [the local editor](http://127.0.0.1:4318/). When a model is configured its name appears beside Send. The API key stays in the server process. The configured provider receives the model context when you send a direction in this mode. Stop the server with Ctrl C.
-
-## Editing and implementation
-
-The editor uses 1280 × 720 at 30 fps. Each scene runs for 1–60 seconds with up to 100 layers, including folders. A movie can exceed 60 seconds across scenes. Drop one plain SVG at a time to rig it. In a multi-file import, saved SVG rigs load as actors and plain drawings stay flat. Slideshows use flat pictures. The editor cannot infer hidden parts of a flattened drawing or import video footage. Media is held in memory. Prefer short audio and reasonably sized images.
-
-Older projects open as Scene 1. Single-scene projects and saved rigs keep the version 2 file format. Movies with multiple scenes use version 3, which stores the ordered scenes, their playheads and folded layers, the active scene index and one table of referenced media.
-
-Select a layer to change its base properties. Under **Animation**, select a channel and set a value at the playhead. Drag a timeline diamond to retime the keys at that frame. Values interpolate smoothly. Space plays or pauses. Arrow keys step a frame. F expands the preview. Ctrl Z undoes the whole edit. Ctrl S saves. Undo and chat history last for the current session.
-
-Every director uses the same transaction format in src/contract.js. Each edit addresses a layer ID. A transaction can set properties, animate numeric channels with arrays of frame and value pairs, add shapes or text, remove layers or change stacking order. The optional top-level `length` is a total frame count. The editor retimes existing clips before applying the returned edits. A direction with a recognized duration provides the director a working scene of that length and a `requestedLength`. Otherwise `allowRetime` indicates whether the director can choose a new total. The engine validates the whole transaction on a copy before committing. Painted visual layers share a color control. Image tint preserves shading and transparency. Text and vector shapes use a direct fill.
-
-The director can create a layer and refer to its ID again to animate or position it in the same reply. Use `"order":{"above":"layerId"}` or `"order":{"below":"layerId"}` to insert it directly next to another layer. Placing it at the back keeps it above the base background, including artwork tagged as a background.
-
-The sample drawings and their controls live in src/art.js and src/template.js. The sample bear exposes mouth, paw, head tilt, sleep and hug controls. These are specific to the artwork. The heart effect and chime use the generic follow property to track the peak of another layer’s channel. Imported layers do not acquire those sample controls.
-
-Run `node build.mjs` to regenerate the standalone HTML and `npm test` for the logic tests. The optional server uses the generated HTML. The tests use a simulated model response. Project files from the first demo are migrated on open, with approximate timing and appearance for the old custom effects.
-
-For browser checks after building, use `playwright-core` and its Chromium browser. The tests run without live model calls.
-
-- `node tests/test-scenes-browser.mjs` checks scene creation, selection, independent editing history, deletion, keyboard and touch reordering, scrolling, legacy files and saving from the grid.
-- `node tests/test-movie-browser.mjs` reopens a rigged movie, edits its third scene, tests preview and export cancellation, then decodes the WebM to check the order of the shots and the timing of the sound.
-- `node tests/test-audio-browser.mjs` checks waveform selection, audition, cuts, short recordings, touch, project reopening, the beats sent to the director and the audio in the exported WebM.
-- `node tests/test-assets-browser.mjs` checks workspace and episode folders, search, ordering, independent layers, SVG editing, project reopening and narrow layouts in both storage modes.
-- `node tests/test-workspaces-browser.mjs` checks the header, workspace previews, switching, cancellation, failed saves, corrupt media and reopening movies in both storage modes.
-- `node tests/test-generation-browser.mjs` checks references, previews, cancellation, the handoff to another chat, rigging and reuse with simulated model responses.
-- `node tests/test-shader-browser.mjs` checks the 15 backgrounds, generation with references, invalid shader handling, import, editing, keyframes, project portability and storage.
-- `node tests/test-shadertoy-browser.mjs` checks direct paste, preview, saving, folder refresh, invalid files, small screens and standalone import. Set `MOONCUT_TEST_SHADER` to try another self-contained Image pass.
-- `node tests/test-shader-export-browser.mjs` checks WebCodecs, frame timing, audio response, seeking across cuts, PNG, cancellation and real-time fallback. It also counts decoded frames with `ffprobe` when available.
-- `node tests/test-canvas-browser.mjs` checks the first video, SVG layout, director timing, cancellation, manual keyframe edits, view switching, reopening, PNG and WebM export.
-- `node tests/test-resize-browser.mjs` checks corner handles, animated rigs, placement, touch, keyboard control, undo, cancellation and clean PNG exports.
-- `node tests/test-rotate-browser.mjs` checks whole-drawing rotation, pivots, angle snapping, grouped artwork, touch controls, cancellation, undo, audio preservation and project reopening.
-- `node tests/test-arrange-browser.mjs` checks edge snapping, temporary guides, background fill, layer ordering, locks, touch controls and keyboard access.
-- `node tests/test-svg-browser.mjs` rigs the lamp offline, downloads the SVG, drops it into another scene and verifies independent copies.
-- `node tests/test-browser.mjs` checks the full timeline, playback, posing, reactions, rig reuse and project reopening.
+The [full Mooncut guide](doc/guide.md) also covers organizing artwork for a series, fine-tuning movements, and setting up the optional local server.
