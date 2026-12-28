@@ -41,7 +41,7 @@
   <circle cx="866" cy="313" r="10" fill="#fac35c" stroke-width="4"/>
   <circle cx="868" cy="344" r="7" fill="#fff0c3" stroke-width="3"/>
 </g>
-<g data-part="" data-mooncut-id="p3" data-mooncut-parent="p2" data-mooncut-name="Head and bun" data-role="Head" data-joint="Neck" data-pivot="881 286" data-mooncut-pin="follow" data-limits="-15 15">
+<g data-part="" data-mouth="854 254 46" data-mooncut-id="p3" data-mooncut-parent="p2" data-mooncut-name="Head and bun" data-role="Head" data-joint="Neck" data-pivot="881 286" data-mooncut-pin="follow" data-limits="-15 15">
   <path d="M945 130C889 79 929 22 981 29C1055 35 1060 124 992 139Z" fill="url(#hair)"/>
   <path d="M938 82Q946 43 994 52M964 93Q971 61 1007 68Q1031 78 1011 103M985 89q15-10 21 2" fill="none" stroke="#826a8b" opacity=".65" stroke-width="4"/>
   <path d="M937 82Q979 88 1005 139L983 146Q970 110 923 102Z" fill="#b44958"/>

@@ -1,5 +1,34 @@
 /* Keep the waveform at the same scale throughout a drag. The mint window
    is the duration on the timeline, and the pink line is the audition head. */
+#songSource{
+  --audio:#82e4cd;display:grid;grid-template-columns:var(--label) minmax(0,1fr);align-items:center;
+  height:54px;flex:none;min-width:0;background:#1c2228;border-top:1px solid #35474a;
+  font-variant-numeric:tabular-nums
+}
+#songSource[hidden],#app.big #songSource{display:none}
+body:has(#app.advanced:not(.big) #songSource:not([hidden])) #toast{bottom:auto;top:12vh}
+#app:not(.advanced) #songSource{
+  width:min(var(--content),100% - 36px);justify-self:center;border:1px solid #35474a;
+  border-radius:9px;margin:0 0 10px
+}
+#songEdit{
+  justify-self:start;align-items:flex-start;flex-direction:column;gap:2px;justify-content:center;
+  height:100%;padding-left:20px;color:var(--audio);font-size:12px;font-weight:600
+}
+#songEdit>span{display:flex;align-items:center;gap:6px}
+#songEdit svg{width:14px;height:14px}
+#songTotal{font-weight:400;color:#abbcbe}
+#songRange{color:#e2efef;font-weight:400}
+#songWave{
+  height:38px;margin:0 18px 0 11px;border-radius:5px;overflow:hidden;background:#11191e;
+  box-shadow:0 0 0 1px #3a484b;touch-action:none;user-select:none;cursor:crosshair
+}
+#songWave .audioWindow{background:#73f5d438;border-radius:3px}
+@media(max-width:580px){
+  #app:not(.advanced) #songSource{width:calc(100% - 20px)}
+  #songEdit{padding-left:10px;font-size:11px}
+  #songWave{margin:0 8px 0 0}
+}
 dialog:has(.audioPanel){
   max-width:min(720px,94vw);padding:22px 24px 18px;scrollbar-width:thin;
   --audio:#82e4cd;--well:#18181f;--rule:#42424c;font-variant-numeric:tabular-nums
@@ -12,29 +41,40 @@ dialog:has(.audioPanel) .top h2{white-space:nowrap;overflow:hidden;text-overflow
   background:var(--well);border-radius:8px;border:1px solid #464650;
   overflow:hidden;touch-action:none;user-select:none;cursor:crosshair
 }
-#audioWave:focus-visible{outline:2px solid var(--lav);outline-offset:2px}
-#audioWave[aria-disabled=true]{cursor:default}
+:is(#audioWave,#songWave):focus-visible{outline:2px solid var(--lav);outline-offset:2px}
+:is(#audioWave,#songWave)[aria-disabled=true]{cursor:default}
 #audioScale{height:30px;position:relative;border-bottom:1px solid #393945;color:#bcbbcb;font-size:11px}
 #audioScale span{position:absolute;top:4px;transform:translateX(-50%);white-space:nowrap}
 #audioScale span:not(:first-child,:last-child)::after{content:"";position:absolute;top:19px;left:50%;width:1px;height:6px;background:#737382}
 #audioScale span:first-child{transform:translateX(8px)}
 #audioScale span:last-child{transform:translateX(calc(-100% - 8px))}
-.audioPeaks{height:clamp(95px,17vh,149px);position:relative;isolation:isolate}
+.audioPeaks{position:relative;isolation:isolate}
+#audioWave .audioPeaks{height:clamp(95px,17vh,149px)}
 .audioPeaks svg{width:100%;height:100%;position:absolute;inset:0;color:#617776;pointer-events:none}
 .audioPeaks svg+svg{color:#97ecd6;clip-path:inset(0 calc(100% - var(--until)) 0 var(--at))}
-#audioWindow{
-  position:absolute;top:0;bottom:0;left:var(--at);width:calc(var(--until) - var(--at));min-width:2px;
+.audioWindow{
+  position:absolute;top:0;bottom:0;left:min(var(--at),100% - 3px);width:calc(var(--until) - var(--at));min-width:3px;
   background:#5ce6be21;box-shadow:inset 0 0 0 2px var(--audio);cursor:grab
 }
-#audioWave[aria-disabled=true] #audioWindow{cursor:default}
-#audioWave[aria-disabled=false]:active,#audioWave[aria-disabled=false]:active #audioWindow{cursor:grabbing}
-#audioWindow::after{
+:is(#audioWave,#songWave)[aria-disabled=true] .audioWindow{cursor:default}
+:is(#audioWave,#songWave)[aria-disabled=false]:active,:is(#audioWave,#songWave)[aria-disabled=false]:active .audioWindow{cursor:grabbing}
+.audioWindow::after{
   content:"";position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:75%;max-width:28px;height:5px;
   border-radius:3px 3px 0 0;background:var(--audio)
 }
-#audioCursor{position:absolute;top:0;bottom:0;width:2px;background:var(--pink);box-shadow:0 0 3px #000;pointer-events:none}
-#audioCursor[hidden]{display:none}
-#audioCursor::before{content:"";position:absolute;left:-4px;border:5px solid transparent;border-top:7px solid var(--pink)}
+.audioPeaks [data-trim],.canTrim .audioWindow::after{display:none}
+.canTrim [data-trim]{
+  --handle:24px;display:grid;place-items:center;position:absolute;width:var(--handle);height:23px;
+  background:var(--audio);cursor:ew-resize;box-shadow:0 0 0 1px #15232280
+}
+.canTrim [data-trim]::before{content:"";border-inline:2px solid #145b51;width:3px;height:55%}
+.canTrim [data-trim]:hover{background:white}
+.canTrim [data-trim=in]{top:0;left:clamp(0px,calc(var(--at) - var(--handle)/2),100% - var(--handle));border-radius:0 0 5px 5px}
+.canTrim [data-trim=out]{bottom:0;left:clamp(0px,calc(var(--until) - var(--handle)/2),100% - var(--handle));border-radius:5px 5px 0 0}
+#songWave.canTrim [data-trim]{--handle:16px;height:12px}
+.audioCursor{position:absolute;top:0;bottom:0;width:2px;background:var(--pink);box-shadow:0 0 3px #000;pointer-events:none}
+.audioCursor[hidden]{display:none}
+.audioCursor::before{content:"";position:absolute;left:-4px;border:5px solid transparent;border-top:7px solid var(--pink)}
 .audioTools{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:12px}
 #audioPlay{width:100px;background:#3a354a;border-color:#63567f;color:#e1d6ff}
 #audioPlay:hover{background:#524668}
@@ -48,10 +88,18 @@ dialog:has(.audioPanel) .top h2{white-space:nowrap;overflow:hidden;text-overflow
 .audioPanel #audioHint{font-size:13px;color:#bcbacb;margin:10px 0 16px}
 #audioReset{height:auto;padding:0;color:var(--lav);text-decoration:underline}
 #audioReset[hidden]{display:none}
-.audioSettings{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;border-top:1px solid var(--rule)}
+.audioSettings{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border-top:1px solid var(--rule)}
 .audioSettings label{font-size:13px;gap:12px;margin:15px 0;white-space:nowrap}
 .audioSettings input[name=name]{flex:1}
-.audioSettings input[name=volume]{width:82px}
+.audioSettings #editLine{margin-left:18px}
+.audioFit,.audioLevel{grid-column:1/-1;display:flex;align-items:center;gap:12px}
+.audioFit span{color:#bcbacb;font-size:13px}
+.audioLevel{margin:0 0 15px}
+.audioSettings .audioLevel label{margin:0}
+.audioFit input,.audioLevel input[type=number]{width:82px;font-size:14px}
+#audioFader{flex:1;width:100%;min-width:48px;padding:0;margin:0;cursor:pointer;accent-color:var(--audio)}
+.audioSettings .audioAll{gap:6px;cursor:pointer}
+#audioAll{width:15px;height:15px;margin:0;accent-color:var(--audio);cursor:pointer}
 .audioSettings details,.audioSettings #issue{grid-column:1/-1}
 .audioSettings details{font-size:13px;padding:12px 0 2px}
 dialog:has(.audioPanel) .foot{position:sticky;bottom:-18px;background:#26262e;margin:6px 0 -18px;padding:14px 0 18px}
@@ -63,6 +111,11 @@ dialog:has(.audioPanel) .foot .danger{margin-right:auto;padding-left:0}
   #audioPlacement{font-size:12px}
   .audioSettings{display:block;padding-top:1px}
   .audioSettings label{margin:10px 0}
+  .audioSettings #editLine{margin-left:0}
+  .audioLevel{flex-wrap:wrap;gap:10px;margin:12px 0}
+  .audioSettings .audioAll{flex-basis:100%;justify-content:start}
+  .audioFit{flex-wrap:wrap;gap:0 12px}
+  .audioFit span{font-size:12px}
   .audioTools{display:grid;grid-template-columns:1fr auto;gap:10px 5px}
   .audioTools label,.audioTools>span{grid-row:1;gap:6px;margin:0}
   .audioTools label{justify-content:flex-start}
@@ -74,4 +127,4 @@ dialog:has(.audioPanel) .foot .danger{margin-right:auto;padding-left:0}
   dialog:has(.audioPanel) .foot button{font-size:13px;padding-inline:9px}
 }
 @media(max-width:380px){#audioPlacement{width:100%}}
-@media(max-height:490px){.audioPeaks{height:78px}}
+@media(max-height:490px){#audioWave .audioPeaks{height:78px}}

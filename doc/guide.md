@@ -69,7 +69,16 @@ Open **Assets** in the header or press **A** outside a text field. Mooncut start
 
 Choose **Done** or press Escape to return to the canvas. Each drawing or sound gets its own layer and undo step. A rig comes in as one expandable layer with its pins, starting pose and editable parts. Animated backgrounds share the fixed layer behind your artwork.
 
-- **All assets** shows the workspace, sorted by **Most used**. Use the sort menu for newest first or alphabetical order. Examples appear separately until you use one.
+Use the tabs above the thumbnails to filter the current folder. Your search stays in place as you switch tabs. With a tab focused, use the left and right arrow keys to switch, or Home and End to jump to the first or last tab.
+
+- **All** shows every type of saved asset. Sort by **Most used**, newest first or name. Examples appear separately until you use one.
+- **Recently used** shows the last assets you added to a scene, most recent first. Importing a file into the library alone leaves it out of this list.
+- **Backgrounds** shows animated shaders. **Actors** shows characters that can talk. **Rigs** shows the other rigged SVGs.
+- **Props** holds images and flat SVGs. **Audio** holds sound files. **Other** holds saved text, shapes and groups.
+
+Choose which folders to browse in the sidebar.
+
+- **All assets** includes every episode in the workspace.
 - **Shared** holds artwork available in every episode of this workspace. Files added while browsing **All assets** go here too.
 - Use **+** beside **Episodes** to create a folder such as **Pilot**. Select it to see its own assets alongside Shared. New imports now go to Pilot. Inside **Assets**, you can browse another workspace to borrow a drawing while keeping your movie open. Use the workspace name in the top bar to switch movies.
 
@@ -102,7 +111,7 @@ Use a single pass up to 32 KB. Simple single-line `#define` expressions and sepa
 
 With the local server, put `.glsl` or `.frag` files directly in [Backgrounds/](../Backgrounds/README.md) beside **Mooncut.html**. Reopen **Assets → Backgrounds** or click the refresh arrow beside **Backgrounds/** to see new or changed files without rebuilding. The **Backgrounds folder** section is available across workspaces and episodes. Identical files already visible in your library appear once.
 
-Selecting a folder file leaves the original in place and copies its source into the scene. To update that scene after editing the file, refresh and select it again. Removing a file leaves saved movies intact. Opening the standalone HTML supports pasting and file drops. Folder scanning requires the local server.
+Selecting a folder file leaves the original in place and copies its source into the scene. **Recently used** remembers that version while it remains in the folder. To update a scene after editing the file, refresh and select it again. Removing a file leaves saved movies intact. Opening the standalone HTML supports pasting and file drops. Folder scanning requires the local server.
 
 ### Generate a background
 
@@ -181,13 +190,71 @@ Expand Bear and Right arm. Click the thin green strip on Right hand to change th
 
 The project menu opens **Examples/Postcard.mooncut**, a second editable scene. Try “Make the wing blue” or click Greeting to change the message. The corresponding JSON file is the editable transaction used to build it. To reproduce it, start blank and paste the JSON file contents into the composer.
 
+## Give an actor a line
+
+Choose **New → Talking Bear · voice demo** and press Play. The spaceship leaves, then the camera cuts to Bear. Watch the lips close between “come” and “back.” The [example project](../Examples/Talking-Bear.mooncut) includes the recording, so you can play, edit the close-up and export the movie offline. The [Bear drawing](../Examples/Bear.svg) has eight mouth poses grouped under the head.
+
+To start with a different speaker, choose **Assets → Actors** or **+ → Actors**. Pick a character and choose **Done**. The [Unit 404 cast](../Examples/Actors/) includes Unit 404, Channel Zero, Santa 404, Anna, Anna with paper, Frosty, Claude, Hootie and Rex. Bear and Grandma are available here too. The drawings work offline in every workspace. Using one saves a copy to the current asset folder.
+
+1. Pause where the line should start. Click any part of the actor and choose **Talk**. You can also right-click the drawing and choose **Talk**.
+2. With the voice pack installed, type a line and choose a voice. Try `I thought *you* packed the sandwiches!` Select words and click **Emphasis** or **Whisper**, or place the cursor between words and click **+ Pause**. Mooncut adds 350 ms of silence and looks for a quiet spot so the preceding word can finish. **Pace** changes speaking speed and **Pitch** is in semitones.
+3. Choose **Preview** or press **Ctrl/Command + Enter**. Drag the scrubber to check the mouth. **Camera zoom** at 100% keeps the full picture. Increase it up to 300% to follow the speaker for this line. Changing the zoom reuses the audio. The crop is part of the exported movie.
+4. Choose **Add line**. Press Play to hear the line with the rest of the scene. If needed, Mooncut extends the scene up to 60 seconds, keeping existing keyframes and audio at their original times. Uncut visual layers that ran to the end continue to the new end.
+5. To revise the take, select the actor and open **Talk**. The list at the top lets you pick a line or start a new one. If the playhead is inside a line, **New line** starts after it. Different actors can speak together.
+
+Changing **Scene length** keeps each voice at its recorded speed. The start of each piece, any gaps, lip movements and close-ups stay at the same times. The length dialog shows when the last line ends. To shorten the scene past that point, move the last line earlier or cut off the part you no longer need. You can keep the original recording.
+
+If an older take cuts a word in two, open the line in **Talk**. When Mooncut finds a misplaced pause, **Fix pauses** previews a repair using the saved recording. It keeps the same length and works offline without the voice pack. Choose **Update line** to keep the repair or **Cancel** to keep the original.
+
+For other editable lines, **Regenerate** previews a new take with the same text and settings if the original voice is installed. A new reading can vary slightly in timing. Reopening a project or adjusting the zoom keeps the saved audio.
+
+In **Advanced**, each take has a microphone icon and an audio waveform. Click the waveform for volume, passage selection and **Edit line**. Cuts, moves and changes to the chosen passage keep the sound and lips together. After cutting a line or linking it to a cue, you can still adjust the camera. Add a fresh line to change the words. Removing the actor leaves the recording as ordinary audio.
+
+### Pose a Unit 404 actor
+
+Add two or three portraits to a blank scene to stage them side by side. In **Advanced**, expand an actor and rotate **Head** to tilt it around the neck. Eyes, brows and accessories move with the head. You can animate those parts separately with keyframes.
+
+**Talk** switches among seven mouth drawings for most of the cast. Channel Zero stretches a single mouth. Choose a voice in Mooncut or use a recording. The drawings come without Unit 404 voice profiles, automatic expressions or scripted gestures.
+
+### Set up a drawing
+
+In **Assets**, look for **Actor rig**. Ordinary **SVG rig** drawings have movable parts. Actors also have a mouth.
+
+- For a smile painted into a face, select the drawing and choose **Rig → Set up actor**. Drag from one corner of the mouth to the other, or click the center and adjust **Mouth width**. Use the arrow keys on the preview for small adjustments. **Animate original** works well for a detailed open smile. **Draw new** adds a moving mouth over a simple smile. Watch the **Talking** preview or choose a still pose, then select **Save & talk**. Use **Rig → Adjust mouth** to refine it later.
+- For an SVG with a separate mouth, give a painted part the ID or label `mouth` and draw it open. Mooncut can animate a single pose. If you only drew a thin smile, it keeps your smile at rest and draws an opening during speech.
+- For more control, start with `mouth-closed` and `mouth-open`. Add `mouth-mid`, `mouth-wide`, `mouth-round`, `mouth-teeth` and `mouth-fv` for finer articulation. An optional `mouth-rest` supplies the idle expression. Mooncut also recognizes `mouth-a` through `mouth-h` and `mouth-x`. Each pose should occupy the same place on the face.
+- To reuse the cast, select the actor after adding a line and choose **Assets → New asset → Save selection** or **Export → Selected rig**. The SVG keeps the mouth setup, voice, pace and pitch. The movie keeps the dialogue and recordings.
+
+### Local speech and recordings
+
+**Use recording** accepts an audio file up to 60 seconds and 32 MB. The mouth follows its loudness. For timed mouth shapes, choose a matching WAV and [Unit 404 performance JSON](https://github.com/hazlema/unit-404/blob/main/docs/PERFORMANCE.md) together in the file picker. This imports speech timing. Set the camera in Mooncut.
+
+To generate new English lines, use a local [Unit 404 installation with Kokoro and its phonemizer set up](https://github.com/hazlema/unit-404/blob/main/docs/VOICES.md). In the Mooncut folder, run this once with Node 22 or later.
+
+```sh
+npm run voices -- /path/to/unit-404
+```
+
+If Mooncut is in `tools/mooncut` and Unit 404 is in `t3/unit-404` under the same parent, `npm run voices` finds it automatically. The installer builds a local `Voices/` folder beside `Mooncut.html` with the stock American English voices, engine and pronunciation data. The full 20-voice pack occupies about 259 MB. It excludes personal voices and pronunciation overrides.
+
+Reopen the HTML file or restart an older `npm start` server. The first generated line loads the model into a browser worker. Later takes reuse it until it has been idle for three minutes. Generation runs on this computer. To create new lines on another machine, keep the pack beside the HTML or install it there. Saved projects contain the recordings and timing, so playback and export work without the pack.
+
 ## Choose part of a song
 
-Open **Advanced** and click the green waveform on the timeline. The highlight shows how much of the full recording fits in the clip. For a five-second scene and a one-minute song, drag the highlight to **0:55** to use the last five seconds. If the sound starts two seconds into that scene, the selection is three seconds long.
+Place the playhead where you want the music to begin. Import a file, drop it onto the canvas or choose a track in **Assets → Audio** and click **Done**. Mooncut adds the whole recording immediately. The clip initially fills the space from the playhead to the end of the scene or the end of the song, whichever comes first.
 
-- Click the waveform to choose a starting point or drag the highlight to hear short samples. You can type **32.5** or **0:32.50** in **Start**. With the waveform focused, use **← / →** for one frame, **Shift + ← / →** for one second, and **Home / End** for the earliest or latest start.
-- **Preview** plays just the selection. Turn on the loop button to repeat it while adjusting. **Apply** saves the change in one undo step. **Cancel** or **Escape** leaves the audio unchanged.
-- Dragging the clip on the timeline still moves it. **Timing & placement** changes the length of an uncut clip and the selection follows. Click a split piece to pick a passage just for that piece. The original recording stays intact in the library and the editable movie.
+The **Full song** strip shows the entire recording whenever the music is selected, even with the timeline zoomed in. The mint window marks the part you hear. For a five-second scene and a one-minute song, drag the window to **0:55** to play the last five seconds. The scene stays five seconds long.
+
+- **Slide the music.** Click the full waveform to choose a start or drag the middle of the window to hear short samples. The clip stays in place. With the waveform focused, use **← / →** for one frame, **Shift + ← / →** for one second, and **Home / End** for the earliest or latest start.
+- **Trim either end.** Drag the upper handle for the start or the lower handle for the end. The clip changes length at the same scene position. You can extend it again within the available space. Press **Escape** during a drag to cancel or undo it afterward in one step.
+- **Set precise times.** Click **Full song** or a green audio clip in **Advanced**. Enter **32.5** or **0:32.50** in **Start**, then adjust **Duration (s)**. **Preview** plays the selection. Turn on the loop button to repeat it while adjusting. Click **Apply** to keep your changes.
+- **Move the clip.** Drag it on the timeline. After a cut, each piece has its own selection and volume. Move the playhead onto a piece to see it in **Full song**. The editable movie and the library keep the original recording.
+
+### Lower music under dialogue
+
+In **Advanced**, cut the music just before the actor starts speaking and again just after the line ends. Click the waveform between those cuts. Lower **Segment volume** with the slider or type a value such as **0.25** for 25%. Click **Apply**. The music on either side keeps its original level. The waveform gets smaller on the quieter piece.
+
+To set one level across the row, check **Apply to all segments** before applying. This replaces any individual levels. The box starts unchecked each time you open the editor. The side panel’s **Mute** button silences the entire layer and keeps your mix for when you unmute it.
 
 ### Time a move to the music
 
@@ -212,11 +279,11 @@ The region tells the AI where to focus. Preview the result and use **Undo** if i
 Turn on **Advanced**. Click a clip to select its layer and set the playhead. The outlined segment is the one the toolbar will edit. Scrub on the ruler or in a gap. Use the arrow keys to step one frame. Cutting, deleting and nudging clips with the keyboard only work while the timeline is visible.
 
 - **Cut** (`S` or `Ctrl+B`) splits the segment at the playhead on the same row. The current frame starts the right piece. A cut keeps the animation, fades and sound continuous.
-- **Delete segment** (`Delete` or `Backspace`) leaves a gap. To remove just the middle, cut at both ends, click between the cuts and press Delete. If the row is empty, **Restore** brings back the original clip.
+- **Delete segment** (`Delete` or `Backspace`) leaves a gap. To remove a pause, cut at both ends, click the waveform between the cuts and choose **Delete segment** in the audio editor. Drag the next piece left to close the gap. If the row is empty, **Restore** brings back the original clip.
 - **Drag the body** of a clip left or right to move it with its keyframes. Drag a diamond to retime that keyframe. Hold near the edge to scroll while zoomed, or press Escape to cancel a move. `Alt+←` and `Alt+→` nudge one frame. A piece stops at the next piece or the video edge. Make space first if a clip fills the row.
-- **Delete layer** (`Shift+Delete`) removes the row and every segment on it. The solid background stays in place.
+- **Delete layer** (`Shift+Delete`) removes the row and every segment on it. Open the six-dot menu beside the layer name or select the row and choose **Delete layer** in the side panel. Folders offer **Ungroup** instead. The solid background stays in place.
 
-Each gesture takes one undo step. The editable project saves the cuts, gaps and positions. Pieces on one row share the layer’s properties. You can also select a segment and ask the director to cut or move it.
+Each gesture takes one undo step. The editable project saves the cuts, gaps and positions. Audio segments can each have their own passage and volume. A cut through a quiet piece gives both halves the same level. You can also select a segment and ask the director to cut or move it.
 
 ## Stack and lock layers
 
@@ -326,7 +393,9 @@ For browser checks after building, use `playwright-core` and its Chromium browse
 - `node tests/test-movie-browser.mjs` reopens a rigged movie, edits its third scene, tests preview and export cancellation, then decodes the WebM to check the order of the shots and the timing of the sound.
 - `node tests/test-transitions-browser.mjs` checks transition settings, previews, reopening and the picture and sound of an exported movie.
 - `node tests/test-audio-browser.mjs` checks waveform selection, audition, cuts, short recordings, touch, project reopening, the beats sent to the director and the audio in the exported WebM.
-- `node tests/test-assets-browser.mjs` checks workspace and episode folders, search, ordering, independent layers, SVG editing, project reopening and narrow layouts in both storage modes.
+- `node tests/test-talk-browser.mjs` checks speaker setup, voice settings, imported timings, independent actors, offline reopening and the mouth and sound in a decoded WebM. Use `MOONCUT_TEST_VOICES=1 node tests/test-talk-browser.mjs` to test the installed Kokoro pack.
+- `node tests/test-actors-browser.mjs` checks all nine Unit 404 rigs, rendered lip movement, neck pivots and staging in the offline editor.
+- `node tests/test-assets-browser.mjs` checks category tabs, recent usage, workspace and episode folders, search, ordering, independent layers, SVG editing, project reopening and narrow layouts in both storage modes.
 - `node tests/test-workspaces-browser.mjs` checks the header, workspace previews, switching, cancellation, failed saves, corrupt media and reopening movies in both storage modes.
 - `node tests/test-generation-browser.mjs` checks references, previews, cancellation, the handoff to another chat, rigging and reuse with simulated model responses.
 - `node tests/test-shader-browser.mjs` checks the 15 backgrounds, generation with references, invalid shader handling, import, editing, keyframes, project portability and storage.

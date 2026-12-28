@@ -96,7 +96,7 @@ try{
   // Mark backwards, retime the scene, then undo without rounding away the selection.
   await q('#last').click();await button.click();await q('#first').click();await button.click();
   assert.equal(await range.textContent(),'0–149 · 150 frames');
-  // A shader gives the adjacent toolbar action its longest label, "Remove background".
+  // Selecting a shader keeps the region readout clear of the segment and zoom controls.
   await page.evaluate(()=>{
     const [name,shader]=exampleBackgrounds[0];
     assets.set('testBackdrop',shader);

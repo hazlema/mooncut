@@ -2,7 +2,7 @@ const AssetBrowser=(()=>{
   // null browses the whole workspace. New files there go to Shared.
   // Browsing another library lets the artist borrow a drawing without
   // changing which workspace owns the open movie or new canvas imports.
-  let home={workspace:'default',episode:null},current=home,pending=Promise.resolve(),samples,patterns;
+  let home={workspace:'default',episode:null},current=home,pending=Promise.resolve();
   const location=()=>({...home});
   const target=(where=current)=>({workspace:where.workspace,episode:where.episode||''});
   const path=where=>where.workspace+' / '+(where.episode||'Shared');
@@ -55,18 +55,31 @@ const AssetBrowser=(()=>{
     const where=target(browsing?current:home);
     return enqueue(async()=>store(where,await AssetMedia.svg(xml,name)));
   }
-  function examples(){
-    if(!samples)samples=Promise.all([['Lamp.svg',lampSvg],...exampleDrawings].map(async([name,xml],index)=>{
-      const art=await AssetMedia.svg(xml,name.slice(0,-4));
-      return {...art,id:-index,uses:0,lastUsed:0,example:true};
-    }));
-    return samples;
-  }
-  async function backgroundExamples(){
-    if(!patterns)patterns=Promise.all(exampleBackgrounds.map(async([name,source],i)=>({
-      ...await AssetMedia.shader(source,name),id:-100-i,uses:0,lastUsed:0,example:true
-    }))).catch(error=>{patterns=null;throw error});
-    return patterns;
+  // Decode each shelf on its first visit. Only an example actually added to
+  // a scene becomes a saved asset in the selected workspace.
+  const drawings=exampleDrawings.map(([file,xml])=>[file.slice(0,-4),xml]);
+  const shelves={
+    all:[{title:'Examples',start:0,entries:[['Lamp',lampSvg],...drawings]}],
+    shader:[{title:'Unit 404 backgrounds',start:100,entries:exampleBackgrounds}],
+    actor:[
+      {title:'Unit 404 actors',start:200,entries:exampleActors},
+      {title:'Mooncut actors',start:300,entries:[['Bear',bearSvg],...drawings.filter(([name])=>name==='Grandma')]}
+    ]
+  };
+  const samples=new Map();
+  function examples(view){
+    // Rigs and All use the same starter drawings. The filter runs after
+    // decoding so a speaking rig only appears in Actors.
+    if(view==='rig')view='all';
+    if(!shelves[view])return [];
+    if(!samples.has(view)){
+      const prepare=view==='shader'?AssetMedia.shader:AssetMedia.svg;
+      const tiles=shelves[view].flatMap(({title,start,entries})=>entries.map(async([name,source],i)=>({
+        ...await prepare(source,name),id:-start-i,uses:0,lastUsed:0,example:true,shelf:title
+      })));
+      samples.set(view,Promise.all(tiles).catch(error=>{samples.delete(view);throw error}));
+    }
+    return samples.get(view);
   }
   const folderPreviews=new Map();
   async function readBackgrounds(){
@@ -81,14 +94,28 @@ const AssetBrowser=(()=>{
     for(const digest of folderPreviews.keys())if(!present.has(digest))folderPreviews.delete(digest);
     return rows;
   }
-  const kindIcons={rig:'rig',svg:'image',image:'image',audio:'music',layer:'layers',shader:'landscape'};
+  const kindIcons={actor:'talk',rig:'rig',svg:'image',image:'image',audio:'music',layer:'layers',shader:'landscape'};
+  const searchNames=AssetCatalog.categories;
+  const emptyViews={
+    recent:['Nothing used yet','Add an asset to a scene to find it here next time.'],
+    prop:['No props yet','Drop an image or a flat SVG here to add a prop.'],
+    audio:['No audio yet','Drop a recording, sound effect or music file here.'],
+    other:['No saved layers yet','Use New asset → Save selection to keep text, shapes or groups here.']
+  };
+  function lastUsed(at){
+    const minutes=Math.floor((Date.now()-at)/60000);
+    if(minutes<1)return 'Just now';
+    if(minutes<60)return minutes+'m ago';
+    if(minutes<1440)return Math.floor(minutes/60)+'h ago';
+    return Math.floor(minutes/1440)+'d ago';
+  }
   function button(text,symbol,fn,style=''){
     const b=document.createElement('button');
     b.type='button';b.className=style;
     b.innerHTML=icon(symbol,17)+'<span>'+esc(text)+'</span>';
     b.onclick=fn;return b;
   }
-  function open(saved,visit={added:0,copies:new Map()},resumeDrawing,backgroundsOnly=false){
+  function open({saved,visit={added:0,copies:new Map()},resumeDrawing,view='all'}={}){
     if(dialog.open||recording||drag)return;
     pause();Workspace.history(false);menu.hidden=true;
     dialog.replaceChildren($('#assetTemplate').content.cloneNode(true));
@@ -96,7 +123,7 @@ const AssetBrowser=(()=>{
     const root=$('.assetLayout'),get=selector=>root.querySelector(selector);
     const alive=()=>dialog.open&&root.isConnected;
     const search=get('#assetSearch'),sort=get('#assetSort'),results=get('#assetResults');
-    const filter=get('#assetBackgrounds');
+    const tablist=get('.assetTabs'),tabs=[...tablist.querySelectorAll('[role=tab]')];
     const tools=get('#backgroundTools'),paste=get('#pasteShader'),generate=get('#generateBackground'),refresh=get('#refreshShaders');
     const group=get('#assetWorkspace'),list=get('#episodeList'),scope=get('#assetEpisode');
     const notice=get('#assetNotice'),popup=get('#assetMenu'),drop=get('.assetDrop');
@@ -105,7 +132,7 @@ const AssetBrowser=(()=>{
     const panels=[get('.assetTop'),get('.assetNav'),get('.assetMain')];
     const queue=[],copies=visit.copies,done=get('#doneAssets'),count=get('#assetAdded');
     let inserting=false,finishing=false,stopPreview,currentBackground;
-    let catalog,items=[],starters=[],busy=false,anchor,returnFocus;
+    let catalog,items=[],starters=[],busy=false,tabLoad,anchor,returnFocus;
     let folderShaders=[],folderError='',pendingPaste;
     const generator=AssetGenerator.attach(root,{
       rig:openRig,
@@ -124,14 +151,13 @@ const AssetBrowser=(()=>{
     paste.onclick=()=>pasteShader();
     generate.onclick=()=>{stopPreview?.();generator.show(path(target()),null,'shader')};
     function pasteCode(e){
-      if(!backgroundsOnly||!alive()||generator.active()||!shade.hidden||e.defaultPrevented)return;
+      if(view!=='shader'||!alive()||generator.active()||!shade.hidden||e.defaultPrevented)return;
       const text=e.clipboardData?.getData('text/plain');
       if(!text||!ShaderSpec.looksLikeShader(text))return;
       e.preventDefault();
       if(busy)pendingPaste=text;
       else pasteShader(text);
     }
-    // Switching tabs disables the focused button while the folder loads.
     // The next paste may arrive on the document before the grid is ready.
     document.addEventListener('paste',pasteCode);
     dialog.addEventListener('cancel',escape);
@@ -155,7 +181,7 @@ const AssetBrowser=(()=>{
       if(visit.added&&!Workspace.advanced){
         // Match a batch dropped on an empty canvas. The next direction is
         // about the collection, not just the final item under the pointer.
-        if(visit.added>1&&Workspace.staged)selectLayer(null);
+        if(visit.added>1&&Workspace.staged&&Scene.get(scene,focusLayer)?.type!=='audio')selectLayer(null);
         promptBox.focus({preventScroll:true});
       }
     }
@@ -164,7 +190,9 @@ const AssetBrowser=(()=>{
       notice.textContent=notice.title=text;notice.classList.toggle('problem',problem);
     }
     function hint(){
-      if(backgroundsOnly)return message(folderError||'Paste shader code, drop a file or choose a background for this scene.',!!folderError);
+      if(view==='shader')return message(folderError||'Paste shader code, drop a file or choose a background for this scene.',!!folderError);
+      if(view==='recent')return message(folderError||'Choose a recently used asset to add it again.',!!folderError);
+      if(view==='actor')return message('Choose an actor, then Done → Talk.');
       message(current.workspace===home.workspace?'Click to add a layer. Drop files to save in '+(current.episode||'Shared')+'.':
         'Click to add to '+home.workspace+'. Drops here save to '+path(target())+'.');
     }
@@ -173,11 +201,13 @@ const AssetBrowser=(()=>{
       added?.focus();added?.scrollIntoView({block:'nearest'});
     }
     function working(value){
-      busy=value;group.disabled=scope.disabled=submit.disabled=filter.disabled=paste.disabled=generate.disabled=refresh.disabled=value;
+      busy=value;group.disabled=scope.disabled=submit.disabled=paste.disabled=generate.disabled=refresh.disabled=value;
+      // Keep keyboard focus on the active tab while artwork is decoding.
+      for(const tab of tabs)tab.setAttribute('aria-disabled',value&&!tabLoad);
       if(value)root.setAttribute('aria-busy','true');
       else{
         root.removeAttribute('aria-busy');
-        if(pendingPaste&&alive()&&backgroundsOnly&&!finishing)pasteShader(pendingPaste);
+        if(pendingPaste&&alive()&&view==='shader'&&!finishing)pasteShader(pendingPaste);
         pendingPaste=null;
       }
     }
@@ -245,13 +275,16 @@ const AssetBrowser=(()=>{
       else finish();
     }
     root.onkeydown=e=>{if(e.key==='Escape')escape(e)};
-    async function run(text,fn){
-      if(busy)return;
+    async function run(text,fn,switchingTab=false){
+      // Another tab may supersede a slow example decode or folder scan.
+      // Insertions and edits still run to completion before switching.
+      if(busy&&!(switchingTab&&tabLoad))return;
+      const request=tabLoad=switchingTab?Symbol():null;
       working(true);
       message(text);
       try{await fn()}
-      catch(error){if(alive())message(error.message,true)}
-      finally{working(false)}
+      catch(error){if(alive()&&request===tabLoad)message(error.message,true)}
+      finally{if(request===tabLoad){tabLoad=null;working(false)}}
     }
     function switchTo(workspace,episode){
       if(busy)return;
@@ -286,7 +319,7 @@ const AssetBrowser=(()=>{
       if(!alive())return;
       const bg=scene.layers[0];
       currentBackground=Scene.isShader(bg)&&!bg.hidden?await AssetMedia.shaderDigest(files.get(bg.asset)):null;
-      if(saved?.kind)backgroundsOnly=saved.kind==='shader';
+      if(saved?.kind&&(view!=='all'||saved.kind==='shader'))view=AssetCatalog.category(saved.kind);
       const data=await AssetStore.send({action:'list',workspace:current.workspace});
       await display(data,current);
       if(!alive()||!saved)return;
@@ -297,19 +330,44 @@ const AssetBrowser=(()=>{
       if(!alive())return;
       catalog=data;
       const group=selectFolder(data,where);
-      folders(data,group.episodes);items=data.items;starters=[];folderShaders=[];folderError='';
-      if(backgroundsOnly){
+      folders(data,group.episodes);items=data.items;
+      await showView();
+    }
+    async function showView(){
+      const request=tabLoad;
+      starters=[];folderShaders=[];folderError='';
+      stopPreview?.();hideMenu();waiting.clear();results.replaceChildren();
+      get('#assetCount').textContent='';
+      updateTabs();
+      // History is newest first. A file can have been used in more than
+      // one episode, so keep only the latest use in the current scope.
+      const recentFiles=new Map();
+      if(view==='recent')for(const record of catalog.folderUses||[]){
+        if(AssetCatalog.inScope(record,current.episode)&&!recentFiles.has(record.digest))
+          recentFiles.set(record.digest,record);
+      }
+      if(view==='shader'||recentFiles.size){
         const config=await AssetStore.config;
+        if(!alive()||request!==tabLoad)return;
         refresh.hidden=!config.shaderFolder;
         if(config.assetLibrary==='disk'&&!config.shaderFolder)
           folderError='Restart the local Mooncut server and refresh the page to use the Backgrounds folder.';
-        try{folderShaders=await readBackgrounds()}catch(error){folderError=error.message}
+        try{
+          const rows=await readBackgrounds();
+          if(!alive()||request!==tabLoad)return;
+          folderShaders=view==='shader'?rows:rows.filter(item=>recentFiles.has(item.digest))
+            .map(item=>({...item,...recentFiles.get(item.digest)}));
+        }catch(error){
+          if(request!==tabLoad)return;
+          folderError=error.message;
+        }
       }
       let issue;
-      if(backgroundsOnly||current.workspace==='default'&&current.episode===null){
+      if(view!=='all'||current.workspace==='default'&&current.episode===null){
         try{
-          const demos=await (backgroundsOnly?backgroundExamples():examples());
-          const visible=AssetCatalog.visible(items,current.episode);
+          const demos=await examples(view);
+          if(!alive()||request!==tabLoad)return;
+          const visible=AssetCatalog.visible(items,current.episode,'','used',view);
           const seen=new Set(visible.map(item=>item.digest));
           const unseen=item=>{
             if(!item.digest)return true;
@@ -320,15 +378,38 @@ const AssetBrowser=(()=>{
           starters=demos.filter(unseen).map(s=>({...s}));
         }catch(error){issue=error.message}
       }
-      if(!alive())return;
+      if(!alive()||request!==tabLoad)return;
       render();hint();
       if(issue)message(issue,true);
     }
-    filter.onclick=()=>{
-      if(busy)return;
-      backgroundsOnly=!backgroundsOnly;search.value='';
-      run('Loading assets…',()=>display(catalog,current));
+    function updateTabs(){
+      for(const tab of tabs){
+        const selected=tab.dataset.view===view;
+        tab.setAttribute('aria-selected',selected);
+        tab.tabIndex=selected?0:-1;
+        if(selected)results.setAttribute('aria-labelledby',tab.id);
+      }
+      const prompt='Search '+searchNames[view];
+      search.placeholder=prompt+'…';search.setAttribute('aria-label',prompt);
+      tools.hidden=view!=='shader';
+      get('.assetOrder').hidden=view==='recent';
+      get('#recentOrder').hidden=view!=='recent';
+    }
+    function changeTab(tab){
+      const next=tab.dataset.view;
+      if(next===view)return;
+      run('Loading '+searchNames[next]+'…',()=>{view=next;return showView()},true);
+    }
+    for(const tab of tabs)tab.onclick=()=>changeTab(tab);
+    tablist.onkeydown=e=>{
+      const i=tabs.indexOf(e.target),n=tabs.length;
+      if(i<0||e.altKey||e.ctrlKey||e.metaKey)return;
+      const next={ArrowRight:(i+1)%n,ArrowLeft:(i+n-1)%n,Home:0,End:n-1}[e.key];
+      if(next===undefined)return;
+      e.preventDefault();
+      if(!busy||tabLoad){tabs[next].focus();changeTab(tabs[next])}
     };
+    updateTabs();
     refresh.onclick=()=>run('Refreshing backgrounds…',async()=>{
       await reload();
       if(!folderError)message('Refreshed the Backgrounds folder. Add .glsl or .frag files there to share them across workspaces.');
@@ -349,7 +430,7 @@ const AssetBrowser=(()=>{
     function openRig(drawing,file,resume){
       // Let the shared dialog finish closing before reusing it for the rig.
       dialog.addEventListener('close',()=>{
-        svgEditor(drawing,null,file,result=>open(result,visit,result?null:resume));
+        svgEditor(drawing,null,file,result=>open({saved:result,visit,resumeDrawing:result?null:resume,view}));
       },{once:true});
       dialog.close();
     }
@@ -369,7 +450,11 @@ const AssetBrowser=(()=>{
       const n=shader?Number(!!item.digest&&currentBackground===item.digest):copies.get(item.id)||0,badge=tile.querySelector('.assetCopies');
       badge.hidden=!n;
       badge.innerHTML=n?icon('check',14)+(n>1?String(n):''):'';
-      tile.querySelector('.assetMeta em').textContent=item.uses?item.uses+(item.uses===1?' use':' uses'):'';
+      const detail=tile.querySelector('.assetMeta em');
+      if(view==='recent'){
+        detail.textContent=lastUsed(item.lastUsed);
+        detail.title=new Date(item.lastUsed).toLocaleString();
+      }else detail.textContent=item.uses?item.uses+(item.uses===1?' use':' uses'):'';
       if(shader){
         tile.setAttribute('aria-pressed',!!n);
         if(n)tile.setAttribute('aria-description','Current background.');
@@ -401,7 +486,11 @@ const AssetBrowser=(()=>{
           starters=starters.filter(s=>s!==item);
           Object.assign(item,where,{example:false,id:saved.id,name:saved.name});
           items.push(item);
-        }else if(!item.fromFolder)await AssetStore.send({action:'use',...address(item)});
+        }else if(item.fromFolder){
+          if(!catalog.folderUses)throw Error('Restart the local Mooncut server and refresh to track folder backgrounds in Recently used.');
+          catalog.folderUses=await AssetStore.send({action:'useFolderBackground',...where,digest:item.digest});
+          item.lastUsed=catalog.folderUses[0].lastUsed;
+        }else await AssetStore.send({action:'use',...address(item)});
         if(!item.fromFolder){item.uses++;item.lastUsed=Date.now()}
       }catch(error){message('Added '+actor.name+'. '+error.message,true)}
       if(shader){
@@ -439,7 +528,7 @@ const AssetBrowser=(()=>{
       const choices=[['Rename…','pencil',()=>ask('Rename asset',path(where),item.name,'Rename',async name=>{
         await AssetStore.send({action:'rename',...where,name});search.value='';
       })]];
-      if(['rig','svg'].includes(item.kind)){
+      if(['actor','rig','svg'].includes(item.kind)){
         choices.push(['Edit SVG rig…','rig',()=>editDrawing(null,item)]);
       }
       if(item.kind==='shader')choices.push(['Download .glsl','down',()=>run('Reading background…',async()=>{
@@ -527,9 +616,11 @@ const AssetBrowser=(()=>{
         if(!item.example&&!item.fromFolder)b.dataset.assetId=item.id;
         b.title=item.kind==='shader'?'Use '+item.name+' as background':'Add '+item.name+' to the scene';b.setAttribute('aria-label',b.title);
         const type=AssetCatalog.kinds[item.kind],folder=item.example||item.fromFolder?'':item.episode||'Shared';
+        const details=type+(folder?' · '+folder:'');
+        const caption=view==='all'?details:folder||type;
         b.innerHTML='<span class="assetArt"><img loading="lazy" alt=""><span class="assetCopies" aria-hidden="true" hidden></span><i>'+icon('plus',18)+'</i></span>'+
           '<span class="assetLabel">'+esc(item.name)+'</span><span class="assetMeta">'+icon(kindIcons[item.kind],14)+
-          '<span>'+esc(type+(folder?' · '+folder:''))+'</span><em></em></span>';
+          '<span title="'+esc(details)+'">'+esc(caption)+'</span><em></em></span>';
         mark(b,item);
         if(item.fromFolder){
           item.preview=folderPreviews.get(item.digest);
@@ -550,22 +641,22 @@ const AssetBrowser=(()=>{
     function render(){
       stopPreview?.();hideMenu();waiting.clear();results.replaceChildren();
       const query=search.value.trim(),order=sort.value;
-      tools.hidden=!backgroundsOnly;
-      filter.setAttribute('aria-pressed',backgroundsOnly);
-      filter.title=backgroundsOnly?'Show all asset types':'Show animated backgrounds';
-      search.placeholder=backgroundsOnly?'Search backgrounds…':'Search assets…';
-      const visible=AssetCatalog.visible(items,current.episode,query,order).filter(i=>!backgroundsOnly||i.kind==='shader');
-      const demos=AssetCatalog.visible(starters,null,query,order);
-      const shared=AssetCatalog.visible(folderShaders,null,query,order);
-      get('#assetHeading').textContent=current.episode===null?(backgroundsOnly?'All folders':'All assets'):current.episode||'Shared';
-      get('#assetCount').textContent=(visible.length+shared.length+(backgroundsOnly?demos.length:0))||'';
+      const source=view==='recent'?[...items,...folderShaders]:items;
+      const visible=AssetCatalog.visible(source,current.episode,query,order,view);
+      const demos=AssetCatalog.visible(starters,null,query,order,view);
+      const shared=view==='shader'?AssetCatalog.visible(folderShaders,null,query,order):[];
+      const heading=view==='all'?'All assets':tablist.querySelector('[aria-selected=true]').textContent;
+      get('#assetHeading').textContent=current.episode===null?heading:current.episode||'Shared';
+      get('#assetCount').textContent=visible.length+shared.length+demos.length;
       if(visible.length)grid(visible);
       else if(!demos.length&&!shared.length){
         const empty=document.createElement('div');empty.className='assetEmpty';
-        empty.innerHTML=icon(query?'search':'folder',34)+'<h3>'+(query?'No matching assets':'No assets yet')+'</h3><p>'+
-          (query?'Try another name, type or episode.':'Drop images, SVG rigs, sounds or .glsl backgrounds here.')+'</p>';
-        empty.append(query?button('Clear search','close',()=>{search.value='';search.focus();render()}):
-          button('Import files…','import',()=>upload.click()));
+        const [title,tip]=query?['No matching assets','Try another name, type or episode.']:
+          emptyViews[view]||['No assets yet','Drop images, SVG rigs, sounds or .glsl backgrounds here.'];
+        empty.innerHTML=icon(query?'search':'folder',34)+'<h3>'+title+'</h3><p>'+tip+'</p>';
+        if(query)empty.append(button('Clear search','close',()=>{search.value='';search.focus();render()}));
+        else if(view==='recent')empty.append(button('Browse all','assets',()=>{get('#assetAll').focus();changeTab(get('#assetAll'))}));
+        else empty.append(button('Import files…','import',()=>upload.click()));
         results.append(empty);
       }
       if(shared.length){
@@ -573,10 +664,14 @@ const AssetBrowser=(()=>{
         grid(shared);
       }
       if(demos.length){
-        if(!backgroundsOnly&&!visible.length&&!query)results.insertAdjacentHTML('beforeend',
+        if(view==='all'&&!visible.length&&!query)results.insertAdjacentHTML('beforeend',
           '<p class="assetIntro">Drop your files here or choose New asset. Click an example to try it in your scene.</p>');
-        results.insertAdjacentHTML('beforeend','<h3 class="examplesTitle">'+(backgroundsOnly?'Unit 404 backgrounds':'Examples')+'</h3>');
-        grid(demos);
+        for(const {title} of shelves[view==='rig'?'all':view]){
+          const entries=demos.filter(item=>item.shelf===title);
+          if(!entries.length)continue;
+          results.insertAdjacentHTML('beforeend','<h3 class="examplesTitle">'+esc(title)+'</h3>');
+          grid(entries);
+        }
       }
       results.scrollTop=0;queuePreviews();
     }
@@ -591,11 +686,12 @@ const AssetBrowser=(()=>{
       if(!files.length||busy||!shade.hidden||generator.active())return;
       const where=target();
       run('Saving to '+path(where)+'…',async()=>{
-        const failed=[];let added=0,existing=0,last;
+        const failed=[],categories=new Set();let added=0,existing=0,last;
         await enqueue(async()=>{
           for(const file of files){
             try{
               const saved=await store(where,await AssetMedia.fromFile(file));
+              categories.add(AssetCatalog.category(saved.kind));
               last=saved;
               if(saved.existing&&!saved.restored)existing++;else added++;
             }catch(error){failed.push(file.name+' — '+error.message)}
@@ -604,6 +700,7 @@ const AssetBrowser=(()=>{
         if(!alive())return;
         search.value='';
         if(files.length===1&&last)return reload(last);
+        if(categories.size&&view!=='all')view=categories.size===1?[...categories][0]:'all';
         await reload();
         const note=[added&&'Saved '+added+' to '+path(where)+'.',existing&&existing+' already in Assets.',failed[0],
           failed.length>1&&'And '+(failed.length-1)+' more could not be saved.'].filter(Boolean).join(' ');
@@ -648,7 +745,8 @@ const AssetBrowser=(()=>{
     });
   }
   $('#openAssets').onclick=()=>open();
-  return {location,activate,restore,remember,saveRig,backgrounds:()=>open(undefined,undefined,undefined,true),
+  return {location,activate,restore,remember,saveRig,
+    backgrounds:()=>open({view:'shader'}),actors:()=>open({view:'actor'}),
     ready:()=>pending,destination:browsing=>path(target(browsing?current:home))};
 })();
 

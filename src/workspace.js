@@ -38,6 +38,8 @@ const Workspace=(()=>{
     app.classList.toggle(full?'big':'advanced');
     const on=advanced();
     $('#timeline').hidden=!on||expanded();
+    // One full-width source strip in both views, outside the zoomed tracks.
+    if(!full)(on?$('#timeline'):$('main')).append($('#songSource'));
     $('#advanced').setAttribute('aria-pressed',on);
     $('#advanced').setAttribute('aria-expanded',on);
     $('#advanced').title=on?'Hide timeline and return to Canvas (T)':'Show timeline and full controls (T)';
@@ -95,7 +97,7 @@ const Workspace=(()=>{
     }
     if(right>left&&bottom>top)return {left,top,width:right-left,height:bottom-top};
   }
-  function stage(project,ids){
+  function stage(project,ids,portraits){
     // Never move a previous project's roots in place. Undo must also restore
     // the exact layout that preceded a second drop.
     const next=structuredClone(project),labels=[];
@@ -107,11 +109,15 @@ const Workspace=(()=>{
       const row=Math.floor(index/cols),n=Math.min(cols,ids.length-row*cols);
       const x=640+(index%cols-(n-1)/2)*w,y=356+(row-(rows-1)/2)*h;
       const gap=Math.min(h*.18,84),[px,py]=actor.pivot||[0,0];
-      const ratio=Math.min(3/actor.scale,w*.86/box.width,(h-gap)*.86/box.height);
+      // Newsreader portraits are cut off at the torso. Keep the cut edge
+      // just below the frame, including when staging a row of speakers.
+      const ratio=portraits?Math.min(3/actor.scale,w*.94/box.width,655/box.height):
+        Math.min(3/actor.scale,w*.86/box.width,(h-gap)*.86/box.height);
       actor.x=x-px-(box.left+box.width/2-actor.x-px)*ratio;
-      actor.y=y-gap/2-py-(box.top+box.height/2-actor.y-py)*ratio;
+      actor.y=portraits?722-py-(box.top+box.height-actor.y-py)*ratio:
+        y-gap/2-py-(box.top+box.height/2-actor.y-py)*ratio;
       actor.scale*=ratio;
-      labels.push({id,x,y:y+h/2-gap*.45,width:w});
+      if(ids.length>1)labels.push({id,x,y:y+h/2-gap*.45,width:w});
     });
     return {next,labels};
   }
@@ -121,13 +127,18 @@ const Workspace=(()=>{
     const eligible=previous||scene.layers.every(l=>l.type==='background');
     const ids=[...(previous?.ids||[]),...visuals.map(l=>l.id)];
     const multi=ids.length>1;
+    const portraits=ids.length<=3&&ids.every(id=>{
+      const actor=Scene.get(project,id);
+      return actor?.svg&&actor.baseType==='Portrait';
+    });
     // Stage new batches together. Once a composition has been edited, leave
     // all of its existing actors exactly where the artist put them.
-    const {next,labels}=multi&&visuals.length?stage(project,ids):{next:project,labels:previous?.labels||[]};
+    const {next,labels}=(multi||portraits)&&visuals.length?stage(project,ids,portraits):{next:project,labels:previous?.labels||[]};
     if(eligible&&ids.length)staging.set(next,{ids,labels});
     if(multi||fromLibrary)for(const id of ids)if(Scene.get(next,id).type==='folder')folded.add(id);
     commit(next);
-    selectLayer(multi&&!fromLibrary?null:added.at(-1).id);
+    const last=added.at(-1);
+    selectLayer(multi&&!fromLibrary&&last.type!=='audio'?null:last.id);
     if(!fromLibrary)AssetBrowser.remember(next,added);
     history(false);
     if(!advanced()&&!expanded()&&!dialog.open)promptBox.focus({preventScroll:true});
@@ -140,7 +151,7 @@ const Workspace=(()=>{
     if(staged&&staged.labels.length<=12)for(const {id,x,y,width} of staged.labels){
       const l=Scene.get(scene,id),b=document.createElement('button');
       b.style.left=x/12.8+'%';b.style.top=y/7.2+'%';b.style.maxWidth=width/12.8+'%';
-      b.innerHTML=icon(l.svg?'rig':'image',15)+'<span>'+esc(l.name)+'</span>';
+      b.innerHTML=icon(Scene.speech.actor(scene,l)?'talk':l.svg?'rig':'image',15)+'<span>'+esc(l.name)+'</span>';
       b.title='Select '+l.name;b.onclick=()=>selectLayer(id);box.append(b);
     }
   }

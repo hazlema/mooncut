@@ -82,9 +82,8 @@ const Art=(()=>{
       if(p.type==='art')Drawings.paint(c,p,f);
       else if(p.type==='image'){
         const img=assets.get(p.asset);
-        if(img&&p.crop){
-          const [x,y,w,h]=p.crop;c.drawImage(img,x,y,w,h,-w/2,-h/2,w,h);
-        }else if(img){const [w,h]=imageSize(img);c.drawImage(img,-w/2,-h/2,w,h)}
+        if(img&&p.crop)LipArt.image(c,img,p);
+        else if(img){const [w,h]=imageSize(img);c.drawImage(img,-w/2,-h/2,w,h)}
       } else if(p.type==='path')c.fill(new Path2D(p.d));
       else if(p.type==='text'){
         textStyle(c,p);
@@ -101,15 +100,23 @@ const Art=(()=>{
     if(!dest&&p.color&&(p.type==='art'||p.type==='image'))tint(p.color);
   }
   const visible=(s,l,f)=>l.type!=='audio'&&Scene.rig.visible(s,l,f);
-  function draw(canvas,s,f,assets,transparent=false,shaderWidth=1280) {
+  const views=new WeakMap();
+  const view=canvas=>views.get(canvas)||LipArt.full;
+  function draw(canvas,s,f,assets,transparent=false,shaderWidth=1280,options={}) {
     const dst=canvas.getContext('2d');
+    const {poses,camera}=LipArt.performance(s,f,assets,options.take);
+    const shot=options.view||camera;
+    views.set(canvas,shot);
     let issue;
     if(transparent){
       dst.save();dst.setTransform(1,0,0,1,0,0);dst.clearRect(0,0,canvas.width,canvas.height);dst.restore();
     }
     else {dst.fillStyle='#0b0b16';dst.fillRect(0,0,canvas.width,canvas.height)}
-    for(const l of Scene.rig.tree(s,null,true))if(visible(s,l,f)){
+    dst.save();
+    dst.translate(shot.x,shot.y);dst.scale(shot.z,shot.z);
+    for(const l of Scene.rig.tree(s,null,true))if(poses.get(l.id)!==false&&visible(s,l,f)){
       const p=Scene.pose(s,l,f);
+      p.talk=poses.get(l.id);
       if(Scene.isShader(l)){
         issue=ShaderArt.sceneFrame(dst,s,l,p,f,assets,shaderWidth);
         continue;
@@ -121,13 +128,15 @@ const Art=(()=>{
         dst.drawImage(layer,0,0,canvas.width,canvas.height);
       }else paint(p,f,assets,dst);
     }
-    dst.globalAlpha=1;
+    dst.restore();
     return issue;
   }
   function hit(s,f,assets,x,y,accept){
+    const {poses}=LipArt.performance(s,f,assets);
     return Scene.rig.tree(s,null,true).findLast(l=>{
-      if(accept&&!accept(l)||!visible(s,l,f)||l.type==='background')return false;
+      if(accept&&!accept(l)||poses.get(l.id)===false||!visible(s,l,f)||l.type==='background')return false;
       const p=Scene.pose(s,l,f);if(p.opacity<.05)return false;
+      p.talk=poses.get(l.id);
       // The rig editor can pan beyond the video frame. Sample a pixel on
       // the scratch surface even when the requested point is off that frame.
       const u=Math.floor(x),v=Math.floor(y);
@@ -150,5 +159,5 @@ const Art=(()=>{
     const size=l.crop?Math.max(l.crop[2],l.crop[3])*1.12:l.type==='image'?330:Scene.shapes.includes(l.type)?Math.max(l.width,l.height)*1.1:760;
     thumb.getContext('2d').drawImage(layer,640-size/2,360-size/2,size,size,0,0,68,68);
   }
-  return {draw,hit,thumbnail,imageSize,bounds};
+  return {draw,hit,thumbnail,imageSize,bounds,view};
 })();

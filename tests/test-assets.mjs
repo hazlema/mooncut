@@ -12,12 +12,68 @@ const lamp=await readFile(new URL('../Examples/Lamp-rigged.svg',import.meta.url)
 const add={action:'add',name:'Lamp',kind:'rig',digest:'a'.repeat(64),source:lamp,preview:'data:image/png;base64,AA=='};
 const list={action:'list'};
 const reference=(item,action='read')=>({action,workspace:item.workspace,episode:item.episode,id:item.id});
+
+test('asset filters separate speaking rigs, props and saved layers without changing file kinds',()=>{
+  const items=['actor','rig','shader','image','svg','audio','layer'].map((kind,i)=>({
+    name:'Sample '+i,id:i+1,kind,uses:0,lastUsed:0,episode:''
+  }));
+  const kinds=view=>Catalog.visible(items,null,'','new',view).map(i=>i.kind);
+  assert.deepEqual(kinds('all'),items.map(i=>i.kind).reverse());
+  assert.deepEqual(kinds('actor'),['actor']);
+  assert.deepEqual(kinds('rig'),['rig']);
+  assert.deepEqual(kinds('shader'),['shader']);
+  assert.deepEqual(kinds('prop'),['svg','image']);
+  assert.deepEqual(kinds('audio'),['audio']);
+  assert.deepEqual(kinds('other'),['layer']);
+  assert.deepEqual(kinds('recent'),[]);
+  assert.deepEqual(Catalog.visible(items,null,'prop svg').map(i=>i.kind),['svg']);
+  assert.deepEqual(Catalog.visible(items,null,'props').map(i=>i.kind),['svg','image']);
+  assert.deepEqual(Catalog.visible(items,null,'actors').map(i=>i.kind),['actor']);
+});
+
+test('recent assets use the last insertion, scoped to the folder, independent of popularity and sort order',()=>{
+  const items=[
+    {id:1,name:'Desk',kind:'image',uses:1,lastUsed:300,episode:'Pilot'},
+    {id:2,name:'Lamp',kind:'rig',uses:12,lastUsed:100,episode:''},
+    {id:3,name:'Desk bell',kind:'audio',uses:2,lastUsed:200,episode:''},
+    {id:4,name:'Door',kind:'image',uses:1,lastUsed:400,episode:'Finale'},
+    {id:5,name:'Unused',kind:'actor',uses:0,lastUsed:0,episode:''},
+    {id:6,name:'Unplayed',kind:'audio',uses:0,episode:''}
+  ];
+  const recent=(folder,query='',sort='used')=>Catalog.visible(items,folder,query,sort,'recent').map(i=>i.id);
+  assert.deepEqual(recent(null),[4,1,3,2]);
+  assert.deepEqual(recent(''),[3,2]);
+  assert.deepEqual(recent('Pilot','','name'),[1,3,2]);
+  assert.deepEqual(recent('Pilot','DESK','new'),[1,3]);
+  assert.deepEqual(recent('Finale','Pilot'),[]);
+  assert.deepEqual(Catalog.visible(items,null).slice(0,2).map(i=>i.id),[2,3]);
+});
+
 async function library(t){
   const temp=await mkdtemp(join(tmpdir(),'mooncut-test-'));
   t.after(()=>rm(temp,{recursive:true,force:true}));
   const root=join(temp,'Workspaces');
   return {temp,root,send:makeLibrary(root)};
 }
+
+test('recent folder backgrounds persist by workspace and episode without creating library copies',async t=>{
+  const {root,send}=await library(t);
+  const use={action:'useFolderBackground',digest:'b'.repeat(64)};
+  await send({action:'workspace',name:'Cartoons'});
+  await send({action:'episode',name:'Pilot'});
+  await send({...use,episode:'Pilot'});
+  await send(use);
+  await send({...use,episode:'Pilot'});
+  await assert.rejects(send({...use,digest:'bad'}),/fingerprint/);
+  await assert.rejects(send({...use,episode:'Unknown'}),/folder/);
+  const reopen=makeLibrary(root);
+  const {items,folderUses}=await reopen(list);
+  assert.deepEqual(items,[]);
+  assert.deepEqual(folderUses.map(i=>i.episode),['Pilot','']);
+  assert.ok(folderUses.every(i=>i.digest===use.digest&&i.lastUsed>0));
+  assert.deepEqual((await reopen({...list,workspace:'Cartoons'})).folderUses,[]);
+  assert.deepEqual(await readdir(join(root,'default','Episodes','Pilot','Assets')),[]);
+});
 
 test('Backgrounds scans only the designated folder, isolates bad files and never imports them into a workspace',async t=>{
   const {temp,root}=await library(t);
@@ -147,7 +203,7 @@ test('a failed workspace write keeps the previous movie and any untracked files 
 
 test('asset catalog separates shared art, episode art, workspaces and searches',()=>{
   const catalog=Catalog.empty(),send=req=>Catalog.apply(catalog,req).result;
-  assert.deepEqual(send(list),{workspace:'default',workspaces:[{name:'default',episodes:[]}],items:[]});
+  assert.deepEqual(send(list),{workspace:'default',workspaces:[{name:'default',episodes:[]}],items:[],folderUses:[]});
   send({action:'workspace',name:'Cartoons'});
   send({action:'episode',name:'Episode 1'});
   send({action:'episode',name:'Episode 2'});
@@ -272,3 +328,35 @@ test('loopback library accepts local requests only and never contacts a model',a
   assert.equal(modelCalls,0);
 });
 
+
+test('Reusable actor rigs keep their SVG source and have a separate library label',async t=>{
+  const {send}=await library(t);
+  const source=await readFile(new URL('../Examples/Fireplace/Grandma.svg',import.meta.url),'utf8');
+  await send({...add,kind:'actor',source,name:'Grandma'});
+  const [actor]=(await send(list)).items;
+  assert.equal(Catalog.kinds[actor.kind],'Actor rig');
+  assert.equal(Catalog.extension(actor.kind),'svg');
+  assert.equal(await send(reference(actor)),source);
+});
+
+test('The loopback voice pack serves its manifest and numbered chunks only',async t=>{
+  const {temp,send}=await library(t);
+  for(const path of ['kokoro.js','data-1.js','extra.js','data-2.js.tmp'])await writeFile(join(temp,path),path);
+  const {pathToFileURL}=await import('node:url');
+  const handle=makeHandler({library:send,voices:pathToFileURL(temp+'/')});
+  const host='localhost:'+(process.env.PORT||'4318');
+  async function get(url,address=host){
+    const res={setHeader(){},writeHead(code,headers){Object.assign(this,{code,headers})},end(data){this.data=String(data)}};
+    await handle({method:'GET',url,headers:{host:address}},res);
+    return res;
+  }
+  for(const name of ['kokoro.js','data-1.js']){
+    const res=await get('/Voices/'+name);
+    assert.equal(res.code,200);assert.equal(res.data,name);
+    assert.equal(res.headers['Cross-Origin-Resource-Policy'],'same-origin');
+    assert.equal(res.headers['Content-Type'],'text/javascript');
+  }
+  assert.equal((await get('/Voices/kokoro.js','example.invalid')).code,403);
+  for(const name of ['extra.js','data-99.js','../server/server.mjs','data-2.js.tmp','%2e%2e/kokoro.js'])
+    assert.equal((await get('/Voices/'+name)).code,404);
+});

@@ -364,6 +364,7 @@ async function checkRig(page,html,paste,send){
   await verify(30);
   if(await page.locator('#rows .row').count()!==3)throw Error('Lost collapsed state');
   const actorId=await page.evaluate(()=>scene.layers.find(l=>l.baseType==='Humanoid').id);
+  const parts=await page.evaluate(id=>Rig.branch(scene,Scene.get(scene,id)).map(l=>[l.svg.part,l.lips||null]),actorId);
   await page.locator('[data-clip="'+actorId+'"]').click({position:{x:75,y:10}});
   const exporting=page.waitForEvent('download');
   await page.locator('#export').click();await page.locator('#menu').getByText('Selected rig').click();
@@ -373,13 +374,14 @@ async function checkRig(page,html,paste,send){
   const count=await page.evaluate(()=>scene.layers.length);
   await page.locator('#savedRig').setInputFiles(rigFile);
   await page.waitForFunction(n=>scene.layers.length>n,count,{timeout:5000});
-  const point=await page.evaluate(()=>{
+  const point=await page.evaluate(parts=>{
     const actor=Scene.get(scene,focusLayer),nodes=Rig.branch(scene,actor);
-    if(nodes.length!==12||nodes.some(l=>l.reaction)||actor.baseType!=='Humanoid')throw Error('Incomplete or linked copy');
+    if(!same(parts,nodes.map(l=>[l.svg.part,l.lips||null]))||nodes.some(l=>l.reaction)||actor.baseType!=='Humanoid')
+      throw Error('Incomplete or linked copy');
     const hand=nodes.find(l=>l.role==='Right hand'),p=Scene.pose(scene,hand,frame);
     const b=canvas.getBoundingClientRect();
     return {id:hand.id,x:b.x+p.x*b.width/1280,y:b.y+p.y*b.height/720};
-  });
+  },parts);
   await page.mouse.move(point.x,point.y);await page.keyboard.down('Shift');await page.mouse.down();
   await page.mouse.move(point.x-15,point.y-15,{steps:4});await page.mouse.up();await page.keyboard.up('Shift');
   await page.evaluate(id=>{

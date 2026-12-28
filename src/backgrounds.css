@@ -1,8 +1,4 @@
 /* Shader art keeps its 16:9 shape in the same picker as regular artwork. */
-#assetBackgrounds{border:1px solid #484653;gap:6px;padding:0 10px;height:30px;margin-left:auto;flex-shrink:0}
-#assetBackgrounds svg{color:var(--lav);width:16px}
-#assetBackgrounds[aria-pressed=true]{color:#e4d9ff;background:#383149;border-color:#76649c}
-#assetBackgrounds+.assetOrder{margin-left:4px}
 #backgroundTools{display:flex;align-items:center;gap:8px;padding:0 var(--gap) 12px}
 #backgroundTools button{height:32px;padding:0 10px;gap:7px;font-size:13px}
 #backgroundTools svg{color:var(--lav);width:16px;height:16px}
@@ -12,11 +8,12 @@
 #backgroundTools #refreshShaders svg:last-child{color:inherit}
 .shaderTile .assetArt[aria-busy=true]::before{content:"Rendering…";color:#bcb9ca;font-size:12px}
 .shaderTile.invalidShader .assetArt{color:#ffacb9;font-size:13px;background:#30232e;border-color:#62404d}
-.shaderTile .assetArt{aspect-ratio:16/9;background:#17171f}
+.shaderTile .assetArt{background:#17171f}
 .shaderTile .assetArt :is(canvas,img){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:none}
 .shaderTile[aria-pressed=true] .assetArt{box-shadow:0 0 0 2px #a78bdc;border-color:#1d1a27}
 #assetResults>.examplesTitle:first-child{margin:6px 0 12px;color:#c5c3d1}
 #backgroundTools:not([hidden])+#assetResults .assetGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#backgroundTools:not([hidden])+#assetResults .assetArt{aspect-ratio:16/9}
 dialog:has(.shaderEditor){max-width:min(1000px,95vw);scrollbar-width:thin}
 .shaderEditor{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(292px,1fr);gap:24px}
 .shaderMonitor,.shaderProperties{min-width:0}
@@ -76,18 +73,10 @@ dialog:has(.shaderEditor) .foot .danger{margin-right:auto}
   #backgroundTools:not([hidden])+#assetResults .assetGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
   #backgroundTools{padding-bottom:9px;gap:5px}
   #backgroundTools button{padding:0 6px;gap:5px;font-size:12px}
-  .assetTools{gap:5px}
-  .assetTools #assetBackgrounds{padding:0 6px;gap:4px;font-size:12px}
 }
 @media(max-width:470px){
   #refreshShaders span,#refreshShaders svg:first-child{display:none}
-  #assetBackgrounds+.assetOrder svg,#assetCount{display:none}
-  #assetSort{width:90px;font-size:12px}
-  #assetHeading{font-size:13px}
   .shaderGenerator .generateTop{column-gap:8px}
   .shaderGenerator .generateTop h2{padding-left:10px;font-size:17px}
   .shaderGenerator #generatedActions button{padding-inline:6px}
-}
-@media(max-width:360px){
-  #assetBackgrounds svg{display:none}
 }

@@ -26,6 +26,13 @@ try{
   const q=selector=>page.locator(selector);
   const ready=()=>q('dialog[open] .assetLayout:not([aria-busy])').waitFor();
   const open=async()=>{await q('#openAssets').click();await ready()};
+  const tab=async name=>{
+    const button=page.getByRole('tab',{name,exact:true});
+    await button.click();await ready();
+    assert.equal(await button.getAttribute('aria-selected'),'true');
+    assert.equal(await page.getByRole('tab',{selected:true}).count(),1);
+    assert.equal(await q('#assetResults').getAttribute('aria-labelledby'),await button.getAttribute('id'));
+  };
   const close=async()=>{await q('#closeAssets').click();await q('#dialog').waitFor({state:'hidden'})};
   const entries=()=>q('[data-asset-id] .assetLabel').allTextContents();
   const select=name=>q('.assetEntry').filter({has:page.getByRole('button',{name:'Add '+name+' to the scene',exact:true})});
@@ -68,11 +75,38 @@ try{
   assert.deepEqual(await entries(),[]);
   assert.equal(await q('.assetTile').count(),4,'starter examples are separate from the project');
   const blank=await editor();
+  const tabs=page.getByRole('tab');
+  assert.deepEqual(await tabs.allTextContents(),['All','Recently used','Backgrounds','Actors','Rigs','Props','Audio','Other']);
+  await tab('Recently used');
+  assert.equal(await q('.assetTile').count(),0,'examples are not usage history');
+  assert.ok(await q('#assetSort').isHidden());
+  await q('.assetEmpty button').click();await ready();
+  assert.ok(await q('#assetAll').evaluate(b=>document.activeElement===b));
+  for(const [key,id] of [['ArrowLeft','assetOther'],['Home','assetAll'],['End','assetOther'],['ArrowRight','assetAll']]){
+    await page.keyboard.press(key);await ready();
+    assert.equal(await page.evaluate(()=>document.activeElement.id),id);
+    assert.equal(await q('#'+id).getAttribute('aria-selected'),'true');
+    assert.equal(await q('.assetTabs [tabindex="0"]').count(),1);
+  }
   await q('#newAsset').click();assert.ok(await q('#assetMenu').getByText('Save selection').isDisabled());
   await page.keyboard.press('Escape');assert.ok(await q('#dialog').isVisible());
   await drop([lamp,lamp,sketch,wav]);
   assert.match(await q('#assetNotice').innerText(),/already in Assets/);
   assert.deepEqual(await entries(),['Room tone','Landscape','Lamp']);
+  await tab('Recently used');assert.deepEqual(await entries(),[],'imports have not been used');
+  // Switch again while the first visit to Actors is still decoding. The
+  // slow view must never take over or replace the buttons in the new one.
+  await page.evaluate(()=>{
+    for(const id of ['assetActors','assetBackgrounds','assetAudio'])document.getElementById(id).click();
+  });
+  await ready();
+  assert.deepEqual(await entries(),['Room tone']);
+  assert.equal(await q('#assetAudio').getAttribute('aria-selected'),'true');
+  await tab('Props');assert.deepEqual(await entries(),['Landscape']);
+  await tab('Audio');assert.deepEqual(await entries(),['Room tone']);
+  await tab('Rigs');assert.deepEqual(await entries(),['Lamp']);
+  assert.deepEqual(await q('.assetLabel').allTextContents(),['Lamp','Fireplace','Rocking chair']);
+  await tab('All');
   assert.equal(await q('.assetTile').filter({hasText:'Lamp'}).count(),1);
   assert.deepEqual(await editor(),blank,'creating assets must leave the scene, media and history untouched');
   await q('#assetSearch').fill('no such thing');assert.ok(await q('.assetEmpty').isVisible());
@@ -105,6 +139,8 @@ try{
   assert.match(await select('Lamp').innerText(),/2 uses/);
   await q('#assetSort').selectOption('new');assert.equal((await entries())[0],'Room tone');
   await q('#assetSort').selectOption('name');assert.deepEqual(await entries(),['Lamp','Landscape','Room tone']);
+  await tab('Recently used');assert.deepEqual(await entries(),['Lamp']);
+  await tab('All');assert.equal(await q('#assetSort').inputValue(),'name');
   await q('#assetSort').selectOption('used');
   await create('#newEpisode','Pilot');
   await q('#newEpisode').click();await q('#assetName').fill('pilot');await q('#assetName').press('Enter');
@@ -181,7 +217,8 @@ try{
     commit(next);selectLayer('gold');
   });
   await open();await q('#newAsset').click();await q('#assetMenu').getByText('Save selection').click();
-  await submit('Gold star');await insert('Gold star');
+  await submit('Gold star');await tab('Other');assert.deepEqual(await entries(),['Gold star']);
+  await insert('Gold star');
   const star=await editor(),selected=star.scene.layers.find(l=>l.id===star.focusLayer);
   assert.equal(selected.name,'Gold star');assert.equal(selected.color,'#ffdd00');assert.notEqual(selected.id,'gold');
   const data=await page.evaluate(()=>{
@@ -191,6 +228,9 @@ try{
   const png={name:'Table.png',mimeType:'image/png',buffer:Buffer.from(data,'base64')};
   await q('#preview').drop({files:[png]});await page.waitForFunction(()=>scene.layers.at(-1).name==='Table');
   await open();assert.ok((await entries()).includes('Table'));
+  await tab('Props');assert.ok((await entries()).includes('Table'));
+  await tab('Recently used');assert.equal((await entries())[0],'Table','canvas drops count as use');
+  await tab('All');
   assert.deepEqual(await current(),doc.library,'borrowing a rig does not move the movie or its canvas imports');
   assert.equal(await q('#assetWorkspace').inputValue(),'default');
   await switchTo('Cartoons');await folder('Kitchen');
@@ -204,6 +244,8 @@ try{
   assert.match(await q('#assetNotice').innerText(),/Save selection/);
   for(const [width,height] of [[320,650],[390,844],[680,320],[700,480],[768,810],[881,600],[1024,720],[1440,900]]){
     await page.setViewportSize({width,height});
+    assert.ok(await q('.assetTabs').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    assert.ok(await tabs.evaluateAll(list=>list.every(t=>t.scrollWidth<=t.clientWidth+1)), 'tab labels fit at '+width);
     for(const selector of ['#openAssets','#export','#assetSearch','#newAsset','#closeAssets','#assetWorkspace','#assetSort','.assetTile']){
       const box=await q(selector).first().boundingBox();
       assert.ok(box&&box.x>=0&&box.y>=0&&box.x+box.width<=width+1&&box.y+box.height<=height+1,
@@ -279,6 +321,30 @@ try{
   await pickAsset('Swatch');await pickAsset('Lamp');await done();
   assert.equal((await editor()).undo,2);
   assert.equal(drawings.length,1,'reusing an asset does not call the model');
+
+  // Built-in actors are available even in an empty workspace. Only the one
+  // picked goes into this episode, and reopening it keeps the pose controls.
+  await open();await create('#newWorkspace','Broadcast');await create('#newEpisode','News');
+  await q('#assetActors').click();await ready();
+  assert.deepEqual(await entries(),[]);
+  await insert('Anna with paper');
+  const broadcast=()=>onDisk({action:'list',workspace:'Broadcast'});
+  const {items:cast}=await broadcast();
+  assert.equal(cast.length,1);assert.equal(cast[0].kind,'actor');assert.equal(cast[0].episode,'News');
+  const svg=await readFile(join(root,'Broadcast','Episodes','News','Assets',cast[0].file),'utf8');
+  assert.match(svg,/data-joint="Neck"/);assert.match(svg,/id="mouth-open"/);
+  await page.reload();await open();await switchTo('Broadcast');await folder('News');
+  await q('#assetActors').click();await ready();
+  assert.equal(await select('Anna with paper').count(),1);
+  await insert('Anna with paper');
+  assert.ok(await q('#talk').isVisible());
+  assert.equal((await broadcast()).items[0].uses,2);
+  await open();await tab('Recently used');
+  assert.deepEqual(await entries(),['Anna with paper']);
+  await folder('Shared');assert.deepEqual(await entries(),[]);
+  await switchTo('default');assert.equal((await entries())[0],'Lamp');
+  assert.ok(!(await entries()).includes('Anna with paper'));
+  await done();
 
   // Import three examples before the first has finished decoding. Closing
   // right after the third click must let every queued insertion finish.

@@ -52,13 +52,14 @@ const AssetMedia=(()=>{
   }
   async function svg(source,name){
     const root=SvgRig.parse(source);
-    if(!root.matches('[data-mooncut-rig],[data-pivot],[data-joint]')&&!root.querySelector('[data-pivot],[data-joint]')){
+    if(!root.matches('[data-mooncut-rig],[data-pivot],[data-joint]')&&!root.querySelector('[data-pivot],[data-joint]')&&!SvgRig.hasMouth(root)){
       return prepare('svg',name,source,thumbnail(await decode('image',await svgUrl(source))),svgMime);
     }
     const drawing=await SvgRig.read(source,name+'.svg'),rigged=SvgRig.write(drawing,drawing.draft);
     // Preserve an uploaded rig verbatim. Compare its serialized pose with
     // scene copies so XML formatting differences don't create duplicates.
-    return prepare('rig',Scene.get(drawing.draft,drawing.actorId).name,
+    const actor=Scene.get(drawing.draft,drawing.actorId);
+    return prepare(Scene.speech.actor(drawing.draft,actor)?'actor':'rig',actor.name,
       root.hasAttribute('data-mooncut-rig')?source:rigged,artwork(drawing.draft,drawing.images,0),svgMime,rigged);
   }
   const isShader=file=>ShaderSpec.filename(file.name);
@@ -153,7 +154,7 @@ const AssetMedia=(()=>{
   }
   function fromLayer(project,l){
     if(Scene.isShader(l))return shader(files.get(l.asset),l.name);
-    if(l.svg)return svg(files.get(l.svg.asset),l.name);
+    if(l.svg)return svg(SvgRig.source(project,l),l.name);
     if(l.type==='image'||l.type==='audio'){
       if(!files.has(l.asset))throw Error('Select an imported image or sound.');
       return media(l.type,l.name,files.get(l.asset),assets.get(l.asset));
@@ -170,7 +171,7 @@ const AssetMedia=(()=>{
     if(item.kind==='shader'){
       check(scene.layers.some(l=>l.type==='background')?0:1);
       ({project,actor}=setBackground(scene,item.name,source));
-    }else if(item.kind==='rig'){
+    }else if(item.kind==='rig'||item.kind==='actor'){
       const drawing=await SvgRig.read(source,name+'.svg');
       check(drawing.draft.layers.length);
       ({project,actor}=SvgRig.insert(scene,drawing,drawing.draft));
@@ -183,12 +184,13 @@ const AssetMedia=(()=>{
       return insertRig(doc.scene,name);
     }else{
       const type=item.kind==='audio'?'audio':'image';
+      const at=frame;
       const data=item.kind==='svg'?await svgUrl(source):source,asset=await decode(type,data);
       check(1);
       const key='file'+(++serial);
-      files.set(key,data);assets.set(key,asset);
       project={...scene,layers:scene.layers.slice()};
-      actor=addMedia(project,Scene.uid(project,'item'),type,name,key,asset);
+      actor=addMedia(project,Scene.uid(project,'item'),type,name,key,asset,at);
+      files.set(key,data);assets.set(key,asset);
     }
     Workspace.imported(project,[actor],true);
     return actor;

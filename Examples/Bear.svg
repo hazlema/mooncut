@@ -36,10 +36,45 @@
       <g fill="#ed7971"><ellipse cx="156" cy="238" rx="31" ry="16"/><ellipse cx="363" cy="238" rx="31" ry="16"/></g>
       <g fill="#fff4db" stroke="#653937" stroke-width="5"><ellipse cx="196" cy="187" rx="34" ry="42"/><ellipse cx="324" cy="187" rx="34" ry="42"/></g>
       <path d="M171 134q19-18 38-9M309 124q23-7 41 9" stroke="#633239" stroke-width="9" fill="none"/>
-      <ellipse cx="260" cy="251" rx="70" ry="48" fill="#ffdfa5"/>
+      <ellipse cx="260" cy="253" rx="71" ry="53" fill="#ffdfa5"/>
       <path d="M230 227Q260 215 290 227Q299 240 261 255Q226 246 230 227Z" fill="#472637"/>
       <path d="M243 231q6-3 14-2" stroke="#ffe2c4" stroke-width="5"/>
-      <path d="M261 251v11M232 263q14 19 29-1q14 18 29-1" fill="none" stroke="#502738" stroke-width="7"/>
+    </g>
+    <!-- All poses rotate with the head. Only the smile shows at rest. -->
+    <g aria-label="Mouth poses" fill="none" stroke="#502738" stroke-width="5.5">
+      <path id="mouth-rest" d="M261 251v11M232 263q14 19 29-1q14 18 29-1" stroke-width="7"/>
+      <path id="mouth-closed" display="none" d="M261 251v14M235 267Q249 270 261 265Q274 270 287 267" stroke-width="7"/>
+      <g id="mouth-round" display="none">
+        <path fill="#501e30" d="M242 276C242 253 280 252 280 276C280 307 242 307 242 276Z"/>
+        <path fill="#ff8891" stroke="none" d="M249 287Q260 279 273 286C270 293 254 297 249 287Z"/>
+      </g>
+      <g id="mouth-open" display="none">
+        <path d="M261 251v12"/>
+        <path fill="#501e30" d="M228 260Q260 267 294 260C294 311 228 311 228 260Z"/>
+        <path fill="#fff8e9" stroke="none" d="M233 264Q261 270 289 264L287 271Q261 277 235 271Z"/>
+        <path fill="#ff8891" stroke="none" d="M241 287Q258 272 281 286C272 297 251 300 241 287Z"/>
+      </g>
+      <g id="mouth-mid" display="none">
+        <path d="M261 251v12"/>
+        <path fill="#501e30" d="M236 263Q260 266 286 263C286 297 236 297 236 263Z"/>
+        <path fill="#ff8891" stroke="none" d="M246 280Q261 270 276 280Q262 291 246 280Z"/>
+      </g>
+      <g id="mouth-wide" display="none">
+        <path d="M261 251v13"/>
+        <path fill="#501e30" d="M220 258Q260 270 302 258C295 307 228 307 220 258Z"/>
+        <path fill="#fff8e9" stroke="none" d="M225 262Q260 272 297 262L293 269Q259 280 229 269Z"/>
+        <path fill="#ff8891" stroke="none" d="M238 284Q261 271 284 284Q262 300 238 284Z"/>
+      </g>
+      <g id="mouth-teeth" display="none">
+        <path d="M261 251v13"/>
+        <path fill="#fff8e9" d="M228 260Q261 270 294 260C291 284 231 284 228 260Z"/>
+        <path d="M233 268Q261 276 289 268" stroke="#dbb8a4" stroke-width="2"/>
+      </g>
+      <g id="mouth-fv" display="none">
+        <path d="M261 251v12"/>
+        <path fill="#501e30" d="M238 260Q261 266 282 260Q275 289 254 280Q242 277 238 260Z"/>
+        <path fill="#fff8e9" stroke="none" d="M242 263Q261 269 278 263L273 273L246 271Z"/>
+      </g>
     </g>
     <g aria-label="Eyes" data-part="" data-role="Pupils" data-actions="Look">
       <g fill="#301d31"><ellipse cx="196" cy="187" rx="18" ry="24"/><ellipse cx="324" cy="187" rx="18" ry="24"/></g>

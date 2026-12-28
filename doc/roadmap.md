@@ -2,7 +2,7 @@
 
 Imagine the spaceship flying out of sight. The bear stops waving. The music keeps playing as the picture fades into the cockpit, where the pilot says, “I thought *you* packed the sandwiches.”
 
-Here’s what we’d like to add to [Mooncut](../README.md) to make that story easier to tell. These are planned features in a suggested order. The [full guide](guide.md) covers what works today.
+Here’s what we’d like to add to [Mooncut](../README.md) to make that story easier to tell. The voice acting section below now has a working first version. The [full guide](guide.md) covers what works today.
 
 ## 1. Background music across scenes
 
@@ -14,17 +14,13 @@ Try it with [Three Scenes](../Examples/Three-Scenes.mooncut). Start playback hal
 
 ## 2. Voice acting and lip sync
 
-**Cast a specially rigged avatar, give it a line, and direct the delivery.**
+The [first version of Talk](guide.md#give-an-actor-a-line) is available in **New → Talking Bear · voice demo**. Select a speaker to type and preview a line, change the delivery and frame a close-up. Save a reusable actor with its voice. Cuts and moves carry the recording and mouth timing together.
 
-Save a character’s drawing and voice together. Type a line, listen to a take, and adjust the pauses, pace, pitch, or emphasis. Try “*You* forgot me?” and “You forgot *me*?” Keep the take you like, then move it on the timeline with its mouth movements attached.
-
-The first step is to bring a performance over from [Unit 404](https://github.com/hazlema/unit-404). Its **Export timeline** already pairs a WAV recording with a [JSON timing file](https://github.com/hazlema/unit-404/blob/main/docs/PERFORMANCE.md). Use that pair to get one avatar talking in Mooncut, then add voice generation inside the editor.
-
-Try moving a line, saving the movie, and reopening it on a computer without the voice installed. The project should keep the recording and its cues together so the lips still match the voice in both preview and export.
+Mooncut now accepts the WAV and [JSON timing file](https://github.com/hazlema/unit-404/blob/main/docs/PERFORMANCE.md) from Unit 404, as well as plain recordings. Other Unit 404 cues such as glances, nods and expressions could extend the performance in a future version.
 
 ### How Unit 404 makes a character talk
 
-- **Voice.** [Kokoro-82M](https://github.com/hazlema/unit-404/blob/main/tools/export_kokoro.py) is the engine to bring over for expressive speech. Unit 404 runs it in the browser with ONNX Runtime Web and WebAssembly. [Other voice options](https://github.com/hazlema/unit-404/blob/main/docs/VOICES.md) include tiny-voca and the built-in robot voice, SAM.
+- **Voice.** [Kokoro-82M](https://github.com/hazlema/unit-404/blob/main/tools/export_kokoro.py) supplies the optional local English voices. Unit 404 runs it in the browser with ONNX Runtime Web and WebAssembly. [Other voice options](https://github.com/hazlema/unit-404/blob/main/docs/VOICES.md) include tiny-voca and the built-in robot voice, SAM.
 - **Pronunciation and timing.** Unit 404’s [voice worker](https://github.com/hazlema/unit-404/blob/main/src/voice-worker.js) uses tiny-voca’s **dizione** phonemizer through Pyodide to break words into speech sounds, called *phonemes*. Unit 404’s custom Kokoro export returns timing alongside the audio so the editor can tell when each sound starts and ends.
 - **Lip sync.** Unit 404 [maps those sounds to seven mouth shapes](https://github.com/hazlema/unit-404/blob/main/src/neural.js), called *visemes*. The lips close for **M**, the teeth touch the lip for **F**, and the lips round for **OO**. The recording’s loudness, measured 60 times a second, controls how far the mouth opens.
 - **Artwork.** A [rigged SVG avatar](https://github.com/hazlema/unit-404/blob/main/docs/RIGGING.md) can stretch a single drawing named `mouth` or swap between `mouth-closed`, `mouth-mid`, `mouth-wide`, `mouth-round`, `mouth-open`, `mouth-teeth`, and `mouth-fv`. Unit 404 also recognizes Preston Blair and Rhubarb mouth labels. Named eyes, eyebrows, and a head let the character blink, raise a brow, and nod.

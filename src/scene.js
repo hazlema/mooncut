@@ -80,8 +80,9 @@ const Scene=(()=>{
         check(Array.isArray(l.segments)&&l.segments.length<=s.length&&l.type!=='background','Invalid segments.');
         let end=-1,sourceEnd=-1;
         for(const part of l.segments){
-          only(part,l.type==='audio'?['from','to','source','audioIn']:['from','to','source']);
+          only(part,l.type==='audio'?['from','to','source','audioIn','volume']:['from','to','source']);
           if(part.audioIn!==undefined)check(validAudioIn(part.audioIn),'Check the audio start on '+l.name+'.');
+          if(part.volume!==undefined)check(validVolume(part.volume),'Check the segment volume on '+l.name+'.');
           const {from,to,source}=part;
           check([from,to,source].every(Number.isInteger)&&from>end&&from<=to&&to<s.length&&
             source>sourceEnd&&source>=l.from&&source+to-from<=l.to,'Check the segments on '+l.name+'.');
@@ -96,6 +97,7 @@ const Scene=(()=>{
         check(l.audioSource===null||l.audioSource==='*'||get(s,l.audioSource)?.type==='audio','Choose a sound from this scene.');
       }
       if(l.svg!=null)check(['image','folder'].includes(l.type)&&object(l.svg)&&idOK(l.svg.asset)&&idOK(l.svg.part),'Invalid SVG part.');
+      speech.validate(s,l);
       if(l.type==='path')check(typeof l.d==='string'&&l.d.length<=8000&&/^\s*[Mm][MmLlHhVvCcSsQqTtAaZz\d.,+\-\s]+$/.test(l.d),'Use only SVG path commands and coordinates.');
       if(l.type==='text')check(typeof l.text==='string'&&l.text.length<=500,'Use up to 500 characters per text layer.');
       if(l.type!=='audio'){
@@ -147,19 +149,28 @@ const Scene=(()=>{
     if(!shift)return l.segments;
     return l.segments.map(p=>{
       const trim=Math.max(0,-p.from-shift);
-      return {from:Math.max(0,p.from+shift),to:Math.min(s.length-1,p.to+shift),
+      return {...p,from:Math.max(0,p.from+shift),to:Math.min(s.length-1,p.to+shift),
         source:p.source+trim,...(p.audioIn===undefined?{}:{audioIn:p.audioIn+trim})};
     }).filter(p=>p.from<=p.to);
   }
   const start=(s,l)=>segments(s,l)[0]?.from??anchor(s,l);
   const finish=(s,l)=>segments(s,l).at(-1)?.to??anchor(s,l);
   const segmentAt=(s,l,f)=>segments(s,l).find(p=>p.from<=f&&f<=p.to);
+  // Older projects and untouched pieces inherit the layer level. A piece
+  // can override it in either direction, including to or from silence.
+  const validVolume=n=>Number.isFinite(n)&&n>=0&&n<=1;
+  const audioVolume=(l,p)=>p?.volume??l.volume;
+  const audible=(s,l)=>l.type==='audio'&&!l.hidden&&segments(s,l).some(p=>audioVolume(l,p)>0);
   // Source keys stay on the original scene clock. Audio can start anywhere
   // in a much longer recording. Store that position in 30 fps file frames.
   const validAudioIn=n=>Number.isSafeInteger(n)&&n>=0;
   const fileFrames=buffer=>(buffer.duration??buffer.length/buffer.sampleRate)*fps;
   const audioFrames=buffer=>Math.ceil(fileFrames(buffer)-1e-7);
   const wholeFrames=buffer=>Math.floor(fileFrames(buffer)+1e-7);
+  function passageStart(l,p,whole){
+    const base=Math.min(l.audioIn??0,Math.max(0,whole-(l.to-l.from+1)));
+    return p.audioIn??(base+p.source-l.from);
+  }
   function audioRange(l,p,buffer){
     // Import even a partial last frame. Choose a start that leaves enough
     // complete frames for the clip whenever the recording is long enough.
@@ -168,20 +179,33 @@ const Scene=(()=>{
     if(l.segments){
       // A cut inherits the original clock, even when the artist extended a
       // short sound into silence. Clamping each half would replay its tail.
-      const base=Math.min(l.audioIn??0,Math.max(0,whole-(l.to-l.from+1)));
-      offset=Math.min(total,p.audioIn??(base+p.source-l.from));
+      offset=Math.min(total,passageStart(l,p,whole));
       if(offset+length===total)limit=Math.max(limit,offset);
     }
     return {offset,length,limit,total};
   }
-  function withAudioIn(scene,id,frame,offset,buffer){
+  // Change the duration from a fixed timeline start. A trimmed piece can
+  // grow back into its gap, but never consume a neighbouring cut or its
+  // original source frames. Voice and linked cues keep their own timing.
+  function audioRoom(s,l,p){
+    if(l.type!=='audio'||l.speech||l.follow||l.asset==='chime')return 0;
+    if(!l.segments)return s.length-p.from;
+    const next=l.segments.find(q=>q.from>p.from);
+    return Math.min((next?.from??s.length)-p.from,(next?.source??l.to+1)-p.source);
+  }
+  function withAudioIn(scene,id,frame,offset,buffer,length){
     const s=copy(scene),l=get(s,id);
     check(l?.type==='audio','Choose a sound layer.');
     requireUnlocked(l);
     const p=segmentAt(s,l,frame);
     check(p,'Choose a sound segment.');
+    if(length!==undefined&&length!==p.to-p.from+1){
+      check(Number.isInteger(length)&&length>=1&&length<=audioRoom(s,l,p),'Keep the sound inside the scene and clear of the next segment.');
+      p.to=p.from+length-1;
+      if(!l.segments)l.to=p.to;
+    }
     const range=audioRange(l,p,buffer);
-    if(offset===range.offset)return s;
+    if(offset===range.offset)return validate(s);
     check(validAudioIn(offset)&&offset<=range.limit,'Keep the selection inside the recording.');
     if(l.segments){
       rebaseSegments(s,l);
@@ -189,8 +213,10 @@ const Scene=(()=>{
       // a fitted piece can be cut again without jumping back to its old in.
       l.recordingFrames=wholeFrames(buffer);
       l.segments.find(part=>part.from===p.from).audioIn=offset;
-    }else if(offset)l.audioIn=offset;
-    else delete l.audioIn;
+    }else if(offset){
+      l.audioIn=offset;
+      if(l.speech)l.recordingFrames=wholeFrames(buffer);
+    }else {delete l.audioIn;delete l.recordingFrames}
     return validate(s);
   }
   function sourceFrame(s,l,f){
@@ -216,7 +242,7 @@ const Scene=(()=>{
     l.segmentAnchor=first;
   }
   function editSegment(s,l,op){
-    only(op,['action','frame','to']);
+    only(op,op?.action==='volume'?['action','frame','volume']:['action','frame','to']);
     check(l.type!=='background','The background fills the video.');
     if(l.type==='folder')return rig.slide(s,l,op);
     const {action,frame,to}=op;
@@ -227,6 +253,16 @@ const Scene=(()=>{
     check(Number.isInteger(frame),'Choose a frame on a segment.');
     const p=segmentAt(s,l,frame);
     check(p,'Select a segment first.');
+    if(action==='volume'){
+      check(l.type==='audio'&&validVolume(op.volume),'Choose a sound volume between 0 and 1.');
+      if(!l.segments){l.volume=op.volume;return}
+      // A linked cue can shift or clip the visible piece. Match its source
+      // without rewriting the placement of any temporarily hidden pieces.
+      const part=l.segments.findLast(q=>q.source<=p.source);
+      if(op.volume===l.volume)delete part.volume;
+      else part.volume=op.volume;
+      return;
+    }
     if(action==='move'){
       const [min,max]=moveBounds(s,l,frame);
       check(Number.isInteger(to)&&to>=min&&to<=max,'Keep the segment within the timeline and clear of its neighbours.');
@@ -252,7 +288,7 @@ const Scene=(()=>{
     const index=l.segments.findIndex(part=>part.from===p.from),part=l.segments[index];
     if(action==='cut'){
       check(frame>part.from,'Cut inside the segment.');
-      const delta=frame-part.from,right={from:frame,to:part.to,source:part.source+delta};
+      const delta=frame-part.from,right={...part,from:frame,source:part.source+delta};
       if(part.audioIn!==undefined)right.audioIn=part.audioIn+delta;
       l.segments.splice(index,1,{...part,to:frame-1},right);
     }else if(action==='delete')l.segments.splice(index,1);
@@ -368,6 +404,7 @@ const Scene=(()=>{
       if(op.set!==undefined){
         only(op.set,fields(l),' in settings for “'+l.name+'”');
         for(const [k,v] of Object.entries(op.set)){
+          if(k==='volume'&&l.segments)for(const part of l.segments)delete part.volume;
           if(k==='placementAngle'&&v===0){delete l.placementAngle;continue}
           if(Object.hasOwn(l.keys,k)&&typeof v==='number'){
             const shift=v-l[k];
@@ -389,6 +426,10 @@ const Scene=(()=>{
           if(v===null)delete l.keys[k];else l.keys[k]=copy(v);
         }
       }
+    }
+    // Losing the actor or its last mouth leaves the take as ordinary sound.
+    for(const l of s.layers)if(l.speech&&speech.actor(s,get(s,l.speech.actor))?.id!==l.speech.actor){
+      requireUnlocked(l);delete l.speech;
     }
     rig.clear(s);validate(s);
     // Editing the source of a linked cue can retime a different layer.
@@ -485,10 +526,41 @@ const Scene=(()=>{
   function uid(s,stem='layer'){
     let i=1;while(get(s,stem+i))i++;return stem+i;
   }
+  // Only pieces still on the timeline count. The original take can extend
+  // well beyond the last word after the editor cuts or moves a line.
+  function dialogueEnd(s){
+    let end=-1;
+    for(const l of s.layers)if(l.speech)end=Math.max(end,segments(s,l).at(-1)?.to??-1);
+    return end+1;
+  }
+  function fitDialogue(before,s,l){
+    if(l.follow){
+      // The visual key moved. Keep this cue at the same instant and keep
+      // following any subsequent edits to that key.
+      const at=Math.min(s.length-1,anchor(before,l));
+      if(l.segments){rebaseSegments(before,l);l.segmentAnchor=at}
+      l.follow.offset=at-peakTime(s,l);
+    }
+    if(l.to<s.length)return;
+    const span=l.to-l.from+1,from=Math.max(0,s.length-span);
+    for(const p of l.segments||[]){
+      if(span<=s.length)p.source-=l.from-from;
+      else {
+        // There is no room for the old source clock. Pin the passage in
+        // recording frames before fitting its source into the shorter scene.
+        p.audioIn=passageStart(l,p,l.recordingFrames??l.speech.cues.length);
+        p.source=p.from;
+      }
+    }
+    l.from=from;l.to=s.length-1;
+  }
   function resize(scene,length){
     if(length!==scene.length)for(const l of scene.layers)requireUnlocked(l);
+    const end=dialogueEnd(scene);
+    check(length>=end,'Dialogue ends at '+Number((end/fps).toFixed(2))+' s. Move or trim the last line before shortening the scene.');
     const s=copy(scene),ratio=(length-1)/(scene.length-1),time=f=>Math.round(f*ratio);
     for(const l of s.layers){
+      if(l.speech)continue;
       if(l.segments){
         const edge=f=>Math.round(f*length/scene.length);
         l.from=Math.min(length-1,edge(l.from));l.to=Math.max(l.from,edge(l.to+1)-1);
@@ -512,7 +584,9 @@ const Scene=(()=>{
       for(const [k,points] of Object.entries(l.keys))
         l.keys[k]=Array.from(new Map(points.map(([t,n])=>[time(t),n])));
     }
-    s.length=length;return validate(s);
+    s.length=length;
+    for(const l of s.layers)if(l.speech)fitDialogue(scene,s,l);
+    return validate(s);
   }
   function storyboard(photos){
     check(photos.length>0&&photos.length<=20,'Choose between 1 and 20 images.');
@@ -524,7 +598,9 @@ const Scene=(()=>{
     });
     return validate(s);
   }
-  return {rig,basePose,fps,clamp,shapes,createTypes,motion,blank,layer,isShader,withShader,sample,validate,ranges,fields,apply,pose,start,finish,uid,get,resize,storyboard,members,translate,toggleLock,
-    segments,segmentAt,sourceFrame,timelineFrame,moveBounds,audioFrames,audioRange,withAudioIn,scaleAbout,rotateAbout};
+  const api={rig,basePose,fps,clamp,shapes,createTypes,motion,blank,layer,isShader,withShader,sample,validate,ranges,fields,apply,pose,start,finish,uid,get,resize,storyboard,members,translate,toggleLock,
+    segments,segmentAt,sourceFrame,timelineFrame,moveBounds,audioFrames,audioRange,audioRoom,audioVolume,audible,withAudioIn,dialogueEnd,scaleAbout,rotateAbout};
+  const speech=(typeof module!=='undefined'?require('./speech.js'):setupSpeech)(api);
+  return {...api,speech};
 })();
 if(typeof module!=='undefined')module.exports=Scene;

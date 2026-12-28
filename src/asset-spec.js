@@ -14,6 +14,7 @@ const AssetSpec=(()=>{
     'Make a polished illustration with a clear silhouette, deliberate proportions, a coherent palette, overlapping forms, highlights and shadows. Follow the requested style. Use a transparent background unless asked for scenery. Include no canvas frame, guides, labels, signatures or text unless requested.',
     'Use a single <svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 512 512\'> or adjust the viewBox to fit the subject, leaving a little margin. Draw in the resting pose, back to front.',
     'Split the subject into a small number of meaningful movable pieces. Put all details of each piece into one top-level group like <g data-part=\'\' aria-label=\'Left wing\'>…</g>. Give each a useful unique name. Extend adjoining pieces behind hinges so rotating them will not open gaps. Leave pivots, pins and animation to the artist.',
+    'For a speaking character put a slightly open mouth, including its inside, on a separate top-level piece labeled Mouth. Draw the face without a mouth underneath. Omit this piece on ordinary props.',
     'Use only svg, g, path, rect, circle, ellipse, polygon, polyline, line, text, title, desc, defs, linearGradient, radialGradient and stop. Use presentation attributes and local gradients only. No CSS, links, external files, images, scripts, events, animation or other namespaces. Use fewer than 40 parts and 1000 elements.'
   ].join('\n');
   function validReference(url){

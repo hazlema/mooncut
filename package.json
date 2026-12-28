@@ -4,6 +4,7 @@
   "type": "commonjs",
   "scripts": {
     "start": "node server/server.mjs",
+    "voices": "node tools/setup-voices.mjs",
     "build": "node build.mjs",
     "test": "node tests/test.mjs"
   }

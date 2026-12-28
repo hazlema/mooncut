@@ -167,7 +167,7 @@ const Drawings = (() => {
   function pathEarLight(x,y) {
     at(x,y,0,1,1,()=>path('M-37 -14 Q-25 -42 3 -40',null,'#ffe6a7',6));
   }
-  function head(hug,f,yawn=0,nap=0) {
+  function head(hug,f,yawn=0,nap=0,talk) {
     const open=(1-smooth(.25,.86,hug))*(1-Math.max(0,1-Math.abs(f-17)/3))*(1-smooth(0,.63,yawn))*(1-nap);
     ear(-105,-95);ear(100,-91);
     const shape='M-146 0 C-142 -58 -99 -115 -37 -119 Q-31 -131 -15 -134 Q-18 -126 -14 -122 Q2 -140 21 -133 Q12 -128 13 -121 C89 -120 143 -68 145 -5 Q161 13 153 29 Q164 39 148 53 Q150 65 129 71 C85 125 -59 138 -125 79 Q-151 69 -149 53 Q-169 45 -154 27 Q-167 15 -146 0Z';
@@ -193,7 +193,15 @@ const Drawings = (() => {
     }
     path('M-17 16 Q-18 4 9 5 Q37 4 36 17 C33 28 20 36 10 36 Q-5 35 -17 16Z','#47212a');
     oval(-2,13,7,3.7,'#af7670',null,1,-.12);
-    if(yawn>.03) {
+    if(talk&&talk[0]!=='rest'){
+      // Keep the muzzle connected to the nose. M, B and P press the lips
+      // together, distinct from the curved smile in a pause.
+      if(talk[0]==='closed')path('M10 33V46M-12 48Q0 50 10 46Q21 50 32 48',null,'#4f252a',5);
+      else{
+        if(talk[0]!=='round')path('M10 33V46',null,'#4f252a',5);
+        LipArt.paint(c,10,47,60,talk);
+      }
+    }else if(yawn>.03) {
       const h=3+24*yawn, w=14+9*yawn;
       oval(10,37+h,w,h,'#642734',ink,4);
       c.save(); c.clip();
@@ -231,7 +239,7 @@ const Drawings = (() => {
       oval(9,15,79,81,linear(0,-49,4,84,'#ffbb73',cream,'#f8ac67'));
     });
     at(542+hug*18-9*yawn+9*nap,266+hug*12+breath*(3+nap*4)-17*yawn+10*nap,
-      -.14+hug*.44-.22*yawn+.09*nap+p.tilt*PI/180,1.05,1.03+.032*yawn,()=>head(hug,f,yawn,nap));
+      -.14+hug*.44-.22*yawn+.09*nap+p.tilt*PI/180,1.05,1.03+.032*yawn,()=>head(hug,f,yawn,nap,p.talk));
     foot(451,523,-.61+.11*hug+.05*breath,1.02);
     foot(594,544,.29-.08*hug-.06*breath,.89);
     // Forelegs rotate at the shoulders. The right paw sweeps over the crescent.

@@ -26,10 +26,13 @@ const Commands=(()=>{
   }
   const wholeVideo=text=>/\b(?:video|movie|animation|film|project|scene|loop|duration|total length|whole clip|entire clip)\b/i.test(text);
   const allAssets=text=>/\b(?:all (?:the |my )?(?:uploaded |imported )?|(?:uploaded|imported|provided) )(?:rigged )?(?:assets|files|rigs|drawings|artwork|images)\b|\b(?:assets|files|rigs|drawings|artwork|images) (?:i |we |you |i've |we've )?(?:uploaded|imported|provided)\b/i.test(text);
-  function prepare(base,at,length=base.length){
+  function retimeFrame(base,at,length,selected){
+    return Scene.get(base,selected)?.speech?Math.min(at,length-1):Math.round(at*(length-1)/(base.length-1));
+  }
+  function prepare(base,at,length=base.length,selected){
     if(!Number.isInteger(length)||length<Scene.fps||length>60*Scene.fps)throw Error('Videos can be 1–60 seconds long.');
     if(length===base.length)return {project:base,at};
-    return {project:Scene.resize(base,length),at:Math.round(at*(length-1)/(base.length-1))};
+    return {project:Scene.resize(base,length),at:retimeFrame(base,at,length,selected)};
   }
   const norm=t=>t.toLowerCase().replace(/[’']/g,'').replace(/\.(svg|png|jpg|jpeg|gif|webp|mp3|wav|ogg)\b/g,'')
     .replace(/[^a-z0-9#%\u00c0-\uffff.-]+/g,' ').replace(/[.?]+$/,'').trim();
@@ -192,6 +195,10 @@ const Commands=(()=>{
         else {set.from=value;if(relative)set.to=Math.min(s.length-1,to+value-from)}
       } else if(at&&/^(stop|end|ends|disappear|disappears|hide)$/.test(action))set.to=abs;
       else return unknown();
+      if(l.type==='audio'&&l.segments&&set.volume!==undefined){
+        if(!Scene.segmentAt(s,l,frame))return inGap();
+        edits.push({id,segment:{action:'volume',frame,volume:set.volume}});focus=id;continue;
+      }
       // New gestures use timeline coordinates. Existing tracks above are
       // already in source coordinates, including any keys inside gaps.
       if(l.segments&&op.keys)for(const points of Object.values(op.keys))for(const point of points){
@@ -204,6 +211,6 @@ const Commands=(()=>{
     }
     return edits.length?{edits}:unknown();
   }
-  return {plan,match,color,applyModel,timing,prepare,wholeVideo,allAssets};
+  return {plan,match,color,applyModel,timing,prepare,retimeFrame,wholeVideo,allAssets};
 })();
 if(typeof module!=='undefined')module.exports=Commands;

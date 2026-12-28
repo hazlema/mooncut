@@ -28,15 +28,17 @@ const ShaderClock=(()=>{
     const levels=new Float32Array(s.length),times=new Float64Array(s.length);
     let linked=false;
     for(const l of s.layers){
-      if(l.type!=='audio'||l.hidden||!l.volume||!(bg.audioSource==='*'||bg.audioSource===l.id))continue;
+      if(!(bg.audioSource==='*'||bg.audioSource===l.id)||!S.audible(s,l))continue;
       const buffer=resolve(l);
       if(!buffer)continue;
       linked=true;
       const values=envelope(buffer);
       for(const part of S.segments(s,l)){
+        const volume=S.audioVolume(l,part);
+        if(!volume)continue;
         const {from,to}=part,{offset}=S.audioRange(l,part,buffer);
         for(let f=from;f<=to;f++){
-          const v=(values[offset+f-from]||0)*l.volume;
+          const v=(values[offset+f-from]||0)*volume;
           levels[f]+=v*v;
         }
       }

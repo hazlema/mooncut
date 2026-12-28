@@ -54,8 +54,76 @@ const SvgRig=(()=>{
     return (el.getAttribute('data-mooncut-name')||el.getAttribute('inkscape:label')||el.getAttribute('aria-label')||
       [...el.children].find(x=>x.localName==='title')?.textContent||el.id||fallback).trim().slice(0,80)||fallback;
   }
-  function isolate(el,root,{vb,w,h}){
+  const mouth=el=>Scene.speech.shape(el.getAttribute('data-role'))||Scene.speech.shape(el.id)||
+    Scene.speech.shape(label(el,''));
+  const hasMouth=root=>!!root.querySelector('[data-mouth]')||[...root.querySelectorAll('*')].some(mouth);
+  // Unit 404 marks the neck with an invisible circle. Its center is local to
+  // the containing groups, while Mooncut pivots use root viewBox coordinates.
+  function unitRig(root,named){
+    const head=root.querySelector('g#head'),neck=root.querySelector('circle#neck'),body=root.querySelector('g#body');
+    if(!head||!neck||!body||![...named].some(el=>head.contains(el)))return;
+    let point=new DOMPoint(+neck.getAttribute('cx'),+neck.getAttribute('cy'));
+    for(let el=neck;el!==root;el=el.parentElement){
+      const list=el.transform?.baseVal;
+      for(let i=(list?.numberOfItems||0)-1;i>=0;i--)point=point.matrixTransform(list.getItem(i).matrix);
+    }
+    if(!Number.isFinite(point.x)||!Number.isFinite(point.y))return;
+    if(!root.hasAttribute('data-base-type'))root.setAttribute('data-base-type','Portrait');
+    if(!root.hasAttribute('data-facing'))root.setAttribute('data-facing','Front');
+    if(!head.hasAttribute('data-pivot'))head.setAttribute('data-pivot',point.x+' '+point.y);
+    head.setAttribute('data-joint','Neck');
+    const roles={head:'Head',body:'Torso','eye-l':'Left eye','eye-r':'Right eye','brow-l':'Left brow','brow-r':'Right brow'};
+    const followers=new Set();
+    for(const el of root.querySelectorAll('#head,#body,#eye-l,#eye-r,#brow-l,#brow-r,[data-wobble],[id^="antenna"]')){
+      named.add(el);
+      if(Object.hasOwn(roles,el.id)){
+        if(!el.hasAttribute('data-role'))el.setAttribute('data-role',roles[el.id]);
+        if(!el.hasAttribute('aria-label'))el.setAttribute('aria-label',roles[el.id]);
+      }
+      // Antennas and hair drawn behind the head are siblings in the SVG.
+      // Parent just their motion, preserving the original paint order.
+      if(el!==head&&el!==body&&el.parentElement===head.parentElement)followers.add(el);
+    }
+    return {head,followers};
+  }
+  // An avatar can have hundreds of unnamed paths. Keep the painted runs on
+  // either side of each moving feature together, in their stacking order.
+  function prepareAvatar(root){
+    const named=new Set([...root.querySelectorAll('*')].filter(mouth)),containers=new Set();
+    if(!named.size)return;
+    const authored=root.querySelector('[data-joint],[data-mooncut-id]');
+    const unit=authored?null:unitRig(root,named);
+    for(const el of named){
+      for(let p=el.parentElement;p&&p!==root;p=p.parentElement)containers.add(p);
+    }
+    for(const el of named)if(!containers.has(el))el.setAttribute('data-part','');
+    for(const el of containers)el.removeAttribute('data-part');
+    if(authored)return;
+    for(const el of [root,...containers]){
+      let run;
+      for(const child of [...el.children]){
+        if(keep.has(child.localName)||named.has(child)||containers.has(child)||child.matches('[data-part],[data-role]')){
+          run=null;continue;
+        }
+        if(!run){
+          run=root.ownerDocument.createElementNS(root.namespaceURI,'g');
+          run.setAttribute('data-part','');el.insertBefore(run,child);
+        }
+        run.append(child);
+      }
+    }
+    return unit;
+  }
+  function isolate(el,root,{vb,w,h},viseme){
     let part=el.cloneNode(true);
+    // Hidden mouth drawings are valid swap poses. Expose only this detached
+    // copy to the image decoder, keeping the source SVG's resting expression.
+    if(viseme){
+      part.removeAttribute('visibility');
+      part.style.setProperty('visibility','visible','important');
+      part.style.setProperty('display','inline','important');
+      part.style.setProperty('opacity','1','important');
+    }
     for(let node=el;node!==root;node=node.parentElement){
       const parent=node.parentElement,wrap=parent.cloneNode(false);
       for(const child of parent.children){
@@ -83,6 +151,7 @@ const SvgRig=(()=>{
     const stem=name.replace(/(?:-rigged)?\.svg$/i,'').trim().slice(0,80)||'Actor';
     const draft={name:stem,length:150,layers:[]},nodes=new Map(),images=new Map(),raws=new Map();
     const saved=root.hasAttribute('data-mooncut-rig');
+    const unit=saved?null:prepareAvatar(root);
     let count=0,bytes=0;
     function add(el,type,title,props){
       if(nodes.size>=100)throw Error('Use up to 100 parts and groups. Simplify the SVG or add it as one image.');
@@ -110,17 +179,34 @@ const SvgRig=(()=>{
         return folder;
       }
       if(!['g','path','circle','ellipse','rect','line','polyline','polygon','text','use'].includes(el.localName))return;
-      const svg=isolate(el,root,space);bytes+=svg.length;
+      const viseme=mouth(el);
+      const svg=isolate(el,root,space,viseme);bytes+=svg.length;
       if(++count>150||bytes>12000000)throw Error('This drawing is too complex to separate. Simplify it or add it as one image.');
       const raw=await fileData(new Blob([svg],{type:mime})),img=await decode('image',raw),crop=bounds(c,img,w,h);
       if(!crop)return;
       const [x,y,cw,ch]=crop;
       const part=add(el,'image',label(el,'Part '+count),{crop,x:640-w/2+x+cw/2,y:360-h/2+y+ch/2});
+      if(viseme)part.lips=viseme;
+      if(el.hasAttribute('data-mouth')){
+        const values=el.getAttribute('data-mouth').trim().split(/[\s,]+/).map(Number);
+        if(values.length!==3||!values.every(Number.isFinite))throw Error('Use x, y and width for the mouth.');
+        const [mx,my]=space.fromSvg(values.slice(0,2));
+        part.lips=[mx-part.x,my-part.y,space.fromSvg([values[2],0],true)[0]];
+        if(el.getAttribute('data-mouth-style')==='original')part.lipStyle='original';
+      }
       part.asset=part.id;images.set(part.id,img);raws.set(part.id,raw);
       return part;
     }
     const actor=await visit(root);
     if(!actor)throw Error('No painted parts found. Try converting the drawing to paths.');
+    if(unit?.followers.size){
+      const head=draft.layers.find(l=>nodes.get(l.id).el===unit.head);
+      if(head)for(const l of draft.layers)if(unit.followers.has(nodes.get(l.id).el))l.parent=head.id;
+    }
+    if(root.hasAttribute('data-mooncut-voice'))actor.voice={
+      voice:root.getAttribute('data-mooncut-voice'),speed:+(root.getAttribute('data-mooncut-speed')??1),
+      pitch:+(root.getAttribute('data-mooncut-pitch')??0)
+    };
     // Resolve file-local links only after reading all parts, including forward references.
     for(const l of draft.layers){
       const {el}=nodes.get(l.id);
@@ -143,11 +229,17 @@ const SvgRig=(()=>{
         const value=el.getAttribute('data-'+attr);
         if(value)l[key]=value.slice(0,120);
       }
-      const limits=pair(el,'data-limits'),pivot=pair(el,'data-pivot');
+      const limits=pair(el,'data-limits');
       if(limits)l.limits=limits;
-      if(pivot){
-        const [x,y]=space.fromSvg(pivot);
-        l.pivot=[x-l.x,y-l.y];
+      if(el.hasAttribute('data-pivot')){
+        const edge=el.getAttribute('data-pivot').toLowerCase();
+        if(!saved&&/^(bottom|top|left|right|center)$/.test(edge)){
+          const w=(l.crop?.[2]||0)/2,h=(l.crop?.[3]||0)/2;
+          l.pivot=[edge==='left'?-w:edge==='right'?w:0,edge==='top'?-h:edge==='bottom'?h:0];
+        }else{
+          const [x,y]=space.fromSvg(pair(el,'data-pivot'));
+          l.pivot=[x-l.x,y-l.y];
+        }
       }
       const pin=el.getAttribute('data-mooncut-pin');
       if(pin!==null){
@@ -158,7 +250,38 @@ const SvgRig=(()=>{
     }
     SvgParts.rest(draft);
     return {draft,actorId:actor.id,nodes,root,space,images,raws,
-      rigged:saved||draft.layers.some(l=>l.joint||l.pivot)};
+      rigged:saved||draft.layers.some(l=>l.joint||l.pivot||l.lips)};
+  }
+  function writeActor(root,space,parts){
+    const actor=parts.find(l=>!parts.some(p=>p.id===l.parent));
+    if(actor?.voice){
+      root.setAttribute('data-mooncut-voice',actor.voice.voice);
+      root.setAttribute('data-mooncut-speed',actor.voice.speed);
+      root.setAttribute('data-mooncut-pitch',actor.voice.pitch);
+    }
+    for(const l of parts)if(Array.isArray(l.lips)){
+      const [u,v,w,h]=l.crop,[dx,dy,width]=l.lips;
+      const center=space.toSvg([640-space.w/2+u+w/2+dx,360-space.h/2+v+h/2+dy]);
+      const values=[...center,space.toSvg([width,0],true)[0]];
+      const el=root.querySelector('[data-mooncut-id="'+l.svg.part+'"]');
+      el.setAttribute('data-mouth',values.map(n=>+n.toFixed(5)).join(' '));
+      if(l.lipStyle)el.setAttribute('data-mouth-style',l.lipStyle);
+      else el.removeAttribute('data-mouth-style');
+    }
+  }
+  // Voice casting belongs to this instance. Reusing it creates a fresh rig
+  // without rewriting the shared original or including its scene's lines.
+  function source(project,l){
+    const xml=files.get(l.svg.asset);
+    const parts=project.layers.filter(p=>p.svg?.asset===l.svg.asset);
+    if(!parts.some(p=>p.voice||Array.isArray(p.lips)))return xml;
+    const root=parse(xml);
+    for(const el of root.querySelectorAll('[data-mouth]')){
+      if(parts.some(p=>p.svg.part===el.getAttribute('data-mooncut-id')&&Array.isArray(p.lips)))continue;
+      el.removeAttribute('data-mouth');el.removeAttribute('data-mouth-style');
+    }
+    writeActor(root,geometry(root),parts);
+    return serializer.serializeToString(root);
   }
   function write(drawing,draft){
     const {root,nodes,space}=drawing;
@@ -175,6 +298,7 @@ const SvgRig=(()=>{
       attr('limits',l.limits?numbers(l.limits):null);
       for(const [key,name] of Object.entries(SvgParts.labels))attr(name,l[key]);
     }
+    writeActor(root,space,draft.layers);
     const xml=serializer.serializeToString(root);
     if(new Blob([xml]).size>limit)throw Error('The rigged SVG is over 3 MB. Simplify the artwork before saving.');
     return xml;
@@ -209,7 +333,7 @@ const SvgRig=(()=>{
     const base=scene;
     pause();
     try{
-      const drawing=await read(files.get(l.svg.asset),l.name);
+      const drawing=await read(source(base,l),l.name);
       if(!drawing.nodes.has(l.svg.part))throw Error('This part is missing from the source SVG.');
       if(scene!==base||dialog.open||recording||drag)throw Error('Select the SVG part again to edit its rig.');
       svgEditor(drawing,l);
@@ -234,5 +358,5 @@ const SvgRig=(()=>{
       else use(drawing,drawing.draft);
     }catch(error){toast(error.message||'Could not read the SVG.')}
   }
-  return {open,edit,save,use,insert,read,write,parse,isSvg};
+  return {open,edit,save,use,insert,read,write,parse,isSvg,hasMouth,source};
 })();

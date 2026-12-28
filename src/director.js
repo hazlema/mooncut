@@ -27,6 +27,17 @@ function suggestions(){
   const box=$('#ideas');box.replaceChildren();
   const l=Scene.get(scene,focusLayer);
   Workspace.context();
+  addSuggestions(box,l);
+  if(Workspace.advanced&&l&&(l.type!=='background'||Scene.isShader(l))&&picked.size<=1){
+    const label=removalLabel(l),folder=l.type==='folder';
+    const remove=action(box,label,()=>removeLayer(l.id),folder?'':'danger');
+    remove.id='deleteLayer';
+    remove.disabled=!!Rig.locked(scene,l);
+    remove.title=label+' (Shift + Delete)';
+    if(!folder)remove.insertAdjacentHTML('afterbegin',icon('trash',15));
+  }
+}
+function addSuggestions(box,l){
   if(l) {
     const count=Scene.members(scene,l).length;
     const b=action(box,l.name+(count>1?' · '+count:'')+' ×',()=>selectLayer(null),'selection');
@@ -38,6 +49,19 @@ function suggestions(){
     }
     b.title=l.pin?'Alt-drag to turn this pinned part. Shift-drag to pose two joints.':
       count>1?'Drag '+(l.group||Rig.root(scene,l).name)+' together. Alt-drag a part or Shift-drag a hinged limb to pose it.':'Clear selection';
+    const actor=l.speech?Scene.get(scene,l.speech.actor):Scene.speech.actor(scene,l);
+    if(actor&&picked.size<=1){
+      const talk=action(box,l.speech?'Edit line':'Talk',()=>Talk.open(actor,l.speech?l:undefined),'');
+      talk.id='talk';talk.insertAdjacentHTML('afterbegin',icon('talk',15));
+      talk.title='Dialogue and camera zoom for '+actor.name;
+      talk.setAttribute('aria-haspopup','dialog');
+    }else if(l.svg&&picked.size<=1){
+      const setup=Talk.suggestSetup(l);
+      if(setup){
+        const b=action(box,'Set up actor',setup,'');
+        b.id='setupActor';b.setAttribute('aria-haspopup','dialog');
+      }
+    }
     action(box,Scene.isShader(l)?'Edit background':'Edit',()=>inspector(l.id),'');
     if(Scene.isShader(l)){
       action(box,'Backgrounds…',()=>AssetBrowser.backgrounds(),'');
@@ -96,7 +120,13 @@ function intro(){
 }
 function snapshot(direction,project=scene,at=frame,requestedLength){
   const layers=project.layers.map(l=>{
-    const {asset,source,svg,segmentAnchor,mount,...rest}=l;
+    const {asset,source,svg,segmentAnchor,mount,speech,voice,lips,lipStyle,...rest}=l;
+    // The director can time gestures to a line without its script, cast or
+    // frame-by-frame mouth data. The default track name quotes the script.
+    if(speech){
+      rest.speaker=speech.actor;
+      rest.name=Scene.get(project,speech.actor).name+' · Dialogue';
+    }
     if(Scene.isShader(l)){
       rest.shader=true;
       if(ShaderSpec.inspect(files.get(asset)).toy)rest.shadertoy=true;
@@ -177,8 +207,9 @@ function summarize(a,b,ops){
     if(!prev){changes.push('Added '+l.name+'.');continue}
     const values=[];
     const pieces=ops.filter(op=>op.id===id&&op.segment);
-    for(const {segment:{action,frame,to}} of pieces){
+    for(const {segment:{action,frame,to,volume}} of pieces){
       values.push({cut:'cut at frame '+frame,move:'moved segment to frame '+to,
+        volume:'segment at frame '+frame+' to '+Math.round(volume*100)+'% volume',
         delete:'deleted segment at frame '+frame,restore:'restored clip'}[action]);
     }
     for(const k of Scene.fields(l))if(!same(l[k],prev[k])){
@@ -247,7 +278,7 @@ function applyPlan(plan,base,text,request=null,working=base) {
   const changed=plan.edits.map(op=>Scene.get(next,op.id)).filter(Boolean);
   const target=changed.find(l=>!l.hidden&&l.type!=='audio'&&l.type!=='background')||changed[0];
   // Offer a useful preview without moving the user's playhead on commit.
-  const atFrame=Math.round(frame*(next.length-1)/(base.length-1));
+  const atFrame=Commands.retimeFrame(base,frame,next.length,focusLayer);
   let preview=atFrame;
   const parts=target&&!target.hidden?Scene.segments(next,target):[];
   if(parts.length){
@@ -298,7 +329,7 @@ async function ask(text){
   const base=scene;let thinking;
   try {
     const timing=Commands.timing(text);
-    const {project,at}=Commands.prepare(base,frame,timing?.length);
+    const {project,at}=Commands.prepare(base,frame,timing?.length,focusLayer);
     let plan,request;
     if(pasted)plan=parse(text);
     else if(timing?.only)plan={edits:[],length:timing.length};
@@ -335,7 +366,7 @@ function handoff() {
   const timing=Commands.timing(direction);
   let contents;
   try{
-    const {project,at}=Commands.prepare(scene,frame,timing?.length);
+    const {project,at}=Commands.prepare(scene,frame,timing?.length,focusLayer);
     contents=contract+'\n\n'+JSON.stringify(snapshot(direction,project,at,timing?.length));
   }catch(e){toast(e.message);return}
   popup('Use another chat','<p>Copy this scene and direction into a chat with your agent. Paste its JSON reply into the Mooncut composer and press Enter. You can undo the edit.</p><p>This includes the layer names, settings and recent chat. Media files stay here.</p><textarea readonly aria-label="Scene prompt"></textarea>',[

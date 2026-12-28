@@ -4,12 +4,16 @@ const CanvasTransform=(()=>{
   const box=$('#resizeBox'),surface=$('#surface');
   const handle=$('#rotateHandle'),ray=$('#turnRay'),readout=$('#turnAngle');
   let bounds,turn;
+  function project(x,y){
+    const view=Art.view(canvas);
+    return [view.x+x*view.z,view.y+y*view.z];
+  }
   function placeHandle(){
     if(!bounds||box.hidden||drag?.rotate||drag?.resize)return;
     const r=canvas.getBoundingClientRect(),b=box.getBoundingClientRect();
     const reach=parseFloat(getComputedStyle(handle).getPropertyValue('--reach'));
     const half=handle.offsetWidth/2,x=b.left+b.width/2,y=b.top+b.height/2;
-    const [u,v]=turn.origin;
+    const [u,v]=project(...turn.origin);
     const px=r.left+u*r.width/1280,py=r.top+v*r.height/720;
     // Prefer an outside edge. For full-frame art turn the stem inward.
     // Leave both the pivot and the middle of a small drawing easy to grab.
@@ -39,7 +43,8 @@ const CanvasTransform=(()=>{
     bounds=Workspace.bounds(scene,l,frame,{parts,skipTransparent:true});
     if(!bounds){box.hidden=true;return}
     const {left,top,width,height}=bounds;
-    const x1=Math.max(left,0),y1=Math.max(top,0),x2=Math.min(1280,left+width),y2=Math.min(720,top+height);
+    const [x0,y0]=project(left,top),[right,bottom]=project(left+width,top+height);
+    const x1=Math.max(x0,0),y1=Math.max(y0,0),x2=Math.min(1280,right),y2=Math.min(720,bottom);
     if(x2<=x1||y2<=y1){box.hidden=true;return}
     if(drag?.snap){
       const sides=CanvasGeometry.edges(bounds);
@@ -73,7 +78,8 @@ const CanvasTransform=(()=>{
     const origin=Rig.vector([0,0,axis,1],aligned.left+aligned.width/2,aligned.top+aligned.height/2);
     return {origin,start:p.rotation};
   }
-  function showTurn({origin:[cx,cy],hand:[x,y],start,delta}){
+  function showTurn({origin,hand,start,delta}){
+    const [cx,cy]=project(...origin),[x,y]=project(...hand);
     const scale=canvas.clientWidth/1280;
     box.style.setProperty('--hand-x',x/12.8+'%');
     box.style.setProperty('--hand-y',y/7.2+'%');

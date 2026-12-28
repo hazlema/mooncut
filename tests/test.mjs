@@ -3,6 +3,7 @@ import './test-svg.mjs';
 import './test-movie.mjs';
 import './test-shader.mjs';
 import './test-audio.mjs';
+import './test-speech.mjs';
 import './test-beats.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -92,6 +93,17 @@ test('moving intact clips carries keys and linked cues, and split audio retains 
   assert.deepEqual(S.segments(later,sound),[{from:100,to:136,source:80}]);
   assert.equal(S.pose(later,sound,100).age,10);
   assert.equal(S.get(s,'moon').from,40);
+});
+test('Quick volume edits on split music affect the current segment and stop at gaps',()=>{
+  const base=S.blank();
+  base.layers.push(S.layer('song','audio','Music',base.length,{asset:'track'}));
+  const s=segment(segment(base,'song','cut',45),'song','cut',105);
+  const next=edit(s,'Set Music volume to 25%','song');
+  const song=S.get(next,'song');
+  assert.deepEqual(S.segments(next,song).map(p=>S.audioVolume(song,p)),[1,.25,1]);
+  const gap=segment(next,'song','delete',90);
+  const plan=Commands.plan('Set it to 50% volume',gap,'song',90);
+  assert.deepEqual(plan.edits,[]);assert.match(plan.help,/inside a segment/);
 });
 test('segments leave a gap, respect locks, and reject overlaps and bad boundaries',()=>{
   const base=Template.demo(),s=segment(base,'bear','cut',80);

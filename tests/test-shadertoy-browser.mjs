@@ -116,7 +116,7 @@ try{
   },{text,switchTab});
   await q('#assetSearch').focus();
   assert.equal(await paste('A regular search'),true);
-  await click('#assetBackgrounds');await ready();
+  await click('#assetAll');await ready();
   assert.equal(await paste(sample),true);
   // Paste immediately as the tab switches, before folder scanning finishes.
   assert.equal(await paste(sample,true),false);
@@ -144,8 +144,14 @@ try{
   await tile('Mirrors').click();await ready();
   assert.equal((await state()).scene.layers[0].name,'Mirrors');
   assert.equal((await store({action:'list'})).items.length,1);
+  await click('#assetRecent');await ready();
+  assert.deepEqual(await q('.assetLabel').allTextContents(),['Mirrors','Saved tunnel']);
+  assert.equal(await tile('Mirrors').getAttribute('aria-pressed'),'true');
+  await click('#assetBackgrounds');await ready();
   await unlink(join(folder,'Mirrors.glsl'));
   await refresh();assert.equal(await tile('Mirrors').count(),0);
+  await click('#assetRecent');await ready();
+  assert.deepEqual(await q('.assetLabel').allTextContents(),['Saved tunnel']);
   await done();
   const pixel=()=>page.evaluate(()=>[...canvas.getContext('2d').getImageData(8,8,1,1).data]);
   assert.deepEqual(await pixel(),[0,255,0,255]);

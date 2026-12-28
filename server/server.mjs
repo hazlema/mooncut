@@ -36,7 +36,7 @@ export async function draw(body,config,request=fetch,signal,timeout=AssetSpec.ti
 }
 // An explicit compatible model opts into the previous HTTP provider.
 export function makeHandler({name=model||'Codex',library=makeLibrary(),assetTimeoutMs=drawingLimit,editTimeoutMs=editLimit,
-  editor=new URL('../Mooncut.html',import.meta.url),
+  editor=new URL('../Mooncut.html',import.meta.url),voices=new URL('../Voices/',import.meta.url),
   run=model?(data,{signal,timeout})=>direct(data,{model,base,key},fetch,signal,timeout):directCodex,
   generate=model?(data,{signal,timeout})=>draw(data,{model,base,key},fetch,signal,timeout):drawCodex}={}) {
   return async function handle(req,res) {
@@ -46,6 +46,13 @@ export function makeHandler({name=model||'Codex',library=makeLibrary(),assetTime
     const host=req.headers.host;
     if(!['127.0.0.1:'+PORT,'localhost:'+PORT].includes(host))return send(403,{});
     res.setHeader('X-Frame-Options','DENY');
+    const chunk=/^\/Voices\/((?:kokoro|data-\d{1,3})\.js)$/.exec(req.url);
+    if(req.method==='GET'&&chunk){
+      const bytes=await readFile(new URL(chunk[1],voices)).catch(()=>null);
+      if(!bytes)return send(404,{});
+      res.writeHead(200,{'Content-Type':'text/javascript','Cross-Origin-Resource-Policy':'same-origin','Cache-Control':'no-cache'});
+      return res.end(bytes);
+    }
     if(req.method==='GET'&&req.url==='/') {
       // Read on navigation so rebuilding never forces a restart or disrupts an open tab.
       const html=await readFile(editor).catch(()=>null);

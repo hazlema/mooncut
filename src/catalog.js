@@ -2,7 +2,16 @@
 // the picker only reads names, thumbnail images and usage information.
 const AssetCatalog=(()=>{
   const empty=()=>({version:1,nextId:1,workspaces:[{name:'default',episodes:[]}],items:[]});
-  const kinds={rig:'SVG rig',svg:'SVG',image:'Image',audio:'Sound',layer:'Layer',shader:'Background'};
+  const kinds={actor:'Actor rig',rig:'SVG rig',svg:'SVG',image:'Image',audio:'Sound',layer:'Layer',shader:'Background'};
+  const categories={all:'assets',recent:'recent assets',shader:'backgrounds',actor:'actors',rig:'rigs',
+    prop:'props',audio:'audio',other:'other assets'};
+  // Browsing categories leave the original kind intact for inserting, editing
+  // and saving files. Existing libraries need no conversion.
+  function category(kind){
+    if(kind==='image'||kind==='svg')return 'prop';
+    if(['actor','rig','shader','audio'].includes(kind))return kind;
+    return 'other';
+  }
   const shaders=typeof module!=='undefined'?require('./shader-spec.js'):ShaderSpec;
   const formats={
     'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif','image/avif':'avif',
@@ -33,7 +42,7 @@ const AssetCatalog=(()=>{
     return name;
   }
   function extension(kind,mime){
-    if(kind==='rig'||kind==='svg')return 'svg';
+    if(kind==='actor'||kind==='rig'||kind==='svg')return 'svg';
     if(kind==='layer')return 'rig.mooncut';
     if(kind==='shader')return 'glsl';
     check(['image','audio'].includes(kind)&&Object.hasOwn(formats,mime)&&mime.startsWith(kind+'/'),
@@ -80,9 +89,10 @@ const AssetCatalog=(()=>{
     const group=workspaces.find(w=>w.name===workspace);
     if(action==='workspaces')return {result:summaries(catalog)};
     if(action==='list'){
-      const active=group?.name||'default';
+      const active=group||workspaces.find(w=>w.name==='default');
       return {result:{workspaces:workspaces.map(({name,episodes})=>({name,episodes})),
-        workspace:active,items:items.filter(i=>i.workspace===active)}};
+        workspace:active.name,items:items.filter(i=>i.workspace===active.name),
+        folderUses:active.folderUses||[]}};
     }
     if(action==='workspace'||action==='episode'){
       const name=folder(request.name);
@@ -97,6 +107,16 @@ const AssetCatalog=(()=>{
       return {folder:{workspace,episode:name},result:name};
     }
     check(group&&(!episode||group.episodes.includes(episode))&&typeof episode==='string','Choose an existing folder.');
+    // Shared Backgrounds/ files stay on disk. Only remember which version
+    // was used here, so removing a file never leaves a broken recent tile.
+    if(action==='useFolderBackground'){
+      const {digest}=request;
+      check(typeof digest==='string'&&/^[a-f0-9]{64}$/.test(digest),'Invalid background fingerprint.');
+      const record={episode,digest,lastUsed:Date.now()};
+      group.folderUses=[record,...(group.folderUses||[]).filter(i=>i.digest!==digest||i.episode!==episode)];
+      group.modified=record.lastUsed;
+      return {result:group.folderUses};
+    }
     if(action==='describe'){
       group.description=description(request.description);
       group.modified=Date.now();
@@ -167,16 +187,21 @@ const AssetCatalog=(()=>{
   }
   // null is the whole workspace, '' is the shared folder. Only a named
   // episode combines the shared set with its own private set.
-  function visible(items,scope,query='',order='used'){
+  const inScope=(item,scope)=>scope===null||!item.episode||item.episode===scope;
+  function visible(items,scope,query='',order='used',view='all'){
     const terms=key(query).trim().split(/\s+/);
-    return items.filter(i=>scope===null||!i.episode||i.episode===scope)
+    return items.filter(i=>inScope(i,scope))
+      .filter(i=>view==='recent'?i.lastUsed>0:view==='all'||category(i.kind)===view)
       .filter(i=>{
-        const haystack=key([i.name,kinds[i.kind],i.kind,i.episode||'Shared',i.kind==='shader'?'glsl':i.file?.split('.').at(-1)].join(' '));
+        if(!terms[0])return true;
+        const haystack=key([i.name,kinds[i.kind],i.kind,categories[category(i.kind)],
+          i.episode||'Shared',i.kind==='shader'?'glsl':i.file?.split('.').at(-1)].join(' '));
         return terms.every(t=>haystack.includes(t));
       })
-      .sort((a,b)=>order==='name'?a.name.localeCompare(b.name,undefined,{numeric:true}):
+      .sort((a,b)=>view==='recent'?b.lastUsed-a.lastUsed||b.id-a.id:
+        order==='name'?a.name.localeCompare(b.name,undefined,{numeric:true}):
         order==='new'?b.id-a.id:b.uses-a.uses||b.lastUsed-a.lastUsed||b.id-a.id);
   }
-  return {empty,folder,apply,visible,kinds,unique,extension,readonly};
+  return {empty,folder,apply,visible,inScope,category,categories,kinds,unique,extension,readonly};
 })();
 if(typeof module!=='undefined')module.exports=AssetCatalog;

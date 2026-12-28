@@ -1,0 +1,114 @@
+#ideas:has(#talk,#setupActor){display:flex}
+#ideas #setupActor{color:var(--lav);border-color:#63517f}
+#ideas #talk{background:#372e49;border-color:#63517f;color:#e5d8ff;gap:5px;font-weight:600}
+#ideas #talk:hover{background:#4e3d6a}
+#ideas #talk svg{color:#ccb4ff}
+dialog:has(.talkLayout){
+  width:784px;max-width:calc(100vw - 24px);max-height:94dvh;border-radius:15px;
+  overflow:auto;padding:0;background:#202027;border-color:#474651;scrollbar-width:thin
+}
+dialog:has(.talkLayout)::backdrop{background:#090910bf}
+.talkLayout{font-size:13px;--inset:20px}
+.talkLayout [hidden]{display:none!important}
+.talkHeading,.talkHeading h2,.talkTransport,.talkFoot,.talkLayout label,.mouthTools{
+  display:flex;align-items:center;gap:10px;min-width:0
+}
+.talkHeading,.talkFoot{padding:13px var(--inset);gap:10px}
+.talkHeading{border-bottom:1px solid #3a3944;padding-right:12px}
+.talkHeading h2{margin-right:auto;font-size:18px}
+.talkHeading h2>span{font-size:14px;font-weight:500;letter-spacing:0;color:#bbb8cb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.talkHeading h2>i{color:var(--lav)}
+.talkHeading select{max-width:46%;width:220px;text-overflow:ellipsis;font-size:12px}
+.talkBody{display:grid;grid-template-columns:minmax(0,1fr) 265px}
+.talkScript,.talkControls{min-width:0;padding:var(--inset)}
+.talkScript{background:#19191f;padding-bottom:14px}
+.talkLayout canvas{display:block;width:100%;height:auto;background:#101017;aspect-ratio:16/9;border-radius:8px}
+.talkTransport{padding:10px 0 15px}
+.talkTransport button{color:#dacaff;background:#352f45;height:30px;font-weight:550;padding:0 12px;min-width:98px}
+.talkTransport button:hover:not(:disabled){background:#4c3f66}
+.talkTransport button svg{width:14px}
+.talkTransport span{min-width:47px;text-align:right;color:#c3c1cf;font-size:12px;font-variant-numeric:tabular-nums}
+.talkLayout label{font-weight:550;justify-content:space-between;line-height:20px;margin:0 0 7px;color:#e8e6f0}
+.talkLayout input[type=range]{display:block;appearance:auto;flex:1;cursor:pointer;margin:0;padding:0;width:100%;height:22px;accent-color:#bfa7ff}
+.talkLayout input[type=range]:disabled{opacity:.35}
+.talkLayout output{font-weight:500;font-variant-numeric:tabular-nums;color:#d2c0fd}
+.talkControls label:not([for=talkVoice]){margin-bottom:3px}
+.talkControls{display:flex;flex-direction:column;border-left:1px solid #363640}
+.talkControls select{width:100%;height:37px;padding-left:10px}
+#talkText{
+  display:block;resize:vertical;width:100%;border:1px solid #44434f;outline:none;border-radius:8px;
+  background:#24242e;font-size:15px;line-height:1.5;min-height:75px;max-height:150px;padding:10px 12px
+}
+#talkText:focus{border-color:#b49be8;box-shadow:0 0 0 2px #bca6ff1c}
+#talkText::placeholder{color:#a3a0b3}
+.talkTextHeading{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+.talkTextHeading label{margin:0}
+#talkTips{display:flex;gap:6px;margin-top:8px}
+#talkTips button,#regenerateTalk{font-size:12px;color:#c0bbd1;padding:0 9px;height:27px;border:1px solid #41404b}
+#regenerateTalk{color:#dacaff}
+#talkTips button:hover,#regenerateTalk:hover{color:white}
+#talkDelivery label{margin-top:18px}
+.talkCamera,.talkAudio{margin-top:18px;padding-top:17px;border-top:1px solid #393943}
+.talkAudio{margin-top:auto;display:grid;gap:8px}
+.talkCamera{padding-bottom:18px}
+.talkAudio button{justify-self:start;padding:0 12px;flex-shrink:0}
+.talkAudio span,#talkEngine{font-size:12px;color:#b1afc1;line-height:1.5;overflow-wrap:anywhere}
+#talkEngine{margin-top:12px}
+.talkFoot{border-top:1px solid #3a3944;position:sticky;bottom:0;background:#202027}
+.talkFoot span{color:#bcb9ce;margin-right:auto;font-size:12px;font-variant-numeric:tabular-nums}
+.talkFoot span.danger{color:#ff9ab0}
+.talkFoot button{height:35px;padding:0 14px}
+.talkLayout[aria-busy=true] .talkFoot span{color:#d9c7ff}
+.mouthSetup canvas{border-radius:0;cursor:crosshair;touch-action:none;background:#16161c}
+.mouthTools{padding:13px var(--inset)}
+.mouthTools label{margin:0}
+.mouthTools label:not(:first-child){margin-left:10px}
+.mouthTools select{width:102px}
+#mouthStyle{width:148px}
+@media(max-width:670px){
+  .talkLayout{--inset:14px}
+  .talkHeading{gap:6px;padding-block:9px}
+  .talkHeading h2{font-size:16px;gap:6px}
+  .talkHeading select{width:42%;font-size:11px;padding-left:4px}
+  .talkBody{display:block}
+  .talkControls{border-left:0;border-top:1px solid #393943}
+  .talkControls select{height:32px}
+  #talkDelivery{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
+  #talkDelivery label{margin-top:12px;grid-row:1}
+  .talkCamera,.talkAudio{margin-top:10px;padding-top:10px}
+  .talkCamera{padding-bottom:0}
+  .talkAudio{display:flex;align-items:center}
+  .talkAudio button{padding:0 6px;font-size:12px}
+  .talkAudio span{font-size:11px}
+  .talkScript{padding-bottom:12px}
+  .talkLayout canvas{max-height:29dvh;object-fit:contain}
+  .mouthSetup canvas{max-height:none}
+  .talkFoot{flex-wrap:wrap;gap:8px;justify-content:end;padding-block:10px}
+  .talkFoot span{flex:1;min-width:120px;font-size:11px}
+  .talkFoot button{padding:0 10px}
+  .talkTransport{padding:8px 0;gap:6px}
+  #talkText{min-height:65px;height:70px;font-size:16px}
+  #talkTips{gap:4px}
+  #talkTips button{padding:0 6px}
+  .mouthTools{display:grid;grid-template-columns:minmax(0,1fr) 90px}
+  .mouthTools label{grid-row:1}
+  .mouthTools label:not(:first-child){margin:0}
+  .mouthTools label[for=mouthWidth],.mouthTools #mouthWidth{grid-column:1/-1;grid-row:3}
+  .mouthTools #mouthWidth{grid-row:4}
+  #mouthStyle{width:100%}
+  .mouthTools select{width:90px}
+}
+@media(max-width:360px){
+  .talkFoot span{flex-basis:100%}
+  .talkAudio{display:grid}
+}
+@media(min-width:671px) and (max-height:610px){
+  .talkLayout{--inset:14px}
+  .talkHeading,.talkFoot{padding-block:8px}
+  #talkCanvas{max-height:34dvh;object-fit:contain}
+  .talkCamera,.talkAudio{padding-top:9px;margin-top:8px}
+  .talkCamera{padding-bottom:0}
+  #talkDelivery label{margin-top:8px}
+  .talkTransport{padding:6px 0}
+  #talkText{height:67px;min-height:56px}
+}

@@ -15,8 +15,90 @@ const edit=(s,action,frame,to)=>S.apply(s,[{id:'song',segment:{action,frame,to}}
 const layer=s=>S.get(s,'song');
 const ranges=(s,buffer=minute)=>S.segments(s,layer(s)).map(p=>S.audioRange(layer(s),p,buffer));
 const windows=(s,buffer)=>ranges(s,buffer).map(({offset,length})=>[offset,length]);
+const level=(s,frame,volume)=>S.apply(s,[{id:'song',segment:{action:'volume',frame,volume}}]);
+const levels=s=>S.segments(s,layer(s)).map(p=>S.audioVolume(layer(s),p));
 
-test('The picker fits the selected clip, including a late start and a single frame',()=>{
+test('Ducking just the middle of a song survives cuts, moves, retiming and a project round trip',()=>{
+  const original=choose(level(music(),0,.8),0,750);
+  const three=edit(edit(original,'cut',45),'cut',105);
+  const ducked=level(three,45,.2);
+  assert.deepEqual(levels(three),[.8,.8,.8]);
+  assert.deepEqual(levels(ducked),[.8,.2,.8]);
+  assert.equal(layer(ducked).volume,.8);
+  assert.deepEqual(windows(ducked),[[750,45],[795,60],[855,45]]);
+  assert.deepEqual(level(ducked,104,.8),three);
+  const cut=edit(choose(ducked,80,1200),'cut',80);
+  assert.deepEqual(levels(cut),[.8,.2,.2,.8]);
+  const moved=edit(edit(cut,'delete',45),'move',80,60);
+  assert.deepEqual(levels(moved),[.8,.2,.8]);
+  assert.deepEqual(windows(moved),[[750,45],[1235,25],[855,45]]);
+  assert.deepEqual(levels(S.resize(moved,300)),[.8,.2,.8]);
+  const movie=Movie.create(moved,60);
+  Movie.duplicate(movie,0);
+  const saved=Movie.encode(movie,new Map([['recording','source']]));
+  for(const shot of Movie.read(JSON.parse(JSON.stringify(saved))).scenes)
+    assert.deepEqual(levels(shot.scene),[.8,.2,.8]);
+  const reset=S.apply(moved,[{id:'song',set:{volume:.8}}]);
+  assert.deepEqual(levels(reset),[.8,.8,.8]);
+  assert.deepEqual(windows(reset),windows(moved));
+  assert.throws(()=>level(moved,50,.3),/segment/);
+  assert.throws(()=>level(S.toggleLock(moved,'song'),60,.3),/locked/);
+});
+
+test('A silent segment and a silent layer default are independent. Invalid volume edits fail atomically',()=>{
+  const s=edit(level(music(),0,0),'cut',75);
+  assert.equal(S.audible(s,layer(s)),false);
+  const up=level(s,75,.4);
+  assert.deepEqual(levels(up),[0,.4]);
+  assert.equal(S.audible(up,layer(up)),true);
+  const hidden=S.apply(up,[{id:'song',set:{hidden:true}}]);
+  assert.equal(S.audible(hidden,layer(hidden)),false);
+  const quiet=edit(up,'delete',80);
+  assert.equal(S.audible(quiet,layer(quiet)),false);
+  for(const v of [null,undefined,-.1,1.01,Infinity,NaN,'0.5']){
+    assert.throws(()=>level(up,12,v),/volume/);
+    if(v===undefined)continue;
+    const bad=structuredClone(up);
+    layer(bad).segments[0].volume=v;
+    assert.throws(()=>S.validate(bad),/volume/);
+  }
+  assert.throws(()=>S.apply(up,[{id:'canvas',segment:{action:'volume',frame:0,volume:.5}}]));
+  assert.deepEqual(levels(up),[0,.4]);
+});
+
+test('The full recording stays available when trimming either edge and sliding down to one frame',()=>{
+  const file={duration:134.5},base=music(15);
+  const trim=(s,start,length)=>S.withAudioIn(s,'song',15,start,file,length);
+  const late=trim(base,3900,135);
+  assert.deepEqual(windows(late,file),[[3900,135]]);
+  const shorter=trim(late,3960,75);
+  assert.deepEqual(windows(shorter,file),[[3960,75]]);
+  assert.equal(layer(shorter).from,15);
+  assert.equal(layer(shorter).to,89);
+  const one=trim(shorter,4034,1);
+  assert.deepEqual(windows(one,file),[[4034,1]]);
+  assert.deepEqual(windows(trim(one,0,135),file),[[0,135]]);
+  assert.deepEqual(base,music(15));
+  for(const size of [0,-1,1.5,136,Infinity])assert.throws(()=>trim(late,0,size));
+  assert.throws(()=>trim(S.toggleLock(late,'song'),0,1),/locked/);
+  assert.throws(()=>trim(late,4034,2),/inside the recording/);
+});
+test('Trimming a quieter middle segment keeps both neighbours and leaves a reversible gap',()=>{
+  const three=level(edit(edit(choose(music(),0,750),'cut',45),'cut',105),45,.25);
+  const trim=(s,start,length)=>S.withAudioIn(s,'song',45,start,minute,length);
+  const gap=trim(three,1110,30);
+  assert.deepEqual(windows(gap),[[750,45],[1110,30],[855,45]]);
+  assert.equal(S.segmentAt(gap,layer(gap),75),undefined);
+  assert.deepEqual(levels(gap),[1,.25,1]);
+  assert.deepEqual(windows(trim(gap,795,60)),windows(three));
+  assert.throws(()=>trim(gap,800,61),/next segment/);
+  const more=edit(gap,'cut',60);
+  assert.deepEqual(windows(more),[[750,45],[1110,15],[1125,15],[855,45]]);
+  assert.deepEqual(levels(more),[1,.25,.25,1]);
+  assert.deepEqual(windows(three),[[750,45],[795,60],[855,45]]);
+});
+
+test('The source window fits the selected clip, including a late start and a single frame',()=>{
   const original=music();
   assert.deepEqual(ranges(original),[{offset:0,length:150,limit:1650,total:1800}]);
   const s=choose(original,98,1650);
@@ -88,6 +170,11 @@ test('Cued audio uses its visible span, retains the chosen source and advances w
   const selected=choose(moved,20,900);
   const earlier=S.apply(selected,[{id:'cue',keys:{x:[[42,1]]}}]);
   assert.deepEqual(windows(earlier),[[908,42],[50,40]]);
+  const softer=level(earlier,4,.35);
+  assert.deepEqual(levels(softer),[.35,1]);
+  const back=S.apply(softer,[{id:'cue',keys:{x:[[60,1]]}}]);
+  assert.deepEqual(windows(back),windows(selected));
+  assert.deepEqual(levels(back),[.35,1]);
   assert.deepEqual(windows(edit(earlier,'cut',21)),[[908,21],[929,21],[50,40]]);
   const final=S.apply(s,[{id:'cue',keys:{x:[[140,1]]}}]);
   assert.deepEqual(windows(choose(final,149,1790)),[[1790,10]]);
@@ -104,5 +191,10 @@ test('The sound-reactive shader reads the chosen section beyond one minute on ei
   assert.ok(levels(picked)[80]<.01);
   const split=choose(edit(picked,'cut',90),91,65*30,buffer);
   assert.ok(levels(split)[110]>.9);
+  const muted=level(split,91,0);
+  assert.ok(levels(muted)[20]>.9&&levels(muted)[110]<.01);
+  const quiet=S.apply(split,[{id:'song',set:{volume:0}}]);
+  const solo=levels(level(quiet,91,.4));
+  assert.equal(solo[20],0);assert.ok(solo[110]>.35&&solo[110]<=.4);
   assert.deepEqual(levels(initial),new Float32Array(150));
 });

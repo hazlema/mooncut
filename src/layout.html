@@ -91,7 +91,6 @@
         <button id="cutSegment" title="Cut at playhead (S)" aria-label="Cut segment" disabled><i data-i="cut"></i><span>Cut</span></button>
         <button id="deleteSegment" title="Delete segment (Delete)" aria-label="Delete segment" disabled><i data-i="removeClip"></i><span>Delete segment</span></button>
         <button id="restoreSegment" title="Restore the original clip" aria-label="Restore clip" hidden><i data-i="replay"></i><span>Restore</span></button>
-        <button id="deleteLayer" title="Delete layer (Shift + Delete)" aria-label="Delete layer" disabled><i data-i="trash"></i><span>Delete layer</span></button>
       </div>
       <span id="segmentRange"></span><div class="flex"></div><span class="fps">30 fps</span>
       <button id="zoomOut" class="mini" data-i="minus" title="Zoom out timeline"></button>
@@ -105,6 +104,16 @@
         <div id="rows"></div>
         <div id="cursorArea"><div id="cursor"></div></div>
       </div>
+    </div>
+  </section>
+  <section id="songSource" aria-label="Full recording" hidden>
+    <button id="songEdit" title="Edit start, duration and volume">
+      <span><i data-i="music"></i> Full song <span id="songTotal"></span></span>
+      <span id="songRange"></span>
+    </button>
+    <div id="songWave" class="audioPeaks" role="slider" aria-label="Start in full song" aria-valuemin="0" tabindex="0"
+         title="Drag the highlight or click to choose a start. Use the arrow keys to fine-tune.">
+      <div id="songWindow" class="audioWindow"></div><i id="songCursor" class="audioCursor" hidden></i>
     </div>
   </section>
 </main>
@@ -178,6 +187,82 @@
       </div>
     </div>
     <div id="workspaceIssue" role="alert" hidden></div>
+  </div>
+</template>
+<template id="talkTemplate">
+  <div class="talkLayout">
+    <div class="talkHeading">
+      <h2 id="talkTitle"><i data-i="talk"></i>Talk <span id="talkName"></span></h2>
+      <select id="talkLine" aria-label="Dialogue line" hidden></select>
+      <button id="closeTalk" data-i="close" title="Close"></button>
+    </div>
+    <div class="talkBody">
+      <div class="talkScript">
+        <canvas id="talkCanvas" width="1280" height="720" aria-label="Dialogue preview"></canvas>
+        <div class="talkTransport">
+          <button id="previewTalk" title="Preview this line (Ctrl + Enter)"><i data-i="play"></i>Preview</button>
+          <input type="range" min="0" max="0" value="0" id="talkScrub" aria-label="Scrub this line" disabled>
+          <span id="talkTime">0:00</span>
+        </div>
+        <div class="talkTextHeading">
+          <label for="talkText">Dialogue</label>
+          <button id="regenerateTalk" hidden>Regenerate</button>
+        </div>
+        <textarea id="talkText" rows="3" maxlength="500" placeholder="What should they say?"></textarea>
+        <div id="talkTips">
+          <button id="talkStress" title="Emphasize the selected words"><strong>Emphasis</strong></button>
+          <button id="talkPause" title="Insert a short pause">+ Pause</button>
+          <button id="talkWhisper" title="Whisper the selected words">Whisper</button>
+        </div>
+      </div>
+      <div class="talkControls">
+        <label for="talkVoice">Voice</label>
+        <select id="talkVoice" disabled><option>Checking voices…</option></select>
+        <div id="talkDelivery">
+          <label for="talkSpeed">Pace <output id="talkSpeedValue" for="talkSpeed"></output></label>
+          <input id="talkSpeed" type="range" min="60" max="150" step="5" value="100">
+          <label for="talkPitch">Pitch <output id="talkPitchValue" for="talkPitch"></output></label>
+          <input id="talkPitch" type="range" min="-8" max="8" step="1" value="0">
+        </div>
+        <div id="talkEngine" hidden></div>
+        <div class="talkCamera">
+          <label for="talkZoom">Camera zoom <output id="talkZoomValue" for="talkZoom"></output></label>
+          <input id="talkZoom" type="range" min="100" max="300" step="5" value="100">
+        </div>
+        <div class="talkAudio">
+          <button id="talkImport" class="outline"><i data-i="import"></i>Use recording…</button>
+          <input type="file" accept="audio/*,.json" id="talkFiles" multiple hidden>
+          <span>Choose audio, or a Unit 404 WAV and its timing JSON together.</span>
+        </div>
+      </div>
+    </div>
+    <div class="talkFoot">
+      <span id="talkStatus" role="status"></span>
+      <button class="outline" id="cancelTalk">Cancel</button>
+      <button class="accent" id="addTalk">Add line</button>
+    </div>
+  </div>
+</template>
+<template id="mouthTemplate">
+  <div class="talkLayout mouthSetup">
+    <div class="talkHeading">
+      <h2 id="mouthTitle"><i data-i="talk"></i>Set up actor <span id="mouthName"></span></h2>
+      <button id="closeMouth" data-i="close" title="Close"></button>
+    </div>
+    <canvas id="mouthCanvas" width="1280" height="720" tabindex="0" aria-label="Click the center of the mouth. Adjust with arrow keys."></canvas>
+    <div class="mouthTools">
+      <label for="mouthStyle">Mouth</label>
+      <select id="mouthStyle"><option value="draw">Draw new</option><option value="original">Animate original</option></select>
+      <label for="mouthWidth">Mouth width <output id="mouthWidthValue" for="mouthWidth"></output></label>
+      <input id="mouthWidth" type="range" min="2" max="100" step="1" value="20">
+      <label for="mouthShape">Preview</label>
+      <select id="mouthShape"><option value="talk">Talking</option><option value="open">Open</option><option value="round">Round</option><option value="wide">Wide</option><option value="closed">Closed</option><option value="rest">Rest</option></select>
+    </div>
+    <div class="talkFoot">
+      <span id="mouthStatus" role="status">Click the center of the mouth, or drag from corner to corner.</span>
+      <button class="outline" id="cancelMouth">Cancel</button>
+      <button class="accent" id="applyMouth" disabled>Save &amp; talk</button>
+    </div>
   </div>
 </template>
 <template id="scenesTemplate">
@@ -273,11 +358,21 @@
       <div class="assetStorage"><i data-i="storage"></i><span id="assetStorage"></span></div>
     </div>
     <div class="assetMain">
+      <div class="assetTabs" role="tablist" aria-label="Asset categories">
+        <button id="assetAll" role="tab" data-view="all" aria-controls="assetResults"><i data-i="assets"></i>All</button>
+        <button id="assetRecent" role="tab" data-view="recent" aria-controls="assetResults"><i data-i="clock"></i>Recently used</button>
+        <button id="assetBackgrounds" role="tab" data-view="shader" aria-controls="assetResults"><i data-i="landscape"></i>Backgrounds</button>
+        <button id="assetActors" role="tab" data-view="actor" aria-controls="assetResults"><i data-i="talk"></i>Actors</button>
+        <button id="assetRigs" role="tab" data-view="rig" aria-controls="assetResults"><i data-i="rig"></i>Rigs</button>
+        <button id="assetProps" role="tab" data-view="prop" aria-controls="assetResults"><i data-i="prop"></i>Props</button>
+        <button id="assetAudio" role="tab" data-view="audio" aria-controls="assetResults"><i data-i="music"></i>Audio</button>
+        <button id="assetOther" role="tab" data-view="other" aria-controls="assetResults"><i data-i="layers"></i>Other</button>
+      </div>
       <div class="assetTools">
         <h3 id="assetHeading">All assets</h3><span id="assetCount"></span>
-        <button id="assetBackgrounds" aria-pressed="false" title="Show animated backgrounds"><i data-i="landscape"></i>Backgrounds</button>
+        <span id="recentOrder" hidden>Last used first</span>
         <label class="assetOrder"><i data-i="sort"></i>
-          <select id="assetSort" aria-label="Sort assets">
+          <select id="assetSort" aria-label="Sort assets" title="Sort assets">
             <option value="used">Most used</option><option value="new">Newest first</option><option value="name">Name</option>
           </select>
         </label>
@@ -289,7 +384,7 @@
           <i data-i="folder"></i><span>Backgrounds/</span><i data-i="rotate"></i>
         </button>
       </div>
-      <div id="assetResults"></div>
+      <div id="assetResults" role="tabpanel" tabindex="0"></div>
       <div class="assetFooter">
         <div id="assetNotice" role="status" aria-live="polite"></div>
         <span id="assetAdded" hidden></span>

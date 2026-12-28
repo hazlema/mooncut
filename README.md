@@ -30,9 +30,10 @@ Choose **New → Wave goodbye · rig demo** and press **Play**. Watch the bear�
 
 ## What will you make next?
 
+- **A talking character.** Choose **Assets → Actors** to add a [Unit 404 character](Examples/Actors/), Bear or Grandma. Choose **Done → Talk** to use a recording or type dialogue with the [local voice pack](doc/guide.md#give-an-actor-a-line). To try a finished take, choose **New → Talking Bear · voice demo** and press Play. The [example movie](Examples/Talking-Bear.mooncut) includes the audio.
 - **A birthday greeting.** Choose **New → Photo slideshow** and pick up to 20 photos. Mooncut adds gentle zooms and fades. Use **+ → Add text** for the birthday message, then drag it into place.
 - **A cartoon with a recurring cast.** Drop your artwork onto the picture. Mooncut keeps it in **Assets** for the next scene. You can even [give a drawing moving parts](doc/guide.md#rig-an-svg-once-and-reuse-it) so a lamp bends at the elbow or a character turns its head.
-- **A story with sound.** Pause where the door should slam, then drop in a sound file. Open **Advanced** to [pick just the part you want](doc/guide.md#choose-part-of-a-song). Add music and watch an animated background respond to the sound.
+- **A story with sound.** Pause where the door should slam, then drop in a sound file. Drag the highlight in **Full song** to [choose the part you want](doc/guide.md#choose-part-of-a-song). Add music and watch an animated background respond to the sound.
 
 Open **Scenes** to add another shot, drag scenes into order, and choose **Play movie** to watch them together. Try [Three-Scenes.mooncut](Examples/Three-Scenes.mooncut) and click **No transition** under the postcard. [Dissolve into the night sky](doc/guide.md#add-a-scene-transition) or switch channels with a burst of TV static.
 

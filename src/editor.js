@@ -1,11 +1,11 @@
 function popup(title,body,actions=[]) {
   pause();menu.hidden=true;
   dialog.innerHTML='<div class="top"><h2>'+esc(title)+'</h2><button title="Close">'+icon('close')+'</button></div>'+body+'<div class="foot"></div>';
-  $('dialog .top button').onclick=()=>dialog.close();
+  dialog.querySelector('.top button').onclick=()=>dialog.close();
   actions.forEach(([label,fn,kind],i)=>{
     const b=document.createElement('button');b.textContent=label;
     b.className=kind||(i===actions.length-1?'accent':'outline');b.onclick=fn;
-    $('dialog .foot').append(b);
+    dialog.querySelector('.foot').append(b);
   });
   dialog.showModal();
 }
@@ -20,6 +20,7 @@ function dropdown(target,items,{heading,at}={}) {
   for(const [label,fn,glyph] of items) {
     const b=document.createElement('button');b.textContent=label;
     if(glyph)b.insertAdjacentHTML('afterbegin',icon(glyph,16));
+    if(glyph==='trash')b.className='danger';
     if(fn)b.onclick=()=>{menu.hidden=true;fn()};
     else b.disabled=true;
     menu.append(b);
@@ -27,7 +28,7 @@ function dropdown(target,items,{heading,at}={}) {
   menu.hidden=false;menu.scrollTop=0;
   const r=at?{left:at.clientX,top:at.clientY,bottom:at.clientY}:target.getBoundingClientRect();
   menu.style.left=Math.max(6,Math.min(r.left,innerWidth-menu.offsetWidth-10))+'px';
-  menu.style.top=Math.max(6,r.bottom+menu.offsetHeight>innerHeight?r.top-menu.offsetHeight-5:r.bottom+6)+'px';
+  menu.style.top=Math.max(6,r.bottom+menu.offsetHeight+12>innerHeight?r.top-menu.offsetHeight-6:r.bottom+6)+'px';
   if(heading)menu.querySelector('button:enabled')?.focus({preventScroll:true});
 }
 function menuArrows(e){
@@ -45,9 +46,10 @@ menu.onkeydown=e=>{
   menuArrows(e);
 };
 document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target)&&!menu.anchor?.contains(e.target))menu.hidden=true});
-function inputPopup(title,label,value,fn,range) {
+function inputPopup(title,label,value,fn,range,hint='') {
   const input=range?'type="number" min="'+range[0]+'" max="'+range[1]+'" step="'+(range[2]||1)+'"':'type="text" maxlength="80"';
-  popup(title,'<label>'+label+'<input '+input+' value="'+esc(value)+'" required></label>',[['Cancel',()=>dialog.close()],['Apply',()=>{
+  const note=hint?'<p>'+esc(hint)+'</p>':'';
+  popup(title,'<label>'+label+'<input '+input+' value="'+esc(value)+'" required></label>'+note,[['Cancel',()=>dialog.close()],['Apply',()=>{
     const el=$('dialog input');if(!el.reportValidity()||!el.value.trim())return;
     dialog.close();fn(el.value.trim());
   }]]);
@@ -56,13 +58,21 @@ function inputPopup(title,label,value,fn,range) {
   };
 }
 $('#time').onclick=$('#frames').onclick=()=>inputPopup('Go to frame','Frame (0–'+(duration-1)+')',frame,v=>seek(+v),[0,duration-1]);
-$('#duration').onclick=()=>inputPopup('Retime scene','Length in seconds',duration/fps,v=>{
-  try{
-    const {project,at}=Commands.prepare(scene,frame,Math.round(Number(v)*fps));
-    commit(project,at);revealPlayhead();
-  }
-  catch(error){toast(error.message)}
-},[1,60,'any']);
+$('#duration').onclick=()=>{
+  const end=Scene.dialogueEnd(scene),seconds=frames=>Number((frames/fps).toFixed(2));
+  const hint=end?'Dialogue keeps its timing and ends at '+seconds(end)+' s. To go shorter, move or trim the last line first.':'';
+  inputPopup('Retime scene','Length in seconds',seconds(duration),v=>{
+    try{
+      const {project,at}=Commands.prepare(scene,frame,Math.round(Number(v)*fps),focusLayer);
+      commit(project,at);revealPlayhead();
+    }
+    catch(error){toast(error.message)}
+  },[1,60,'any'],hint);
+  // Match the frame rounding in the editor and in text directions.
+  const input=$('dialog input');
+  input.oninput=()=>input.setCustomValidity(Math.round(input.valueAsNumber*fps)<end?
+    'Keep at least '+seconds(end)+' seconds for the dialogue.':'');
+};
 function inspector(id) {
   const l=Scene.get(scene,id);if(!l)return;
   selectLayer(id);
@@ -74,6 +84,7 @@ function inspector(id) {
   const field=(name,type='text',extra='',value=l[name])=>'<input name="'+name+'" type="'+type+'" value="'+esc(value)+'" '+extra+'>';
   const num=(k,title,lo,hi,step='any',value=l[k])=>label(title,field(k,'number','required min="'+lo+'" max="'+hi+'" step="'+step+'"',value));
   let html=label('Layer name',field('name','text','required maxlength="80"'));
+  if(l.speech)html+='<button class="outline" id="editLine">'+icon('talk',16)+'Edit line</button>';
   if(Rig.visual(l))html+='<div class="group rigActions"><button class="outline" id="editRig">'+icon('rig',16)+'Rig & pivots</button><button class="outline" id="editReaction">'+icon('link',16)+(l.reaction?'Edit reaction':'Link reaction')+'</button></div>';
   if(l.svg)html+='<div class="group svgRestore"><span>Saved SVG</span>'+
     (l.pin?'':'<button data-restore="position" class="outline">Reset position</button>')+
@@ -91,7 +102,8 @@ function inspector(id) {
   const names={x:'Horizontal position',y:'Vertical position',rotation:'Rotation (°)',scale:'Scale',opacity:'Opacity',speed:'Speed',fontSize:'Font size'};
   const row=k=>num(k,names[k]||k[0].toUpperCase()+k.slice(1),...props[k]);
   const keyable=Object.keys(props).filter(k=>l.type!=='audio');
-  if(!shader)html+=Object.keys(props).filter(k=>['volume','fontSize','scale','opacity'].includes(k)).map(row).join('');
+  if(audio)html+=audio.levelControl();
+  else if(!shader)html+=Object.keys(props).filter(k=>['volume','fontSize','scale','opacity'].includes(k)).map(row).join('');
   if(l.type!=='background'){
     html+='<details><summary>Timing & placement</summary>';
     if(l.type==='folder')html+='<p>Drag the folder clip to move its contents together.</p>';
@@ -117,18 +129,24 @@ function inspector(id) {
   const saveOp=(op,at=frame)=>{
     try{
       let next=Scene.apply(scene,[op]);
-      if(audio&&!op.remove)next=audio.apply(next);
+      if(audio&&!op.remove&&!op.segment){next=audio.apply(next);at=audio.playhead()}
       if(shader&&!op.remove)ShaderArt.playbackWidth=$('#shaderDraft').checked?640:1280;
       commit(next,at);dialog.close();
     }catch(e){fail(e)}
   };
-  const actions=l.type==='background'?[]:[[l.type==='folder'?'Ungroup':'Delete layer',()=>saveOp({id,remove:true,at:frame}),'danger']];
-  if(shader)actions.push(['Remove background',()=>saveOp({id,remove:true}),'danger']);
+  const actions=[];
+  if(shader||l.type==='folder'||(!Workspace.advanced&&l.type!=='background'&&!l.segments&&!l.speech))
+    actions.push([removalLabel(l),()=>saveOp({id,remove:true,at:frame}),'danger']);
+  else if(l.segments?.length===0)
+    actions.push(['Restore clip',()=>saveOp({id,segment:{action:'restore'}}),'outline']);
+  else if(l.type!=='background'&&Scene.segmentAt(scene,l,frame))
+    actions.push(['Delete segment',()=>saveOp({id,segment:{action:'delete',frame}}),'danger']);
   let color=l.color;
   function settings(report=true,scope=dialog){
     const set={};
     for(const el of scope.querySelectorAll('[name]')){
       if(!(report?el.reportValidity():el.checkValidity()))return;
+      if(audio&&el.name==='volume')continue; // The sound picker knows which piece is being edited.
       const k=el.name,v=k==='color'&&!shader?color:['number','range'].includes(el.type)?Number(el.value):
         k==='audioSource'?el.value||null:el.value;
       if(k==='group'){if(v.trim()!==(l.group||''))set.group=v.trim()||null}
@@ -143,6 +161,10 @@ function inspector(id) {
   }]);
   popup('Edit '+l.name,shader?ShaderPanel.wrap(html):audio?audio.wrap(html):html,actions);
   if(audio)audio.bind(()=>settings(false,$('.audioSettings details')));
+  if(l.speech)$('#editLine').onclick=()=>{
+    dialog.addEventListener('close',()=>Talk.open(Scene.get(scene,l.speech.actor),l),{once:true});
+    dialog.close();
+  };
   if($('#editRig')){
     $('#editRig').onclick=()=>{dialog.close();rigDialog(id)};
     $('#editReaction').onclick=()=>{dialog.close();reactionDialog(id)};
@@ -220,7 +242,7 @@ $('#help').onclick=()=>popup('Direct a video',
   '<p>Open <strong>…</strong> under a thumbnail. <strong>Save scene</strong> downloads that shot as an editable .mooncut file. <strong>Duplicate scene</strong> puts a copy after the original. <strong>Delete scene</strong> asks for confirmation.</p>'+
   '<p>Choose <strong>No transition</strong> under a scene to try a burst of static, a dissolve or a wipe into the next shot. Adjust the length, preview the change and click <strong>Apply</strong>.</p>'+
   '<p>Space plays the current scene. Use <strong>Scenes → Play movie</strong> to preview all the scenes with sound. Ctrl S downloads an editable copy of the project. <strong>Export → Video</strong> records the whole movie in grid order.</p>'+
-  '<p><strong>Assets (A)</strong> opens your library. Click thumbnails to add layers, then choose Done. Drop files inside Assets to save them for later. Choose an episode for its own files, or Shared for art you use across episodes.</p>'+
+  '<p><strong>Assets (A)</strong> opens your library. Filter by type or choose <strong>Recently used</strong> to find the last assets you added to a scene. Click thumbnails to add layers, then choose Done. Drop files inside Assets to save them for later. Choose an episode for its own files, or Shared for art you use across episodes.</p>'+
   '<p>Open <strong>Assets → Backgrounds</strong>, paste a Shadertoy Image pass or Unit 404 shader and choose <strong>Save &amp; use</strong>. Choose <strong>Generate</strong> to create one from a description. Select the background in Advanced to adjust speed, opacity and which sound it reacts to.</p>'+
   '<p>Drop .glsl or .frag files directly on the canvas. With the local server, put files in the <strong>Backgrounds</strong> folder beside Mooncut.html and click the refresh arrow in Backgrounds to share them across workspaces.</p>'+
   '<p><strong>New asset → Generate asset</strong> draws an SVG from your description. Choose, drop or paste up to four reference images. Try “Use image 1 for the shape and image 2 for the colors.” Mention the pieces you want to move. Generation can take a few minutes. Preview the drawing, then choose Save to Assets or Rig drawing to place joints first.</p>'+
@@ -229,13 +251,15 @@ $('#help').onclick=()=>popup('Direct a video',
   '<p>Drag the <strong>round arrow</strong> to rotate the whole drawing around its pivot. Hold Shift to snap to 15° steps, or focus the handle and use the arrow keys for 1° adjustments. Alt-drag a pinned part to turn just that joint.</p>'+
   '<p>Drag near a canvas edge to snap into place. A mint line marks the aligned edge. Hold Ctrl or Command while dragging to turn snapping off.</p>'+
   '<p>Right-click a drawing or select <strong>Arrange</strong> to raise or lower it. For a background, choose <strong>Fill canvas</strong> to cover the frame without stretching, then <strong>Send to back</strong> to put it behind the other drawings.</p>'+
+  '<p>Choose a character in <strong>Assets → Actors</strong>, including the Unit 404 cast. Select the actor and choose <strong>Talk</strong>. Type a line, choose a voice and set the camera zoom. Preview, then add it at the playhead. Click the waveform to change volume or edit the line. For a plain rig, choose <strong>Rig → Set up actor</strong> and mark its mouth.</p>'+
   '<p>Click an object and use Edit or refer to it with @. The conversation button shows prior directions, replies and replay controls.</p>'+
   '<p>Find <strong>Rig</strong> beside the + under the prompt in either view. Drop a plain SVG to rig it. Select a piece, choose Pin, click the joint, then select the attached piece. Use Test turn and Set as start. Find part and Reset position recover lost pieces. Save rig stores the pins in the SVG.</p>'+
   '<p>Drop a saved SVG to add it to a scene. Alt-drag a pinned part to turn it at this frame. Shift-drag a limb to pose two joints. Use Rig → Group layers (Ctrl G) to group drawings.</p>'+
   '<p><strong>Advanced (T)</strong> opens the timeline and full conversation. Select a part on the canvas first to reveal its track. Click a layer name for properties and keyframes. Drag the six dots to reorder, or click a padlock to protect a layer.</p>'+
   '<p>To direct one moment, scrub to its first frame and click <strong>Start Region</strong>. Scrub to its last frame and click <strong>End Region</strong>. Each AI direction includes those frames until you click <strong>Clear Region</strong> or change scenes.</p>'+
-  '<p>Click a sound waveform to choose the part of the recording to play. Drag the highlight or type a start time. The selection fits that clip. Choose <strong>Preview</strong> to hear it, then <strong>Apply</strong>. Each cut can use a different section.</p>'+
-  '<p>Scrub on the ruler. Drag clips or keyframe diamonds to retime. S cuts at the playhead. Delete leaves a gap. Shift + Delete removes the whole layer. Alt + arrows nudges a segment. Green strips open reactions.</p>'+
+  '<p>Import music at the playhead. In <strong>Full song</strong>, drag the mint highlight to slide the music under the scene. Drag its top or bottom handle to trim the start or end. Click <strong>Full song</strong> for exact timing, volume and a looping preview.</p>'+
+  '<p>To lower music under speech, cut the music on either side of the line. Click the middle piece, lower <strong>Segment volume</strong> and choose <strong>Apply</strong>. Check <strong>Apply to all segments</strong> only to change the whole row.</p>'+
+  '<p>Scrub on the ruler. Drag clips or keyframe diamonds to retime. S cuts at the playhead. Delete removes just that segment and leaves a gap. Use the six-dot menu, side panel or Shift + Delete to remove the whole layer. Alt + arrows nudges a segment. Green strips open reactions.</p>'+
   '<p>Space plays or pauses. Arrows step one frame. F expands the preview. Esc leaves the prompt or preview. Ctrl Z undoes an edit.</p>',
   [['Got it',()=>dialog.close()]]);
 const fileData=file=>new Promise((resolve,reject)=>{
@@ -255,10 +279,13 @@ async function decode(type,data) {
 function fresh(s,f=0){
   Scenes.load(Movie.create(s,f));cover=true;
 }
-function addMedia(project,id,type,name,assetId,asset){
-  const from=type==='audio'?frame:0;
-  const to=type==='audio'?Math.min(duration-1,from+Scene.audioFrames(asset)-1):duration-1;
-  const layer=Scene.layer(id,type,name,duration,{from,to,asset:assetId});
+// Keep the entire recording in media. Only its initial window on the
+// timeline is bounded by the playhead and the end of this scene.
+function addMedia(project,id,type,name,assetId,asset,at){
+  const from=type==='audio'?at:0;
+  const frames=type==='audio'?Scene.audioFrames(asset):project.length;
+  const to=Math.min(project.length,from+frames)-1;
+  const layer=Scene.layer(id,type,name,project.length,{from,to,asset:assetId});
   project.layers.push(layer);
   return layer;
 }
@@ -268,7 +295,7 @@ function importFiles(list,slideshow=false,flat=false){
 async function readFiles(list,slideshow,flat) {
   if(!list.length||recording)return;
   if(!slideshow&&!flat&&list.length===1&&SvgRig.isSvg(list[0]))return SvgRig.open(list[0]);
-  pause();const base=scene;
+  pause();const base=scene,at=frame;
   let next={...base,layers:base.layers.slice()};
   const added=[],failed=[];
   const names=new Set((slideshow?['background']:scene.layers.map(m=>m.name.toLowerCase())));
@@ -283,7 +310,7 @@ async function readFiles(list,slideshow,flat) {
       if(!slideshow&&!flat&&SvgRig.isSvg(file)){
         // In a mixed drop, keep plain images flat but never flatten saved rigs.
         const xml=await file.text();
-        if(/\bdata-(mooncut-rig|joint|pivot)\s*=/.test(xml)){
+        if(/\bdata-(mooncut-rig|joint|pivot)\s*=/.test(xml)||SvgRig.hasMouth(SvgRig.parse(xml))){
           const drawing=await SvgRig.read(xml,file.name);
           const {project,actor}=SvgRig.insert(next,drawing,drawing.draft);
           next=project;added.push(actor);names.add(actor.name.toLowerCase());continue;
@@ -293,17 +320,18 @@ async function readFiles(list,slideshow,flat) {
       if(type==='audio'&&slideshow)throw Error();
       const data=await fileData(file),asset=await decode(type,data);
       const assetId='file'+(++serial);
-      files.set(assetId,data);assets.set(assetId,asset);
       const stem=file.name.replace(/\.[a-z0-9]+$/i,'').slice(0,50)||'Layer';
       let name=stem,n=1;while(names.has(name.toLowerCase()))name=stem+' '+(++n);
-      names.add(name.toLowerCase());
       let id='item'+serial;while(Scene.get(scene,id)||added.some(l=>l.id===id))id='item'+(++serial);
       if(slideshow){
         const [width,height]=Art.imageSize(asset);
         added.push({id,name,asset:assetId,width,height});
       } else {
-        added.push(addMedia(next,id,type,name,assetId,asset));
+        if(scene!==base||drag||recording){toast('Scene changed during import. Try again.');return}
+        added.push(addMedia(next,id,type,name,assetId,asset,at));
       }
+      names.add(name.toLowerCase());
+      files.set(assetId,data);assets.set(assetId,asset);
     }catch(error){failed.push(file.name+(AssetMedia.isShader(file)?' — '+error.message:''))}
   }
   if(scene!==base||recording||drag){toast('Scene changed during import. Try again.');return}
@@ -319,6 +347,7 @@ async function readFiles(list,slideshow,flat) {
       if(fills.length>1)AssetBrowser.remember(next,fills.slice(0,-1));
       bubble('agent','Added '+active.map(l=>l.name).join(', ')+'. '+(fills.length?
         'Press Play to see the background move. Select it in Advanced to adjust speed, opacity and sound.':
+        active.at(-1).type==='audio'?'Drag the highlight in Full song to pick the music. Drag its handles to trim either end.':
         'Select a layer to edit it or refer to it by name.'));
     }
   }catch(e){toast(e.message);return}
@@ -327,13 +356,15 @@ async function readFiles(list,slideshow,flat) {
 $('#newProject').onclick=e=>dropdown(e.currentTarget,[
   ['Blank video',()=>fresh(Scene.blank())],['Photo slideshow…',()=>$('#photos').click()],
   ['Open project…',()=>$('#load').click()],['Fireside break · 15 s demo',openFireside],
-  ['Bear & Moon demo',()=>fresh(Template.demo(),90)],['Wave goodbye · rig demo',openFlyby]
+  ['Bear & Moon demo',()=>fresh(Template.demo(),90)],['Wave goodbye · rig demo',openFlyby],
+  ['Talking Bear · voice demo',openTalkDemo,'talk']
 ]);
 $('#import').onclick=e=>dropdown(e.currentTarget,[
   ['Images, sound or backgrounds…',()=>$('#file').click()],['SVG rig…',()=>$('#svgRig').click()],['SVG as image…',()=>$('#svgImage').click()],['Saved rig…',()=>$('#savedRig').click()]
 ]);
 $('#add').onclick=$('#attach').onclick=e=>dropdown(e.currentTarget,[
-  ['Import images or sound…',()=>$('#file').click()],['Backgrounds…',()=>AssetBrowser.backgrounds(),'landscape'],['Import SVG rig…',()=>$('#svgRig').click()],['Add text',()=>addLayer('text')],
+  ['Import images or sound…',()=>$('#file').click()],['Actors…',()=>AssetBrowser.actors(),'talk'],['Backgrounds…',()=>AssetBrowser.backgrounds(),'landscape'],
+  ['Import SVG rig…',()=>$('#svgRig').click()],['Add text',()=>addLayer('text')],
   ...Scene.shapes.map(type=>['Add '+type,()=>addLayer(type)])]);
 for(const el of [$('#file'),$('#photos'),$('#svgImage')])el.onchange=()=>{importFiles([...el.files],el.id==='photos',el.id==='svgImage');el.value=''};
 for(const el of [$('#svgRig'),$('#editSvg')])el.onchange=()=>{SvgRig.open(el.files[0],el.id==='editSvg'?'edit':'auto');el.value=''};
@@ -361,7 +392,7 @@ function save(rigOnly=false) {
   const rig=rigOnly,selected=Scene.get(scene,focusLayer);
   if(rig&&!Rig.visual(selected)){toast('Select a character or part first.');return}
   if(rig&&selected.svg){
-    try{SvgRig.save(files.get(selected.svg.asset))}catch(error){toast(error.message)}
+    try{SvgRig.save(SvgRig.source(scene,selected))}catch(error){toast(error.message)}
     return;
   }
   const data=rig?rigData(Rig.extract(scene,selected)):Movie.encode(Scenes.project(),files,AssetBrowser.location());
@@ -392,6 +423,15 @@ function insertRig(project,name){
 }
 function openFireside(){
   return openProject(new File([JSON.stringify(firesideExample)],'Fireside-break.mooncut'));
+}
+async function openTalkDemo(){
+  const previous=scene;
+  await openProject(new File([JSON.stringify(talkingBearExample)],'Talking-Bear.mooncut'));
+  if(scene===previous)return;
+  const l=scene.layers.find(l=>l.speech);
+  if(!l)return;
+  seek(l.from);cover=true;selectLayer(l.speech.actor);
+  toast('Press Play to hear Bear. Choose Talk to change the line.');
 }
 $('#load').onchange=$('#savedRig').onchange=e=>{
   const file=e.target.files[0];e.target.value='';
@@ -485,7 +525,7 @@ document.addEventListener('keydown',e=>{
       else if(e.target===promptBox)promptBox.blur();
     }
   }
-  if(drag||e.key===' '&&e.target.closest('header button,.label button,#menu button,#region,#segmentTools button,#welcome button,#chat button'))return;
+  if(drag||e.key===' '&&e.target.closest('header button,.label button,#menu button,#region,#segmentTools button,#songEdit,#welcome button,#chat button'))return;
   if(!dialog.open&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){
     e.preventDefault();save();return;
   }
@@ -507,7 +547,7 @@ document.addEventListener('keydown',e=>{
   }
   if(Workspace.timelineVisible&&(key==='s'||key==='delete'||key==='backspace')){
     e.preventDefault();
-    if(!e.repeat)$(key==='s'?'#cutSegment':e.shiftKey?'#deleteLayer':'#deleteSegment').click();
+    if(!e.repeat)$(key==='s'?'#cutSegment':e.shiftKey?'#deleteLayer':'#deleteSegment')?.click();
     return;
   }
   const btn={' ':'play',arrowleft:'prev',arrowright:'next',home:'first',end:'last',f:'full'}[key];

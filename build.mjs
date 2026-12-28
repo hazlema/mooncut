@@ -2,13 +2,16 @@ import {readdirSync,readFileSync,writeFileSync} from 'node:fs';
 const read=name=>readFileSync(new URL('./src/'+name,import.meta.url),'utf8');
 const example=name=>readFileSync(new URL('./Examples/'+name+'.svg',import.meta.url),'utf8');
 const drawings=['Fireplace','Rocking chair','Grandma'].map(name=>[name+'.svg',example('Fireplace/'+name)]);
+const actors=['Unit 404','Channel Zero','Santa 404','Anna','Anna with paper','Frosty','Claude','Hootie','Rex']
+  .map(name=>[name,example('Actors/'+name)]);
 const folder=new URL('./Examples/Backgrounds/',import.meta.url);
 const backgrounds=readdirSync(folder).filter(name=>name.endsWith('.glsl')).sort().map(name=>
   [name.slice(0,-5).replaceAll('-',' '),readFileSync(new URL(name,folder),'utf8')]);
 const fireside=JSON.parse(readFileSync(new URL('./Examples/Fireside-break.mooncut',import.meta.url),'utf8'));
+const talkingBear=JSON.parse(readFileSync(new URL('./Examples/Talking-Bear.mooncut',import.meta.url),'utf8'));
 const embed=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 const code='const bearSvg='+embed(example('Bear'))+',lampSvg='+embed(example('Lamp-rigged'))+',exampleDrawings='+embed(drawings)+',firesideExample='+embed(fireside)+';\n'+
-  'const exampleBackgrounds='+embed(backgrounds)+';\n'+
-  ['rig','flyby','scene','movie','svg-parts','template','commands','contract','art','shader-spec','shader-clock','beats','shader-art','shader-panel','render','icons','player','audio-panel','timeline','workspace','canvas-geometry','canvas-transform','catalog','asset-store','request-time','director','studio','svg-rig','svg-editor','asset-media','asset-spec','asset-references','asset-generator','asset-browser','scenes','transitions','scene-grid','workspace-picker','webm','frame-export','movie-player','editor'].map(name=>read(name+'.js')).join('\n');
-const html=read('layout.html').replace('/*styles*/',()=>['styles','workspace','assets','backgrounds','audio-panel','scenes','workspace-picker'].map(name=>read(name+'.css')).join('\n')).replace('/*scripts*/',()=>code);
+  'const exampleBackgrounds='+embed(backgrounds)+',exampleActors='+embed(actors)+',talkingBearExample='+embed(talkingBear)+';\n'+
+  ['rig','flyby','speech','scene','movie','svg-parts','template','commands','contract','lip-art','art','shader-spec','shader-clock','beats','shader-art','shader-panel','render','icons','voice-pack','player','audio-panel','timeline','workspace','canvas-geometry','canvas-transform','catalog','asset-store','request-time','director','studio','svg-rig','svg-editor','asset-media','asset-spec','asset-references','asset-generator','asset-browser','scenes','transitions','scene-grid','workspace-picker','webm','frame-export','movie-player','talk','editor'].map(name=>read(name+'.js')).join('\n');
+const html=read('layout.html').replace('/*styles*/',()=>['styles','workspace','assets','backgrounds','audio-panel','scenes','talk','workspace-picker'].map(name=>read(name+'.css')).join('\n')).replace('/*scripts*/',()=>code);
 writeFileSync(new URL('./Mooncut.html',import.meta.url),html);

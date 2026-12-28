@@ -80,6 +80,7 @@ function selectLayer(id){
   if(Workspace.timelineVisible&&unfoldSelection()){rows();revealSelection()}
   for(const r of document.querySelectorAll('#rows .row'))r.classList.toggle('selected',r.dataset.id===id);
   updateSegmentTools();suggestions();CanvasTransform.update();
+  if(Workspace.timelineVisible&&Scene.get(scene,id)?.type==='audio')revealSelection();
 }
 function unfoldSelection(){
   const l=Scene.get(scene,focusLayer);
@@ -97,33 +98,34 @@ function revealSelection(){
   else if(bounds.bottom>bottom)scroll.scrollTop+=bounds.bottom-bottom;
 }
 function updateSegmentTools(){
+  const l=Scene.get(scene,focusLayer);
+  const part=l&&(Workspace.timelineVisible||l.type==='audio')&&Scene.segmentAt(scene,l,frame);
+  AudioPanel.source(l,part);
   if(!Workspace.timelineVisible)return;
-  const l=Scene.get(scene,focusLayer),editable=l&&!Rig.locked(scene,l)&&l.type!=='background';
-  const part=l&&Scene.segmentAt(scene,l,frame);
+  const editable=l&&!Rig.locked(scene,l)&&l.type!=='background';
   const current=part&&$('[data-clip="'+l.id+'"][data-from="'+part.from+'"]');
   const old=$('#rows .clip.current');
   if(old!==current){old?.classList.remove('current');current?.classList.add('current')}
   const folder=l?.type==='folder';
-  const labelText=folder?'Ungroup':Scene.isShader(l)?'Remove background':'Delete layer',button=$('#deleteLayer');
-  if(button.getAttribute('aria-label')!==labelText){
-    button.querySelector('span').textContent=labelText;
-    button.title=folder?'Ungroup layers':labelText+' (Shift + Delete)';
-    button.setAttribute('aria-label',labelText);
-  }
   $('#cutSegment').disabled=folder||!editable||!part||frame===part.from;
   $('#deleteSegment').disabled=folder||!editable||!part;
   $('#deleteSegment').hidden=l?.segments?.length===0;
   $('#restoreSegment').hidden=!$('#deleteSegment').hidden;
   $('#restoreSegment').disabled=!editable;
-  $('#deleteLayer').disabled=!editable&&!(Scene.isShader(l)&&!l.locked);
   const label=part?part.from+'–'+part.to:'';
   if($('#segmentRange').textContent!==label)$('#segmentRange').textContent=label;
 }
+function removalLabel(l){
+  return l.type==='folder'?'Ungroup':Scene.isShader(l)?'Remove background':'Delete layer';
+}
+function removeLayer(id){
+  const l=Scene.get(scene,id);
+  if(!l||Rig.locked(scene,l)||recording||drag)return;
+  perform([{id,remove:true,at:frame}],frame,id===focusLayer);
+}
 function editSelection(action,delta=0){
   const l=Scene.get(scene,focusLayer);
-  if(!l||Rig.locked(scene,l)||recording||drag)return;
-  if(l.type==='background'&&!(Scene.isShader(l)&&action==='layer'))return;
-  if(action==='layer'){perform([{id:l.id,remove:true,at:frame}]);return}
+  if(!l||l.type==='background'||Rig.locked(scene,l)||recording||drag)return;
   const part=Scene.segmentAt(scene,l,frame);
   if(!part&&action!=='restore')return;
   const segment={action,frame};
@@ -133,7 +135,6 @@ function editSelection(action,delta=0){
 $('#cutSegment').onclick=()=>editSelection('cut');
 $('#deleteSegment').onclick=()=>editSelection('delete');
 $('#restoreSegment').onclick=()=>editSelection('restore');
-$('#deleteLayer').onclick=()=>editSelection('layer');
 function perform(edits,at=frame,select=true) {
   try {
     const next=Scene.apply(scene,edits);commit(next,at);
@@ -154,9 +155,11 @@ function layerLabel(l,title,thumb,movable){
   const expandable=l.type==='folder'||Rig.children(scene,l).length;
   const fold=expandable?'<button class="mini fold" data-fold="'+id+'" aria-expanded="'+!folded.has(id)+'" title="'+(folded.has(id)?'Expand ':'Collapse ')+title+'">'+icon('down',14)+'</button>':'';
   const lockTitle=inherited?'Locked by parent':(locked?'Unlock ':'Lock ')+title;
-  const moveTitle=locked?'Unlock to reorder':movable?'Reorder '+title+' · Drag, click or use ↑ ↓':'Fixed position';
+  const fixed=l.type==='background'&&!Scene.isShader(l);
+  const moveTitle=locked?'Unlock for layer options':fixed?'Fixed position':
+    'Layer options for '+title+(movable?' · Drag or use ↑ ↓ to reorder':'');
   return '<div class="label" style="--depth:'+Math.min(nested,5)+'">'+
-    '<button class="mini grip" data-grip="'+id+'" title="'+moveTitle+'" aria-label="Reorder '+title+'" aria-haspopup="true"'+(!movable||locked?' disabled':'')+'>'+icon('grip',16)+'</button>'+fold+
+    '<button class="mini grip'+(movable?'':' menuOnly')+'" data-grip="'+id+'" title="'+moveTitle+'" aria-label="Layer options for '+title+'" aria-haspopup="true"'+(fixed||locked?' disabled':'')+'>'+icon('grip',16)+'</button>'+fold+
     '<button data-edit="'+id+'" title="'+(locked?'Locked · ':'Edit ')+title+'">'+thumb+'<span>'+title+'</span></button>'+
     '<button class="mini" data-lock="'+id+'" '+(inherited?'disabled ':'')+'title="'+lockTitle+'" aria-label="'+lockTitle+'" aria-pressed="'+!!locked+'">'+icon(locked?'lock':'unlock',16)+'</button>'+
     '<button class="mini" data-toggle="'+id+'" title="'+(hidden?'Show ':'Hide ')+title+'"'+(locked?' disabled':'')+'>'+icon(hidden?'closed':'eye',16)+'</button></div>';
@@ -179,7 +182,7 @@ function rows(preview=false) {
   }
   body.innerHTML=list.map(l=>{
     const {id,type}=l, title=esc(l.name);
-    const thumb=type==='folder'?'<i class="folderIcon">'+icon('folder',16)+'</i>':type==='audio'?'<i class="thumb audio">'+icon('music',15)+'</i>':'<canvas width="60" height="60" class="thumb" data-thumb="'+id+'"></canvas>';
+    const thumb=type==='folder'?'<i class="folderIcon">'+icon(Scene.speech.actor(scene,l)===l?'talk':'folder',16)+'</i>':type==='audio'?'<i class="thumb audio">'+icon(l.speech?'talk':'music',15)+'</i>':'<canvas width="60" height="60" class="thumb" data-thumb="'+id+'"></canvas>';
     const keys=Object.entries(l.keys);
     const count=type==='folder'?Rig.branch(scene,l).length-1:0;
     const caption=type==='folder'?count+(count===1?' part':' parts'):keys.map(([k])=>k).join(' · ')||(l.motion!=='still'&&l.motion)||(l.type==='art'?(l.tags?.at(-1)||l.name):type);
@@ -198,7 +201,9 @@ function rows(preview=false) {
       let content='<span>'+anchor+pin+clip+'</span>',hint=title+' · '+from+'–'+to;
       if(type==='audio'){
         const buffer=soundBuffer(l),offset=buffer?Scene.audioRange(l,part,buffer).offset:0;
-        content=anchor+AudioPanel.wave(buffer,offset,length);
+        const volume=Scene.audioVolume(l,part);
+        content=anchor+AudioPanel.wave(buffer,offset,length,108,volume);
+        hint+=' · Volume '+Math.round(volume*100)+'%';
         if(!l.locked)hint+=' · Click to choose audio · Drag to move';
       }
       const classes=(type==='folder'?' folderClip':'')+(type==='audio'?' wave':'')+(l.segments?' piece':'')+(!Rig.locked(scene,l)&&type!=='background'?' movable':'');
@@ -277,6 +282,7 @@ function atFrame(e) {
 // so interleaved audio entries never offset a visual drop.
 function moveRange(id){
   const item=Scene.get(scene,id),audio=item.type==='audio';
+  if(item.type==='background')return {id,ids:[id],from:0};
   const ids=trackList().filter(l=>l.type!=='background'&&(l.type==='audio')===audio&&(l.parent??null)===(item.parent??null)).map(l=>l.id);
   return {id,ids,from:ids.indexOf(id)};
 }
@@ -309,6 +315,7 @@ function arrangeMenu(target,at){
     if(changeOrder(range,to,false)&&Workspace.timelineVisible)revealSelection();
   };
   dropdown(target,[
+    ...(at?Talk.actions(selected):[]),
     ['Raise layer',move(from-1),'raise'],['Lower layer',move(from+1),'lower'],
     ['Bring to front',move(0),'front'],['Send to back',move(ids.length-1),'backLayer'],
     ['Fill canvas',CanvasTransform.bounds?CanvasTransform.fill:null,'full']
@@ -322,8 +329,8 @@ function orderMenu(grip){
   if(Rig.visual(l)){
     items.push(['Group layers…',()=>groupDialog(l.id)],['Rig & pivots…',()=>rigDialog(l.id)],['Link reaction…',()=>reactionDialog(l.id)]);
     if(l.parent)items.push(['Move out one level',()=>placeInside(l.id,Scene.get(scene,l.parent).parent??null)]);
-    if(l.type==='folder')items.push(['Ungroup',()=>perform([{id:l.id,remove:true,at:frame}])]);
   }
+  items.push([removalLabel(l),()=>removeLayer(l.id),l.type==='folder'?null:'trash']);
   dropdown(grip,items);
 }
 function showDrop(){
@@ -408,6 +415,7 @@ $('#tracks').onpointerdown=e=>{
   if(grip){
     if(grip.disabled)return;
     pause();
+    if(grip.classList.contains('menuOnly'))return;
     const range=moveRange(grip.dataset.grip);
     const rows=range.ids.map(id=>$('[data-id="'+id+'"]'));
     drag={...range,grip,rows,base:scene,start:e.clientY,to:range.from,pointer:e.pointerId};
@@ -543,8 +551,8 @@ $('#tracks').onclick=e=>{
 };
 $('#tracks').ondblclick=e=>{const id=e.target.closest('[data-clip]')?.dataset.clip;if(id)inspector(id)};
 function point(e) {
-  const r=canvas.getBoundingClientRect();
-  return [(e.clientX-r.x)*1280/r.width,(e.clientY-r.y)*720/r.height];
+  const r=canvas.getBoundingClientRect(),{x,y,z}=Art.view(canvas);
+  return [((e.clientX-r.x)*1280/r.width-x)/z,((e.clientY-r.y)*720/r.height-y)/z];
 }
 $('#surface').oncontextmenu=e=>{
   const handle=e.target.closest('#resizeBox button');
@@ -576,7 +584,7 @@ canvas.onpointermove=e=>{
     // Always use the starting bounds, including the portion outside the
     // video. A caught edge releases as soon as the pointer moves past it.
     drag.snap=!drag.single&&!drag.aim&&!e.ctrlKey&&!e.metaKey&&!!(dx||dy);
-    const range=drag.snap?8*1280/canvas.clientWidth:0;
+    const range=drag.snap?8*1280/canvas.clientWidth/Art.view(canvas).z:0;
     if(drag.resize)scene=CanvasTransform.resize(base,l.id,drag.resize,x-pos[0],y-pos[1],range);
     else if(drag.aim)scene=Scene.apply(base,Rig.aim(base,l,frame,dx,dy));
     else if(drag.single&&l.pin)scene=Scene.apply(base,[Rig.turn(base,l,frame,pos,[x,y])]);

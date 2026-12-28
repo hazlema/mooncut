@@ -108,19 +108,33 @@ function scheduleClipSound(clip,local,t,engine,output=engine.destination){
 }
 // A negative local frame schedules a later scene on the same audio clock.
 function scheduleSound(s,local,t,engine=context,output=engine.destination) {
-  function schedule(buffer,from,to,volume,sourceOffset) {
-    if(!buffer||local>=to||from>=to)return;
+  function schedule(l,buffer,parts,i) {
+    const part=parts[i],from=part.from,to=part.to+1,volume=Scene.audioVolume(l,part);
+    if(!volume||local>=to)return;
+    const sourceOffset=Scene.audioRange(l,part,buffer).offset;
     const offset=(sourceOffset+Math.max(0,local-from))/fps;
     if(offset>=buffer.duration)return;
+    const when=t+Math.max(0,(from-local)/fps),length=(to-Math.max(local,from))/fps;
     const gain=engine.createGain(),node=soundSource(engine,buffer,gain);
     gain.gain.value=volume;gain.connect(output);
-    node.start(t+Math.max(0,(from-local)/fps),offset,(to-Math.max(local,from))/fps);
+    // Meet the quieter neighbor's level on the louder side of the cut.
+    // This avoids a click and keeps a muted piece completely silent.
+    const edge=.004,prev=parts[i-1],next=parts[i+1];
+    if(from>local&&prev?.to===from-1&&Scene.audioVolume(l,prev)<volume){
+      gain.gain.setValueAtTime(Scene.audioVolume(l,prev),when);
+      gain.gain.linearRampToValueAtTime(volume,when+edge);
+    }
+    if(next?.from===to&&Scene.audioVolume(l,next)<volume){
+      gain.gain.setValueAtTime(volume,when+length-edge);
+      gain.gain.linearRampToValueAtTime(Scene.audioVolume(l,next),when+length);
+    }
+    node.start(when,offset,length);
   }
-  for(const l of s.layers)if(l.type==='audio'&&!l.hidden&&l.volume>0){
+  for(const l of s.layers)if(l.type==='audio'&&!l.hidden){
     const buffer=soundBuffer(l);
     if(!buffer)continue;
-    for(const part of Scene.segments(s,l))
-      schedule(buffer,part.from,part.to+1,l.volume,Scene.audioRange(l,part,buffer).offset);
+    const parts=Scene.segments(s,l);
+    for(let i=0;i<parts.length;i++)schedule(l,buffer,parts,i);
   }
 }
 function timecode(f) {
@@ -128,7 +142,7 @@ function timecode(f) {
 }
 function draw(f=frame) {
   frame=clamp(Math.round(f),0,duration-1);
-  Art.draw(canvas,scene,frame,assets,false,playing?ShaderArt.playbackWidth:1280);
+  Art.draw(canvas,scene,frame,assets,false,playing?ShaderArt.playbackWidth:1280,{view:drag?.pos?Art.view(canvas):null});
   CanvasTransform.update();
   const stamp=Workspace.advanced?timecode:f=>Math.floor(f/(fps*60))+':'+String(Math.floor(f/fps)%60).padStart(2,'0');
   $('#time').textContent=stamp(frame);
