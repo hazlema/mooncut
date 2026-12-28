@@ -67,6 +67,17 @@ const Beats=(()=>{
     }
     return out.sort((a,b)=>a-b);
   }
-  return {onsets,frames,strength};
+  function soundtrack(clip){
+    const m=clip?.music;
+    if(!m?.volume||m.from>=clip.from+clip.scene.length||m.end<=clip.from)return;
+    const M=typeof module!=='undefined'?require('./movie.js'):Movie;
+    const hits=new Set(onsets(m.buffer)),beats=[];
+    for(let f=0;f<clip.scene.length;f++){
+      const at=clip.from+f;
+      if(M.musicLevel(m,at)&&hits.has(Math.floor(M.musicPosition(m,at))))beats.push(f);
+    }
+    return beats;
+  }
+  return {onsets,frames,strength,soundtrack};
 })();
 if(typeof module!=='undefined')module.exports=Beats;

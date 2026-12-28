@@ -2,6 +2,7 @@
 // (rather than a live analyser) also works with preview sound switched off.
 const ShaderClock=(()=>{
   const S=typeof module!=='undefined'?require('./scene.js'):Scene;
+  const M=typeof module!=='undefined'?require('./movie.js'):Movie;
   const envelopes=new WeakMap(),clocks=new WeakMap();
   const pace=level=>.35+level*1.4;
   function envelope(buffer){
@@ -24,7 +25,7 @@ const ShaderClock=(()=>{
     envelopes.set(buffer,values);
     return values;
   }
-  function build(s,bg,resolve){
+  function build(s,bg,resolve,clip){
     const levels=new Float32Array(s.length),times=new Float64Array(s.length);
     let linked=false;
     for(const l of s.layers){
@@ -43,6 +44,18 @@ const ShaderClock=(()=>{
         }
       }
     }
+    const music=clip?.music;
+    if(music?.volume&&(bg.audioSource==='*'||bg.audioSource==='@music')&&
+       music.from<clip.from+s.length&&music.end>clip.from){
+      linked=true;
+      const values=envelope(music.buffer);
+      for(let f=0;f<s.length;f++){
+        const at=clip.from+f,level=M.musicLevel(music,at);
+        if(!level)continue;
+        const v=(values[Math.floor(M.musicPosition(music,at))]||0)*level;
+        levels[f]+=v*v;
+      }
+    }
     let phase=0,level=0;
     for(let f=0;f<s.length;f++){
       level+=(Math.min(1,Math.sqrt(levels[f]))-level)*Math.min(1,8/S.fps);
@@ -54,9 +67,13 @@ const ShaderClock=(()=>{
     }
     return {times,levels};
   }
-  function at(s,bg,resolve,f){
+  function at(s,bg,resolve,f,clip){
     let clock=clocks.get(s);
-    if(!clock){clock=build(s,bg,resolve);clocks.set(s,clock)}
+    // Moving a scene changes its music without changing its layer objects.
+    if(!clock||clock.music!==clip?.music||clock.from!==clip?.from){
+      clock={...build(s,bg,resolve,clip),music:clip?.music,from:clip?.from};
+      clocks.set(s,clock);
+    }
     const time=clock.times[f],delta=f?time-clock.times[f-1]:clock.times[1]??1/S.fps;
     return {time,level:clock.levels[f],delta};
   }

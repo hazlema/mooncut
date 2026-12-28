@@ -6,7 +6,9 @@ const ShaderPanel=(()=>{
     const range=(key,label,max,step)=>'<label class="shaderRange">'+label+
       '<input type="range" name="'+key+'" min="0" max="'+max+'" step="'+step+'" value="'+l[key]+'">'+
       '<output id="shader'+key+'"></output></label>';
-    const options=[['*','Scene audio'],['','Nothing'],...scene.layers.filter(a=>a.type==='audio').map(a=>[a.id,a.name])];
+    const options=[['*',Scenes.soundtrack?'All audio':'Scene audio'],['','Nothing']];
+    if(Scenes.soundtrack||l.audioSource==='@music')options.push(['@music','Movie soundtrack']);
+    options.push(...scene.layers.filter(a=>a.type==='audio').map(a=>[a.id,a.name]));
     return range('speed','Speed',4,.01)+range('opacity','Opacity',1,.01)+
       '<label>React to<select name="audioSource">'+options.map(([id,name])=>'<option value="'+esc(id)+'"'+
         (id===(l.audioSource??'')?' selected':'')+'>'+esc(name)+'</option>').join('')+'</select></label>'+
@@ -29,7 +31,7 @@ const ShaderPanel=(()=>{
     let preview=base,at=frame,running=false,start,raf;
     function paint(f){
       at=f;scrub.value=at;$('#shaderTime').textContent=movieTime(f);
-      const issue=Art.draw(screen,preview,f,assets,false,running&&quality.checked?640:1280);
+      const issue=Art.draw(screen,preview,f,assets,false,running&&quality.checked?640:1280,{clip:Scenes.timing(preview)});
       $('#issue').textContent=issue?.message||'';
       onFrame(preview,at);
     }
@@ -47,7 +49,7 @@ const ShaderPanel=(()=>{
     function resume(){
       start=context.currentTime-at/fps;
       stopSound();
-      if(!muted)scheduleSound(preview,at,context.currentTime);
+      if(!muted)scheduleSceneSound(preview,at,context.currentTime);
     }
     function tick(){
       if(!running||!screen.isConnected||!dialog.open)return;

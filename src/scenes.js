@@ -3,11 +3,24 @@
 const Scenes=(()=>{
   let movie=Movie.create(scene);
   const current=()=>movie.scenes[movie.active];
+  let timed;
+  // Preview just the editor's scene at its position on the movie clock.
+  // Drafts (e.g. a shader edit) need the same context without changing the movie.
+  function timing(s=scene){
+    if(!movie.soundtrack)return;
+    if(timed?.scene!==s){
+      const list=movie.scenes.slice();
+      list[movie.active]={scene:s};
+      timed=Movie.sequence({...movie,scenes:list},assets).clips[movie.active];
+    }
+    return timed;
+  }
   function project(){
     Object.assign(current(),{scene,frame,folded:[...folded]});
     return movie;
   }
   function header(){
+    timed=null;
     const label='Scene '+(movie.active+1),workspace=AssetBrowser.location().workspace;
     $('#workspaceName').textContent=workspace;
     $('#openWorkspaces').title='Switch workspace · '+workspace;
@@ -43,7 +56,7 @@ const Scenes=(()=>{
     pause();
     const previous=current();
     edit(project());
-    if(previous===current()){header();return}
+    if(previous===current()){if(movie.soundtrack)refresh();else header();return}
     // Keep live replay buttons and typed directions in memory. These and
     // the edit history are intentionally excluded from saved projects.
     previous.session={picked,focusLayer,layerTints,undoStack,redoStack,cover,conversation,
@@ -54,5 +67,6 @@ const Scenes=(()=>{
     pause();movie=next;activate();
   }
   function rename(name){movie.name=name;header()}
-  return {project,change,load,header,rename,get name(){return movie.name},get count(){return movie.scenes.length}};
+  return {project,change,load,header,rename,timing,get soundtrack(){return movie.soundtrack},
+    get name(){return movie.name},get count(){return movie.scenes.length}};
 })();

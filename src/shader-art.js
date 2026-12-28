@@ -127,12 +127,12 @@ uniform vec4 iMouse;
     gl.drawArrays(gl.TRIANGLES,0,3);
     ctx.drawImage(surface,0,surface.height-height,width,height,0,0,ctx.canvas.width,ctx.canvas.height);
   }
-  function sceneFrame(ctx,s,l,p,f,images,width){
+  function sceneFrame(ctx,s,l,p,f,images,width,clip){
     ctx.save();ctx.globalAlpha=1;
     ctx.fillStyle=p.color||'#1a1a2b';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);
     try{
       if(!p.opacity)return;
-      const {time,level,delta}=ShaderClock.at(s,l,a=>soundBuffer(a,images),f);
+      const {time,level,delta}=ShaderClock.at(s,l,a=>soundBuffer(a,images),f,clip);
       ctx.globalAlpha=p.opacity;
       paint(ctx,images.get(l.asset),time,level,width,p.color,p.accent,delta);
       lastError='';

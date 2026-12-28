@@ -29,7 +29,7 @@ const MovieFrames=(()=>{
   function paint(screen,reel,f,exporting=false){
     const clip=reel.at(f),local=f-clip.from;
     function draw(canvas,shot){
-      const issue=Art.draw(canvas,shot.scene,f-shot.from,assets,false,exporting?1280:ShaderArt.playbackWidth);
+      const issue=Art.draw(canvas,shot.scene,f-shot.from,assets,false,exporting?1280:ShaderArt.playbackWidth,{clip:shot});
       if(issue&&exporting)throw Error('Scene '+(shot.index+1)+': '+issue.message);
     }
     if(local>=clip.fadeIn){draw(screen,clip);return clip}
@@ -110,11 +110,14 @@ function editTransition(film,gap,done){
     stop();
     paint(first);
     // Keep the picker adjustable even if the slider starts at zero.
-    const monitor=type==='static'&&!muted;
+    const monitor=!muted&&(type==='static'||reel.music?.volume>0);
     if(monitor){audioInit();context.resume()}
     const now=monitor?()=>context.currentTime:()=>performance.now()/1000;
     const start=now();
-    if(monitor)liveLevel=scheduleStatic(incoming,first-incoming.from,start,context);
+    if(monitor){
+      if(type==='static')liveLevel=scheduleStatic(incoming,first-incoming.from,start,context);
+      scheduleMusic(reel.music,first,last+1,start,context);
+    }
     toggle.innerHTML=icon('pause',16);
     toggle.title='Pause transition';toggle.setAttribute('aria-label',toggle.title);
     function tick(){
@@ -137,7 +140,7 @@ function editTransition(film,gap,done){
     stop();
     const length=lengths[type],cut=type==='none';
     draft.transitions[gap]=cut?null:type==='wipe'?{type,length,direction:direction.value}:{type,length};
-    reel=Movie.sequence(draft);
+    reel=Movie.sequence(draft,assets);
     const outgoing=reel.clips[gap];
     incoming=reel.clips[gap+1];
     first=Math.max(outgoing.from+outgoing.fadeIn,incoming.from-fps/2);

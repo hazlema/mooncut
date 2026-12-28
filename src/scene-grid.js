@@ -8,13 +8,13 @@ function emptyScene({scene:s}){
 }
 // Both pickers use the last frame the artist saw. A fade at the beginning
 // should not leave the thumbnail empty when there is artwork later on.
-function sceneStill(still,{scene:s,frame:at}){
+function sceneStill(still,{scene:s,frame:at},clip){
   const layers=s.layers.filter(l=>Rig.visual(l)&&l.type!=='folder'&&!l.hidden);
   if(!layers.some(l=>Rig.visible(s,l,at)&&Scene.pose(s,l,at).opacity>0)){
     const part=layers.flatMap(l=>Scene.segments(s,l)).sort((a,b)=>a.from-b.from)[0];
     if(part)at=Math.floor((part.from+part.to)/2);
   }
-  Art.draw(still,s,at,assets,false,480);
+  Art.draw(still,s,at,assets,false,480,{clip});
 }
 function openScenes(){
   if(dialog.open||drag||recording)return;
@@ -27,25 +27,35 @@ function openScenes(){
   $('#sceneLocation').textContent=[where.workspace,where.episode].filter(Boolean).join(' / ');
   const still=document.createElement('canvas');
   still.width=1280;still.height=720;
-  const cards=new Map();
+  const cards=new Map(),thumbnails=new WeakMap();
+  function thumbnail(el,entry,clip){
+    // A new cut can put a reactive shot on a different beat. Reuse the
+    // other cards, especially when selecting a shot in a long movie.
+    const linked=['*','@music'].includes(entry.scene.layers[0]?.audioSource);
+    const music=linked&&clip.music?film.soundtrack:null,old=thumbnails.get(el);
+    if(old?.music===music&&(!music||old.from===clip.from&&old.end===clip.music.end))return;
+    sceneStill(still,entry,clip);
+    el.querySelector('canvas').getContext('2d').drawImage(still,0,0,480,270);
+    thumbnails.set(el,{music,from:clip.from,end:clip.music?.end});
+  }
   function card(entry){
-    const el=document.createElement('div'),s=entry.scene;
+    const el=document.createElement('div');
     el.setAttribute('role','listitem');el.className='sceneCard';
     el.innerHTML='<div class="scenePiece"><button class="sceneSelect" aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight">'+
       '<span class="sceneStill"><canvas width="480" height="270"></canvas>'+
-      '<span class="editing">'+icon('check',14)+'Editing</span><span class="sceneTime">'+movieTime(s.length)+'</span></span>'+
+      '<span class="editing">'+icon('check',14)+'Editing</span><span class="sceneTime">'+movieTime(entry.scene.length)+'</span></span>'+
       '<span class="sceneName">'+icon('grip',18)+'<strong></strong></span></button>'+
       '<button class="sceneTransition" hidden></button>'+
       '<button class="sceneMore" aria-haspopup="menu" aria-controls="sceneMenu" aria-expanded="false">'+icon('more',18)+'</button></div>';
-    sceneStill(still,entry);
-    el.querySelector('canvas').getContext('2d').drawImage(still,0,0,480,270);
     if(emptyScene(entry))
       el.querySelector('.sceneStill').insertAdjacentHTML('beforeend','<span class="emptyScene">Empty scene</span>');
     return el;
   }
   function refreshTransitions(){
-    const reel=Movie.sequence(film),n=reel.clips.length;
+    const reel=Movie.sequence(film,assets),n=reel.clips.length;
+    Soundtrack.overview(reel,refreshTransitions);
     for(const [i,el] of Array.from(grid.children).entries()){
+      thumbnail(el,film.scenes[i],reel.clips[i]);
       const button=el.querySelector('.sceneTransition');
       button.hidden=i===n-1;
       if(button.hidden)continue;
@@ -149,6 +159,7 @@ function openScenes(){
     }else if(choice.id==='deleteScene')askDelete(el);
   };
   $('#newScene').onclick=()=>{Scenes.change(Movie.add);refreshGrid()};
+  $('#soundtrack').onclick=()=>Soundtrack.open({done:refreshTransitions});
   $('#closeScenes').onclick=$('#doneScenes').onclick=()=>dialog.close();
   $('#previewMovie').onclick=()=>presentMovie(film);
   root.onkeydown=e=>{
@@ -181,7 +192,7 @@ function openScenes(){
     const transition=e.target.closest('.sceneTransition'),more=e.target.closest('.sceneMore');
     if(more)toggleActions(more);
     else if(transition)editTransition(film,+el.dataset.index,save=>{
-      if(save)refreshTransitions();
+      if(save){if(film.soundtrack)refresh();refreshTransitions()}
       transition.focus();
     });
     else selectCard(el);

@@ -3,6 +3,7 @@ import test from 'node:test';
 import S from '../src/scene.js';
 import Movie from '../src/movie.js';
 import ShaderClock from '../src/shader-clock.js';
+import Beats from '../src/beats.js';
 
 const minute={duration:60};
 function music(from=0,to=149){
@@ -197,4 +198,32 @@ test('The sound-reactive shader reads the chosen section beyond one minute on ei
   const solo=levels(level(quiet,91,.4));
   assert.equal(solo[20],0);assert.ok(solo[110]>.35&&solo[110]<=.4);
   assert.deepEqual(levels(initial),new Float32Array(150));
+});
+test('Soundtrack beats and shader envelopes follow the movie through a dissolve and a loop',()=>{
+  const sampleRate=3000,data=new Float32Array(180*100);
+  data.fill(.5,83*100,95*100);
+  const buffer={numberOfChannels:1,sampleRate,length:data.length,getChannelData:()=>data};
+  const film=Movie.create(S.blank(90));
+  Movie.add(film);
+  const s=film.scenes[1].scene=S.withShader(S.blank(90),'effect','Meter'),bg=s.layers[0];
+  film.transitions=[{type:'dissolve',length:15}];
+  film.soundtrack=Movie.soundtrack({name:'Pulse',asset:'tone',from:10,audioIn:60,length:100,loop:true});
+  const reel=()=>Movie.sequence(film,new Map([['tone',buffer]]));
+  const clip=reel().clips[1];
+  assert.equal(clip.from,75);
+  assert.deepEqual(Beats.soundtrack(clip),[58]);
+  assert.ok(ShaderClock.build(s,bg,()=>{},clip).levels[68]>.9);
+  bg.audioSource='@music';S.validate(s);
+  const level=(clip,f)=>ShaderClock.at(s,bg,()=>{},f,clip).level;
+  assert.ok(level(clip,68)>.9);
+  assert.equal(level(clip,43),0);
+  Movie.move(film,1,0);
+  const moved=reel().clips[0];
+  assert.deepEqual(Beats.soundtrack(moved),[33]);
+  assert.ok(level(moved,43)>.9);
+  assert.equal(ShaderClock.build(s,{...bg,audioSource:null},()=>{},moved).levels[43],0);
+  film.soundtrack.muted=true;
+  const quiet=reel().clips[0];
+  assert.equal(level(quiet,43),0);
+  assert.equal(Beats.soundtrack(quiet),undefined);
 });

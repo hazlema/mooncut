@@ -7,7 +7,7 @@ function exportVideo(){
 async function presentMovie(film,exporting=false){
   if(recording||drag)return;
   pause();menu.hidden=true;
-  const reel=Movie.sequence(film),grid=exporting?null:$('.scenesLayout');
+  const reel=Movie.sequence(film,assets),grid=exporting?null:$('.scenesLayout');
   const panel=document.createElement('div');
   panel.className='movieLayout';
   panel.innerHTML='<div class="movieTop">'+
@@ -28,7 +28,7 @@ async function presentMovie(film,exporting=false){
   const screen=$('#movieCanvas'),counter=$('#movieCounter'),stamp=$('#movieTime');
   const scrub=$('#movieScrub'),toggle=$('#moviePlay'),progress=panel.querySelector('progress');
   const total=movieTime(reel.length),chunks=[];
-  const hasAudio=reel.clips.some(c=>c.transition?.volume>0||
+  const hasAudio=reel.music?.volume>0||reel.clips.some(c=>c.transition?.volume>0||
     c.scene.layers.some(l=>Scene.audible(c.scene,l)));
   const hasShader=reel.clips.some(c=>c.scene.layers.some(l=>Scene.isShader(l)&&!l.hidden));
   const hasTransition=reel.clips.some(c=>c.fadeIn);
@@ -49,9 +49,7 @@ async function presentMovie(film,exporting=false){
   function sound(){
     stopSound();
     if(!running||!hasAudio||quiet&&!exporting)return;
-    const t=context.currentTime;
-    for(const clip of reel.clips)if(clip.from+clip.scene.length>at)
-      scheduleClipSound(clip,at-clip.from,t,context,exporting?mix:context.destination);
+    scheduleMovieSound(reel,at,context.currentTime,context,exporting?mix:context.destination);
   }
   function controls(){
     if(exporting)return;

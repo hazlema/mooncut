@@ -1,0 +1,155 @@
+/* The same mint strip spans the scene order and the local frame ruler. */
+#soundtrack{margin-left:auto;gap:6px;padding:0 11px;height:36px}
+#soundtrack svg,#makeSoundtrack svg{width:16px;color:#89dfcb}
+#soundtrack.active{border-color:#42776d;background:#223a39;color:#9ff0dc}
+.scenesTop #newScene{margin-left:0}
+#makeSoundtrack{grid-column:1/-1;justify-self:start;margin:0 0 14px;padding:0 11px;font-size:13px}
+#sceneSoundtrack{
+  display:grid;align-items:center;grid-template-columns:minmax(120px,22%) 1fr;gap:14px;
+  padding:12px var(--pad);border-top:1px solid #383842;flex:none
+}
+#soundtrackRow[hidden],#soundtrackDialog [hidden]{display:none}
+#soundtrackRow{position:relative;align-items:center}
+.scoreLabel{display:flex;align-items:center;gap:6px;min-width:0}
+#soundtrackRow .scoreLabel{
+  height:100%;position:sticky;left:0;background:var(--panel);z-index:3;
+  border-right:1px solid var(--line);padding:0 9px 0 15px
+}
+.scoreEdit{flex:1;min-width:0;justify-content:flex-start;font-size:13px;color:#9ee8d6;padding:0 3px}
+.scoreEdit span{overflow:hidden;text-overflow:ellipsis}
+#soundtrackRow .scoreEdit{text-align:left;line-height:15px}
+.scoreEdit small{display:block;color:#9baead;font-size:10px;line-height:12px}
+.scoreMute{color:#a4bcb8}
+.scoreStrip{
+  display:block;position:relative;background:#13161c;min-width:0;height:35px;
+  overflow:hidden;padding:0;border:0;border-radius:5px;color:#a2aea9;font-size:12px
+}
+#soundtrackRow .scoreStrip{height:calc(100% - 6px);margin:0 var(--gutter)}
+.scoreClip{
+  display:block;position:absolute;top:0;bottom:0;min-width:2px;
+  background:#234240;border:1px solid #529e8d;color:#80e5cc;border-radius:4px
+}
+.quiet .scoreClip{opacity:.55}
+.scoreStrip:is(button):hover .scoreClip{border-color:#a1f8df;background:#2b514d}
+.scoreClip svg{width:100%;height:100%}
+.scoreMarks,.scoreMarks span,#scoreScenes button{position:absolute;inset:0}
+.scoreMarks{pointer-events:none}
+.scoreMarks span:not(:first-child){box-shadow:inset 1px 0 #d3f5ee85}
+#soundtrackDialog{
+  --audio:#82e4cd;--pad:22px;--rule:#3f404c;
+  background:#22222b;border:1px solid #494a57;border-radius:14px;
+  max-width:min(746px,95vw);max-height:94dvh;padding:0;overflow:auto;
+  scrollbar-width:thin;font-size:13px;font-variant-numeric:tabular-nums
+}
+#soundtrackDialog::backdrop{background:#080811c2}
+#soundtrackDialog.dropping{outline:2px dashed var(--audio);outline-offset:-5px}
+.scoreHeading,#scoreTitle,.scoreFiles,.scoreLine,.scoreFields{display:flex;align-items:center;gap:10px}
+.scoreHeading{padding:13px 12px 13px var(--pad);border-bottom:1px solid var(--rule)}
+#scoreTitle svg{color:var(--audio);width:20px;height:20px}
+#scoreClose{margin-left:5px}
+#scoreTotal{margin-left:auto;color:#c2c0d0}
+.scoreContent{padding:17px var(--pad)}
+.scoreFiles{margin-bottom:17px}
+#scoreName{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+#scoreLibrary{width:175px;text-overflow:ellipsis}
+#scoreBrowse{padding:0 12px}
+#scoreBrowse svg{width:15px;transform:rotate(180deg)}
+#scoreDrop{
+  width:100%;height:177px;border:1px dashed #59646d;background:#171b22;
+  flex-direction:column;border-radius:9px;white-space:normal;font-size:13px;color:#b6bdc9
+}
+#scoreDrop:hover{background:#1b292d;border-color:var(--audio)}
+#scoreDrop strong{font-size:16px;color:#eeeff7}
+#scoreDrop svg{width:32px;height:32px;color:var(--audio);margin-bottom:4px}
+.scoreLine{margin-bottom:7px;gap:8px;color:#acaabd}
+.scoreLine strong{color:var(--audio)}
+.scoreLine output{margin-left:auto;color:#eae9f2}
+#scoreWave{
+  height:clamp(72px,14vh,124px);background:#14171f;user-select:none;touch-action:none;
+  cursor:crosshair;overflow:hidden;border-radius:6px;box-shadow:0 0 0 1px #404650
+}
+#scoreWave:focus-visible,#scoreMovie:focus-within{outline:2px solid var(--lav);outline-offset:2px}
+#scoreWave[aria-disabled=true],#scoreWave[aria-disabled=true] .audioWindow{cursor:default}
+#scoreWave[aria-disabled=false]:active .audioWindow{cursor:grabbing}
+.scoreFields{margin-top:12px;gap:10px 16px;flex-wrap:wrap}
+.scoreFields label{white-space:nowrap;gap:8px;margin:0;color:#c4c3d0}
+#soundtrackDialog .scoreFields input:not([type=range],[type=checkbox]){
+  color:var(--text);font-size:13px;width:76px;line-height:18px;height:32px;padding:4px 8px;
+  text-align:center;appearance:textfield
+}
+#soundtrackDialog .scoreFields input[type=text]{width:90px}
+.scoreFields input::-webkit-inner-spin-button{appearance:none}
+.scoreFields input:invalid{border-color:var(--pink)}
+.scoreFields input:is([type=range],[type=checkbox]){cursor:pointer;padding:0;accent-color:var(--audio)}
+.scoreFields .scoreLoop{margin-left:auto;cursor:pointer}
+#scoreLoop{width:16px;height:16px;margin:0}
+#scoreFit,.scorePlacement button{font-size:12px;border-color:#484859}
+.scorePlacement{display:flex;gap:6px}
+#scoreFit[aria-pressed=true]{background:#243b3c;color:#9de7d6;border-color:#42635f}
+.scoreMix,.scoreLevels{border-top:1px solid var(--rule);margin-top:16px;padding-top:14px}
+.scoreMix strong{color:#d2c4ff}
+#scoreMovie{position:relative;overflow:hidden;isolation:isolate;border-radius:6px;background:#15151c}
+#scoreScenes{position:relative;height:25px;background:#343044;overflow:hidden;font-size:11px}
+#scoreScenes button{
+  height:100%;min-width:0;padding:0;overflow:hidden;white-space:nowrap;text-align:center;
+  border-radius:0;border-right:1px solid #171720;container-type:inline-size;
+  font-size:11px;color:#dbd2f5
+}
+#scoreScenes button[aria-current]{background:#514669;color:#fff}
+#scoreScenes button:hover{background:#665680;color:white}
+#scoreScenes button:focus-visible{outline-offset:-2px}
+#scoreScenes b{font-weight:inherit}
+@container(max-width:48px){#scoreScenes b{display:none}}
+@container(max-width:18px){#scoreScenes span{display:none}}
+#scoreStrip{height:44px;border-radius:0}
+#scoreMarks{top:25px}
+#scoreCursor{top:25px;z-index:1}
+#scoreSeek{position:absolute;inset:25px 0 0;z-index:2;width:100%;height:calc(100% - 25px);margin:0;padding:0;cursor:crosshair;opacity:0;appearance:none}
+#scoreSeek::-webkit-slider-thumb{appearance:none;width:1px;height:100%}
+#scoreSeek::-moz-range-thumb{width:1px;height:100%;border:0}
+#scorePlay{background:#38314d;border-color:#675984;color:#e6deff;min-width:105px;margin-right:auto}
+#scorePlay:hover{background:#514469}
+.scoreLevels label:first-child{flex:1}
+#scoreVolume{flex:1;min-width:65px;width:100%;margin:0}
+#scorePercent{min-width:4ch;text-align:right}
+#scoreNote,#scoreStatus{margin:12px 0 0;font-size:12px;line-height:1.45;color:#c6c5d3}
+#scoreStatus{color:#ffb3c4}
+#soundtrackDialog[aria-busy=true] #scoreStatus{color:#c6c5d3}
+#scoreNote:empty,#scoreStatus:empty{display:none}
+#soundtrackDialog .foot{position:sticky;bottom:0;z-index:3;padding:13px var(--pad);margin:0;background:#24242d;border-top:1px solid var(--rule)}
+#scoreRemove{margin-right:auto;padding-left:2px}
+#scoreRemove svg{width:16px}
+@media(max-width:674px){
+  #soundtrackDialog{--pad:15px;font-size:12px}
+  .scoreFields{gap:10px}
+  .scoreFields label{gap:5px}
+  .scoreFields .scoreLoop{margin-left:0}
+  #soundtrackDialog .scoreLevels label:first-child{flex:1 0 100%;flex-wrap:nowrap}
+  #soundtrackDialog .scoreFields input[type=number]{width:67px}
+  #scoreDuration{max-width:68px}
+  #sceneSoundtrack{grid-template-columns:125px 1fr;gap:8px;padding-block:7px}
+  #soundtrackRow .scoreLabel{padding:0 5px}
+  .scoreEdit{gap:4px;font-size:11px}
+}
+@media(max-width:570px){
+  #soundtrack{gap:5px;height:33px;padding:0 8px;font-size:12px}
+  #scoreName{flex-basis:100%}
+  .scoreFiles{flex-wrap:wrap;gap:7px}
+  #scoreLibrary{flex:1;width:0}
+  #scoreTitle{font-size:16px;gap:7px}
+  #scorePlay{min-width:90px;margin-right:auto}
+  .scorePlacement button{padding:0 8px}
+  .scoreFields label:not(.scoreLoop){flex:1;justify-content:space-between}
+  #scoreRemove{gap:4px}
+  #soundtrackDialog .foot button{font-size:13px;padding:0 9px}
+}
+@media(max-width:515px){
+  .scoreTransport #scorePlay{min-width:100%}
+  .scoreTransport label{flex-wrap:wrap}
+}
+@media(max-width:410px){
+  #soundtrack span{display:none}
+  #soundtrack{margin-left:auto;min-width:31px;padding:0}
+  .scoreFields label:not(.scoreLoop){flex-wrap:wrap}
+}
+@media(max-height:490px){#scoreWave{height:66px}#scoreStrip{height:30px}#sceneSoundtrack{padding-block:4px}}

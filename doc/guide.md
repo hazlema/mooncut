@@ -24,7 +24,7 @@ To try an existing movie, choose **New → Open project** and open [Three-Scenes
 
 Open **…** under any thumbnail to work with that scene.
 
-- **Save scene** downloads just that shot as an editable `.mooncut` file. It keeps the artwork, sound, animation and playhead. Transitions stay with the movie. Choose **New → Open project** to open the saved scene on its own.
+- **Save scene** downloads just that shot as an editable `.mooncut` file. It keeps the artwork, local sound layers, animation and playhead. Transitions and the [soundtrack](#play-music-across-scenes) stay with the movie. Choose **New → Open project** to open the saved scene on its own.
 - **Duplicate scene** puts a copy right after the original and selects it at the same frame. Choose **Done** to edit the copy independently. The two shots have a straight cut between them. Any transition into the following shot stays with that shot.
 - **Delete scene** asks for confirmation. Deleting the only scene leaves a blank Scene 1. The original assets stay in the library.
 
@@ -43,7 +43,7 @@ Open **Scenes** and click **No transition** under the shot you’re leaving. The
 
 Type a **Length** or use **−** and **+** to change it one frame at a time. Mooncut rounds to the nearest frame at 30 frames per second. Drag the preview slider to see a single frame or press play to watch the change.
 
-For **Static**, drag **Static volume** to adjust the hiss for this transition. It starts at **50%**. Set it to **0%** to keep the snow and hear only the scene sounds as they crossfade. Press play to hear the hiss on its own, then click **Apply** and choose **Play movie** to hear the mix. The exported video uses the saved level even if you mute the preview.
+For **Static**, drag **Static volume** to adjust the hiss for this transition. It starts at **50%**. Set it to **0%** for silent snow. Press play to hear the effect with any movie soundtrack, then click **Apply** and choose **Play movie** to hear the scene sounds crossfade too. The exported video uses the saved level even if you mute the preview.
 
 The two shots overlap for the length of the effect. A two-second dissolve between two five-second scenes makes an eight-second movie. The original scenes stay intact. **Movie** shows the new running time before you apply the change.
 
@@ -94,7 +94,7 @@ Open **Assets → Backgrounds** or **+ → Backgrounds**. Hover over a tile or f
 
 - Drop a Shadertoy or Unit 404 `.glsl` or `.frag` file on the canvas to use it immediately. Drop it inside Assets to save it for later. The library’s **… → Download .glsl** gives you the source. Each saved movie embeds a copy of every background it uses.
 - Choose **Edit background** when the background is selected, or open its row in **Advanced**. Play or scrub the scene to check your artwork against it. Set **Speed** from 0× to 4× and **Opacity** to blend it with the base color. Some backgrounds set their own palette. Under **Animation**, set a speed or opacity keyframe at the preview frame. **Remove background** restores the solid fill.
-- **React to** follows scene audio by default. Pick a particular sound layer or **Nothing**. The response follows the clip timing, cuts, volume and layer visibility. Muting preview sound leaves the animation and exported audio intact. Sound affects playback speed for Shadertoy backgrounds. Unit 404 backgrounds can also react directly to loudness, even at zero speed.
+- **React to** follows all audio by default, including the movie soundtrack. Pick **Movie soundtrack**, a particular sound layer or **Nothing** to narrow the response. The response follows the selected passage, timing, cuts, volume and mutes. Muting preview sound leaves the animation and exported audio intact. Sound affects playback speed for Shadertoy backgrounds. Unit 404 backgrounds can also react directly to loudness, even at zero speed.
 - The lighter preview setting reduces shader resolution during playback. Paused frames, PNGs and movie exports use full resolution. Animated backgrounds need WebGL. If unavailable, the project opens with a solid fill so you can edit it or remove the background.
 
 ### Paste a shader
@@ -239,6 +239,21 @@ If Mooncut is in `tools/mooncut` and Unit 404 is in `t3/unit-404` under the same
 
 Reopen the HTML file or restart an older `npm start` server. The first generated line loads the model into a browser worker. Later takes reuse it until it has been idle for three minutes. Generation runs on this computer. To create new lines on another machine, keep the pack beside the HTML or install it there. Saved projects contain the recordings and timing, so playback and export work without the pack.
 
+## Play music across scenes
+
+Open **Scenes → Soundtrack**. Drop a song onto the dialog, choose a file or pick a recording from **Assets**. One soundtrack follows the movie clock. If you move a shot, the same beat still lands at the same movie time. Dialogue and effects move with their scenes.
+
+1. In **Full song**, drag the mint window to choose a passage or enter **Start in song**. For example, type **1:05** to skip the first 65 seconds. The whole recording stays available.
+2. In **Movie mix**, click a scene label to jump to its first frame, or scrub the waveform. Choose **Start here** to cue the music at the pink line. You can also type a time in **Start in movie**.
+3. **Fit movie** follows the remaining movie length as you add or resize scenes. By default the song plays once and stops if it runs out. Turn on **Loop to end** to repeat the selected passage. To stop early, leave looping off and choose **End here** at a later point, drag a trim handle or set **Length (s)**.
+4. Click **Play mix** to hear the music with speech and effects. Adjust **Volume** while it plays. **Fade in** and **Fade out** are in seconds and apply once at the outer edges of the music. Choose **Apply**, then **Play movie** to watch the result.
+
+For music over just the first two shots of [Three Scenes](../Examples/Three-Scenes.mooncut), leave the movie start at zero, click **Scene 3** in **Movie mix** and choose **End here**. The boundary includes any transition overlap.
+
+Already added a song to one scene? Open its **Full song** controls and choose **Use as soundtrack**. The selected segment supplies the starting point in the recording, its place in the movie and its volume. The music can continue past the end of that segment. **Apply** mutes the original layer so it plays only once. Its cuts and individual levels stay editable. **Undo** restores both changes together.
+
+Click the mint soundtrack row in **Scenes** or **Advanced** to edit, replace or remove it. Its speaker button mutes the music in playback and export. Save the editable project or save to your workspace to keep the soundtrack with the movie.
+
 ## Choose part of a song
 
 Place the playhead where you want the music to begin. Import a file, drop it onto the canvas or choose a track in **Assets → Audio** and click **Done**. Mooncut adds the whole recording immediately. The clip initially fills the space from the playhead to the end of the scene or the end of the song, whichever comes first.
@@ -252,7 +267,7 @@ The **Full song** strip shows the entire recording whenever the music is selecte
 
 ### Lower music under dialogue
 
-In **Advanced**, cut the music just before the actor starts speaking and again just after the line ends. Click the waveform between those cuts. Lower **Segment volume** with the slider or type a value such as **0.25** for 25%. Click **Apply**. The music on either side keeps its original level. The waveform gets smaller on the quieter piece.
+For music on a scene layer, select **Advanced** and cut the music just before the actor starts speaking and again just after the line ends. Click the waveform between those cuts. Lower **Segment volume** with the slider or type a value such as **0.25** for 25%. Click **Apply**. The music on either side keeps its original level. The waveform gets smaller on the quieter piece. The movie soundtrack has one volume across scenes.
 
 To set one level across the row, check **Apply to all segments** before applying. This replaces any individual levels. The box starts unchecked each time you open the editor. The side panel’s **Mute** button silences the entire layer and keeps your mix for when you unmute it.
 
@@ -393,6 +408,7 @@ For browser checks after building, use `playwright-core` and its Chromium browse
 - `node tests/test-movie-browser.mjs` reopens a rigged movie, edits its third scene, tests preview and export cancellation, then decodes the WebM to check the order of the shots and the timing of the sound.
 - `node tests/test-transitions-browser.mjs` checks transition settings, previews, reopening and the picture and sound of an exported movie.
 - `node tests/test-audio-browser.mjs` checks waveform selection, audition, cuts, short recordings, touch, project reopening, the beats sent to the director and the audio in the exported WebM.
+- `node tests/test-soundtrack-browser.mjs` checks the movie clock, scene jumps, overlapping transitions, fades, looping, workspace saves, reusing a scene recording and the decoded WebM audio.
 - `node tests/test-talk-browser.mjs` checks speaker setup, voice settings, imported timings, independent actors, offline reopening and the mouth and sound in a decoded WebM. Use `MOONCUT_TEST_VOICES=1 node tests/test-talk-browser.mjs` to test the installed Kokoro pack.
 - `node tests/test-actors-browser.mjs` checks all nine Unit 404 rigs, rendered lip movement, neck pivots and staging in the offline editor.
 - `node tests/test-assets-browser.mjs` checks category tabs, recent usage, workspace and episode folders, search, ordering, independent layers, SVG editing, project reopening and narrow layouts in both storage modes.

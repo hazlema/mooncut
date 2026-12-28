@@ -17,19 +17,25 @@ const AudioPanel=(()=>{
     cache.set(buffer,values);
     return values;
   }
-  function wave(buffer,offset,length,bars=108,volume=1){
+  function waveform(buffer,bars,measure){
     if(!buffer)return '';
     const data=peaks(buffer),scale=buffer.sampleRate/(fps*block);
-    let d='';
-    for(let j=0;j<bars;j++){
-      const start=Math.floor((offset+j*length/bars)*scale);
-      const end=Math.min(data.length,Math.max(start+1,Math.floor((offset+(j+1)*length/bars)*scale)));
+    function peak(a,b){
+      const start=Math.floor(a*scale);
+      const end=Math.min(data.length,Math.max(start+1,Math.floor(b*scale)));
       let value=0;
       for(let i=start;i<end;i++)value=Math.max(value,data[i]);
-      const h=Math.max(.24,Math.min(1,value*1.28)*volume*11.5);
+      return Math.min(1,value*1.28);
+    }
+    let d='';
+    for(let j=0;j<bars;j++){
+      const h=Math.max(.24,measure(peak,j/bars,(j+1)/bars)*11.5);
       d+='M'+(j*3+1.5)+' '+(12-h).toFixed(2)+'v'+(h*2).toFixed(2);
     }
     return '<svg aria-hidden="true" viewBox="0 0 '+bars*3+' 24" preserveAspectRatio="none"><path d="'+d+'" stroke="currentColor" stroke-width="1.8"/></svg>';
+  }
+  function wave(buffer,offset,length,bars=108,volume=1){
+    return waveform(buffer,bars,(peak,a,b)=>peak(offset+a*length,offset+b*length)*volume);
   }
   function stamp(seconds,decimal=true){
     const ticks=Math.round(seconds*100);
@@ -252,7 +258,8 @@ const AudioPanel=(()=>{
       return fit+'<div class="audioLevel"><label for="audioVolume">'+label+'</label>'+
         '<input type="range" id="audioFader" aria-label="'+label+' slider" min="0" max="1" step="0.01" value="'+level+'">'+
         '<input id="audioVolume" name="volume" type="number" min="0" max="1" step="any" required value="'+level+'" title="0 is silent, 1 is full volume">'+
-        (parts.length>1?'<label class="audioAll"><input type="checkbox" id="audioAll">Apply to all segments</label>':'')+'</div>';
+        (parts.length>1?'<label class="audioAll"><input type="checkbox" id="audioAll">Apply to all segments</label>':'')+'</div>'+
+        (!layer.speech&&layer.asset!=='chime'?'<button class="outline" id="makeSoundtrack">'+icon('music',16)+'Use as soundtrack…</button>':'');
     }
     function wrap(html){
       return '<div class="audioPanel">'+
@@ -437,7 +444,7 @@ const AudioPanel=(()=>{
       if(offset===Scene.audioRange(l,p,buffer).offset&&range.length===p.to-p.from+1)return next;
       return Scene.withAudioIn(next,id,p.from,offset,buffer,range.length);
     }
-    return {wrap,levelControl,bind,apply,playhead:()=>part.from===parts[piece].from?afterTrim(parts[piece],range.length):frame};
+    return {wrap,levelControl,bind,apply,stop,piece,playhead:()=>part.from===parts[piece].from?afterTrim(parts[piece],range.length):frame};
   }
-  return {create,wave,source};
+  return {create,wave,waveform,source,stamp,position,drawPeaks,highlight,scrub};
 })();

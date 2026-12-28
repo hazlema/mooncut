@@ -110,6 +110,11 @@ const AssetMedia=(()=>{
     }
     return prepare(kind,name,source,kind==='audio'?waveform(asset):thumbnail(asset),mime);
   }
+  // File pickers and drops can leave the MIME type empty for an audio file.
+  function typedFile(file){
+    const mime=fileTypes[file.name.split('.').at(-1).toLowerCase()]||file.type;
+    return mime===file.type?file:file.slice(0,file.size,mime);
+  }
   async function fromFile(file){
     if(isShader(file)){
       if(file.size>ShaderSpec.limit)throw Error('Use a background shader up to 32 KB.');
@@ -118,8 +123,8 @@ const AssetMedia=(()=>{
     if(file.size>maxBytes)throw Error('Use a file under 32 MB.');
     if(SvgRig.isSvg(file))return svg(await file.text(),nameOf(file));
     if(/\.mooncut$/i.test(file.name))return layer(await file.text());
-    const mime=fileTypes[file.name.split('.').at(-1).toLowerCase()]||file.type;
-    return media(mime.startsWith('audio/')?'audio':'image',nameOf(file),await fileData(file.slice(0,file.size,mime)));
+    const original=typedFile(file);
+    return media(original.type.startsWith('audio/')?'audio':'image',nameOf(file),await fileData(original));
   }
   // Render a bounded, static copy. This discards file metadata, SVG markup
   // and rig data without adding an asset or changing the source drawing.
@@ -195,6 +200,6 @@ const AssetMedia=(()=>{
     Workspace.imported(project,[actor],true);
     return actor;
   }
-  return {fromLayer,fromFile,svg,isShader,shader,shaderDigest,shaderPreview,setBackground,insert,thumbnail,reference};
+  return {fromLayer,fromFile,typedFile,svg,isShader,shader,shaderDigest,shaderPreview,setBackground,insert,thumbnail,reference};
 })();
 

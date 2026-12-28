@@ -182,6 +182,8 @@ test('workspace saves reopen all scenes after a restart and replace only their o
   await assert.rejects(fresh({...save,revision:id}),/newer copy/);
   await assert.rejects(fresh({...save,workspace:'default'}),/movie from this workspace/);
   await assert.rejects(fresh({...save,revision:next,preview:'https://untrusted.invalid/'}),/thumbnail/);
+  const missing={...JSON.parse(save.source),soundtrack:{asset:'gone',name:'Theme'}};
+  await assert.rejects(fresh({...save,source:JSON.stringify(missing),revision:next}),/Missing soundtrack/);
   const damaged=JSON.parse(save.source);
   damaged.scenes[1].scene.length=0;
   await assert.rejects(fresh({...save,source:JSON.stringify(damaged),revision:next}),/seconds/);

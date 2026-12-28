@@ -118,7 +118,7 @@ const Art=(()=>{
       const p=Scene.pose(s,l,f);
       p.talk=poses.get(l.id);
       if(Scene.isShader(l)){
-        issue=ShaderArt.sceneFrame(dst,s,l,p,f,assets,shaderWidth);
+        issue=ShaderArt.sceneFrame(dst,s,l,p,f,assets,shaderWidth,options.clip??(s===scene?Scenes.timing():undefined));
         continue;
       }
       if(!p.opacity)continue;

@@ -48,8 +48,8 @@ const Region=(()=>{
   return {clear,render,preview(){if(end===null&&start!==null)render()},
     selected(length){return end===null?undefined:bounds(length)}};
 })();
-function remember(old) {
-  undoStack.push(old);
+function remember(old,music) {
+  undoStack.push({scene:old,music});
   if(undoStack.length>60)undoStack.shift();
   redoStack.length=0;
 }
@@ -59,9 +59,31 @@ function commit(next,at=frame) {
   if(!same(scene,next)){remember(scene);scene=next}
   refresh(at);
 }
+// Keep adopting a scene clip and muting its original in one undo step.
+// A later soundtrack edit in another scene must survive older local undos.
+function setSoundtrack(track){
+  const film=Scenes.project();
+  if(track)film.soundtrack=track;else delete film.soundtrack;
+}
+function commitSoundtrack(track,next=scene){
+  Scene.validate(next);
+  const before=Scenes.soundtrack;
+  if(same(track,before)&&same(next,scene))return;
+  pause();
+  remember(scene,{restore:before,expected:track});
+  setSoundtrack(track);
+  scene=next;refresh();
+}
 function historyStep(from,to) {
   if(!from.length)return;
-  pause();to.push(scene);scene=from.pop();refresh();
+  pause();
+  const undo=from.pop(),music=undo.music;
+  if(music&&Scenes.soundtrack===music.expected){
+    to.push({scene,music:{restore:music.expected,expected:music.restore}});
+    setSoundtrack(music.restore);
+  }else if(undo.scene!==scene)to.push({scene});
+  scene=undo.scene;
+  refresh();
 }
 $('#undo').onclick=()=>historyStep(undoStack,redoStack);
 $('#redo').onclick=()=>historyStep(redoStack,undoStack);
@@ -166,6 +188,7 @@ function layerLabel(l,title,thumb,movable){
 }
 function rows(preview=false) {
   if(!Workspace.timelineVisible)return;
+  Soundtrack.row();
   const list=trackList(),body=$('#rows'),scroll=$('#scroll');
   const thumbs=preview?new Map([...body.querySelectorAll('[data-thumb]')].map(el=>[el.dataset.thumb,el])):null;
   const sounds=list.filter(l=>l.type==='audio').length;

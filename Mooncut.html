@@ -1511,6 +1511,162 @@ dialog:has(.movieLayout progress){width:min(590px,96vw,calc((100dvh - 196px)*16/
   dialog:has(.movieLayout),dialog:has(.movieLayout progress){min-width:min(96vw,300px)}
 }
 
+/* The same mint strip spans the scene order and the local frame ruler. */
+#soundtrack{margin-left:auto;gap:6px;padding:0 11px;height:36px}
+#soundtrack svg,#makeSoundtrack svg{width:16px;color:#89dfcb}
+#soundtrack.active{border-color:#42776d;background:#223a39;color:#9ff0dc}
+.scenesTop #newScene{margin-left:0}
+#makeSoundtrack{grid-column:1/-1;justify-self:start;margin:0 0 14px;padding:0 11px;font-size:13px}
+#sceneSoundtrack{
+  display:grid;align-items:center;grid-template-columns:minmax(120px,22%) 1fr;gap:14px;
+  padding:12px var(--pad);border-top:1px solid #383842;flex:none
+}
+#soundtrackRow[hidden],#soundtrackDialog [hidden]{display:none}
+#soundtrackRow{position:relative;align-items:center}
+.scoreLabel{display:flex;align-items:center;gap:6px;min-width:0}
+#soundtrackRow .scoreLabel{
+  height:100%;position:sticky;left:0;background:var(--panel);z-index:3;
+  border-right:1px solid var(--line);padding:0 9px 0 15px
+}
+.scoreEdit{flex:1;min-width:0;justify-content:flex-start;font-size:13px;color:#9ee8d6;padding:0 3px}
+.scoreEdit span{overflow:hidden;text-overflow:ellipsis}
+#soundtrackRow .scoreEdit{text-align:left;line-height:15px}
+.scoreEdit small{display:block;color:#9baead;font-size:10px;line-height:12px}
+.scoreMute{color:#a4bcb8}
+.scoreStrip{
+  display:block;position:relative;background:#13161c;min-width:0;height:35px;
+  overflow:hidden;padding:0;border:0;border-radius:5px;color:#a2aea9;font-size:12px
+}
+#soundtrackRow .scoreStrip{height:calc(100% - 6px);margin:0 var(--gutter)}
+.scoreClip{
+  display:block;position:absolute;top:0;bottom:0;min-width:2px;
+  background:#234240;border:1px solid #529e8d;color:#80e5cc;border-radius:4px
+}
+.quiet .scoreClip{opacity:.55}
+.scoreStrip:is(button):hover .scoreClip{border-color:#a1f8df;background:#2b514d}
+.scoreClip svg{width:100%;height:100%}
+.scoreMarks,.scoreMarks span,#scoreScenes button{position:absolute;inset:0}
+.scoreMarks{pointer-events:none}
+.scoreMarks span:not(:first-child){box-shadow:inset 1px 0 #d3f5ee85}
+#soundtrackDialog{
+  --audio:#82e4cd;--pad:22px;--rule:#3f404c;
+  background:#22222b;border:1px solid #494a57;border-radius:14px;
+  max-width:min(746px,95vw);max-height:94dvh;padding:0;overflow:auto;
+  scrollbar-width:thin;font-size:13px;font-variant-numeric:tabular-nums
+}
+#soundtrackDialog::backdrop{background:#080811c2}
+#soundtrackDialog.dropping{outline:2px dashed var(--audio);outline-offset:-5px}
+.scoreHeading,#scoreTitle,.scoreFiles,.scoreLine,.scoreFields{display:flex;align-items:center;gap:10px}
+.scoreHeading{padding:13px 12px 13px var(--pad);border-bottom:1px solid var(--rule)}
+#scoreTitle svg{color:var(--audio);width:20px;height:20px}
+#scoreClose{margin-left:5px}
+#scoreTotal{margin-left:auto;color:#c2c0d0}
+.scoreContent{padding:17px var(--pad)}
+.scoreFiles{margin-bottom:17px}
+#scoreName{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+#scoreLibrary{width:175px;text-overflow:ellipsis}
+#scoreBrowse{padding:0 12px}
+#scoreBrowse svg{width:15px;transform:rotate(180deg)}
+#scoreDrop{
+  width:100%;height:177px;border:1px dashed #59646d;background:#171b22;
+  flex-direction:column;border-radius:9px;white-space:normal;font-size:13px;color:#b6bdc9
+}
+#scoreDrop:hover{background:#1b292d;border-color:var(--audio)}
+#scoreDrop strong{font-size:16px;color:#eeeff7}
+#scoreDrop svg{width:32px;height:32px;color:var(--audio);margin-bottom:4px}
+.scoreLine{margin-bottom:7px;gap:8px;color:#acaabd}
+.scoreLine strong{color:var(--audio)}
+.scoreLine output{margin-left:auto;color:#eae9f2}
+#scoreWave{
+  height:clamp(72px,14vh,124px);background:#14171f;user-select:none;touch-action:none;
+  cursor:crosshair;overflow:hidden;border-radius:6px;box-shadow:0 0 0 1px #404650
+}
+#scoreWave:focus-visible,#scoreMovie:focus-within{outline:2px solid var(--lav);outline-offset:2px}
+#scoreWave[aria-disabled=true],#scoreWave[aria-disabled=true] .audioWindow{cursor:default}
+#scoreWave[aria-disabled=false]:active .audioWindow{cursor:grabbing}
+.scoreFields{margin-top:12px;gap:10px 16px;flex-wrap:wrap}
+.scoreFields label{white-space:nowrap;gap:8px;margin:0;color:#c4c3d0}
+#soundtrackDialog .scoreFields input:not([type=range],[type=checkbox]){
+  color:var(--text);font-size:13px;width:76px;line-height:18px;height:32px;padding:4px 8px;
+  text-align:center;appearance:textfield
+}
+#soundtrackDialog .scoreFields input[type=text]{width:90px}
+.scoreFields input::-webkit-inner-spin-button{appearance:none}
+.scoreFields input:invalid{border-color:var(--pink)}
+.scoreFields input:is([type=range],[type=checkbox]){cursor:pointer;padding:0;accent-color:var(--audio)}
+.scoreFields .scoreLoop{margin-left:auto;cursor:pointer}
+#scoreLoop{width:16px;height:16px;margin:0}
+#scoreFit,.scorePlacement button{font-size:12px;border-color:#484859}
+.scorePlacement{display:flex;gap:6px}
+#scoreFit[aria-pressed=true]{background:#243b3c;color:#9de7d6;border-color:#42635f}
+.scoreMix,.scoreLevels{border-top:1px solid var(--rule);margin-top:16px;padding-top:14px}
+.scoreMix strong{color:#d2c4ff}
+#scoreMovie{position:relative;overflow:hidden;isolation:isolate;border-radius:6px;background:#15151c}
+#scoreScenes{position:relative;height:25px;background:#343044;overflow:hidden;font-size:11px}
+#scoreScenes button{
+  height:100%;min-width:0;padding:0;overflow:hidden;white-space:nowrap;text-align:center;
+  border-radius:0;border-right:1px solid #171720;container-type:inline-size;
+  font-size:11px;color:#dbd2f5
+}
+#scoreScenes button[aria-current]{background:#514669;color:#fff}
+#scoreScenes button:hover{background:#665680;color:white}
+#scoreScenes button:focus-visible{outline-offset:-2px}
+#scoreScenes b{font-weight:inherit}
+@container(max-width:48px){#scoreScenes b{display:none}}
+@container(max-width:18px){#scoreScenes span{display:none}}
+#scoreStrip{height:44px;border-radius:0}
+#scoreMarks{top:25px}
+#scoreCursor{top:25px;z-index:1}
+#scoreSeek{position:absolute;inset:25px 0 0;z-index:2;width:100%;height:calc(100% - 25px);margin:0;padding:0;cursor:crosshair;opacity:0;appearance:none}
+#scoreSeek::-webkit-slider-thumb{appearance:none;width:1px;height:100%}
+#scoreSeek::-moz-range-thumb{width:1px;height:100%;border:0}
+#scorePlay{background:#38314d;border-color:#675984;color:#e6deff;min-width:105px;margin-right:auto}
+#scorePlay:hover{background:#514469}
+.scoreLevels label:first-child{flex:1}
+#scoreVolume{flex:1;min-width:65px;width:100%;margin:0}
+#scorePercent{min-width:4ch;text-align:right}
+#scoreNote,#scoreStatus{margin:12px 0 0;font-size:12px;line-height:1.45;color:#c6c5d3}
+#scoreStatus{color:#ffb3c4}
+#soundtrackDialog[aria-busy=true] #scoreStatus{color:#c6c5d3}
+#scoreNote:empty,#scoreStatus:empty{display:none}
+#soundtrackDialog .foot{position:sticky;bottom:0;z-index:3;padding:13px var(--pad);margin:0;background:#24242d;border-top:1px solid var(--rule)}
+#scoreRemove{margin-right:auto;padding-left:2px}
+#scoreRemove svg{width:16px}
+@media(max-width:674px){
+  #soundtrackDialog{--pad:15px;font-size:12px}
+  .scoreFields{gap:10px}
+  .scoreFields label{gap:5px}
+  .scoreFields .scoreLoop{margin-left:0}
+  #soundtrackDialog .scoreLevels label:first-child{flex:1 0 100%;flex-wrap:nowrap}
+  #soundtrackDialog .scoreFields input[type=number]{width:67px}
+  #scoreDuration{max-width:68px}
+  #sceneSoundtrack{grid-template-columns:125px 1fr;gap:8px;padding-block:7px}
+  #soundtrackRow .scoreLabel{padding:0 5px}
+  .scoreEdit{gap:4px;font-size:11px}
+}
+@media(max-width:570px){
+  #soundtrack{gap:5px;height:33px;padding:0 8px;font-size:12px}
+  #scoreName{flex-basis:100%}
+  .scoreFiles{flex-wrap:wrap;gap:7px}
+  #scoreLibrary{flex:1;width:0}
+  #scoreTitle{font-size:16px;gap:7px}
+  #scorePlay{min-width:90px;margin-right:auto}
+  .scorePlacement button{padding:0 8px}
+  .scoreFields label:not(.scoreLoop){flex:1;justify-content:space-between}
+  #scoreRemove{gap:4px}
+  #soundtrackDialog .foot button{font-size:13px;padding:0 9px}
+}
+@media(max-width:515px){
+  .scoreTransport #scorePlay{min-width:100%}
+  .scoreTransport label{flex-wrap:wrap}
+}
+@media(max-width:410px){
+  #soundtrack span{display:none}
+  #soundtrack{margin-left:auto;min-width:31px;padding:0}
+  .scoreFields label:not(.scoreLoop){flex-wrap:wrap}
+}
+@media(max-height:490px){#scoreWave{height:66px}#scoreStrip{height:30px}#sceneSoundtrack{padding-block:4px}}
+
 #ideas:has(#talk,#setupActor){display:flex}
 #ideas #setupActor{color:var(--lav);border-color:#63517f}
 #ideas #talk{background:#372e49;border-color:#63517f;color:#e5d8ff;gap:5px;font-weight:600}
@@ -1821,6 +1977,7 @@ dialog:has(#workspaceBrowse[hidden]){width:470px}
       <div id="tracks">
         <div class="row head"><button id="frames" title="Jump to a frame"></button><div id="ruler"></div></div>
         <div id="rows"></div>
+        <div class="row" id="soundtrackRow" hidden></div>
         <div id="cursorArea"><div id="cursor"></div></div>
       </div>
     </div>
@@ -1984,15 +2141,79 @@ dialog:has(#workspaceBrowse[hidden]){width:470px}
     </div>
   </div>
 </template>
+<template id="soundtrackTemplate">
+  <div class="scoreHeading">
+    <h2 id="scoreTitle"><i data-i="music"></i>Movie soundtrack</h2>
+    <span id="scoreTotal"></span>
+    <button id="scoreClose" aria-label="Close soundtrack" data-i="close"></button>
+  </div>
+  <div class="scoreContent">
+    <div class="scoreFiles">
+      <strong id="scoreName">Choose music</strong>
+      <select id="scoreLibrary" aria-label="Choose audio from Assets"><option value="">From Assets…</option></select>
+      <input id="scoreFile" type="file" accept="audio/*,.wav,.mp3,.ogg,.m4a,.aac,.flac" hidden>
+      <button id="scoreBrowse" class="outline"><i data-i="import"></i>Choose file</button>
+    </div>
+    <button id="scoreDrop">
+      <i data-i="music"></i><strong>Drop a song here</strong>
+      <span>One recording plays continuously across scene changes.</span>
+    </button>
+    <div id="scoreBody" hidden>
+      <div class="scoreLine"><strong>Full song</strong><span id="scoreLength"></span>
+        <output id="scoreRange"></output></div>
+      <div id="scoreWave" class="audioPeaks" role="slider" tabindex="0" aria-label="Start in full song"
+           aria-valuemin="0" title="Slide the highlight to choose a passage. Drag the handles to trim it.">
+        <div class="audioWindow"></div><i id="scoreHead" class="audioCursor" hidden></i>
+      </div>
+      <div class="scoreFields">
+        <label>Start in song<input id="scoreIn" type="text" inputmode="decimal" autocomplete="off" title="Enter minutes and seconds or seconds" required></label>
+        <label>Length (s)<input type="number" id="scoreDuration" min="0.03" step="any" required></label>
+        <button id="scoreFit" title="Let the passage follow the movie length">Fit movie</button>
+        <label class="scoreLoop"><input type="checkbox" id="scoreLoop">Loop to end</label>
+      </div>
+      <div class="scoreLine scoreMix"><strong>Movie mix</strong><span id="scoreLocation"></span>
+        <output id="scoreTime"></output></div>
+      <div id="scoreMovie">
+        <div id="scoreScenes" role="group" aria-label="Jump to a scene"></div>
+        <div id="scoreStrip" class="scoreStrip" aria-hidden="true"></div>
+        <span id="scoreMarks" class="scoreMarks" aria-hidden="true"></span>
+        <i id="scoreCursor" class="audioCursor"></i>
+        <input id="scoreSeek" type="range" min="0" value="0" aria-label="Scrub movie mix">
+      </div>
+      <div class="scoreFields scoreTransport">
+        <button id="scorePlay" class="outline"></button>
+        <label>Start in movie<input id="scoreFrom" type="text" inputmode="decimal" autocomplete="off" title="Enter minutes and seconds or seconds" required></label>
+        <div class="scorePlacement">
+          <button id="scorePlace" class="outline" title="Move the start of the music to the pink playhead">Start here</button>
+          <button id="scoreEnd" class="outline" title="Trim the music to end at the pink playhead">End here</button>
+        </div>
+      </div>
+      <div class="scoreFields scoreLevels">
+        <label>Volume<input id="scoreVolume" type="range" min="0" max="100" value="100"><output id="scorePercent"></output></label>
+        <label>Fade in (s)<input type="number" id="scoreFadeIn" min="0" step="any" required></label>
+        <label>Fade out (s)<input type="number" id="scoreFadeOut" min="0" step="any" required></label>
+      </div>
+      <p id="scoreNote"></p>
+    </div>
+    <p id="scoreStatus" role="status"></p>
+  </div>
+  <div class="foot">
+    <button class="danger" id="scoreRemove"><i data-i="trash"></i>Remove</button>
+    <button class="outline" id="scoreCancel">Cancel</button>
+    <button class="accent" id="scoreApply" disabled>Apply</button>
+  </div>
+</template>
 <template id="scenesTemplate">
   <div class="scenesLayout">
     <div class="scenesTop">
       <h2 id="scenesTitle"><i data-i="scenes"></i>Scenes</h2>
       <span id="sceneLocation"></span>
+      <button class="outline" id="soundtrack" aria-label="Soundtrack" aria-haspopup="dialog" title="Movie soundtrack"><i data-i="music"></i><span>Soundtrack</span></button>
       <button class="accent" id="newScene"><i data-i="plus"></i>New scene</button>
       <button id="closeScenes" title="Close scenes" data-i="close"></button>
     </div>
     <div id="sceneGrid" aria-label="Movie order" role="list"></div>
+    <div id="sceneSoundtrack" hidden></div>
     <div class="scenesBottom">
       <button id="previewMovie" class="outline"><i data-i="play"></i>Play movie</button>
       <span id="sceneTotal"></span>
@@ -2914,7 +3135,7 @@ const Scene=(()=>{
       if(isShader(l)){
         check(l===s.layers[0]&&idOK(l.asset)&&l.from===0&&l.to===s.length-1&&!l.follow,'A shader must fill the scene at the back.');
         check(typeof l.accent==='string'&&/^#[0-9a-f]{6}$/i.test(l.accent),'Choose a valid background accent.');
-        check(l.audioSource===null||l.audioSource==='*'||get(s,l.audioSource)?.type==='audio','Choose a sound from this scene.');
+        check(l.audioSource===null||l.audioSource==='*'||l.audioSource==='@music'||get(s,l.audioSource)?.type==='audio','Choose a sound from this scene.');
       }
       if(l.svg!=null)check(['image','folder'].includes(l.type)&&object(l.svg)&&idOK(l.svg.asset)&&idOK(l.svg.part),'Invalid SVG part.');
       speech.validate(s,l);
@@ -3418,7 +3639,7 @@ const Scene=(()=>{
     });
     return validate(s);
   }
-  const api={rig,basePose,fps,clamp,shapes,createTypes,motion,blank,layer,isShader,withShader,sample,validate,ranges,fields,apply,pose,start,finish,uid,get,resize,storyboard,members,translate,toggleLock,
+  const api={rig,basePose,fps,clamp,shapes,createTypes,motion,blank,layer,isShader,withShader,sample,validate,ranges,fields,apply,pose,start,finish,uid,get,idOK,resize,storyboard,members,translate,toggleLock,
     segments,segmentAt,sourceFrame,timelineFrame,moveBounds,audioFrames,audioRange,audioRoom,audioVolume,audible,withAudioIn,dialogueEnd,scaleAbout,rotateAbout};
   const speech=(typeof module!=='undefined'?require('./speech.js'):setupSpeech)(api);
   return {...api,speech};
@@ -3457,12 +3678,46 @@ const Movie=(()=>{
   function create(scene=S.blank(),frame=0){
     return {name:scene.name,active:0,scenes:[entry({scene,frame})],transitions:[]};
   }
+  // Movie frames are absolute. No scene owns this track, even if the
+  // movie currently has only one scene. A null length uses the rest of
+  // the song, so adding scenes can reveal more of the same recording.
+  function soundtrack(value){
+    const {asset,name,from=0,audioIn=0,length=null,volume=1,fadeIn=0,fadeOut=0,loop=false,muted=false}=value??{};
+    if(!S.idOK(asset)||asset==='chime'||typeof name!=='string'||!name.trim()||name.length>80||
+       ![from,audioIn,fadeIn,fadeOut].every(n=>Number.isSafeInteger(n)&&n>=0)||
+       length!==null&&(!Number.isSafeInteger(length)||length<=0)||
+       !Number.isFinite(volume)||volume<0||volume>1||typeof loop!=='boolean'||typeof muted!=='boolean')
+      throw Error('Invalid movie soundtrack.');
+    return {type:'audio',asset,name,from,audioIn,length,volume,fadeIn,fadeOut,loop,muted};
+  }
+  // Use an exclusive end and the exact decoded duration for a loop. The
+  // last partial frame is sound too. Never round each repeat up to a frame.
+  function musicRange(track,frames,buffer){
+    if(!track||!buffer)return;
+    const {from,audioIn,length,loop,muted,volume,fadeIn,fadeOut}=track;
+    const available=(buffer.duration??buffer.length/buffer.sampleRate)*S.fps-audioIn;
+    const period=Math.min(available,length??available);
+    if(period<=0||from>=frames)return;
+    const end=loop?frames:Math.min(frames,from+period);
+    const fit=Math.min(1,(end-from)/Math.max(1,fadeIn+fadeOut));
+    return {buffer,from,end,audioIn,period,loop,volume:muted?0:volume,fadeIn:fadeIn*fit,fadeOut:fadeOut*fit};
+  }
+  function musicPosition(music,f){
+    return music.audioIn+(f-music.from)%music.period;
+  }
+  function musicLevel({from,end,volume,fadeIn,fadeOut},f){
+    if(f<from||f>=end)return 0;
+    if(fadeIn&&f<from+fadeIn)return volume*(f-from)/fadeIn;
+    if(fadeOut&&f>end-fadeOut)return volume*(end-f)/fadeOut;
+    return volume;
+  }
   function read(doc){
-    if(doc.version===2)return {name:doc.scene.name,active:0,scenes:[entry(doc)],transitions:[]};
+    const score=doc.soundtrack===undefined?{}:{soundtrack:soundtrack(doc.soundtrack)};
+    if(doc.version===2)return {name:doc.scene.name,active:0,scenes:[entry(doc)],transitions:[],...score};
     const {name,active,scenes}=doc;
     if(doc.version!==3||typeof name!=='string'||!name.trim()||name.length>80||
        !Array.isArray(scenes)||!Number.isInteger(active)||!scenes[active])throw Error('Invalid movie.');
-    return {name,active,scenes:scenes.map(entry),transitions:transitions(doc)};
+    return {name,active,scenes:scenes.map(entry),transitions:transitions(doc),...score};
   }
   function add(movie){
     if(movie.scenes.length)movie.transitions.push(null);
@@ -3505,7 +3760,7 @@ const Movie=(()=>{
   }
   // Overlap local clocks without retiming either scene. A shorter replacement
   // shot must still have a frame of its own and never mix three scenes at once.
-  function sequence(movie){
+  function sequence(movie,assets){
     let length=0,previous;
     const clips=movie.scenes.map(({scene},index)=>{
       const effect=movie.transitions?.[index-1];
@@ -3519,15 +3774,22 @@ const Movie=(()=>{
       previous={scene,index,from,fadeIn,fadeOut:0,transition};
       return previous;
     });
-    return {clips,length,at:f=>clips.findLast(c=>f>=c.from)};
+    const music=movie.soundtrack&&musicRange(movie.soundtrack,length,assets?.get(movie.soundtrack.asset));
+    if(music)for(const clip of clips)clip.music=music;
+    return {clips,length,music,at:f=>clips.findLast(c=>f>=c.from)};
   }
-  function media(scenes,files){
+  function media(scenes,files,track){
     const ids=new Set(scenes.flatMap(s=>s.layers.flatMap(l=>[l.asset,l.svg?.asset])).filter(id=>files.has(id)));
+    if(track){
+      if(!files.has(track.asset))throw Error('Missing soundtrack recording.');
+      ids.add(track.asset);
+    }
     return Object.fromEntries([...ids].map(id=>[id,files.get(id)]));
   }
   function encode(movie,files,library){
     const {name,active}=movie,scenes=movie.scenes.map(entry);
-    const shared={media:media(scenes.map(e=>e.scene),files)};
+    const shared={media:media(scenes.map(e=>e.scene),files,movie.soundtrack)};
+    if(movie.soundtrack)shared.soundtrack=soundtrack(movie.soundtrack);
     if(library)shared.library=library;
     // Leave single scenes and reusable rigs readable by earlier editors.
     if(scenes.length===1){
@@ -3537,7 +3799,8 @@ const Movie=(()=>{
     if(movie.transitions?.some(Boolean))shared.transitions=transitions(movie);
     return {version:3,name,active,scenes,...shared};
   }
-  return {create,read,media,encode,add,duplicate,remove,move,sequence,effects,transitionLimit};
+  return {create,read,media,encode,add,duplicate,remove,move,sequence,effects,transitionLimit,
+    soundtrack,musicRange,musicPosition,musicLevel};
 })();
 if(typeof module!=='undefined')module.exports=Movie;
 
@@ -3989,9 +4252,10 @@ Layers with locked:true are read-only. Only the user can unlock them in the time
 Use the rig and scene geometry to direct reactions. The metadata baseType, role (anatomical side), joint, facing, actions, pivot and limits describe each actor and its parts. Prefer the actual rig or exposed controls over drawing replacement parts. world gives current resolved x,y,rotation,scale and visibility in the picture. Inspect the source object's path to choose direction and timing. Preserve unrelated tracks and pivot points. If a subject has a tagged rig, coordinate its appropriate parts, including gaze and posture when relevant. For a flat image without separate parts, explain the limitation and offer to animate the whole image.
 An SVG part's startAngle is its read-only starting rotation in degrees. Local rotation, keys and limits are relative to that angle, so zero returns to the starting angle. An SVG pin holds a part's pivot at pin.at in its parent's local coordinates. Animate the pinned part's rotation or move its ancestor. Preserve the pin, pivot and parent. A pin overrides local x and y movement. With keepAngle enabled the part inherits the whole drawing's rotation and skips turns of the intermediate links.
 An optional placementAngle tilts the whole drawing after the joint limits and starting angle have been applied. Preserve it when animating the rotation channel. It is a fixed scene placement in degrees, independent of the saved SVG.
+When present, scene.soundtrackBeats gives the movie soundtrack's beat frames in this scene. Use it for directions timed to background music. It is read-only. The artist can change the recording and volume in Scenes → Soundtrack.
 An audio layer's beats lists the timeline frames where that sound hits, such as kicks, claps and strong accents. They are measured from the recording and already follow its start, chosen passage and cuts. You cannot hear the audio, so use beats for anything timed to the music and never assume a tempo. Reach the peak value on the beat frame, then settle over the next few frames, finishing before the next beat. Use every beat within the requested range unless the direction asks for fewer, and give layers that share a pulse the same frames. beats is read-only. If it is empty the sound has no clear hits. Say so in help, and use an even pulse only if the direction still calls for one.
 An edit may include:
-- A layer with shader:true is an animated background fixed behind the artwork. Use set.speed (0 through 4, 1 is normal) and set.opacity (0 through 1) or animate these with keys. Speed changes accumulate smoothly. Use set.audioSource with an audio layer ID for one voice or song, "*" for scene audio, or null to turn off audio reaction. The animation responds to that audio automatically. Color and accent are palette inputs only for shaders that use them. For shadertoy:true the colors are built in. Lower opacity to show the base color. Linked audio varies the animation speed. Never send shader code or an asset ID. If asked to create a new shader, guide the artist to Assets → New asset → Generate background. Using remove:true on a shader restores the plain fill.
+- A layer with shader:true is an animated background fixed behind the artwork. Use set.speed (0 through 4, 1 is normal) and set.opacity (0 through 1) or animate these with keys. Speed changes accumulate smoothly. Use set.audioSource with an audio layer ID for one voice or song, "*" for all audio, "@music" for the movie soundtrack, or null to turn off audio reaction. The animation responds to that audio automatically. Color and accent are palette inputs only for shaders that use them. For shadertoy:true the colors are built in. Lower opacity to show the base color. Linked audio varies the animation speed. Never send shader code or an asset ID. If asked to create a new shader, guide the artist to Assets → New asset → Generate background. Using remove:true on a shader restores the plain fill.
 - add:"folder" creates a transform for one group of visual parts. Children inherit movement, rotation, scale, opacity and visibility. The top-level parent moves the whole rig. Siblings are stacked back to front. Use parent:"id" alongside id, not inside set, to attach a part to a folder or visual, or parent:null to detach. Use at:<current frame> to maintain placement on reparent. Build the rest pose before animating a new parent in a later edit. When moving a folder in time use segment move on the folder alone. Do not set its from or to. Use set.role, set.baseType, set.joint, set.actions, set.facing (short strings), set.pivot:[dx,dy] relative to the center in unscaled part pixels and set.limits:[minDegrees,maxDegrees]. Animated rotations are local and clamped to limits. Do not modify mount, world or crop.
 - reaction: use for motion relative to another action. Example {"id":"partId","reaction":{"event":"pass","source":"movingObjectId","target":"actorId","axis":"x","delay":4,"keys":{"rotation":[[0,0],[8,-20],[16,22],[24,0]]}}}. Apply to the part performing the gesture. One reaction per part. Coordinate multiple parts by using the same event on each, with different delays and offsets. Reaction keys are ADDITIVE [relativeFrame,deltaFromPose] pairs starting at or after 0. Use 0 at both ends for smooth recovery, respecting numeric ranges and joint limits. The signed integer delay is in frames after the event, negative to anticipate. Events use the first matching frame of the underlying world motion, independent of reactions, and follow retiming. Don't bake them into absolute keys. Use reaction:null to unlink.
 - Events: pass when source crosses target on axis x or y, contact when centers are within value pixels (requires target), reach when source crosses value on axis x or y, enter/exit for center crossing the canvas, finish at last key or clip end. Only pass and contact use target. Use the correct source and target even when the reacting part is a child of target. Missing events stay pending. reactionFrame is read-only. For absolute timing use regular keys.
@@ -4648,6 +4912,7 @@ if(typeof module!=='undefined')module.exports=ShaderSpec;
 // (rather than a live analyser) also works with preview sound switched off.
 const ShaderClock=(()=>{
   const S=typeof module!=='undefined'?require('./scene.js'):Scene;
+  const M=typeof module!=='undefined'?require('./movie.js'):Movie;
   const envelopes=new WeakMap(),clocks=new WeakMap();
   const pace=level=>.35+level*1.4;
   function envelope(buffer){
@@ -4670,7 +4935,7 @@ const ShaderClock=(()=>{
     envelopes.set(buffer,values);
     return values;
   }
-  function build(s,bg,resolve){
+  function build(s,bg,resolve,clip){
     const levels=new Float32Array(s.length),times=new Float64Array(s.length);
     let linked=false;
     for(const l of s.layers){
@@ -4689,6 +4954,18 @@ const ShaderClock=(()=>{
         }
       }
     }
+    const music=clip?.music;
+    if(music?.volume&&(bg.audioSource==='*'||bg.audioSource==='@music')&&
+       music.from<clip.from+s.length&&music.end>clip.from){
+      linked=true;
+      const values=envelope(music.buffer);
+      for(let f=0;f<s.length;f++){
+        const at=clip.from+f,level=M.musicLevel(music,at);
+        if(!level)continue;
+        const v=(values[Math.floor(M.musicPosition(music,at))]||0)*level;
+        levels[f]+=v*v;
+      }
+    }
     let phase=0,level=0;
     for(let f=0;f<s.length;f++){
       level+=(Math.min(1,Math.sqrt(levels[f]))-level)*Math.min(1,8/S.fps);
@@ -4700,9 +4977,13 @@ const ShaderClock=(()=>{
     }
     return {times,levels};
   }
-  function at(s,bg,resolve,f){
+  function at(s,bg,resolve,f,clip){
     let clock=clocks.get(s);
-    if(!clock){clock=build(s,bg,resolve);clocks.set(s,clock)}
+    // Moving a scene changes its music without changing its layer objects.
+    if(!clock||clock.music!==clip?.music||clock.from!==clip?.from){
+      clock={...build(s,bg,resolve,clip),music:clip?.music,from:clip?.from};
+      clocks.set(s,clock);
+    }
     const time=clock.times[f],delta=f?time-clock.times[f-1]:clock.times[1]??1/S.fps;
     return {time,level:clock.levels[f],delta};
   }
@@ -4779,7 +5060,18 @@ const Beats=(()=>{
     }
     return out.sort((a,b)=>a-b);
   }
-  return {onsets,frames,strength};
+  function soundtrack(clip){
+    const m=clip?.music;
+    if(!m?.volume||m.from>=clip.from+clip.scene.length||m.end<=clip.from)return;
+    const M=typeof module!=='undefined'?require('./movie.js'):Movie;
+    const hits=new Set(onsets(m.buffer)),beats=[];
+    for(let f=0;f<clip.scene.length;f++){
+      const at=clip.from+f;
+      if(M.musicLevel(m,at)&&hits.has(Math.floor(M.musicPosition(m,at))))beats.push(f);
+    }
+    return beats;
+  }
+  return {onsets,frames,strength,soundtrack};
 })();
 if(typeof module!=='undefined')module.exports=Beats;
 
@@ -4912,12 +5204,12 @@ uniform vec4 iMouse;
     gl.drawArrays(gl.TRIANGLES,0,3);
     ctx.drawImage(surface,0,surface.height-height,width,height,0,0,ctx.canvas.width,ctx.canvas.height);
   }
-  function sceneFrame(ctx,s,l,p,f,images,width){
+  function sceneFrame(ctx,s,l,p,f,images,width,clip){
     ctx.save();ctx.globalAlpha=1;
     ctx.fillStyle=p.color||'#1a1a2b';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);
     try{
       if(!p.opacity)return;
-      const {time,level,delta}=ShaderClock.at(s,l,a=>soundBuffer(a,images),f);
+      const {time,level,delta}=ShaderClock.at(s,l,a=>soundBuffer(a,images),f,clip);
       ctx.globalAlpha=p.opacity;
       paint(ctx,images.get(l.asset),time,level,width,p.color,p.accent,delta);
       lastError='';
@@ -4963,7 +5255,9 @@ const ShaderPanel=(()=>{
     const range=(key,label,max,step)=>'<label class="shaderRange">'+label+
       '<input type="range" name="'+key+'" min="0" max="'+max+'" step="'+step+'" value="'+l[key]+'">'+
       '<output id="shader'+key+'"></output></label>';
-    const options=[['*','Scene audio'],['','Nothing'],...scene.layers.filter(a=>a.type==='audio').map(a=>[a.id,a.name])];
+    const options=[['*',Scenes.soundtrack?'All audio':'Scene audio'],['','Nothing']];
+    if(Scenes.soundtrack||l.audioSource==='@music')options.push(['@music','Movie soundtrack']);
+    options.push(...scene.layers.filter(a=>a.type==='audio').map(a=>[a.id,a.name]));
     return range('speed','Speed',4,.01)+range('opacity','Opacity',1,.01)+
       '<label>React to<select name="audioSource">'+options.map(([id,name])=>'<option value="'+esc(id)+'"'+
         (id===(l.audioSource??'')?' selected':'')+'>'+esc(name)+'</option>').join('')+'</select></label>'+
@@ -4986,7 +5280,7 @@ const ShaderPanel=(()=>{
     let preview=base,at=frame,running=false,start,raf;
     function paint(f){
       at=f;scrub.value=at;$('#shaderTime').textContent=movieTime(f);
-      const issue=Art.draw(screen,preview,f,assets,false,running&&quality.checked?640:1280);
+      const issue=Art.draw(screen,preview,f,assets,false,running&&quality.checked?640:1280,{clip:Scenes.timing(preview)});
       $('#issue').textContent=issue?.message||'';
       onFrame(preview,at);
     }
@@ -5004,7 +5298,7 @@ const ShaderPanel=(()=>{
     function resume(){
       start=context.currentTime-at/fps;
       stopSound();
-      if(!muted)scheduleSound(preview,at,context.currentTime);
+      if(!muted)scheduleSceneSound(preview,at,context.currentTime);
     }
     function tick(){
       if(!running||!screen.isConnected||!dialog.open)return;
@@ -5148,7 +5442,7 @@ const Art=(()=>{
       const p=Scene.pose(s,l,f);
       p.talk=poses.get(l.id);
       if(Scene.isShader(l)){
-        issue=ShaderArt.sceneFrame(dst,s,l,p,f,assets,shaderWidth);
+        issue=ShaderArt.sceneFrame(dst,s,l,p,f,assets,shaderWidth,options.clip??(s===scene?Scenes.timing():undefined));
         continue;
       }
       if(!p.opacity)continue;
@@ -5433,7 +5727,44 @@ function soundBuffer(l,media=assets){
 function syncSound() {
   stopSound();
   if(!context||!playing||muted)return;
-  scheduleSound(scene,frame,context.currentTime);
+  scheduleSceneSound(scene,frame,context.currentTime);
+}
+function scheduleSceneSound(s,local,t){
+  scheduleSound(s,local,t);
+  const clip=Scenes.timing(s);
+  if(clip?.music)scheduleMusic(clip.music,clip.from+local,clip.from+s.length,t,context);
+}
+// Mix the soundtrack once over [at, until), outside both scene gain nodes.
+// Seeking or starting an offline block halfway through a fade must restore
+// its level as well as its position in the recording.
+function scheduleMusic(music,at,until,t,engine,output=engine.destination){
+  if(!music?.volume)return;
+  const start=Math.max(at,music.from),end=Math.min(until,music.end);
+  if(end<=start)return;
+  const gain=engine.createGain(),node=soundSource(engine,music.buffer,gain);
+  const when=f=>t+(f-at)/fps,level=gain.gain;
+  gain.connect(output);
+  level.setValueAtTime(Movie.musicLevel(music,start),when(start));
+  const up=music.from+music.fadeIn,down=music.end-music.fadeOut;
+  if(start<up){
+    const finish=Math.min(up,end);
+    level.linearRampToValueAtTime(finish===up?music.volume:Movie.musicLevel(music,finish),when(finish));
+  }
+  if(end>down){
+    if(start<down&&down>up)level.setValueAtTime(music.volume,when(down));
+    level.linearRampToValueAtTime(Movie.musicLevel(music,end),when(end));
+  }
+  if(music.loop){
+    node.loop=true;
+    node.loopStart=music.audioIn/fps;
+    node.loopEnd=(music.audioIn+music.period)/fps;
+  }
+  node.start(when(start),Movie.musicPosition(music,start)/fps,(end-start)/fps);
+}
+function scheduleMovieSound(reel,at,t,engine,output=engine.destination,musicOutput=output){
+  for(const clip of reel.clips)if(clip.from+clip.scene.length>at)
+    scheduleClipSound(clip,at-clip.from,t,engine,output);
+  scheduleMusic(reel.music,at,reel.length,t,engine,musicOutput);
 }
 // Roll off the rumble and the highest frequencies for a TV speaker sound.
 function staticNoise(engine){
@@ -5606,19 +5937,25 @@ const AudioPanel=(()=>{
     cache.set(buffer,values);
     return values;
   }
-  function wave(buffer,offset,length,bars=108,volume=1){
+  function waveform(buffer,bars,measure){
     if(!buffer)return '';
     const data=peaks(buffer),scale=buffer.sampleRate/(fps*block);
-    let d='';
-    for(let j=0;j<bars;j++){
-      const start=Math.floor((offset+j*length/bars)*scale);
-      const end=Math.min(data.length,Math.max(start+1,Math.floor((offset+(j+1)*length/bars)*scale)));
+    function peak(a,b){
+      const start=Math.floor(a*scale);
+      const end=Math.min(data.length,Math.max(start+1,Math.floor(b*scale)));
       let value=0;
       for(let i=start;i<end;i++)value=Math.max(value,data[i]);
-      const h=Math.max(.24,Math.min(1,value*1.28)*volume*11.5);
+      return Math.min(1,value*1.28);
+    }
+    let d='';
+    for(let j=0;j<bars;j++){
+      const h=Math.max(.24,measure(peak,j/bars,(j+1)/bars)*11.5);
       d+='M'+(j*3+1.5)+' '+(12-h).toFixed(2)+'v'+(h*2).toFixed(2);
     }
     return '<svg aria-hidden="true" viewBox="0 0 '+bars*3+' 24" preserveAspectRatio="none"><path d="'+d+'" stroke="currentColor" stroke-width="1.8"/></svg>';
+  }
+  function wave(buffer,offset,length,bars=108,volume=1){
+    return waveform(buffer,bars,(peak,a,b)=>peak(offset+a*length,offset+b*length)*volume);
   }
   function stamp(seconds,decimal=true){
     const ticks=Math.round(seconds*100);
@@ -5841,7 +6178,8 @@ const AudioPanel=(()=>{
       return fit+'<div class="audioLevel"><label for="audioVolume">'+label+'</label>'+
         '<input type="range" id="audioFader" aria-label="'+label+' slider" min="0" max="1" step="0.01" value="'+level+'">'+
         '<input id="audioVolume" name="volume" type="number" min="0" max="1" step="any" required value="'+level+'" title="0 is silent, 1 is full volume">'+
-        (parts.length>1?'<label class="audioAll"><input type="checkbox" id="audioAll">Apply to all segments</label>':'')+'</div>';
+        (parts.length>1?'<label class="audioAll"><input type="checkbox" id="audioAll">Apply to all segments</label>':'')+'</div>'+
+        (!layer.speech&&layer.asset!=='chime'?'<button class="outline" id="makeSoundtrack">'+icon('music',16)+'Use as soundtrack…</button>':'');
     }
     function wrap(html){
       return '<div class="audioPanel">'+
@@ -6026,9 +6364,9 @@ const AudioPanel=(()=>{
       if(offset===Scene.audioRange(l,p,buffer).offset&&range.length===p.to-p.from+1)return next;
       return Scene.withAudioIn(next,id,p.from,offset,buffer,range.length);
     }
-    return {wrap,levelControl,bind,apply,playhead:()=>part.from===parts[piece].from?afterTrim(parts[piece],range.length):frame};
+    return {wrap,levelControl,bind,apply,stop,piece,playhead:()=>part.from===parts[piece].from?afterTrim(parts[piece],range.length):frame};
   }
-  return {create,wave,source};
+  return {create,wave,waveform,source,stamp,position,drawPeaks,highlight,scrub};
 })();
 
 let undoStack=[],redoStack=[],folded=new Set(),picked=new Set();
@@ -6081,8 +6419,8 @@ const Region=(()=>{
   return {clear,render,preview(){if(end===null&&start!==null)render()},
     selected(length){return end===null?undefined:bounds(length)}};
 })();
-function remember(old) {
-  undoStack.push(old);
+function remember(old,music) {
+  undoStack.push({scene:old,music});
   if(undoStack.length>60)undoStack.shift();
   redoStack.length=0;
 }
@@ -6092,9 +6430,31 @@ function commit(next,at=frame) {
   if(!same(scene,next)){remember(scene);scene=next}
   refresh(at);
 }
+// Keep adopting a scene clip and muting its original in one undo step.
+// A later soundtrack edit in another scene must survive older local undos.
+function setSoundtrack(track){
+  const film=Scenes.project();
+  if(track)film.soundtrack=track;else delete film.soundtrack;
+}
+function commitSoundtrack(track,next=scene){
+  Scene.validate(next);
+  const before=Scenes.soundtrack;
+  if(same(track,before)&&same(next,scene))return;
+  pause();
+  remember(scene,{restore:before,expected:track});
+  setSoundtrack(track);
+  scene=next;refresh();
+}
 function historyStep(from,to) {
   if(!from.length)return;
-  pause();to.push(scene);scene=from.pop();refresh();
+  pause();
+  const undo=from.pop(),music=undo.music;
+  if(music&&Scenes.soundtrack===music.expected){
+    to.push({scene,music:{restore:music.expected,expected:music.restore}});
+    setSoundtrack(music.restore);
+  }else if(undo.scene!==scene)to.push({scene});
+  scene=undo.scene;
+  refresh();
 }
 $('#undo').onclick=()=>historyStep(undoStack,redoStack);
 $('#redo').onclick=()=>historyStep(redoStack,undoStack);
@@ -6199,6 +6559,7 @@ function layerLabel(l,title,thumb,movable){
 }
 function rows(preview=false) {
   if(!Workspace.timelineVisible)return;
+  Soundtrack.row();
   const list=trackList(),body=$('#rows'),scroll=$('#scroll');
   const thumbs=preview?new Map([...body.querySelectorAll('[data-thumb]')].map(el=>[el.dataset.thumb,el])):null;
   const sounds=list.filter(l=>l.type==='audio').length;
@@ -6784,9 +7145,9 @@ const Workspace=(()=>{
     if(!advanced()&&!expanded()&&!dialog.open)promptBox.focus({preventScroll:true});
   }
   function refresh(){
-    app.classList.toggle('empty',empty(scene));
+    app.classList.toggle('empty',empty(scene)&&!Scenes.soundtrack);
     const box=$('#fileNames'),staged=staging.get(scene);
-    app.classList.toggle('arranging',!!staged?.labels.length&&!scene.layers.some(l=>l.type==='audio'));
+    app.classList.toggle('arranging',!!staged?.labels.length&&!Scenes.soundtrack&&!scene.layers.some(l=>l.type==='audio'));
     box.replaceChildren();
     if(staged&&staged.labels.length<=12)for(const {id,x,y,width} of staged.labels){
       const l=Scene.get(scene,id),b=document.createElement('button');
@@ -7200,6 +7561,7 @@ const AssetCatalog=(()=>{
       const movies=typeof module!=='undefined'?require('./movie.js'):Movie;
       const movie=movies.read(doc),name=label(movie.name);
       const present=id=>typeof doc.media?.[id]==='string'&&doc.media[id].length>0;
+      if(movie.soundtrack)check(present(movie.soundtrack.asset),'Missing soundtrack recording.');
       for(const {scene} of movie.scenes)for(const layer of scene.layers){
         if(layer.svg)check(present(layer.svg.asset),'Missing artwork for '+layer.name+'.');
         if(layer.type==='background'&&layer.asset)shaders.check(doc.media?.[layer.asset]);
@@ -7517,9 +7879,10 @@ function snapshot(direction,project=scene,at=frame,requestedLength){
   const selected=Scene.get(project,focusLayer);
   const selectedSegment=selected&&Scene.segmentAt(project,selected,at);
   const region=Region.selected(project.length);
+  const soundtrackBeats=Beats.soundtrack(Scenes.timing(project));
   const allowRetime=!region&&!requestedLength&&!layers.some(l=>l.locked)&&Commands.wholeVideo(direction);
   return {direction,frame:at,region,selected:focusLayer,selectedSegment,staged:Workspace.staged,allowRetime,requestedLength,
-    scene:{name:Scenes.name,length:project.length,layers},conversation:conversation.slice(-6)};
+    scene:{name:Scenes.name,length:project.length,layers,...(soundtrackBeats?{soundtrackBeats}:{})},conversation:conversation.slice(-6)};
 }
 function parse(text){
   const result=JSON.parse(text.trim().replace(/^```(?:json)?\s*|\s*```$/gi,''));
@@ -8981,6 +9344,11 @@ const AssetMedia=(()=>{
     }
     return prepare(kind,name,source,kind==='audio'?waveform(asset):thumbnail(asset),mime);
   }
+  // File pickers and drops can leave the MIME type empty for an audio file.
+  function typedFile(file){
+    const mime=fileTypes[file.name.split('.').at(-1).toLowerCase()]||file.type;
+    return mime===file.type?file:file.slice(0,file.size,mime);
+  }
   async function fromFile(file){
     if(isShader(file)){
       if(file.size>ShaderSpec.limit)throw Error('Use a background shader up to 32 KB.');
@@ -8989,8 +9357,8 @@ const AssetMedia=(()=>{
     if(file.size>maxBytes)throw Error('Use a file under 32 MB.');
     if(SvgRig.isSvg(file))return svg(await file.text(),nameOf(file));
     if(/\.mooncut$/i.test(file.name))return layer(await file.text());
-    const mime=fileTypes[file.name.split('.').at(-1).toLowerCase()]||file.type;
-    return media(mime.startsWith('audio/')?'audio':'image',nameOf(file),await fileData(file.slice(0,file.size,mime)));
+    const original=typedFile(file);
+    return media(original.type.startsWith('audio/')?'audio':'image',nameOf(file),await fileData(original));
   }
   // Render a bounded, static copy. This discards file metadata, SVG markup
   // and rig data without adding an asset or changing the source drawing.
@@ -9066,7 +9434,7 @@ const AssetMedia=(()=>{
     Workspace.imported(project,[actor],true);
     return actor;
   }
-  return {fromLayer,fromFile,svg,isShader,shader,shaderDigest,shaderPreview,setBackground,insert,thumbnail,reference};
+  return {fromLayer,fromFile,typedFile,svg,isShader,shader,shaderDigest,shaderPreview,setBackground,insert,thumbnail,reference};
 })();
 
 
@@ -10318,11 +10686,24 @@ const AssetBrowser=(()=>{
 const Scenes=(()=>{
   let movie=Movie.create(scene);
   const current=()=>movie.scenes[movie.active];
+  let timed;
+  // Preview just the editor's scene at its position on the movie clock.
+  // Drafts (e.g. a shader edit) need the same context without changing the movie.
+  function timing(s=scene){
+    if(!movie.soundtrack)return;
+    if(timed?.scene!==s){
+      const list=movie.scenes.slice();
+      list[movie.active]={scene:s};
+      timed=Movie.sequence({...movie,scenes:list},assets).clips[movie.active];
+    }
+    return timed;
+  }
   function project(){
     Object.assign(current(),{scene,frame,folded:[...folded]});
     return movie;
   }
   function header(){
+    timed=null;
     const label='Scene '+(movie.active+1),workspace=AssetBrowser.location().workspace;
     $('#workspaceName').textContent=workspace;
     $('#openWorkspaces').title='Switch workspace · '+workspace;
@@ -10358,7 +10739,7 @@ const Scenes=(()=>{
     pause();
     const previous=current();
     edit(project());
-    if(previous===current()){header();return}
+    if(previous===current()){if(movie.soundtrack)refresh();else header();return}
     // Keep live replay buttons and typed directions in memory. These and
     // the edit history are intentionally excluded from saved projects.
     previous.session={picked,focusLayer,layerTints,undoStack,redoStack,cover,conversation,
@@ -10369,7 +10750,371 @@ const Scenes=(()=>{
     pause();movie=next;activate();
   }
   function rename(name){movie.name=name;header()}
-  return {project,change,load,header,rename,get name(){return movie.name},get count(){return movie.scenes.length}};
+  return {project,change,load,header,rename,timing,get soundtrack(){return movie.soundtrack},
+    get name(){return movie.name},get count(){return movie.scenes.length}};
+})();
+
+// A soundtrack belongs to the movie. These views project the same window
+// onto the scene grid, a single timeline and the mix editor.
+const Soundtrack=(()=>{
+  const {stamp,position}=AudioPanel;
+  const time=f=>stamp(f/fps);
+  function strip(m,first,frames){
+    if(!m)return '';
+    const start=Math.max(first,m.from),end=Math.min(first+frames,m.end),span=end-start;
+    if(span<=0)return '';
+    const bars=Math.max(1,Math.round(260*span/frames));
+    const wave=AudioPanel.waveform(m.buffer,bars,(peak,a,b)=>{
+      const f=start+a*span,x=Movie.musicPosition(m,f),width=(b-a)*span;
+      const last=m.audioIn+m.period;
+      let value=peak(x,Math.min(x+width,last));
+      if(m.loop&&x+width>last)value=Math.max(value,peak(m.audioIn,Math.min(last,m.audioIn+x+width-last)));
+      return value*Movie.musicLevel(m,f+width/2);
+    });
+    return '<span class="scoreClip" style="left:'+100*(start-first)/frames+'%;width:'+100*span/frames+'%">'+wave+'</span>';
+  }
+  function boundaries(reel,labels=false){
+    return reel.clips.map((c,i)=>{
+      const width=(reel.clips[i+1]?.from??reel.length)-c.from;
+      const position='style="left:'+100*c.from/reel.length+'%;width:'+100*width/reel.length+'%"';
+      if(!labels)return '<span '+position+'></span>';
+      const jump='Jump to Scene '+(i+1)+' · '+time(c.from);
+      return '<button '+position+' title="'+jump+'" aria-label="'+jump+'"><span><b>Scene </b>'+(i+1)+'</span></button>';
+    }).join('');
+  }
+  function renderRow(el,clip,frames,reel,done){
+    const song=Scenes.soundtrack;
+    el.hidden=!song;
+    if(!song){el.replaceChildren();return}
+    const quiet=song.muted,label=quiet?'Unmute soundtrack':'Mute soundtrack';
+    const edit='Edit movie soundtrack · '+esc(song.name);
+    const wave=strip(clip?.music,clip?.from??0,frames);
+    el.innerHTML='<div class="scoreLabel"><button class="scoreEdit" title="'+edit+'">'+icon('music',16)+
+      '<span>'+(reel?'':'<small>Soundtrack</small>')+esc(song.name)+'</span></button><button class="mini scoreMute" title="'+label+
+      '" aria-label="'+label+'" aria-pressed="'+quiet+'">'+icon(quiet?'mute':'volume',15)+'</button></div>'+
+      '<button class="scoreStrip" aria-label="'+edit+'" title="'+edit+'">'+
+      (wave||'<small>'+(reel?'Outside the movie':'Outside this scene')+'</small>')+
+      (reel?'<span class="scoreMarks">'+boundaries(reel)+'</span>':'')+'</button>';
+    el.classList.toggle('quiet',quiet);
+    el.querySelector('.scoreMute').onclick=()=>{
+      if(recording||drag)return;
+      commitSoundtrack({...song,muted:!quiet});done?.();
+      el.querySelector('.scoreMute').focus({preventScroll:true});
+    };
+    el.querySelector('.scoreEdit').onclick=el.querySelector('.scoreStrip').onclick=()=>open({done});
+  }
+  // Layer drags rebuild the timeline frequently. Only redraw the song
+  // when the visible passage or its mix changes.
+  let last;
+  function row(){
+    const song=Scenes.soundtrack,clip=Scenes.timing();
+    if(last?.song===song&&(!song||last.from===clip.from&&last.length===scene.length&&last.end===clip.music?.end))return;
+    renderRow($('#soundtrackRow'),clip,scene.length);
+    last=song&&{song,from:clip.from,length:scene.length,end:clip.music?.end};
+  }
+  function overview(reel,done){
+    $('#soundtrack').classList.toggle('active',!!Scenes.soundtrack);
+    renderRow($('#sceneSoundtrack'),reel,reel.length,reel,done);
+  }
+
+  // The original scene remains editable when using one of its passages.
+  // Monitor the draft with that layer muted, and publish both changes
+  // together only after Apply. Cancelling returns to the audio inspector.
+  function adoptClip(adopt,film,reel){
+    const {project,id,piece}=adopt,l=Scene.get(project,id);
+    const part=Scene.segments(project,l)[piece],buffer=soundBuffer(l);
+    const {offset,total}=Scene.audioRange(l,part,buffer);
+    if(offset>=total)throw Error('Choose a passage inside the recording first.');
+    const song=Movie.soundtrack({asset:l.asset,name:l.name,from:reel.clips[film.active].from+part.from,
+      audioIn:offset,volume:Scene.audioVolume(l,part)});
+    const edits=[{id,set:{hidden:true}}],bg=project.layers[0];
+    if(Scene.isShader(bg)&&bg.audioSource===id&&!bg.locked)
+      edits.push({id:bg.id,set:{audioSource:'@music'}});
+    const next=Scene.apply(project,edits);
+    reel.clips[film.active].scene=next;
+    return {song,next};
+  }
+
+  function open({adopt,done}={}){
+    if(recording||drag||$('#soundtrackDialog'))return;
+    pause();menu.hidden=true;
+    const film=Scenes.project(),base=scene,reel=Movie.sequence(film),frames=reel.length;
+    const move=adopt&&adoptClip(adopt,film,reel);
+    let song=move?.song||(film.soundtrack&&{...film.soundtrack});
+    let buffer=song&&assets.get(song.asset),pending,loading=false;
+    const host=document.createElement('dialog');
+    host.id='soundtrackDialog';host.setAttribute('aria-labelledby','scoreTitle');
+    host.append($('#soundtrackTemplate').content.cloneNode(true));
+    document.body.append(host);renderIcons(host);
+    const get=id=>host.querySelector('#score'+id);
+    const wave=get('Wave'),head=get('Head'),play=get('Play'),seek=get('Seek'),cursor=get('Cursor');
+    const scenes=get('Scenes'),end=get('End');
+    const start=get('In'),duration=get('Duration'),from=get('From'),loop=get('Loop'),volume=get('Volume');
+    const fadeIn=get('FadeIn'),fadeOut=get('FadeOut'),apply=get('Apply'),problem=get('Status');
+    const file=get('File'),browse=get('Browse'),library=get('Library');
+    const here=reel.clips[film.active].from+frame;
+    const original=film.soundtrack;
+    let at=here,raf,running=false,liveGain,current;
+    get('Total').textContent=movieTime(frames);
+    scenes.innerHTML=boundaries(reel,true);
+    for(const c of reel.clips)scenes.children[c.index].onclick=()=>{stop();paint(c.from)};
+    get('Marks').innerHTML=boundaries(reel);
+    seek.max=frames-1;
+    function transport(){
+      play.innerHTML=icon(running?'pause':'play',15)+(running?'Pause':'Play mix');
+      play.setAttribute('aria-label',running?'Pause mix':'Play mix');
+    }
+    function paint(f){
+      at=clamp(Math.floor(f),0,frames-1);
+      const clip=reel.at(at),music=reel.music;
+      cursor.style.left=100*at/frames+'%';
+      seek.value=at;seek.setAttribute('aria-valuetext',time(at));
+      get('Time').textContent=time(at)+' / '+time(frames);
+      if(current!==clip){
+        if(current)scenes.children[current.index].removeAttribute('aria-current');
+        current=clip;
+        scenes.children[current.index].setAttribute('aria-current','true');
+        get('Location').textContent='Scene '+(clip.index+1);
+      }
+      end.disabled=song.loop||at<=song.from||at-song.from>Scene.audioFrames(buffer)-song.audioIn;
+      head.hidden=!music||at<music.from||at>=music.end;
+      if(!head.hidden)head.style.left=100*Movie.musicPosition(music,at)/(buffer.duration*fps)+'%';
+    }
+    function stop(){
+      cancelAnimationFrame(raf);
+      running=false;stopSound();liveGain=null;transport();
+    }
+    function listen(){
+      stop();audioInit();context.resume();
+      if(at>=frames-1)paint(0);
+      const start=context.currentTime;
+      const origin=at;
+      liveGain=context.createGain();liveGain.connect(context.destination);
+      liveGain.gain.value=song.muted?0:song.volume;
+      const music=reel.music&&{...reel.music,volume:1};
+      scheduleMovieSound({...reel,music},origin,start,context,context.destination,liveGain);
+      running=true;transport();
+      function tick(){
+        const f=Math.floor((context.currentTime-start)*fps)+origin;
+        if(f!==at)paint(f);
+        if(f>=frames||!host.open)stop();else raf=requestAnimationFrame(tick);
+      }
+      tick();
+    }
+    play.onclick=()=>running?stop():listen();
+    seek.oninput=()=>{stop();paint(+seek.value)};
+    function selection(){
+      const total=Scene.audioFrames(buffer);
+      const length=Math.min(total-song.audioIn,song.length??Math.max(1,frames-song.from));
+      return {offset:song.audioIn,total,length,limit:Math.max(0,total-length)};
+    }
+    function mix(){
+      reel.music=Movie.musicRange(song,frames,buffer);
+      get('Strip').innerHTML=strip(reel.music,0,frames);
+      get('Percent').value=volume.value+'%';
+      volume.setAttribute('aria-valuetext',get('Percent').value);
+      paint(at);
+    }
+    function display(typing){
+      const range=selection(),{offset,total,length,limit}=range;
+      get('Range').textContent=AudioPanel.highlight(wave,buffer,range,offset);
+      wave.setAttribute('aria-disabled',!limit);
+      wave.classList.toggle('canTrim',total>1);
+      if(typing!==start)start.value=time(offset);
+      if(typing!==duration)duration.value=(length/fps).toFixed(2);
+      duration.max=((total-offset)/fps).toFixed(2);
+      if(typing!==from)from.value=time(song.from);
+      for(const [field,n] of [[fadeIn,song.fadeIn],[fadeOut,song.fadeOut]])
+        if(typing!==field)field.value=String(Number((n/fps).toFixed(2)));
+      for(const field of [start,from])if(typing!==field)field.setCustomValidity('');
+      loop.checked=song.loop;
+      get('Fit').setAttribute('aria-pressed',song.length===null);
+      volume.value=Math.round(song.volume*100);
+      mix();
+      const notes=[];
+      if(move)notes.push('Applying mutes the original layer in Scene '+(film.active+1)+'. Its cuts and levels stay editable.');
+      if(original&&(move||pending))notes.push('This replaces “'+original.name+'” across the movie.');
+      if(song.muted)notes.push('Soundtrack muted. Move the volume slider to unmute.');
+      if(!reel.music)notes.push('The start is past the end of the movie. Set an earlier start to hear it.');
+      else if(reel.music.end<frames-.001)
+        notes.push('Music ends at '+time(reel.music.end)+'. Turn on Loop to end to repeat it.');
+      if(reel.music&&reel.music.fadeIn+reel.music.fadeOut+.001<song.fadeIn+song.fadeOut)
+        notes.push('Both fades will fit within the music.');
+      get('Note').textContent=notes.join(' ');
+    }
+    function change(typing){
+      const resume=running;
+      if(resume)stop();
+      display(typing);
+      if(resume)listen();
+    }
+    function timeField(field,limit,assign){
+      field.onfocus=()=>field.select();
+      field.oninput=()=>{
+        const n=position(field.value),max=limit();
+        if(!Number.isSafeInteger(n)||n<0||n>=max){
+          field.setCustomValidity('Enter a time from 0:00 to '+time(max-1)+'.');return;
+        }
+        field.setCustomValidity('');
+        assign(n);change(field);
+      };
+      field.onchange=()=>{if(field.checkValidity())display()};
+    }
+    timeField(start,()=>Scene.audioFrames(buffer),n=>{song.audioIn=n});
+    timeField(from,()=>frames,n=>{song.from=n});
+    duration.oninput=()=>{
+      if(duration.checkValidity()){song.length=Math.round(+duration.value*fps);change(duration)}
+    };
+    duration.onchange=()=>{if(duration.checkValidity())display()};
+    for(const [field,key] of [[fadeIn,'fadeIn'],[fadeOut,'fadeOut']]){
+      field.oninput=()=>{
+        if(field.checkValidity()){song[key]=Math.round(+field.value*fps);change(field)}
+      };
+      field.onchange=()=>{if(field.checkValidity())display()};
+    }
+    loop.onchange=()=>{song.loop=loop.checked;change()};
+    volume.oninput=()=>{
+      const muted=song.muted;
+      song.muted=false;song.volume=+volume.value/100;
+      if(liveGain)liveGain.gain.setTargetAtTime(song.volume,context.currentTime,.005);
+      if(muted)display();else mix();
+    };
+    get('Place').onclick=()=>{song.from=at;change()};
+    end.onclick=()=>{
+      song.length=at-song.from;
+      at=song.from;change();
+    };
+    get('Fit').onclick=()=>{song.length=null;change()};
+    AudioPanel.scrub(wave,()=>{
+      if(!song||loading)return;
+      const initial={...song},range=selection(),resume=running;
+      stop();
+      function preview(offset,length){
+        song.audioIn=offset;
+        song.length=length===range.length&&initial.length===null?null:length;
+        display();
+      }
+      return {buffer,range,room:range.total,offset:range.offset,level:song.muted?0:song.volume,
+        preview,finish(value,length){
+          if(value===null){song=initial;display()}
+          else preview(value,length);
+          if(resume)listen();
+        }};
+    });
+    function draw(){
+      if(buffer&&host.open&&wave.clientWidth)AudioPanel.drawPeaks(wave,buffer);
+    }
+    const resize=new ResizeObserver(draw);
+    resize.observe(wave);
+    function show(){
+      get('Drop').hidden=!!song;
+      get('Body').hidden=!song;
+      get('Remove').hidden=!original||!!move;
+      apply.disabled=!song;
+      get('Name').textContent=song?.name||'Choose music';
+      get('Name').title=song?.name||'';
+      if(!song)return;
+      get('Length').textContent=time(buffer.duration*fps);
+      display();draw();
+    }
+
+    // Keep pending media private until Apply. The asset list and a file
+    // drop share the same loader, including reuse of an embedded recording.
+    async function choose(name,read,item){
+      if(move||loading)return;
+      stop();loading=true;
+      get('Body').inert=true;
+      host.setAttribute('aria-busy','true');
+      browse.disabled=apply.disabled=library.disabled=true;
+      problem.textContent='Opening '+name+'…';
+      try{
+        const data=await read();
+        if(!host.open)return;
+        const shared=[...files].find(([id,source])=>source===data&&assets.get(id)?.getChannelData);
+        const decoded=shared?assets.get(shared[0]):await decode('audio',data);
+        if(!host.open)return;
+        const asset=shared?.[0]||'file'+(++serial);
+        song=Movie.soundtrack({name,asset,volume:song?.volume??1});
+        buffer=decoded;pending={data,item};
+        problem.textContent='';
+        show();
+      }catch(error){problem.textContent='Couldn’t open this recording. Choose another audio file.'}
+      finally{
+        loading=false;
+        get('Body').inert=false;
+        host.removeAttribute('aria-busy');
+        apply.disabled=!song;browse.disabled=false;library.disabled=library.length<2;
+        library.value='';
+      }
+    }
+    function chooseFile(f){
+      if(!f)return;
+      const name=f.name.replace(/\.[a-z0-9]+$/i,'').trim().slice(0,80)||'Soundtrack';
+      choose(name,()=>fileData(AssetMedia.typedFile(f)));
+    }
+    browse.onclick=get('Drop').onclick=()=>file.click();
+    file.onchange=()=>{chooseFile(file.files[0]);file.value=''};
+    host.ondragover=e=>{e.preventDefault();e.stopPropagation();if(!move)host.classList.add('dropping')};
+    host.ondragleave=e=>{if(!host.contains(e.relatedTarget))host.classList.remove('dropping')};
+    host.ondrop=e=>{e.preventDefault();e.stopPropagation();host.classList.remove('dropping');chooseFile(e.dataTransfer.files[0])};
+    async function list(){
+      library.disabled=true;
+      try{
+        await AssetBrowser.ready();
+        const {items}=await AssetStore.send({action:'list',workspace:AssetBrowser.location().workspace});
+        if(!host.open)return;
+        const audio=items.filter(item=>item.kind==='audio').sort((a,b)=>b.lastUsed-a.lastUsed);
+        for(const item of audio)library.add(new Option(item.name+(item.episode?' · '+item.episode:''),item.id));
+        library.disabled=loading||!audio.length;
+        if(!audio.length)library.options[0].textContent='No audio in Assets';
+        library.onchange=()=>{
+          const item=audio.find(a=>String(a.id)===library.value);
+          if(!item)return;
+          const {workspace,episode,id}=item,where={workspace,episode,id};
+          choose(item.name,()=>AssetStore.send({action:'read',...where}),where);
+        };
+      }catch{library.options[0].textContent='Assets unavailable'}
+    }
+
+    function save(remove){
+      if(loading)return;
+      if(!remove)for(const input of get('Body').querySelectorAll('input'))if(!input.reportValidity())return;
+      try{
+        if(film!==Scenes.project()||scene!==base||film.soundtrack!==original)throw Error('The movie changed. Reopen Soundtrack.');
+        const track=remove?undefined:Movie.soundtrack(song);
+        if(pending&&track){files.set(track.asset,pending.data);assets.set(track.asset,buffer)}
+        stop();commitSoundtrack(track,move?.next);
+        if(pending&&track){
+          if(pending.item)AssetStore.send({action:'use',...pending.item}).catch(()=>toast('Couldn’t update Recently used.'));
+          else AssetBrowser.remember(scene,[track]);
+        }
+        host.close();done?.();
+      }catch(error){problem.textContent=error.message}
+    }
+    apply.onclick=()=>save(false);
+    get('Remove').onclick=()=>save(true);
+    get('Cancel').onclick=get('Close').onclick=()=>{stop();host.close()};
+    host.oncancel=stop;
+    host.onkeydown=e=>{
+      e.stopPropagation();
+      if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s')e.preventDefault();
+      if(e.key===' '&&(e.target===seek||!e.target.closest('input,button,select'))&&song&&!loading){
+        e.preventDefault();if(!e.repeat)play.click();
+      }
+    };
+    const visibility=()=>{if(document.hidden)stop()};
+    document.addEventListener('visibilitychange',visibility);
+    host.onclose=()=>{
+      resize.disconnect();document.removeEventListener('visibilitychange',visibility);
+      host.remove();
+    };
+    if(move){browse.hidden=library.hidden=true}
+    host.showModal();
+    if(!move)list();
+    transport();show();
+    (song?wave:browse).focus({preventScroll:true});
+  }
+  return {open,row,overview};
 })();
 
 // The picker, movie player and encoder all composite the same movie frame.
@@ -10403,7 +11148,7 @@ const MovieFrames=(()=>{
   function paint(screen,reel,f,exporting=false){
     const clip=reel.at(f),local=f-clip.from;
     function draw(canvas,shot){
-      const issue=Art.draw(canvas,shot.scene,f-shot.from,assets,false,exporting?1280:ShaderArt.playbackWidth);
+      const issue=Art.draw(canvas,shot.scene,f-shot.from,assets,false,exporting?1280:ShaderArt.playbackWidth,{clip:shot});
       if(issue&&exporting)throw Error('Scene '+(shot.index+1)+': '+issue.message);
     }
     if(local>=clip.fadeIn){draw(screen,clip);return clip}
@@ -10484,11 +11229,14 @@ function editTransition(film,gap,done){
     stop();
     paint(first);
     // Keep the picker adjustable even if the slider starts at zero.
-    const monitor=type==='static'&&!muted;
+    const monitor=!muted&&(type==='static'||reel.music?.volume>0);
     if(monitor){audioInit();context.resume()}
     const now=monitor?()=>context.currentTime:()=>performance.now()/1000;
     const start=now();
-    if(monitor)liveLevel=scheduleStatic(incoming,first-incoming.from,start,context);
+    if(monitor){
+      if(type==='static')liveLevel=scheduleStatic(incoming,first-incoming.from,start,context);
+      scheduleMusic(reel.music,first,last+1,start,context);
+    }
     toggle.innerHTML=icon('pause',16);
     toggle.title='Pause transition';toggle.setAttribute('aria-label',toggle.title);
     function tick(){
@@ -10511,7 +11259,7 @@ function editTransition(film,gap,done){
     stop();
     const length=lengths[type],cut=type==='none';
     draft.transitions[gap]=cut?null:type==='wipe'?{type,length,direction:direction.value}:{type,length};
-    reel=Movie.sequence(draft);
+    reel=Movie.sequence(draft,assets);
     const outgoing=reel.clips[gap];
     incoming=reel.clips[gap+1];
     first=Math.max(outgoing.from+outgoing.fadeIn,incoming.from-fps/2);
@@ -10598,13 +11346,13 @@ function emptyScene({scene:s}){
 }
 // Both pickers use the last frame the artist saw. A fade at the beginning
 // should not leave the thumbnail empty when there is artwork later on.
-function sceneStill(still,{scene:s,frame:at}){
+function sceneStill(still,{scene:s,frame:at},clip){
   const layers=s.layers.filter(l=>Rig.visual(l)&&l.type!=='folder'&&!l.hidden);
   if(!layers.some(l=>Rig.visible(s,l,at)&&Scene.pose(s,l,at).opacity>0)){
     const part=layers.flatMap(l=>Scene.segments(s,l)).sort((a,b)=>a.from-b.from)[0];
     if(part)at=Math.floor((part.from+part.to)/2);
   }
-  Art.draw(still,s,at,assets,false,480);
+  Art.draw(still,s,at,assets,false,480,{clip});
 }
 function openScenes(){
   if(dialog.open||drag||recording)return;
@@ -10617,25 +11365,35 @@ function openScenes(){
   $('#sceneLocation').textContent=[where.workspace,where.episode].filter(Boolean).join(' / ');
   const still=document.createElement('canvas');
   still.width=1280;still.height=720;
-  const cards=new Map();
+  const cards=new Map(),thumbnails=new WeakMap();
+  function thumbnail(el,entry,clip){
+    // A new cut can put a reactive shot on a different beat. Reuse the
+    // other cards, especially when selecting a shot in a long movie.
+    const linked=['*','@music'].includes(entry.scene.layers[0]?.audioSource);
+    const music=linked&&clip.music?film.soundtrack:null,old=thumbnails.get(el);
+    if(old?.music===music&&(!music||old.from===clip.from&&old.end===clip.music.end))return;
+    sceneStill(still,entry,clip);
+    el.querySelector('canvas').getContext('2d').drawImage(still,0,0,480,270);
+    thumbnails.set(el,{music,from:clip.from,end:clip.music?.end});
+  }
   function card(entry){
-    const el=document.createElement('div'),s=entry.scene;
+    const el=document.createElement('div');
     el.setAttribute('role','listitem');el.className='sceneCard';
     el.innerHTML='<div class="scenePiece"><button class="sceneSelect" aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight">'+
       '<span class="sceneStill"><canvas width="480" height="270"></canvas>'+
-      '<span class="editing">'+icon('check',14)+'Editing</span><span class="sceneTime">'+movieTime(s.length)+'</span></span>'+
+      '<span class="editing">'+icon('check',14)+'Editing</span><span class="sceneTime">'+movieTime(entry.scene.length)+'</span></span>'+
       '<span class="sceneName">'+icon('grip',18)+'<strong></strong></span></button>'+
       '<button class="sceneTransition" hidden></button>'+
       '<button class="sceneMore" aria-haspopup="menu" aria-controls="sceneMenu" aria-expanded="false">'+icon('more',18)+'</button></div>';
-    sceneStill(still,entry);
-    el.querySelector('canvas').getContext('2d').drawImage(still,0,0,480,270);
     if(emptyScene(entry))
       el.querySelector('.sceneStill').insertAdjacentHTML('beforeend','<span class="emptyScene">Empty scene</span>');
     return el;
   }
   function refreshTransitions(){
-    const reel=Movie.sequence(film),n=reel.clips.length;
+    const reel=Movie.sequence(film,assets),n=reel.clips.length;
+    Soundtrack.overview(reel,refreshTransitions);
     for(const [i,el] of Array.from(grid.children).entries()){
+      thumbnail(el,film.scenes[i],reel.clips[i]);
       const button=el.querySelector('.sceneTransition');
       button.hidden=i===n-1;
       if(button.hidden)continue;
@@ -10739,6 +11497,7 @@ function openScenes(){
     }else if(choice.id==='deleteScene')askDelete(el);
   };
   $('#newScene').onclick=()=>{Scenes.change(Movie.add);refreshGrid()};
+  $('#soundtrack').onclick=()=>Soundtrack.open({done:refreshTransitions});
   $('#closeScenes').onclick=$('#doneScenes').onclick=()=>dialog.close();
   $('#previewMovie').onclick=()=>presentMovie(film);
   root.onkeydown=e=>{
@@ -10771,7 +11530,7 @@ function openScenes(){
     const transition=e.target.closest('.sceneTransition'),more=e.target.closest('.sceneMore');
     if(more)toggleActions(more);
     else if(transition)editTransition(film,+el.dataset.index,save=>{
-      if(save)refreshTransitions();
+      if(save){if(film.soundtrack)refresh();refreshTransitions()}
       transition.focus();
     });
     else selectCard(el);
@@ -10856,7 +11615,8 @@ const WorkspacePicker=(()=>{
     if(!entry)return '';
     const still=document.createElement('canvas');
     still.width=1280;still.height=720;
-    sceneStill(still,entry);
+    const clip=movie.soundtrack&&Movie.sequence(movie,assets).clips[movie.scenes.indexOf(entry)];
+    sceneStill(still,entry,clip);
     return AssetMedia.thumbnail(still);
   }
   async function persist(row){
@@ -11186,6 +11946,7 @@ const FrameExport=(()=>{
     const offline=new OfflineAudioContext(2,samples*frames,audioConfig.sampleRate);
     if(clip.fadeIn)scheduleClipSound(previous,previous.scene.length-clip.fadeIn,0,offline);
     scheduleClipSound(clip,0,0,offline);
+    scheduleMusic(clip.music,clip.from,clip.from+frames,0,offline);
     return offline.startRendering();
   }
   async function encode(screen,reel,sound,paint,signal){
@@ -11264,7 +12025,7 @@ function exportVideo(){
 async function presentMovie(film,exporting=false){
   if(recording||drag)return;
   pause();menu.hidden=true;
-  const reel=Movie.sequence(film),grid=exporting?null:$('.scenesLayout');
+  const reel=Movie.sequence(film,assets),grid=exporting?null:$('.scenesLayout');
   const panel=document.createElement('div');
   panel.className='movieLayout';
   panel.innerHTML='<div class="movieTop">'+
@@ -11285,7 +12046,7 @@ async function presentMovie(film,exporting=false){
   const screen=$('#movieCanvas'),counter=$('#movieCounter'),stamp=$('#movieTime');
   const scrub=$('#movieScrub'),toggle=$('#moviePlay'),progress=panel.querySelector('progress');
   const total=movieTime(reel.length),chunks=[];
-  const hasAudio=reel.clips.some(c=>c.transition?.volume>0||
+  const hasAudio=reel.music?.volume>0||reel.clips.some(c=>c.transition?.volume>0||
     c.scene.layers.some(l=>Scene.audible(c.scene,l)));
   const hasShader=reel.clips.some(c=>c.scene.layers.some(l=>Scene.isShader(l)&&!l.hidden));
   const hasTransition=reel.clips.some(c=>c.fadeIn);
@@ -11306,9 +12067,7 @@ async function presentMovie(film,exporting=false){
   function sound(){
     stopSound();
     if(!running||!hasAudio||quiet&&!exporting)return;
-    const t=context.currentTime;
-    for(const clip of reel.clips)if(clip.from+clip.scene.length>at)
-      scheduleClipSound(clip,at-clip.from,t,context,exporting?mix:context.destination);
+    scheduleMovieSound(reel,at,context.currentTime,context,exporting?mix:context.destination);
   }
   function controls(){
     if(exporting)return;
@@ -11963,6 +12722,17 @@ function inspector(id) {
   }]);
   popup('Edit '+l.name,shader?ShaderPanel.wrap(html):audio?audio.wrap(html):html,actions);
   if(audio)audio.bind(()=>settings(false,$('.audioSettings details')));
+  if(audio&&$('#makeSoundtrack'))$('#makeSoundtrack').onclick=()=>{
+    try{
+      const set=settings();if(!set)return;
+      audio.stop();
+      const project=audio.apply(Scene.apply(scene,[{id,set}]));
+      Soundtrack.open({adopt:{project,id,piece:audio.piece},done:()=>{
+        selectLayer(null);dialog.close();
+        toast('Music added to Scenes → Soundtrack. The original layer is muted.');
+      }});
+    }catch(error){fail(error)}
+  };
   if(l.speech)$('#editLine').onclick=()=>{
     dialog.addEventListener('close',()=>Talk.open(Scene.get(scene,l.speech.actor),l),{once:true});
     dialog.close();
@@ -12060,6 +12830,7 @@ $('#help').onclick=()=>popup('Direct a video',
   '<p><strong>Advanced (T)</strong> opens the timeline and full conversation. Select a part on the canvas first to reveal its track. Click a layer name for properties and keyframes. Drag the six dots to reorder, or click a padlock to protect a layer.</p>'+
   '<p>To direct one moment, scrub to its first frame and click <strong>Start Region</strong>. Scrub to its last frame and click <strong>End Region</strong>. Each AI direction includes those frames until you click <strong>Clear Region</strong> or change scenes.</p>'+
   '<p>Import music at the playhead. In <strong>Full song</strong>, drag the mint highlight to slide the music under the scene. Drag its top or bottom handle to trim the start or end. Click <strong>Full song</strong> for exact timing, volume and a looping preview.</p>'+
+  '<p>For music across scenes, choose <strong>Scenes → Soundtrack</strong> or <strong>Use as soundtrack</strong> in a music clip. Pick a passage, click a scene label to cue it with <strong>Start here</strong>, then adjust the volume and fades with <strong>Play mix</strong>.</p>'+
   '<p>To lower music under speech, cut the music on either side of the line. Click the middle piece, lower <strong>Segment volume</strong> and choose <strong>Apply</strong>. Check <strong>Apply to all segments</strong> only to change the whole row.</p>'+
   '<p>Scrub on the ruler. Drag clips or keyframe diamonds to retime. S cuts at the playhead. Delete removes just that segment and leaves a gap. Use the six-dot menu, side panel or Shift + Delete to remove the whole layer. Alt + arrows nudges a segment. Green strips open reactions.</p>'+
   '<p>Space plays or pauses. Arrows step one frame. F expands the preview. Esc leaves the prompt or preview. Ctrl Z undoes an edit.</p>',
@@ -12266,7 +13037,11 @@ function openProject(file,append=false){
 // file imports and workspace switches can fail on a later scene's artwork.
 async function prepareMovie(doc){
   const movie=Movie.read(doc),incoming=new Map(),decoded=new Map();
-  await loadMedia(movie.scenes.flatMap(entry=>entry.scene.layers),doc.media,incoming,decoded,()=>'file'+(++serial));
+  const layers=movie.scenes.flatMap(entry=>entry.scene.layers);
+  if(movie.soundtrack)layers.push(movie.soundtrack);
+  await loadMedia(layers,doc.media,incoming,decoded,()=>'file'+(++serial));
+  if(movie.soundtrack&&movie.soundtrack.audioIn>=Scene.audioFrames(decoded.get(movie.soundtrack.asset)))
+    throw Error('The soundtrack starts beyond the end of its recording.');
   return {movie,incoming,decoded};
 }
 function publishMedia({incoming,decoded}){
@@ -12327,7 +13102,7 @@ document.addEventListener('keydown',e=>{
       else if(e.target===promptBox)promptBox.blur();
     }
   }
-  if(drag||e.key===' '&&e.target.closest('header button,.label button,#menu button,#region,#segmentTools button,#songEdit,#welcome button,#chat button'))return;
+  if(drag||e.key===' '&&e.target.closest('header button,.label button,#menu button,#region,#segmentTools button,#songEdit,#soundtrackRow button,#welcome button,#chat button'))return;
   if(!dialog.open&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){
     e.preventDefault();save();return;
   }

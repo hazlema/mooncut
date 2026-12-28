@@ -144,9 +144,9 @@ const Workspace=(()=>{
     if(!advanced()&&!expanded()&&!dialog.open)promptBox.focus({preventScroll:true});
   }
   function refresh(){
-    app.classList.toggle('empty',empty(scene));
+    app.classList.toggle('empty',empty(scene)&&!Scenes.soundtrack);
     const box=$('#fileNames'),staged=staging.get(scene);
-    app.classList.toggle('arranging',!!staged?.labels.length&&!scene.layers.some(l=>l.type==='audio'));
+    app.classList.toggle('arranging',!!staged?.labels.length&&!Scenes.soundtrack&&!scene.layers.some(l=>l.type==='audio'));
     box.replaceChildren();
     if(staged&&staged.labels.length<=12)for(const {id,x,y,width} of staged.labels){
       const l=Scene.get(scene,id),b=document.createElement('button');

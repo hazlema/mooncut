@@ -19,6 +19,7 @@ const FrameExport=(()=>{
     const offline=new OfflineAudioContext(2,samples*frames,audioConfig.sampleRate);
     if(clip.fadeIn)scheduleClipSound(previous,previous.scene.length-clip.fadeIn,0,offline);
     scheduleClipSound(clip,0,0,offline);
+    scheduleMusic(clip.music,clip.from,clip.from+frames,0,offline);
     return offline.startRendering();
   }
   async function encode(screen,reel,sound,paint,signal){

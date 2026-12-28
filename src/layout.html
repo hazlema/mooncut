@@ -102,6 +102,7 @@
       <div id="tracks">
         <div class="row head"><button id="frames" title="Jump to a frame"></button><div id="ruler"></div></div>
         <div id="rows"></div>
+        <div class="row" id="soundtrackRow" hidden></div>
         <div id="cursorArea"><div id="cursor"></div></div>
       </div>
     </div>
@@ -265,15 +266,79 @@
     </div>
   </div>
 </template>
+<template id="soundtrackTemplate">
+  <div class="scoreHeading">
+    <h2 id="scoreTitle"><i data-i="music"></i>Movie soundtrack</h2>
+    <span id="scoreTotal"></span>
+    <button id="scoreClose" aria-label="Close soundtrack" data-i="close"></button>
+  </div>
+  <div class="scoreContent">
+    <div class="scoreFiles">
+      <strong id="scoreName">Choose music</strong>
+      <select id="scoreLibrary" aria-label="Choose audio from Assets"><option value="">From Assets…</option></select>
+      <input id="scoreFile" type="file" accept="audio/*,.wav,.mp3,.ogg,.m4a,.aac,.flac" hidden>
+      <button id="scoreBrowse" class="outline"><i data-i="import"></i>Choose file</button>
+    </div>
+    <button id="scoreDrop">
+      <i data-i="music"></i><strong>Drop a song here</strong>
+      <span>One recording plays continuously across scene changes.</span>
+    </button>
+    <div id="scoreBody" hidden>
+      <div class="scoreLine"><strong>Full song</strong><span id="scoreLength"></span>
+        <output id="scoreRange"></output></div>
+      <div id="scoreWave" class="audioPeaks" role="slider" tabindex="0" aria-label="Start in full song"
+           aria-valuemin="0" title="Slide the highlight to choose a passage. Drag the handles to trim it.">
+        <div class="audioWindow"></div><i id="scoreHead" class="audioCursor" hidden></i>
+      </div>
+      <div class="scoreFields">
+        <label>Start in song<input id="scoreIn" type="text" inputmode="decimal" autocomplete="off" title="Enter minutes and seconds or seconds" required></label>
+        <label>Length (s)<input type="number" id="scoreDuration" min="0.03" step="any" required></label>
+        <button id="scoreFit" title="Let the passage follow the movie length">Fit movie</button>
+        <label class="scoreLoop"><input type="checkbox" id="scoreLoop">Loop to end</label>
+      </div>
+      <div class="scoreLine scoreMix"><strong>Movie mix</strong><span id="scoreLocation"></span>
+        <output id="scoreTime"></output></div>
+      <div id="scoreMovie">
+        <div id="scoreScenes" role="group" aria-label="Jump to a scene"></div>
+        <div id="scoreStrip" class="scoreStrip" aria-hidden="true"></div>
+        <span id="scoreMarks" class="scoreMarks" aria-hidden="true"></span>
+        <i id="scoreCursor" class="audioCursor"></i>
+        <input id="scoreSeek" type="range" min="0" value="0" aria-label="Scrub movie mix">
+      </div>
+      <div class="scoreFields scoreTransport">
+        <button id="scorePlay" class="outline"></button>
+        <label>Start in movie<input id="scoreFrom" type="text" inputmode="decimal" autocomplete="off" title="Enter minutes and seconds or seconds" required></label>
+        <div class="scorePlacement">
+          <button id="scorePlace" class="outline" title="Move the start of the music to the pink playhead">Start here</button>
+          <button id="scoreEnd" class="outline" title="Trim the music to end at the pink playhead">End here</button>
+        </div>
+      </div>
+      <div class="scoreFields scoreLevels">
+        <label>Volume<input id="scoreVolume" type="range" min="0" max="100" value="100"><output id="scorePercent"></output></label>
+        <label>Fade in (s)<input type="number" id="scoreFadeIn" min="0" step="any" required></label>
+        <label>Fade out (s)<input type="number" id="scoreFadeOut" min="0" step="any" required></label>
+      </div>
+      <p id="scoreNote"></p>
+    </div>
+    <p id="scoreStatus" role="status"></p>
+  </div>
+  <div class="foot">
+    <button class="danger" id="scoreRemove"><i data-i="trash"></i>Remove</button>
+    <button class="outline" id="scoreCancel">Cancel</button>
+    <button class="accent" id="scoreApply" disabled>Apply</button>
+  </div>
+</template>
 <template id="scenesTemplate">
   <div class="scenesLayout">
     <div class="scenesTop">
       <h2 id="scenesTitle"><i data-i="scenes"></i>Scenes</h2>
       <span id="sceneLocation"></span>
+      <button class="outline" id="soundtrack" aria-label="Soundtrack" aria-haspopup="dialog" title="Movie soundtrack"><i data-i="music"></i><span>Soundtrack</span></button>
       <button class="accent" id="newScene"><i data-i="plus"></i>New scene</button>
       <button id="closeScenes" title="Close scenes" data-i="close"></button>
     </div>
     <div id="sceneGrid" aria-label="Movie order" role="list"></div>
+    <div id="sceneSoundtrack" hidden></div>
     <div class="scenesBottom">
       <button id="previewMovie" class="outline"><i data-i="play"></i>Play movie</button>
       <span id="sceneTotal"></span>

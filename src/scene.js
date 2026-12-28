@@ -94,7 +94,7 @@ const Scene=(()=>{
       if(isShader(l)){
         check(l===s.layers[0]&&idOK(l.asset)&&l.from===0&&l.to===s.length-1&&!l.follow,'A shader must fill the scene at the back.');
         check(typeof l.accent==='string'&&/^#[0-9a-f]{6}$/i.test(l.accent),'Choose a valid background accent.');
-        check(l.audioSource===null||l.audioSource==='*'||get(s,l.audioSource)?.type==='audio','Choose a sound from this scene.');
+        check(l.audioSource===null||l.audioSource==='*'||l.audioSource==='@music'||get(s,l.audioSource)?.type==='audio','Choose a sound from this scene.');
       }
       if(l.svg!=null)check(['image','folder'].includes(l.type)&&object(l.svg)&&idOK(l.svg.asset)&&idOK(l.svg.part),'Invalid SVG part.');
       speech.validate(s,l);
@@ -598,7 +598,7 @@ const Scene=(()=>{
     });
     return validate(s);
   }
-  const api={rig,basePose,fps,clamp,shapes,createTypes,motion,blank,layer,isShader,withShader,sample,validate,ranges,fields,apply,pose,start,finish,uid,get,resize,storyboard,members,translate,toggleLock,
+  const api={rig,basePose,fps,clamp,shapes,createTypes,motion,blank,layer,isShader,withShader,sample,validate,ranges,fields,apply,pose,start,finish,uid,get,idOK,resize,storyboard,members,translate,toggleLock,
     segments,segmentAt,sourceFrame,timelineFrame,moveBounds,audioFrames,audioRange,audioRoom,audioVolume,audible,withAudioIn,dialogueEnd,scaleAbout,rotateAbout};
   const speech=(typeof module!=='undefined'?require('./speech.js'):setupSpeech)(api);
   return {...api,speech};

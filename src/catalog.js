@@ -133,6 +133,7 @@ const AssetCatalog=(()=>{
       const movies=typeof module!=='undefined'?require('./movie.js'):Movie;
       const movie=movies.read(doc),name=label(movie.name);
       const present=id=>typeof doc.media?.[id]==='string'&&doc.media[id].length>0;
+      if(movie.soundtrack)check(present(movie.soundtrack.asset),'Missing soundtrack recording.');
       for(const {scene} of movie.scenes)for(const layer of scene.layers){
         if(layer.svg)check(present(layer.svg.asset),'Missing artwork for '+layer.name+'.');
         if(layer.type==='background'&&layer.asset)shaders.check(doc.media?.[layer.asset]);

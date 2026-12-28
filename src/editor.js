@@ -161,6 +161,17 @@ function inspector(id) {
   }]);
   popup('Edit '+l.name,shader?ShaderPanel.wrap(html):audio?audio.wrap(html):html,actions);
   if(audio)audio.bind(()=>settings(false,$('.audioSettings details')));
+  if(audio&&$('#makeSoundtrack'))$('#makeSoundtrack').onclick=()=>{
+    try{
+      const set=settings();if(!set)return;
+      audio.stop();
+      const project=audio.apply(Scene.apply(scene,[{id,set}]));
+      Soundtrack.open({adopt:{project,id,piece:audio.piece},done:()=>{
+        selectLayer(null);dialog.close();
+        toast('Music added to Scenes → Soundtrack. The original layer is muted.');
+      }});
+    }catch(error){fail(error)}
+  };
   if(l.speech)$('#editLine').onclick=()=>{
     dialog.addEventListener('close',()=>Talk.open(Scene.get(scene,l.speech.actor),l),{once:true});
     dialog.close();
@@ -258,6 +269,7 @@ $('#help').onclick=()=>popup('Direct a video',
   '<p><strong>Advanced (T)</strong> opens the timeline and full conversation. Select a part on the canvas first to reveal its track. Click a layer name for properties and keyframes. Drag the six dots to reorder, or click a padlock to protect a layer.</p>'+
   '<p>To direct one moment, scrub to its first frame and click <strong>Start Region</strong>. Scrub to its last frame and click <strong>End Region</strong>. Each AI direction includes those frames until you click <strong>Clear Region</strong> or change scenes.</p>'+
   '<p>Import music at the playhead. In <strong>Full song</strong>, drag the mint highlight to slide the music under the scene. Drag its top or bottom handle to trim the start or end. Click <strong>Full song</strong> for exact timing, volume and a looping preview.</p>'+
+  '<p>For music across scenes, choose <strong>Scenes → Soundtrack</strong> or <strong>Use as soundtrack</strong> in a music clip. Pick a passage, click a scene label to cue it with <strong>Start here</strong>, then adjust the volume and fades with <strong>Play mix</strong>.</p>'+
   '<p>To lower music under speech, cut the music on either side of the line. Click the middle piece, lower <strong>Segment volume</strong> and choose <strong>Apply</strong>. Check <strong>Apply to all segments</strong> only to change the whole row.</p>'+
   '<p>Scrub on the ruler. Drag clips or keyframe diamonds to retime. S cuts at the playhead. Delete removes just that segment and leaves a gap. Use the six-dot menu, side panel or Shift + Delete to remove the whole layer. Alt + arrows nudges a segment. Green strips open reactions.</p>'+
   '<p>Space plays or pauses. Arrows step one frame. F expands the preview. Esc leaves the prompt or preview. Ctrl Z undoes an edit.</p>',
@@ -464,7 +476,11 @@ function openProject(file,append=false){
 // file imports and workspace switches can fail on a later scene's artwork.
 async function prepareMovie(doc){
   const movie=Movie.read(doc),incoming=new Map(),decoded=new Map();
-  await loadMedia(movie.scenes.flatMap(entry=>entry.scene.layers),doc.media,incoming,decoded,()=>'file'+(++serial));
+  const layers=movie.scenes.flatMap(entry=>entry.scene.layers);
+  if(movie.soundtrack)layers.push(movie.soundtrack);
+  await loadMedia(layers,doc.media,incoming,decoded,()=>'file'+(++serial));
+  if(movie.soundtrack&&movie.soundtrack.audioIn>=Scene.audioFrames(decoded.get(movie.soundtrack.asset)))
+    throw Error('The soundtrack starts beyond the end of its recording.');
   return {movie,incoming,decoded};
 }
 function publishMedia({incoming,decoded}){
@@ -525,7 +541,7 @@ document.addEventListener('keydown',e=>{
       else if(e.target===promptBox)promptBox.blur();
     }
   }
-  if(drag||e.key===' '&&e.target.closest('header button,.label button,#menu button,#region,#segmentTools button,#songEdit,#welcome button,#chat button'))return;
+  if(drag||e.key===' '&&e.target.closest('header button,.label button,#menu button,#region,#segmentTools button,#songEdit,#soundtrackRow button,#welcome button,#chat button'))return;
   if(!dialog.open&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){
     e.preventDefault();save();return;
   }

@@ -30,12 +30,46 @@ const Movie=(()=>{
   function create(scene=S.blank(),frame=0){
     return {name:scene.name,active:0,scenes:[entry({scene,frame})],transitions:[]};
   }
+  // Movie frames are absolute. No scene owns this track, even if the
+  // movie currently has only one scene. A null length uses the rest of
+  // the song, so adding scenes can reveal more of the same recording.
+  function soundtrack(value){
+    const {asset,name,from=0,audioIn=0,length=null,volume=1,fadeIn=0,fadeOut=0,loop=false,muted=false}=value??{};
+    if(!S.idOK(asset)||asset==='chime'||typeof name!=='string'||!name.trim()||name.length>80||
+       ![from,audioIn,fadeIn,fadeOut].every(n=>Number.isSafeInteger(n)&&n>=0)||
+       length!==null&&(!Number.isSafeInteger(length)||length<=0)||
+       !Number.isFinite(volume)||volume<0||volume>1||typeof loop!=='boolean'||typeof muted!=='boolean')
+      throw Error('Invalid movie soundtrack.');
+    return {type:'audio',asset,name,from,audioIn,length,volume,fadeIn,fadeOut,loop,muted};
+  }
+  // Use an exclusive end and the exact decoded duration for a loop. The
+  // last partial frame is sound too. Never round each repeat up to a frame.
+  function musicRange(track,frames,buffer){
+    if(!track||!buffer)return;
+    const {from,audioIn,length,loop,muted,volume,fadeIn,fadeOut}=track;
+    const available=(buffer.duration??buffer.length/buffer.sampleRate)*S.fps-audioIn;
+    const period=Math.min(available,length??available);
+    if(period<=0||from>=frames)return;
+    const end=loop?frames:Math.min(frames,from+period);
+    const fit=Math.min(1,(end-from)/Math.max(1,fadeIn+fadeOut));
+    return {buffer,from,end,audioIn,period,loop,volume:muted?0:volume,fadeIn:fadeIn*fit,fadeOut:fadeOut*fit};
+  }
+  function musicPosition(music,f){
+    return music.audioIn+(f-music.from)%music.period;
+  }
+  function musicLevel({from,end,volume,fadeIn,fadeOut},f){
+    if(f<from||f>=end)return 0;
+    if(fadeIn&&f<from+fadeIn)return volume*(f-from)/fadeIn;
+    if(fadeOut&&f>end-fadeOut)return volume*(end-f)/fadeOut;
+    return volume;
+  }
   function read(doc){
-    if(doc.version===2)return {name:doc.scene.name,active:0,scenes:[entry(doc)],transitions:[]};
+    const score=doc.soundtrack===undefined?{}:{soundtrack:soundtrack(doc.soundtrack)};
+    if(doc.version===2)return {name:doc.scene.name,active:0,scenes:[entry(doc)],transitions:[],...score};
     const {name,active,scenes}=doc;
     if(doc.version!==3||typeof name!=='string'||!name.trim()||name.length>80||
        !Array.isArray(scenes)||!Number.isInteger(active)||!scenes[active])throw Error('Invalid movie.');
-    return {name,active,scenes:scenes.map(entry),transitions:transitions(doc)};
+    return {name,active,scenes:scenes.map(entry),transitions:transitions(doc),...score};
   }
   function add(movie){
     if(movie.scenes.length)movie.transitions.push(null);
@@ -78,7 +112,7 @@ const Movie=(()=>{
   }
   // Overlap local clocks without retiming either scene. A shorter replacement
   // shot must still have a frame of its own and never mix three scenes at once.
-  function sequence(movie){
+  function sequence(movie,assets){
     let length=0,previous;
     const clips=movie.scenes.map(({scene},index)=>{
       const effect=movie.transitions?.[index-1];
@@ -92,15 +126,22 @@ const Movie=(()=>{
       previous={scene,index,from,fadeIn,fadeOut:0,transition};
       return previous;
     });
-    return {clips,length,at:f=>clips.findLast(c=>f>=c.from)};
+    const music=movie.soundtrack&&musicRange(movie.soundtrack,length,assets?.get(movie.soundtrack.asset));
+    if(music)for(const clip of clips)clip.music=music;
+    return {clips,length,music,at:f=>clips.findLast(c=>f>=c.from)};
   }
-  function media(scenes,files){
+  function media(scenes,files,track){
     const ids=new Set(scenes.flatMap(s=>s.layers.flatMap(l=>[l.asset,l.svg?.asset])).filter(id=>files.has(id)));
+    if(track){
+      if(!files.has(track.asset))throw Error('Missing soundtrack recording.');
+      ids.add(track.asset);
+    }
     return Object.fromEntries([...ids].map(id=>[id,files.get(id)]));
   }
   function encode(movie,files,library){
     const {name,active}=movie,scenes=movie.scenes.map(entry);
-    const shared={media:media(scenes.map(e=>e.scene),files)};
+    const shared={media:media(scenes.map(e=>e.scene),files,movie.soundtrack)};
+    if(movie.soundtrack)shared.soundtrack=soundtrack(movie.soundtrack);
     if(library)shared.library=library;
     // Leave single scenes and reusable rigs readable by earlier editors.
     if(scenes.length===1){
@@ -110,6 +151,7 @@ const Movie=(()=>{
     if(movie.transitions?.some(Boolean))shared.transitions=transitions(movie);
     return {version:3,name,active,scenes,...shared};
   }
-  return {create,read,media,encode,add,duplicate,remove,move,sequence,effects,transitionLimit};
+  return {create,read,media,encode,add,duplicate,remove,move,sequence,effects,transitionLimit,
+    soundtrack,musicRange,musicPosition,musicLevel};
 })();
 if(typeof module!=='undefined')module.exports=Movie;

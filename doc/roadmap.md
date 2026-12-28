@@ -2,13 +2,11 @@
 
 Imagine the spaceship flying out of sight. The bear stops waving. The music keeps playing as the picture fades into the cockpit, where the pilot says, “I thought *you* packed the sandwiches.”
 
-Here’s what we’d like to add to [Mooncut](../README.md) to make that story easier to tell. The voice acting section below now has a working first version. The [full guide](guide.md) covers what works today.
+Here’s how [Mooncut](../README.md) is growing to make that story easier to tell. Soundtracks and voice acting are available now. The [full guide](guide.md) covers what works today.
 
 ## 1. Background music across scenes
 
-**Give the whole movie one soundtrack.**
-
-Add a song once, choose where it starts, set the volume, and fade it in or out. Keep sounds like footsteps and dialogue with their scenes. The music follows the movie’s clock, so it keeps playing when the picture changes.
+Open [Scenes → Soundtrack](guide.md#play-music-across-scenes) to add a song once, choose where it starts, set the volume and fade it in or out. Footsteps and dialogue stay with their scenes. The music follows the movie’s clock, so it keeps playing when the picture changes.
 
 Try it with [Three Scenes](../Examples/Three-Scenes.mooncut). Start playback halfway through the second scene, then rearrange the scenes and export. The same point in the movie should always land on the same beat.
 

@@ -152,9 +152,10 @@ function snapshot(direction,project=scene,at=frame,requestedLength){
   const selected=Scene.get(project,focusLayer);
   const selectedSegment=selected&&Scene.segmentAt(project,selected,at);
   const region=Region.selected(project.length);
+  const soundtrackBeats=Beats.soundtrack(Scenes.timing(project));
   const allowRetime=!region&&!requestedLength&&!layers.some(l=>l.locked)&&Commands.wholeVideo(direction);
   return {direction,frame:at,region,selected:focusLayer,selectedSegment,staged:Workspace.staged,allowRetime,requestedLength,
-    scene:{name:Scenes.name,length:project.length,layers},conversation:conversation.slice(-6)};
+    scene:{name:Scenes.name,length:project.length,layers,...(soundtrackBeats?{soundtrackBeats}:{})},conversation:conversation.slice(-6)};
 }
 function parse(text){
   const result=JSON.parse(text.trim().replace(/^```(?:json)?\s*|\s*```$/gi,''));

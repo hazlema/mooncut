@@ -11,7 +11,8 @@ const WorkspacePicker=(()=>{
     if(!entry)return '';
     const still=document.createElement('canvas');
     still.width=1280;still.height=720;
-    sceneStill(still,entry);
+    const clip=movie.soundtrack&&Movie.sequence(movie,assets).clips[movie.scenes.indexOf(entry)];
+    sceneStill(still,entry,clip);
     return AssetMedia.thumbnail(still);
   }
   async function persist(row){

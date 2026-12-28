@@ -50,7 +50,44 @@ function soundBuffer(l,media=assets){
 function syncSound() {
   stopSound();
   if(!context||!playing||muted)return;
-  scheduleSound(scene,frame,context.currentTime);
+  scheduleSceneSound(scene,frame,context.currentTime);
+}
+function scheduleSceneSound(s,local,t){
+  scheduleSound(s,local,t);
+  const clip=Scenes.timing(s);
+  if(clip?.music)scheduleMusic(clip.music,clip.from+local,clip.from+s.length,t,context);
+}
+// Mix the soundtrack once over [at, until), outside both scene gain nodes.
+// Seeking or starting an offline block halfway through a fade must restore
+// its level as well as its position in the recording.
+function scheduleMusic(music,at,until,t,engine,output=engine.destination){
+  if(!music?.volume)return;
+  const start=Math.max(at,music.from),end=Math.min(until,music.end);
+  if(end<=start)return;
+  const gain=engine.createGain(),node=soundSource(engine,music.buffer,gain);
+  const when=f=>t+(f-at)/fps,level=gain.gain;
+  gain.connect(output);
+  level.setValueAtTime(Movie.musicLevel(music,start),when(start));
+  const up=music.from+music.fadeIn,down=music.end-music.fadeOut;
+  if(start<up){
+    const finish=Math.min(up,end);
+    level.linearRampToValueAtTime(finish===up?music.volume:Movie.musicLevel(music,finish),when(finish));
+  }
+  if(end>down){
+    if(start<down&&down>up)level.setValueAtTime(music.volume,when(down));
+    level.linearRampToValueAtTime(Movie.musicLevel(music,end),when(end));
+  }
+  if(music.loop){
+    node.loop=true;
+    node.loopStart=music.audioIn/fps;
+    node.loopEnd=(music.audioIn+music.period)/fps;
+  }
+  node.start(when(start),Movie.musicPosition(music,start)/fps,(end-start)/fps);
+}
+function scheduleMovieSound(reel,at,t,engine,output=engine.destination,musicOutput=output){
+  for(const clip of reel.clips)if(clip.from+clip.scene.length>at)
+    scheduleClipSound(clip,at-clip.from,t,engine,output);
+  scheduleMusic(reel.music,at,reel.length,t,engine,musicOutput);
 }
 // Roll off the rumble and the highest frequencies for a TV speaker sound.
 function staticNoise(engine){

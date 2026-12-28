@@ -5,19 +5,8 @@ import {spawnSync} from 'node:child_process';
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {chromium} from 'playwright-core';
+import {signal} from './audio-fixture.mjs';
 
-function signal(seconds){
-  const rate=8000,count=rate*seconds,wav=Buffer.alloc(44+count*4);
-  wav.write('RIFF');wav.writeUInt32LE(wav.length-8,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16);
-  wav.writeUInt16LE(1,20);wav.writeUInt16LE(2,22);wav.writeUInt32LE(rate,24);wav.writeUInt32LE(rate*4,28);
-  wav.writeUInt16LE(4,32);wav.writeUInt16LE(16,34);wav.write('data',36);wav.writeUInt32LE(count*4,40);
-  for(let i=0;i<count;i++){
-    const t=i/rate,hz=t>=55?880:t>=30&&t<35?440:220;
-    const amp=hz===220?.12:.48+.11*Math.cos(t*9);
-    wav.writeInt16LE(Math.round(30000*amp*Math.sin(2*Math.PI*t*hz)),46+4*i);
-  }
-  return {name:'Test signal.wav',mimeType:'audio/wav',buffer:wav};
-}
 const browser=await chromium.launch(),errors=[];
 const html=new URL('../Mooncut.html',import.meta.url).href;
 try{
