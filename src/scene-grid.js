@@ -35,12 +35,27 @@ function openScenes(){
       '<span class="sceneStill"><canvas width="480" height="270"></canvas>'+
       '<span class="editing">'+icon('check',14)+'Editing</span><span class="sceneTime">'+movieTime(s.length)+'</span></span>'+
       '<span class="sceneName">'+icon('grip',18)+'<strong></strong></span></button>'+
-      '<button class="deleteScene">'+icon('trash',16)+'</button></div>';
+      '<button class="deleteScene">'+icon('trash',16)+'</button><button class="sceneTransition" hidden></button></div>';
     sceneStill(still,entry);
     el.querySelector('canvas').getContext('2d').drawImage(still,0,0,480,270);
     if(emptyScene(entry))
       el.querySelector('.sceneStill').insertAdjacentHTML('beforeend','<span class="emptyScene">Empty scene</span>');
     return el;
+  }
+  function refreshTransitions(){
+    const reel=Movie.sequence(film),n=reel.clips.length;
+    for(const [i,el] of Array.from(grid.children).entries()){
+      const button=el.querySelector('.sceneTransition');
+      button.hidden=i===n-1;
+      if(button.hidden)continue;
+      const effect=reel.clips[i+1].transition,label=transitionLabel(effect);
+      button.classList.toggle('active',!!effect);
+      button.innerHTML=icon(effect?.type||'none',16)+'<span>'+label+'</span>'+icon('down',13);
+      button.title='Scene '+(i+1)+' → Scene '+(i+2)+' · '+label;
+      button.setAttribute('aria-label','Transition from Scene '+(i+1)+' to Scene '+(i+2)+', '+label);
+    }
+    $('#sceneTotal').textContent=n+(n===1?' scene':' scenes')+' · '+movieTime(reel.length);
+    $('#sceneHint').hidden=n===1;
   }
   function refreshGrid(focus=film.active){
     const list=film.scenes.map((entry,i)=>{
@@ -56,9 +71,7 @@ function openScenes(){
       return el;
     });
     grid.replaceChildren(...list);
-    const n=list.length;
-    $('#sceneTotal').textContent=n+(n===1?' scene':' scenes')+' · '+movieTime(Movie.sequence(film).length);
-    $('#sceneHint').hidden=n===1;
+    refreshTransitions();
     const target=list[focus];
     target.querySelector('.sceneSelect').focus({preventScroll:true});
     target.scrollIntoView({block:'nearest'});
@@ -110,7 +123,12 @@ function openScenes(){
     if(ignoreClick&&e.detail)return;
     const el=e.target.closest('.sceneCard');
     if(!el)return;
-    if(e.target.closest('.deleteScene'))askDelete(el);
+    const transition=e.target.closest('.sceneTransition');
+    if(transition)editTransition(film,+el.dataset.index,save=>{
+      if(save)refreshTransitions();
+      transition.focus();
+    });
+    else if(e.target.closest('.deleteScene'))askDelete(el);
     else selectCard(el);
   };
 

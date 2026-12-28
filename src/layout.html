@@ -205,6 +205,42 @@
     </div>
   </div>
 </template>
+<template id="transitionTemplate">
+  <div class="transitionLayout">
+    <div class="transitionHeading">
+      <h2 id="transitionTitle">Transition</h2><span id="transitionPair"></span>
+      <button id="closeTransition" data-i="close" title="Close transition"></button>
+    </div>
+    <canvas id="transitionCanvas" width="1280" height="720" aria-label="Transition preview"></canvas>
+    <div class="transitionTransport">
+      <button id="playTransition"></button>
+      <input id="transitionScrub" type="range" min="0" aria-label="Scrub transition">
+    </div>
+    <div id="transitionTypes" role="group" aria-label="Transition effect"></div>
+    <div class="transitionSettings">
+      <div id="transitionLength">
+        <label for="transitionDuration">Length</label>
+        <div class="frameStepper">
+          <button id="shorterTransition" title="One frame shorter" data-i="minus"></button>
+          <input id="transitionDuration" type="number" step="any" min="0.001" inputmode="decimal" aria-describedby="transitionCount">
+          <span id="transitionUnit"></span><button id="longerTransition" title="One frame longer" data-i="plus"></button>
+        </div>
+        <span id="transitionCount"></span>
+      </div>
+      <label id="wipeDirection">Direction
+        <select aria-label="Wipe direction">
+          <option value="right">Right →</option><option value="left">Left ←</option>
+          <option value="up">Up ↑</option><option value="down">Down ↓</option>
+        </select>
+      </label>
+      <span id="cutNote">Cut straight to the next scene.</span>
+    </div>
+    <div class="foot">
+      <span id="transitionTotal"></span>
+      <button id="cancelTransition">Cancel</button><button id="applyTransition" class="accent">Apply</button>
+    </div>
+  </div>
+</template>
 <template id="assetTemplate">
   <div class="assetLayout">
     <div class="assetTop">

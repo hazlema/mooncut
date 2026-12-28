@@ -75,6 +75,7 @@ dialog:has(.scenesLayout:not([hidden]) .sceneCard:nth-child(2):last-child){width
 #sceneGrid:has(.sceneCard:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
 .sceneCard:only-child{grid-column:1/-1}
 .sceneCard,.scenePiece{position:relative;min-width:0}
+.sceneCard{container-type:inline-size}
 .sceneCard{scroll-margin-block:var(--pad)}
 .sceneCard .sceneSelect{
   display:block;width:100%;padding:0;height:auto;cursor:grab;text-align:left;color:#eeeef6;border:0;
@@ -104,6 +105,20 @@ dialog:has(.scenesLayout:not([hidden]) .sceneCard:nth-child(2):last-child){width
 .emptyScene{color:#aaa8c1;font-size:13px;font-weight:400}
 .scenePiece .deleteScene{position:absolute;bottom:4px;right:-5px;color:#a8a6b8}
 .scenePiece .deleteScene:hover{color:#ff97b2;background:#512e3c}
+.sceneTransition{
+  position:absolute;right:32px;bottom:6px;height:29px;max-width:calc(100% - 112px);
+  padding:0 7px;gap:5px;font-size:12px;color:#bdbacb;font-variant-numeric:tabular-nums
+}
+.sceneTransition span{overflow:hidden;text-overflow:ellipsis}
+.sceneTransition.active{background:#30293f;color:#d5c4ff}
+.sceneTransition:hover:not(:disabled){background:#3b344c}
+@container (max-width:274px){
+  .sceneTransition{position:static;width:100%;max-width:none;background:#25252d;gap:4px;font-size:11px;padding:0 3px}
+  .scenePiece:has(.sceneTransition:not([hidden])) .deleteScene{bottom:33px}
+}
+@container (max-width:161px){
+  .sceneTransition svg:first-child{display:none}
+}
 .sceneCard.lifting{border-radius:9px;outline:1px dashed #8d80ac;outline-offset:-1px}
 .sceneCard.lifting .scenePiece{
   z-index:5;pointer-events:none;background:#282732;border-radius:8px;
@@ -160,6 +175,78 @@ dialog:has(.scenesLayout:not([hidden]) .sceneCard:nth-child(2):last-child){width
 dialog:has(.movieLayout){
   width:min(950px,96vw,calc((100dvh - 165px)*16/9));max-width:96vw;max-height:96dvh;
   padding:0;overflow:auto;border-radius:13px;background:#202027;border:1px solid #44434e
+}
+
+/* A close look at the two shots on either side of the edit. */
+dialog:has(.transitionLayout){
+  width:min(540px,96vw);max-width:96vw;max-height:96dvh;overflow:auto;scrollbar-width:thin
+}
+.transitionLayout{--inset:18px;font-size:13px}
+.transitionLayout [hidden]{display:none!important}
+.transitionHeading,.transitionTransport,.transitionSettings,#transitionLength,.frameStepper{
+  display:flex;align-items:center
+}
+.transitionHeading{height:52px;gap:12px;padding:0 10px 0 var(--inset)}
+#transitionTitle{font-size:17px}
+#transitionPair,#transitionTotal{color:#bcb9cd;font-variant-numeric:tabular-nums}
+#closeTransition{margin-left:auto}
+#transitionCanvas{display:block;width:100%;aspect-ratio:16/9;background:#101016;max-height:44dvh;object-fit:contain}
+.transitionTransport{padding:8px var(--inset);gap:12px;background:#19191f}
+#playTransition{color:#241936;background:var(--lav);height:29px;min-width:29px;border-radius:50%}
+#transitionScrub{
+  flex:1;margin:0;padding:0;appearance:none;height:28px;border:none;cursor:pointer;accent-color:var(--lav);
+  background:linear-gradient(to right,#52515e var(--begin),var(--lav) var(--begin) var(--finish),#52515e var(--finish)) center/100% 5px no-repeat
+}
+#transitionTypes{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:16px var(--inset) 0}
+#transitionTypes button{
+  height:64px;flex-direction:column;gap:5px;border:1px solid #464550;font-size:12px;white-space:normal;
+  padding:0 2px;line-height:1.2;background:#282831;color:#dedce7
+}
+#transitionTypes button:hover{background:#34343f}
+#transitionTypes button[aria-pressed=true]{background:#38304c;color:#dfd1ff;border-color:var(--lav)}
+#transitionTypes button[aria-pressed=true] svg{color:var(--lav)}
+.transitionSettings{padding:14px var(--inset);gap:10px;min-height:66px;flex-wrap:wrap}
+.transitionSettings label{margin:0;gap:8px}
+#transitionLength{gap:9px}
+#transitionCount,#cutNote{color:#bcb9cd}
+.frameStepper{background:#17171d;border:1px solid #474651;border-radius:7px}
+.frameStepper span{margin-right:8px;color:#bcb9cd}
+#transitionDuration{
+  appearance:textfield;background:transparent;text-align:right;border:none;padding:3px 4px 3px 0;
+  font-variant-numeric:tabular-nums;width:53px
+}
+#transitionDuration::-webkit-inner-spin-button{appearance:none}
+.frameStepper button{min-width:30px;height:32px}
+.frameStepper button:first-child{border-right:1px solid var(--line);border-radius:6px 0 0 6px}
+.frameStepper button:last-child{border-left:1px solid var(--line);border-radius:0 6px 6px 0}
+.frameStepper svg{width:15px}
+#wipeDirection{margin-left:auto}
+#wipeDirection select{width:auto}
+.transitionLayout .foot{
+  margin:0;align-items:center;border-top:1px solid #393943;padding:12px var(--inset)
+}
+#transitionTotal{margin-right:auto}
+@media(max-width:505px){
+  .transitionLayout{--inset:12px;font-size:12px}
+  #transitionTypes{gap:5px;margin-top:12px}
+  #transitionTypes button{font-size:11px;height:65px}
+  .transitionSettings{padding-block:11px}
+  #wipeDirection{margin:0}
+  .transitionLayout .foot button{padding:0 10px}
+  .transitionHeading{gap:8px}
+}
+@media(max-height:540px) and (min-width:660px){
+  dialog:has(.transitionLayout){width:min(850px,96vw)}
+  .transitionLayout{display:grid;grid-template-columns:1fr 305px}
+  .transitionHeading{grid-column:span 2;height:42px}
+  #transitionCanvas{grid-row:2/4;max-height:60dvh;height:100%;min-height:0}
+  .transitionTransport{grid-row:4;grid-column:1}
+  #transitionTypes{margin:8px 12px 0;gap:5px}
+  #transitionTypes button{font-size:11px}
+  .transitionSettings{padding:10px 12px;gap:6px}
+  #wipeDirection{margin:0}
+  .transitionLayout .foot{padding:6px 12px}
+  .transitionLayout .foot button{padding:0 9px}
 }
 dialog:has(.movieLayout progress){width:min(590px,96vw,calc((100dvh - 196px)*16/9))}
 .movieLayout{font-size:13px}

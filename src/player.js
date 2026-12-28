@@ -46,6 +46,25 @@ function syncSound() {
   if(!context||!playing||muted)return;
   scheduleSound(scene,frame,context.currentTime);
 }
+// Give the whole scene one volume envelope. Starting playback partway
+// through a transition must pick up both sides at their current levels.
+function scheduleClipSound(clip,local,t,engine,output=engine.destination){
+  const {scene,fadeIn,fadeOut}=clip;
+  if(!fadeIn&&!fadeOut)return scheduleSound(scene,local,t,engine,output);
+  const gain=engine.createGain(),level=gain.gain;
+  const at=f=>t+(f-local)/fps,start=Math.max(0,local);
+  if(start<fadeIn){
+    level.setValueAtTime(start/fadeIn,at(start));
+    level.linearRampToValueAtTime(1,at(fadeIn));
+  }
+  if(fadeOut){
+    const fade=Math.max(start,scene.length-fadeOut);
+    level.setValueAtTime((scene.length-fade)/fadeOut,at(fade));
+    level.linearRampToValueAtTime(0,at(scene.length));
+  }
+  gain.connect(output);
+  scheduleSound(scene,local,t,engine,gain);
+}
 // A negative local frame schedules a later scene on the same audio clock.
 function scheduleSound(s,local,t,engine=context,output=engine.destination) {
   function schedule(buffer,from,to,volume,sourceOffset) {

@@ -13,9 +13,12 @@ const FrameExport=(()=>{
         (await AudioEncoder.isConfigSupported(audioConfig)).supported);
     }catch{return false}
   }
-  async function mixScene(s){
-    const offline=new OfflineAudioContext(2,samples*s.length,audioConfig.sampleRate);
-    scheduleSound(s,0,0,offline);
+  // Each block runs from this scene's start to the next start. Its first
+  // frames include the tail of the outgoing scene, exactly once.
+  async function mixScene(clip,previous,frames){
+    const offline=new OfflineAudioContext(2,samples*frames,audioConfig.sampleRate);
+    if(clip.fadeIn)scheduleClipSound(previous,previous.scene.length-clip.fadeIn,0,offline);
+    scheduleClipSound(clip,0,0,offline);
     return offline.startRendering();
   }
   async function encode(screen,reel,sound,paint,signal){
@@ -48,8 +51,9 @@ const FrameExport=(()=>{
       let yieldAt=performance.now()+45;
       for(const clip of reel.clips){
         check();
-        const buffer=track?await mixScene(clip.scene):null;
-        for(let local=0;local<clip.scene.length;local++){
+        const frames=clip.scene.length-clip.fadeOut;
+        const buffer=track?await mixScene(clip,reel.clips[clip.index-1],frames):null;
+        for(let local=0;local<frames;local++){
           check();
           const f=clip.from+local,timestamp=micros(f);
           paint(f);

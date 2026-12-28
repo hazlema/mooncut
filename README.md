@@ -34,7 +34,7 @@ Choose **New → Wave goodbye · rig demo** and press **Play**. Watch the bear�
 - **A cartoon with a recurring cast.** Drop your artwork onto the picture. Mooncut keeps it in **Assets** for the next scene. You can even [give a drawing moving parts](doc/guide.md#rig-an-svg-once-and-reuse-it) so a lamp bends at the elbow or a character turns its head.
 - **A story with sound.** Pause where the door should slam, then drop in a sound file. Open **Advanced** to [pick just the part you want](doc/guide.md#choose-part-of-a-song). Add music and watch an animated background respond to the sound.
 
-Open **Scenes** to add another shot, drag scenes into order, and choose **Play movie** to watch them together. Try swapping the opening and closing shots in [Three-Scenes.mooncut](Examples/Three-Scenes.mooncut).
+Open **Scenes** to add another shot, drag scenes into order, and choose **Play movie** to watch them together. Try [Three-Scenes.mooncut](Examples/Three-Scenes.mooncut) and click **No transition** under the postcard. [Dissolve into the night sky](doc/guide.md#add-a-scene-transition) or switch channels with a burst of TV static.
 
 ![The Scenes view shows an animated postcard, a shooting star, and Grandma by the fireplace, ready to play as one 25-second movie.](doc/media/scenes.png)
 

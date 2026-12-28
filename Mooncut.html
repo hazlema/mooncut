@@ -1197,6 +1197,7 @@ dialog:has(.scenesLayout:not([hidden]) .sceneCard:nth-child(2):last-child){width
 #sceneGrid:has(.sceneCard:nth-child(2):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
 .sceneCard:only-child{grid-column:1/-1}
 .sceneCard,.scenePiece{position:relative;min-width:0}
+.sceneCard{container-type:inline-size}
 .sceneCard{scroll-margin-block:var(--pad)}
 .sceneCard .sceneSelect{
   display:block;width:100%;padding:0;height:auto;cursor:grab;text-align:left;color:#eeeef6;border:0;
@@ -1226,6 +1227,20 @@ dialog:has(.scenesLayout:not([hidden]) .sceneCard:nth-child(2):last-child){width
 .emptyScene{color:#aaa8c1;font-size:13px;font-weight:400}
 .scenePiece .deleteScene{position:absolute;bottom:4px;right:-5px;color:#a8a6b8}
 .scenePiece .deleteScene:hover{color:#ff97b2;background:#512e3c}
+.sceneTransition{
+  position:absolute;right:32px;bottom:6px;height:29px;max-width:calc(100% - 112px);
+  padding:0 7px;gap:5px;font-size:12px;color:#bdbacb;font-variant-numeric:tabular-nums
+}
+.sceneTransition span{overflow:hidden;text-overflow:ellipsis}
+.sceneTransition.active{background:#30293f;color:#d5c4ff}
+.sceneTransition:hover:not(:disabled){background:#3b344c}
+@container (max-width:274px){
+  .sceneTransition{position:static;width:100%;max-width:none;background:#25252d;gap:4px;font-size:11px;padding:0 3px}
+  .scenePiece:has(.sceneTransition:not([hidden])) .deleteScene{bottom:33px}
+}
+@container (max-width:161px){
+  .sceneTransition svg:first-child{display:none}
+}
 .sceneCard.lifting{border-radius:9px;outline:1px dashed #8d80ac;outline-offset:-1px}
 .sceneCard.lifting .scenePiece{
   z-index:5;pointer-events:none;background:#282732;border-radius:8px;
@@ -1282,6 +1297,78 @@ dialog:has(.scenesLayout:not([hidden]) .sceneCard:nth-child(2):last-child){width
 dialog:has(.movieLayout){
   width:min(950px,96vw,calc((100dvh - 165px)*16/9));max-width:96vw;max-height:96dvh;
   padding:0;overflow:auto;border-radius:13px;background:#202027;border:1px solid #44434e
+}
+
+/* A close look at the two shots on either side of the edit. */
+dialog:has(.transitionLayout){
+  width:min(540px,96vw);max-width:96vw;max-height:96dvh;overflow:auto;scrollbar-width:thin
+}
+.transitionLayout{--inset:18px;font-size:13px}
+.transitionLayout [hidden]{display:none!important}
+.transitionHeading,.transitionTransport,.transitionSettings,#transitionLength,.frameStepper{
+  display:flex;align-items:center
+}
+.transitionHeading{height:52px;gap:12px;padding:0 10px 0 var(--inset)}
+#transitionTitle{font-size:17px}
+#transitionPair,#transitionTotal{color:#bcb9cd;font-variant-numeric:tabular-nums}
+#closeTransition{margin-left:auto}
+#transitionCanvas{display:block;width:100%;aspect-ratio:16/9;background:#101016;max-height:44dvh;object-fit:contain}
+.transitionTransport{padding:8px var(--inset);gap:12px;background:#19191f}
+#playTransition{color:#241936;background:var(--lav);height:29px;min-width:29px;border-radius:50%}
+#transitionScrub{
+  flex:1;margin:0;padding:0;appearance:none;height:28px;border:none;cursor:pointer;accent-color:var(--lav);
+  background:linear-gradient(to right,#52515e var(--begin),var(--lav) var(--begin) var(--finish),#52515e var(--finish)) center/100% 5px no-repeat
+}
+#transitionTypes{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:16px var(--inset) 0}
+#transitionTypes button{
+  height:64px;flex-direction:column;gap:5px;border:1px solid #464550;font-size:12px;white-space:normal;
+  padding:0 2px;line-height:1.2;background:#282831;color:#dedce7
+}
+#transitionTypes button:hover{background:#34343f}
+#transitionTypes button[aria-pressed=true]{background:#38304c;color:#dfd1ff;border-color:var(--lav)}
+#transitionTypes button[aria-pressed=true] svg{color:var(--lav)}
+.transitionSettings{padding:14px var(--inset);gap:10px;min-height:66px;flex-wrap:wrap}
+.transitionSettings label{margin:0;gap:8px}
+#transitionLength{gap:9px}
+#transitionCount,#cutNote{color:#bcb9cd}
+.frameStepper{background:#17171d;border:1px solid #474651;border-radius:7px}
+.frameStepper span{margin-right:8px;color:#bcb9cd}
+#transitionDuration{
+  appearance:textfield;background:transparent;text-align:right;border:none;padding:3px 4px 3px 0;
+  font-variant-numeric:tabular-nums;width:53px
+}
+#transitionDuration::-webkit-inner-spin-button{appearance:none}
+.frameStepper button{min-width:30px;height:32px}
+.frameStepper button:first-child{border-right:1px solid var(--line);border-radius:6px 0 0 6px}
+.frameStepper button:last-child{border-left:1px solid var(--line);border-radius:0 6px 6px 0}
+.frameStepper svg{width:15px}
+#wipeDirection{margin-left:auto}
+#wipeDirection select{width:auto}
+.transitionLayout .foot{
+  margin:0;align-items:center;border-top:1px solid #393943;padding:12px var(--inset)
+}
+#transitionTotal{margin-right:auto}
+@media(max-width:505px){
+  .transitionLayout{--inset:12px;font-size:12px}
+  #transitionTypes{gap:5px;margin-top:12px}
+  #transitionTypes button{font-size:11px;height:65px}
+  .transitionSettings{padding-block:11px}
+  #wipeDirection{margin:0}
+  .transitionLayout .foot button{padding:0 10px}
+  .transitionHeading{gap:8px}
+}
+@media(max-height:540px) and (min-width:660px){
+  dialog:has(.transitionLayout){width:min(850px,96vw)}
+  .transitionLayout{display:grid;grid-template-columns:1fr 305px}
+  .transitionHeading{grid-column:span 2;height:42px}
+  #transitionCanvas{grid-row:2/4;max-height:60dvh;height:100%;min-height:0}
+  .transitionTransport{grid-row:4;grid-column:1}
+  #transitionTypes{margin:8px 12px 0;gap:5px}
+  #transitionTypes button{font-size:11px}
+  .transitionSettings{padding:10px 12px;gap:6px}
+  #wipeDirection{margin:0}
+  .transitionLayout .foot{padding:6px 12px}
+  .transitionLayout .foot button{padding:0 9px}
 }
 dialog:has(.movieLayout progress){width:min(590px,96vw,calc((100dvh - 196px)*16/9))}
 .movieLayout{font-size:13px}
@@ -1600,6 +1687,42 @@ dialog:has(#workspaceBrowse[hidden]){width:470px}
         <div class="foot"><button class="outline" id="keepScene">Cancel</button>
           <button id="confirmDeleteScene">Delete scene</button></div>
       </div>
+    </div>
+  </div>
+</template>
+<template id="transitionTemplate">
+  <div class="transitionLayout">
+    <div class="transitionHeading">
+      <h2 id="transitionTitle">Transition</h2><span id="transitionPair"></span>
+      <button id="closeTransition" data-i="close" title="Close transition"></button>
+    </div>
+    <canvas id="transitionCanvas" width="1280" height="720" aria-label="Transition preview"></canvas>
+    <div class="transitionTransport">
+      <button id="playTransition"></button>
+      <input id="transitionScrub" type="range" min="0" aria-label="Scrub transition">
+    </div>
+    <div id="transitionTypes" role="group" aria-label="Transition effect"></div>
+    <div class="transitionSettings">
+      <div id="transitionLength">
+        <label for="transitionDuration">Length</label>
+        <div class="frameStepper">
+          <button id="shorterTransition" title="One frame shorter" data-i="minus"></button>
+          <input id="transitionDuration" type="number" step="any" min="0.001" inputmode="decimal" aria-describedby="transitionCount">
+          <span id="transitionUnit"></span><button id="longerTransition" title="One frame longer" data-i="plus"></button>
+        </div>
+        <span id="transitionCount"></span>
+      </div>
+      <label id="wipeDirection">Direction
+        <select aria-label="Wipe direction">
+          <option value="right">Right →</option><option value="left">Left ←</option>
+          <option value="up">Up ↑</option><option value="down">Down ↓</option>
+        </select>
+      </label>
+      <span id="cutNote">Cut straight to the next scene.</span>
+    </div>
+    <div class="foot">
+      <span id="transitionTotal"></span>
+      <button id="cancelTransition">Cancel</button><button id="applyTransition" class="accent">Apply</button>
     </div>
   </div>
 </template>
@@ -2604,22 +2727,40 @@ if(typeof module!=='undefined')module.exports=Scene;
 // Each scene keeps its own layer IDs and local frame numbers.
 const Movie=(()=>{
   const S=typeof module!=='undefined'?require('./scene.js'):Scene;
+  // Transition lengths are whole movie frames. A null gap is a straight cut.
+  const effects={
+    none:{name:'No transition',length:0},static:{name:'Static',length:1},
+    dissolve:{name:'Dissolve',length:2*S.fps},wipe:{name:'Wipe',length:S.fps/2}
+  };
+  function transitions({scenes,transitions}){
+    if(transitions===undefined)return Array(scenes.length-1).fill(null);
+    if(!Array.isArray(transitions)||transitions.length!==scenes.length-1)throw Error('Invalid scene transitions.');
+    return transitions.map(effect=>{
+      if(effect===null)return null;
+      const {type,length,direction}=effect;
+      if(typeof type!=='string'||!Object.hasOwn(effects,type)||type==='none'||
+         !Number.isInteger(length)||length<1||length>60*S.fps||
+         type==='wipe'&&!['right','left','up','down'].includes(direction))throw Error('Invalid scene transition.');
+      return type==='wipe'?{type,length,direction}:{type,length};
+    });
+  }
   function entry({scene,frame,folded}){
     S.validate(scene);
     return {scene,frame:Number.isFinite(frame)?S.clamp(Math.round(frame),0,scene.length-1):0,
       folded:Array.isArray(folded)?folded.filter(id=>S.get(scene,id)):[]};
   }
   function create(scene=S.blank(),frame=0){
-    return {name:scene.name,active:0,scenes:[entry({scene,frame})]};
+    return {name:scene.name,active:0,scenes:[entry({scene,frame})],transitions:[]};
   }
   function read(doc){
-    if(doc.version===2)return {name:doc.scene.name,active:0,scenes:[entry(doc)]};
+    if(doc.version===2)return {name:doc.scene.name,active:0,scenes:[entry(doc)],transitions:[]};
     const {name,active,scenes}=doc;
     if(doc.version!==3||typeof name!=='string'||!name.trim()||name.length>80||
        !Array.isArray(scenes)||!Number.isInteger(active)||!scenes[active])throw Error('Invalid movie.');
-    return {name,active,scenes:scenes.map(entry)};
+    return {name,active,scenes:scenes.map(entry),transitions:transitions(doc)};
   }
   function add(movie){
+    if(movie.scenes.length)movie.transitions.push(null);
     movie.active=movie.scenes.push(entry({scene:S.blank()}))-1;
   }
   function check(movie,i){
@@ -2628,24 +2769,39 @@ const Movie=(()=>{
   function move(movie,from,to){
     check(movie,from);check(movie,to);
     const list=movie.scenes,current=list[movie.active];
+    // Effects belong to the gaps in the sequence, even when shots swap places.
     list.splice(to,0,list.splice(from,1)[0]);
     movie.active=list.indexOf(current);
   }
   function remove(movie,i){
     check(movie,i);
     const list=movie.scenes,current=list[movie.active];
+    if(list.length>1)movie.transitions.splice(Math.min(i,list.length-2),1);
     list.splice(i,1);
     if(!list.length)add(movie);
     else movie.active=i===movie.active?Math.min(i,list.length-1):list.indexOf(current);
   }
-  // A single movie clock drives both preview and recording, with hard cuts
-  // between scenes. No layer, keyframe or sound is retimed to make a cut.
+  // Leave a frame for the shot itself and room for an effect on the other side.
+  function available(scene,other,hasNeighbor){
+    return scene.length-1-Math.max(other,hasNeighbor?1:0);
+  }
+  function transitionLimit({clips},gap){
+    const a=clips[gap],b=clips[gap+1];
+    return Math.min(available(a.scene,a.fadeIn,gap>0),available(b.scene,b.fadeOut,gap+2<clips.length));
+  }
+  // Overlap local clocks without retiming either scene. A shorter replacement
+  // shot must still have a frame of its own and never mix three scenes at once.
   function sequence(movie){
-    let length=0;
+    let length=0,previous;
     const clips=movie.scenes.map(({scene},index)=>{
-      const from=length;
-      length+=scene.length;
-      return {scene,index,from};
+      const effect=movie.transitions?.[index-1];
+      const fadeIn=effect?Math.min(effect.length,available(previous.scene,previous.fadeIn,index>1),
+        available(scene,0,index+1<movie.scenes.length)):0;
+      if(previous)previous.fadeOut=fadeIn;
+      const from=length-fadeIn;
+      length=from+scene.length;
+      previous={scene,index,from,fadeIn,fadeOut:0,transition:fadeIn?{...effect,length:fadeIn}:null};
+      return previous;
     });
     return {clips,length,at:f=>clips.findLast(c=>f>=c.from)};
   }
@@ -2662,9 +2818,10 @@ const Movie=(()=>{
       const [{scene,frame,folded}]=scenes;
       return {version:2,scene:{...scene,name},frame,folded,rig:false,...shared};
     }
+    if(movie.transitions?.some(Boolean))shared.transitions=transitions(movie);
     return {version:3,name,active,scenes,...shared};
   }
-  return {create,read,media,encode,add,remove,move,sequence};
+  return {create,read,media,encode,add,remove,move,sequence,effects,transitionLimit};
 })();
 if(typeof module!=='undefined')module.exports=Movie;
 
@@ -4062,6 +4219,10 @@ const Art=(()=>{
 })();
 
 const shapes={
+  none:'M3 5h7v14H3zM14 5h7v14h-7z',
+  static:'M3 5h6m4 0h8M5 8h9m3 0h2M3 11h3m3 0h12M5 14h6m4 0h4M3 17h4m4 0h10M8 20h7',
+  dissolve:'M15 12a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0ZM22 12a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0ZM12 7v10',
+  wipe:'M3 5h18v14H3zM6 5v14M9 5v14M12 5v14M15 9l3 3-3 3',
   region:'M8 5H4v14h4m8-14h4v14h-4M8 12h8',
   landscape:'M3 4h18v16H3ZM3 16l6-7 6 7 3-3 3 3M18 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',
   scenes:'M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 9 2 5l18-3 1 4ZM7 4.2l3.5 3.6m3-4.7L17 6.7',
@@ -4177,6 +4338,25 @@ function syncSound() {
   stopSound();
   if(!context||!playing||muted)return;
   scheduleSound(scene,frame,context.currentTime);
+}
+// Give the whole scene one volume envelope. Starting playback partway
+// through a transition must pick up both sides at their current levels.
+function scheduleClipSound(clip,local,t,engine,output=engine.destination){
+  const {scene,fadeIn,fadeOut}=clip;
+  if(!fadeIn&&!fadeOut)return scheduleSound(scene,local,t,engine,output);
+  const gain=engine.createGain(),level=gain.gain;
+  const at=f=>t+(f-local)/fps,start=Math.max(0,local);
+  if(start<fadeIn){
+    level.setValueAtTime(start/fadeIn,at(start));
+    level.linearRampToValueAtTime(1,at(fadeIn));
+  }
+  if(fadeOut){
+    const fade=Math.max(start,scene.length-fadeOut);
+    level.setValueAtTime((scene.length-fade)/fadeOut,at(fade));
+    level.linearRampToValueAtTime(0,at(scene.length));
+  }
+  gain.connect(output);
+  scheduleSound(scene,local,t,engine,gain);
 }
 // A negative local frame schedules a later scene on the same audio clock.
 function scheduleSound(s,local,t,engine=context,output=engine.destination) {
@@ -8549,6 +8729,194 @@ const Scenes=(()=>{
   return {project,change,load,header,rename,get name(){return movie.name},get count(){return movie.scenes.length}};
 })();
 
+// The picker, movie player and encoder all composite the same movie frame.
+const MovieFrames=(()=>{
+  let incoming,snow,pixels;
+  function surface(width,height){
+    const canvas=document.createElement('canvas');
+    canvas.width=width;canvas.height=height;
+    return canvas;
+  }
+  function staticFrame(screen,f){
+    snow??=surface(640,360);
+    const noise=snow.getContext('2d');
+    pixels??=noise.createImageData(snow.width,snow.height);
+    // Seed each frame independently so seeking and exporting reproduce the
+    // same TV snow, scan lines and rolling band of interference.
+    const data=pixels.data;
+    let seed=(f+1)*7919,i=0;
+    for(let y=0;y<snow.height;y++){
+      const band=(y+f*17)%180;
+      const level=(y%2?0:-26)+(band<7?57:band<11?-60:0);
+      for(let x=0;x<snow.width;x++){
+        seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+        const value=(seed>>>23)-114+level;
+        data[i++]=value;data[i++]=value;data[i++]=value;data[i++]=255;
+      }
+    }
+    noise.putImageData(pixels,0,0);
+    screen.getContext('2d').drawImage(snow,0,0,screen.width,screen.height);
+  }
+  function paint(screen,reel,f,exporting=false){
+    const clip=reel.at(f),local=f-clip.from;
+    function draw(canvas,shot){
+      const issue=Art.draw(canvas,shot.scene,f-shot.from,assets,false,exporting?1280:ShaderArt.playbackWidth);
+      if(issue&&exporting)throw Error('Scene '+(shot.index+1)+': '+issue.message);
+    }
+    if(local>=clip.fadeIn){draw(screen,clip);return clip}
+    const {type,direction}=clip.transition;
+    if(type==='static'){staticFrame(screen,f);return clip}
+    const {width,height}=screen,ctx=screen.getContext('2d');
+    incoming??=surface(width,height);
+    draw(screen,reel.clips[clip.index-1]);
+    draw(incoming,clip);
+    // The frames either side of the overlap already show 0% and 100%.
+    const progress=(local+1)/(clip.fadeIn+1);
+    if(type==='dissolve'){
+      ctx.globalAlpha=progress;
+      ctx.drawImage(incoming,0,0);
+      ctx.globalAlpha=1;
+    }else{
+      const vertical=direction==='up'||direction==='down';
+      const w=vertical?width:Math.round(width*progress),h=vertical?Math.round(height*progress):height;
+      const x=direction==='left'?width-w:0,y=direction==='up'?height-h:0;
+      ctx.drawImage(incoming,x,y,w,h,x,y,w,h);
+    }
+    return clip;
+  }
+  // A late animation tick can skip an entire one-frame burst of static.
+  // Show it for one refresh without shifting the movie or its audio clock.
+  function advance(reel,at,f){
+    const {from,fadeIn}=reel.at(f);
+    return fadeIn&&at<from&&f>=from+fadeIn?from+Math.floor(fadeIn/2):f;
+  }
+  return {paint,advance};
+})();
+
+function transitionTime(type,length){
+  return type==='static'?Math.round(length*1000/fps):+(length/fps).toFixed(3);
+}
+function transitionLabel(effect){
+  if(!effect)return Movie.effects.none.name;
+  const {length,type}=effect;
+  return Movie.effects[type].name+' · '+transitionTime(type,length)+(type==='static'?' ms':' s');
+}
+
+// A silent, scrubbable preview around just this gap. Work on a draft so
+// cancelling never changes the scenes, their playheads or the saved effects.
+function editTransition(film,gap,done){
+  const grid=$('.scenesLayout'),original=Movie.sequence(film);
+  const limit=Movie.transitionLimit(original,gap),current=original.clips[gap+1].transition;
+  const draft={...film,transitions:film.transitions.slice()};
+  const lengths=Object.fromEntries(Object.entries(Movie.effects).map(([key,e])=>[key,Math.min(e.length,limit)]));
+  let type=current?.type||'none';
+  if(current)lengths[type]=current.length;
+  grid.hidden=true;
+  dialog.append($('#transitionTemplate').content.cloneNode(true));
+  dialog.setAttribute('aria-labelledby','transitionTitle transitionPair');
+  const panel=$('.transitionLayout'),screen=$('#transitionCanvas'),scrub=$('#transitionScrub');
+  const toggle=$('#playTransition'),types=$('#transitionTypes'),duration=$('#transitionDuration');
+  const direction=$('#wipeDirection select'),apply=$('#applyTransition');
+  renderIcons(panel);
+  $('#transitionPair').textContent='Scene '+(gap+1)+' → Scene '+(gap+2);
+  direction.value=current?.direction||'right';
+  types.innerHTML=Object.entries(Movie.effects).map(([key,e])=>
+    '<button data-effect="'+key+'">'+icon(key,23)+e.name+'</button>').join('');
+  let reel,first,last,raf;
+  function paint(f){
+    MovieFrames.paint(screen,reel,f);
+    scrub.value=f;
+    scrub.setAttribute('aria-valuetext',timecode(f));
+  }
+  function stop(){
+    cancelAnimationFrame(raf);raf=null;
+    toggle.innerHTML=icon('play',16);
+    toggle.title='Preview transition without sound';toggle.setAttribute('aria-label','Preview transition');
+  }
+  function play(){
+    stop();
+    const start=performance.now();
+    paint(first);
+    toggle.innerHTML=icon('pause',16);
+    toggle.title='Pause transition';toggle.setAttribute('aria-label',toggle.title);
+    function tick(now){
+      const f=Math.min(last,first+Math.max(0,Math.floor((now-start)*fps/1000)));
+      const at=+scrub.value;
+      if(f!==at)paint(MovieFrames.advance(reel,at,f));
+      if(+scrub.value===last)stop();
+      else raf=requestAnimationFrame(tick);
+    }
+    raf=requestAnimationFrame(tick);
+  }
+  function update(autoplay=false,typing=false){
+    stop();
+    const length=lengths[type],cut=type==='none';
+    draft.transitions[gap]=cut?null:type==='wipe'?{type,length,direction:direction.value}:{type,length};
+    reel=Movie.sequence(draft);
+    const a=reel.clips[gap],b=reel.clips[gap+1];
+    first=Math.max(a.from+a.fadeIn,b.from-fps/2);
+    last=Math.min(b.from+b.scene.length-b.fadeOut,b.from+length+fps/2)-1;
+    scrub.min=first;scrub.max=last;
+    const percent=f=>100*(f-first)/(last-first)+'%';
+    scrub.style.setProperty('--begin',percent(b.from));
+    scrub.style.setProperty('--finish',percent(b.from+length));
+    for(const button of types.children)button.setAttribute('aria-pressed',button.dataset.effect===type);
+    $('#transitionLength').hidden=cut;
+    $('#cutNote').hidden=!cut;
+    $('#wipeDirection').hidden=type!=='wipe';
+    if(!typing){
+      duration.value=transitionTime(type,length);
+      duration.setAttribute('aria-label',type==='static'?'Length in milliseconds':'Length in seconds');
+      $('#transitionUnit').textContent=type==='static'?'ms':'s';
+    }
+    $('#transitionCount').textContent=length+(length===1?' frame':' frames')+(length===limit?' (max)':'');
+    $('#shorterTransition').disabled=length<=1;
+    $('#longerTransition').disabled=length>=limit;
+    $('#transitionTotal').textContent='Movie · '+movieTime(reel.length);
+    apply.disabled=false;
+    if(autoplay&&!matchMedia('(prefers-reduced-motion: reduce)').matches)play();
+    else paint(b.from+Math.floor(length/2));
+  }
+  types.onclick=e=>{
+    const button=e.target.closest('button');
+    if(button){type=button.dataset.effect;update(true)}
+  };
+  duration.oninput=()=>{
+    if(!(+duration.value>0)){apply.disabled=true;return}
+    lengths[type]=clamp(Math.round(+duration.value*fps/(type==='static'?1000:1)),1,limit);
+    update(false,true);
+  };
+  duration.onchange=()=>update();
+  $('#shorterTransition').onclick=()=>{lengths[type]--;update()};
+  $('#longerTransition').onclick=()=>{lengths[type]++;update()};
+  direction.onchange=()=>update(true);
+  toggle.onclick=()=>raf==null?play():stop();
+  scrub.oninput=()=>{stop();paint(+scrub.value)};
+  function cleanup(){
+    stop();
+    dialog.removeEventListener('cancel',cancel);
+    dialog.removeEventListener('close',cleanup);
+    panel.remove();
+  }
+  function finish(save){
+    cleanup();
+    if(save)film.transitions[gap]=draft.transitions[gap];
+    grid.hidden=false;dialog.setAttribute('aria-labelledby','scenesTitle');
+    done(save);
+  }
+  function cancel(e){e.preventDefault();finish(false)}
+  $('#closeTransition').onclick=$('#cancelTransition').onclick=cancel;
+  apply.onclick=()=>finish(true);
+  panel.onkeydown=e=>{
+    if(e.key==='Enter'&&e.target===duration){e.preventDefault();apply.click()}
+    if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='s')e.preventDefault();
+  };
+  dialog.addEventListener('cancel',cancel);
+  dialog.addEventListener('close',cleanup);
+  update();
+  types.querySelector('[aria-pressed=true]').focus();
+}
+
 function movieTime(frames){
   const seconds=Math.floor(frames/fps),fraction=Math.round(frames%fps*100/fps);
   return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')+
@@ -8586,12 +8954,27 @@ function openScenes(){
       '<span class="sceneStill"><canvas width="480" height="270"></canvas>'+
       '<span class="editing">'+icon('check',14)+'Editing</span><span class="sceneTime">'+movieTime(s.length)+'</span></span>'+
       '<span class="sceneName">'+icon('grip',18)+'<strong></strong></span></button>'+
-      '<button class="deleteScene">'+icon('trash',16)+'</button></div>';
+      '<button class="deleteScene">'+icon('trash',16)+'</button><button class="sceneTransition" hidden></button></div>';
     sceneStill(still,entry);
     el.querySelector('canvas').getContext('2d').drawImage(still,0,0,480,270);
     if(emptyScene(entry))
       el.querySelector('.sceneStill').insertAdjacentHTML('beforeend','<span class="emptyScene">Empty scene</span>');
     return el;
+  }
+  function refreshTransitions(){
+    const reel=Movie.sequence(film),n=reel.clips.length;
+    for(const [i,el] of Array.from(grid.children).entries()){
+      const button=el.querySelector('.sceneTransition');
+      button.hidden=i===n-1;
+      if(button.hidden)continue;
+      const effect=reel.clips[i+1].transition,label=transitionLabel(effect);
+      button.classList.toggle('active',!!effect);
+      button.innerHTML=icon(effect?.type||'none',16)+'<span>'+label+'</span>'+icon('down',13);
+      button.title='Scene '+(i+1)+' → Scene '+(i+2)+' · '+label;
+      button.setAttribute('aria-label','Transition from Scene '+(i+1)+' to Scene '+(i+2)+', '+label);
+    }
+    $('#sceneTotal').textContent=n+(n===1?' scene':' scenes')+' · '+movieTime(reel.length);
+    $('#sceneHint').hidden=n===1;
   }
   function refreshGrid(focus=film.active){
     const list=film.scenes.map((entry,i)=>{
@@ -8607,9 +8990,7 @@ function openScenes(){
       return el;
     });
     grid.replaceChildren(...list);
-    const n=list.length;
-    $('#sceneTotal').textContent=n+(n===1?' scene':' scenes')+' · '+movieTime(Movie.sequence(film).length);
-    $('#sceneHint').hidden=n===1;
+    refreshTransitions();
     const target=list[focus];
     target.querySelector('.sceneSelect').focus({preventScroll:true});
     target.scrollIntoView({block:'nearest'});
@@ -8661,7 +9042,12 @@ function openScenes(){
     if(ignoreClick&&e.detail)return;
     const el=e.target.closest('.sceneCard');
     if(!el)return;
-    if(e.target.closest('.deleteScene'))askDelete(el);
+    const transition=e.target.closest('.sceneTransition');
+    if(transition)editTransition(film,+el.dataset.index,save=>{
+      if(save)refreshTransitions();
+      transition.focus();
+    });
+    else if(e.target.closest('.deleteScene'))askDelete(el);
     else selectCard(el);
   };
 
@@ -9065,9 +9451,12 @@ const FrameExport=(()=>{
         (await AudioEncoder.isConfigSupported(audioConfig)).supported);
     }catch{return false}
   }
-  async function mixScene(s){
-    const offline=new OfflineAudioContext(2,samples*s.length,audioConfig.sampleRate);
-    scheduleSound(s,0,0,offline);
+  // Each block runs from this scene's start to the next start. Its first
+  // frames include the tail of the outgoing scene, exactly once.
+  async function mixScene(clip,previous,frames){
+    const offline=new OfflineAudioContext(2,samples*frames,audioConfig.sampleRate);
+    if(clip.fadeIn)scheduleClipSound(previous,previous.scene.length-clip.fadeIn,0,offline);
+    scheduleClipSound(clip,0,0,offline);
     return offline.startRendering();
   }
   async function encode(screen,reel,sound,paint,signal){
@@ -9100,8 +9489,9 @@ const FrameExport=(()=>{
       let yieldAt=performance.now()+45;
       for(const clip of reel.clips){
         check();
-        const buffer=track?await mixScene(clip.scene):null;
-        for(let local=0;local<clip.scene.length;local++){
+        const frames=clip.scene.length-clip.fadeOut;
+        const buffer=track?await mixScene(clip,reel.clips[clip.index-1],frames):null;
+        for(let local=0;local<frames;local++){
           check();
           const f=clip.from+local,timestamp=micros(f);
           paint(f);
@@ -9168,14 +9558,13 @@ async function presentMovie(film,exporting=false){
   const total=movieTime(reel.length),chunks=[];
   const hasAudio=reel.clips.some(c=>c.scene.layers.some(l=>l.type==='audio'&&!l.hidden&&l.volume>0));
   const hasShader=reel.clips.some(c=>c.scene.layers.some(l=>Scene.isShader(l)&&!l.hidden));
+  const hasTransition=reel.clips.some(c=>c.fadeIn);
   const controller=new AbortController();
   let at=0,start,rafId,running=false,closed=false,quiet=muted;
   let stream,recorder,silence,complete=false,offline=false;
   function paint(f){
     at=f;
-    const clip=reel.at(f);
-    const issue=Art.draw(screen,clip.scene,f-clip.from,assets,false,exporting?1280:ShaderArt.playbackWidth);
-    if(issue&&exporting)throw Error('Scene '+(clip.index+1)+': '+issue.message);
+    const clip=MovieFrames.paint(screen,reel,f,exporting);
     counter.textContent='Scene '+(clip.index+1)+' of '+reel.clips.length;
     stamp.textContent=(f===reel.length-1?total:movieTime(f-f%fps))+' / '+total;
     if(progress)progress.value=f+1;
@@ -9189,7 +9578,7 @@ async function presentMovie(film,exporting=false){
     if(!running||!hasAudio||quiet&&!exporting)return;
     const t=context.currentTime;
     for(const clip of reel.clips)if(clip.from+clip.scene.length>at)
-      scheduleSound(clip.scene,at-clip.from,t,context,exporting?mix:context.destination);
+      scheduleClipSound(clip,at-clip.from,t,context,exporting?mix:context.destination);
   }
   function controls(){
     if(exporting)return;
@@ -9211,7 +9600,7 @@ async function presentMovie(film,exporting=false){
         if(exporting)finish(true);else stop();
         return;
       }
-      if(f!==at)paint(Math.max(0,f));
+      if(f!==at)paint(MovieFrames.advance(reel,at,Math.max(0,f)));
       rafId=requestAnimationFrame(tick);
     }catch(error){finish();toast(error.message)}
   }
@@ -9272,11 +9661,11 @@ async function presentMovie(film,exporting=false){
     if(exporting){
       // Keep music cuts on the same clock as the picture. A real-time
       // recorder may start its audio stream several frames after frame 0.
-      offline=(hasShader||hasAudio)&&await FrameExport.supported(hasAudio);
+      offline=(hasShader||hasAudio||hasTransition)&&await FrameExport.supported(hasAudio);
       if(closed)return;
       if(offline){
         panel.querySelector('p').textContent='Rendering every frame at full resolution.'+
-          (hasShader?' Complex backgrounds may take a little longer.':' Mixing the soundtrack.');
+          (hasShader?' Complex backgrounds may take a little longer.':hasAudio?' Mixing the soundtrack.':'');
         const blob=await FrameExport.encode(screen,reel,hasAudio,paint,controller.signal);
         if(closed)return;
         finish(true);
@@ -9535,6 +9924,7 @@ $('#help').onclick=()=>popup('Direct a video',
   '<p><strong>Canvas</strong> opens ready for your artwork. Drop files, choose Import, or use + for text and shapes. Enter a direction like “Create a 15 second video. Make the lamp extend, pause, then switch on.” Choose the director beside the prompt for AI options.</p>'+
   '<p>Click the <strong>workspace name</strong> at the top left to open or create a folder. Save and switch keeps the current movie in the folder you’re leaving. To save without leaving, choose <strong>… → Save to workspace</strong>. Click the <strong>scene number</strong> to browse the movie.</p>'+
   '<p><strong>Scenes</strong> shows your movie in order. Choose New scene to add a blank shot. Click a thumbnail to edit that scene, then choose Done. Drag the six dots to reorder scenes or focus a thumbnail and press Alt + ← or →. The trash button removes a scene after confirmation.</p>'+
+  '<p>Choose <strong>No transition</strong> under a scene to try a burst of static, a dissolve or a wipe into the next shot. Adjust the length, preview the change and click <strong>Apply</strong>.</p>'+
   '<p>Space plays the current scene. Use <strong>Scenes → Play movie</strong> to preview all the scenes with sound. Ctrl S downloads an editable copy of the project. <strong>Export → Video</strong> records the whole movie in grid order.</p>'+
   '<p><strong>Assets (A)</strong> opens your library. Click thumbnails to add layers, then choose Done. Drop files inside Assets to save them for later. Choose an episode for its own files, or Shared for art you use across episodes.</p>'+
   '<p>Open <strong>Assets → Backgrounds</strong>, paste a Shadertoy Image pass or Unit 404 shader and choose <strong>Save &amp; use</strong>. Choose <strong>Generate</strong> to create one from a description. Select the background in Advanced to adjust speed, opacity and which sound it reacts to.</p>'+

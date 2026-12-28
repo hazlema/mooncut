@@ -12,15 +12,7 @@ Add a song once, choose where it starts, set the volume, and fade it in or out. 
 
 Try it with [Three Scenes](../Examples/Three-Scenes.mooncut). Start playback halfway through the second scene, then rearrange the scenes and export. The same point in the movie should always land on the same beat.
 
-## 2. Scene transitions
-
-**Choose how one scene gives way to the next.**
-
-Keep a straight cut for a surprise, dissolve between two places, or fade through black to suggest time passing. Pick the transition between two thumbnails in **Scenes**, adjust its length, and preview just that change.
-
-The first test is a one-second dissolve between two five-second scenes. With one second of overlap, the movie should run for nine seconds. The soundtrack should play straight through, and the exported video should match the preview.
-
-## 3. Voice acting and lip sync
+## 2. Voice acting and lip sync
 
 **Cast a specially rigged avatar, give it a line, and direct the delivery.**
 

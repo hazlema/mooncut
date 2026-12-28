@@ -22,7 +22,24 @@ To try an existing movie, choose **New → Open project** and open [Three-Scenes
 4. **Space** plays the scene you are editing. **Scenes → Play movie** plays every scene in order. Scrub through the cuts or press **Escape** to return to the grid. The editor stays on your original frame.
 5. Press **Ctrl S** or **Command S** in the editor or grid to download an editable `.mooncut` project with all scenes, their order, timing and media. **New → Open project** restores the selected scene. To revise the third shot, open **Scenes**, click **Scene 3**, choose **Done** and edit it. **Export → Video · WebM** always records the entire movie from the first scene. **Current frame · PNG** saves just the frame you are viewing.
 
-Each cut starts the next scene at its own frame zero. Sound stops at the end of its scene. Timeline edits, director prompts and length changes apply to the active scene. Conversation, drafts and undo history last for this editing session. Save your project before starting a new video or closing the tab.
+Timeline edits, director prompts and length changes apply to the active scene. Conversation, drafts and undo history last for this editing session. Save your project before starting a new video or closing the tab.
+
+### Add a scene transition
+
+Open **Scenes** and click **No transition** under the shot you’re leaving. The preview shows how it leads into the next shot. Try a few effects before you click **Apply**.
+
+| Effect | Starting length | What you’ll see |
+| --- | --- | --- |
+| No transition | 0 | Cut straight to the next shot. |
+| Static | 33 ms | A single frame of TV snow. Try 100 ms for a longer burst. |
+| Dissolve | 2 seconds | The first picture fades away as the next appears. |
+| Wipe | 0.5 seconds | The next picture sweeps across the screen. Choose right, left, up or down. |
+
+Type a **Length** or use **−** and **+** to change it one frame at a time. Mooncut rounds to the nearest frame at 30 frames per second. Drag the preview slider to see a single frame or press play to watch just the change. This short preview is silent. Choose **Play movie** to hear the scene sounds crossfade too.
+
+The two shots overlap for the length of the effect. A two-second dissolve between two five-second scenes makes an eight-second movie. The original scenes stay intact. **Movie** shows the new running time before you apply the change.
+
+Click the effect name to adjust it or choose **No transition** to remove it. When you reorder shots, transitions stay in their slots. Mooncut shortens an effect if needed to fit the scenes on either side.
 
 ## Move, resize and rotate artwork
 
@@ -149,7 +166,7 @@ Expand Bear and Right arm. Click the thin green strip on Right hand to change th
 1. Choose **New → Photo slideshow** and select up to 20 photos. Each gets three seconds, a gentle push in and a fade. The order follows the browser’s file list.
 2. Choose **+ → Add text**, enter a line of text and drag it into place. Double-click an object to edit it or use **Advanced** and click a layer name for color, timing and motion. Click the total time or choose **Scene length** in the project menu to retime the current scene.
 3. Scrub to a cue, then import a sound. Pictures start at frame zero. Sound starts at the playhead.
-4. Click **Export → Video**. For movies with sound or animated backgrounds, Mooncut renders every frame at 1280 × 720 and mixes the audio offline when your browser supports WebCodecs VP8 and, for movies with sound, Opus. A complex shader may take longer than the movie to render. If Mooncut reports real-time recording, keep the tab visible and expect that slow effects can skip frames. To mute an exported track, hide the sound layer.
+4. Click **Export → Video**. For movies with sound, transitions or animated backgrounds, Mooncut renders every frame at 1280 × 720 and mixes the audio offline when your browser supports WebCodecs VP8 and, for movies with sound, Opus. A complex shader may take longer than the movie to render. If Mooncut reports real-time recording, keep the tab visible and expect that slow effects can skip frames. To mute an exported track, hide the sound layer.
 5. Choose **Export → Editable project** to keep working later. Exporting a PNG saves a single frame.
 
 **New → Blank video** starts with only a background. Add shapes, text or media using **+**. Drop a picture or SVG over the preview. Click an object to select it. Try “Make it blue”, “Spin it”, “Move it to the top left”, “Set it to 50% opacity” or “Add title Hello there”. Use @ to refer to a named layer.
@@ -299,6 +316,7 @@ For browser checks after building, use `playwright-core` and its Chromium browse
 
 - `node tests/test-scenes-browser.mjs` checks scene creation, selection, independent editing history, deletion, keyboard and touch reordering, scrolling, legacy files and saving from the grid.
 - `node tests/test-movie-browser.mjs` reopens a rigged movie, edits its third scene, tests preview and export cancellation, then decodes the WebM to check the order of the shots and the timing of the sound.
+- `node tests/test-transitions-browser.mjs` checks transition settings, previews, reopening and the picture and sound of an exported movie.
 - `node tests/test-audio-browser.mjs` checks waveform selection, audition, cuts, short recordings, touch, project reopening, the beats sent to the director and the audio in the exported WebM.
 - `node tests/test-assets-browser.mjs` checks workspace and episode folders, search, ordering, independent layers, SVG editing, project reopening and narrow layouts in both storage modes.
 - `node tests/test-workspaces-browser.mjs` checks the header, workspace previews, switching, cancellation, failed saves, corrupt media and reopening movies in both storage modes.

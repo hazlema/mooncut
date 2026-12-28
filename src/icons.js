@@ -1,4 +1,8 @@
 const shapes={
+  none:'M3 5h7v14H3zM14 5h7v14h-7z',
+  static:'M3 5h6m4 0h8M5 8h9m3 0h2M3 11h3m3 0h12M5 14h6m4 0h4M3 17h4m4 0h10M8 20h7',
+  dissolve:'M15 12a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0ZM22 12a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0ZM12 7v10',
+  wipe:'M3 5h18v14H3zM6 5v14M9 5v14M12 5v14M15 9l3 3-3 3',
   region:'M8 5H4v14h4m8-14h4v14h-4M8 12h8',
   landscape:'M3 4h18v16H3ZM3 16l6-7 6 7 3-3 3 3M18 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',
   scenes:'M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 9 2 5l18-3 1 4ZM7 4.2l3.5 3.6m3-4.7L17 6.7',

@@ -1,22 +1,40 @@
 // Each scene keeps its own layer IDs and local frame numbers.
 const Movie=(()=>{
   const S=typeof module!=='undefined'?require('./scene.js'):Scene;
+  // Transition lengths are whole movie frames. A null gap is a straight cut.
+  const effects={
+    none:{name:'No transition',length:0},static:{name:'Static',length:1},
+    dissolve:{name:'Dissolve',length:2*S.fps},wipe:{name:'Wipe',length:S.fps/2}
+  };
+  function transitions({scenes,transitions}){
+    if(transitions===undefined)return Array(scenes.length-1).fill(null);
+    if(!Array.isArray(transitions)||transitions.length!==scenes.length-1)throw Error('Invalid scene transitions.');
+    return transitions.map(effect=>{
+      if(effect===null)return null;
+      const {type,length,direction}=effect;
+      if(typeof type!=='string'||!Object.hasOwn(effects,type)||type==='none'||
+         !Number.isInteger(length)||length<1||length>60*S.fps||
+         type==='wipe'&&!['right','left','up','down'].includes(direction))throw Error('Invalid scene transition.');
+      return type==='wipe'?{type,length,direction}:{type,length};
+    });
+  }
   function entry({scene,frame,folded}){
     S.validate(scene);
     return {scene,frame:Number.isFinite(frame)?S.clamp(Math.round(frame),0,scene.length-1):0,
       folded:Array.isArray(folded)?folded.filter(id=>S.get(scene,id)):[]};
   }
   function create(scene=S.blank(),frame=0){
-    return {name:scene.name,active:0,scenes:[entry({scene,frame})]};
+    return {name:scene.name,active:0,scenes:[entry({scene,frame})],transitions:[]};
   }
   function read(doc){
-    if(doc.version===2)return {name:doc.scene.name,active:0,scenes:[entry(doc)]};
+    if(doc.version===2)return {name:doc.scene.name,active:0,scenes:[entry(doc)],transitions:[]};
     const {name,active,scenes}=doc;
     if(doc.version!==3||typeof name!=='string'||!name.trim()||name.length>80||
        !Array.isArray(scenes)||!Number.isInteger(active)||!scenes[active])throw Error('Invalid movie.');
-    return {name,active,scenes:scenes.map(entry)};
+    return {name,active,scenes:scenes.map(entry),transitions:transitions(doc)};
   }
   function add(movie){
+    if(movie.scenes.length)movie.transitions.push(null);
     movie.active=movie.scenes.push(entry({scene:S.blank()}))-1;
   }
   function check(movie,i){
@@ -25,24 +43,39 @@ const Movie=(()=>{
   function move(movie,from,to){
     check(movie,from);check(movie,to);
     const list=movie.scenes,current=list[movie.active];
+    // Effects belong to the gaps in the sequence, even when shots swap places.
     list.splice(to,0,list.splice(from,1)[0]);
     movie.active=list.indexOf(current);
   }
   function remove(movie,i){
     check(movie,i);
     const list=movie.scenes,current=list[movie.active];
+    if(list.length>1)movie.transitions.splice(Math.min(i,list.length-2),1);
     list.splice(i,1);
     if(!list.length)add(movie);
     else movie.active=i===movie.active?Math.min(i,list.length-1):list.indexOf(current);
   }
-  // A single movie clock drives both preview and recording, with hard cuts
-  // between scenes. No layer, keyframe or sound is retimed to make a cut.
+  // Leave a frame for the shot itself and room for an effect on the other side.
+  function available(scene,other,hasNeighbor){
+    return scene.length-1-Math.max(other,hasNeighbor?1:0);
+  }
+  function transitionLimit({clips},gap){
+    const a=clips[gap],b=clips[gap+1];
+    return Math.min(available(a.scene,a.fadeIn,gap>0),available(b.scene,b.fadeOut,gap+2<clips.length));
+  }
+  // Overlap local clocks without retiming either scene. A shorter replacement
+  // shot must still have a frame of its own and never mix three scenes at once.
   function sequence(movie){
-    let length=0;
+    let length=0,previous;
     const clips=movie.scenes.map(({scene},index)=>{
-      const from=length;
-      length+=scene.length;
-      return {scene,index,from};
+      const effect=movie.transitions?.[index-1];
+      const fadeIn=effect?Math.min(effect.length,available(previous.scene,previous.fadeIn,index>1),
+        available(scene,0,index+1<movie.scenes.length)):0;
+      if(previous)previous.fadeOut=fadeIn;
+      const from=length-fadeIn;
+      length=from+scene.length;
+      previous={scene,index,from,fadeIn,fadeOut:0,transition:fadeIn?{...effect,length:fadeIn}:null};
+      return previous;
     });
     return {clips,length,at:f=>clips.findLast(c=>f>=c.from)};
   }
@@ -59,8 +92,9 @@ const Movie=(()=>{
       const [{scene,frame,folded}]=scenes;
       return {version:2,scene:{...scene,name},frame,folded,rig:false,...shared};
     }
+    if(movie.transitions?.some(Boolean))shared.transitions=transitions(movie);
     return {version:3,name,active,scenes,...shared};
   }
-  return {create,read,media,encode,add,remove,move,sequence};
+  return {create,read,media,encode,add,remove,move,sequence,effects,transitionLimit};
 })();
 if(typeof module!=='undefined')module.exports=Movie;

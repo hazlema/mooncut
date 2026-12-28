@@ -47,6 +47,62 @@ test('exact frame cuts follow the grid order even when the total movie is over 6
     assert.equal(clip.scene,film.scenes[index].scene);
   }
 });
+test('each transition overlaps two local clocks without trimming the original scenes',()=>{
+  const film=Movie.create();Movie.add(film);
+  assert.deepEqual(Object.values(Movie.effects).map(e=>e.length),[0,1,60,15]);
+  assert.equal(Movie.sequence(film).length,300);
+  film.transitions[0]={type:'dissolve',length:30};
+  const reel=Movie.sequence(film);
+  assert.equal(reel.length,270);
+  assert.equal(reel.at(119).index,0);
+  assert.equal(reel.at(120).index,1);
+  assert.equal(reel.at(269).from,120);
+  assert.deepEqual(reel.clips.map(c=>[c.fadeIn,c.fadeOut,c.scene.length]),[[0,30,150],[30,0,150]]);
+  assert.equal(reel.clips.reduce((n,c)=>n+c.scene.length-c.fadeOut,0),reel.length);
+});
+test('effects stay in their gaps across reorders, project reopening, deletion and new scenes',()=>{
+  const film=three(),plain=Movie.encode(film,new Map());
+  assert.ok(!('transitions' in plain));
+  assert.deepEqual(Movie.read(plain).transitions,[null,null]);
+  const wipe={type:'wipe',direction:'up',length:15},snow={type:'static',length:2};
+  film.transitions=[wipe,snow];
+  Movie.move(film,0,2);
+  const saved=Movie.encode(film,new Map()),back=Movie.read(JSON.parse(JSON.stringify(saved)));
+  assert.deepEqual(back.transitions,[wipe,snow]);
+  assert.equal(Movie.sequence(back).length,195);
+  Movie.remove(back,1);
+  assert.deepEqual(back.transitions,[wipe]);
+  Movie.add(back);
+  assert.deepEqual(back.transitions,[wipe,null]);
+  Movie.remove(back,0);
+  assert.deepEqual(back.transitions,[null]);
+  Movie.remove(back,1);
+  assert.equal(Movie.encode(back,new Map()).version,2);
+  assert.deepEqual(back.transitions,[]);
+});
+test('shorter shots limit adjacent transitions and restore their lengths when extended',()=>{
+  const film=three();
+  film.transitions=[{type:'dissolve',length:60},{type:'wipe',direction:'down',length:45}];
+  film.scenes[1].scene=S.blank(30);
+  const reel=Movie.sequence(film);
+  assert.deepEqual(reel.clips.map(c=>c.fadeIn),[0,28,1]);
+  assert.equal(Movie.transitionLimit(reel,0),28);
+  assert.equal(Movie.transitionLimit(reel,1),1);
+  for(let f=0;f<reel.length;f++){
+    const clip=reel.at(f),active=reel.clips.filter(c=>c.from<=f&&f<c.from+c.scene.length);
+    assert.equal(active.length,f-clip.from<clip.fadeIn?2:1);
+  }
+  film.scenes[0].scene=S.blank(150);film.scenes[1].scene=S.blank(150);
+  assert.deepEqual(Movie.sequence(film).clips.map(c=>c.fadeIn),[0,60,45]);
+});
+test('invalid effects cannot enter a movie through a project or workspace file',()=>{
+  const doc=Movie.encode(three(),new Map());
+  for(const transitions of [null,[null],{},[null,null,null],[{type:'dissolve',length:0},null],
+    [{type:'static',length:1.5},null],[null,{type:'wipe',direction:'diagonal',length:8}],
+    [null,{type:'unknown',length:2}],[null,{type:'constructor',length:1}]]){
+    assert.throws(()=>Movie.read({...doc,transitions}),/transition/);
+  }
+});
 test('editable movies keep all scene frames, folded layers and referenced media but no private editing history',()=>{
   const film=three();
   const first=film.scenes[0],last=film.scenes[2];

@@ -30,14 +30,13 @@ async function presentMovie(film,exporting=false){
   const total=movieTime(reel.length),chunks=[];
   const hasAudio=reel.clips.some(c=>c.scene.layers.some(l=>l.type==='audio'&&!l.hidden&&l.volume>0));
   const hasShader=reel.clips.some(c=>c.scene.layers.some(l=>Scene.isShader(l)&&!l.hidden));
+  const hasTransition=reel.clips.some(c=>c.fadeIn);
   const controller=new AbortController();
   let at=0,start,rafId,running=false,closed=false,quiet=muted;
   let stream,recorder,silence,complete=false,offline=false;
   function paint(f){
     at=f;
-    const clip=reel.at(f);
-    const issue=Art.draw(screen,clip.scene,f-clip.from,assets,false,exporting?1280:ShaderArt.playbackWidth);
-    if(issue&&exporting)throw Error('Scene '+(clip.index+1)+': '+issue.message);
+    const clip=MovieFrames.paint(screen,reel,f,exporting);
     counter.textContent='Scene '+(clip.index+1)+' of '+reel.clips.length;
     stamp.textContent=(f===reel.length-1?total:movieTime(f-f%fps))+' / '+total;
     if(progress)progress.value=f+1;
@@ -51,7 +50,7 @@ async function presentMovie(film,exporting=false){
     if(!running||!hasAudio||quiet&&!exporting)return;
     const t=context.currentTime;
     for(const clip of reel.clips)if(clip.from+clip.scene.length>at)
-      scheduleSound(clip.scene,at-clip.from,t,context,exporting?mix:context.destination);
+      scheduleClipSound(clip,at-clip.from,t,context,exporting?mix:context.destination);
   }
   function controls(){
     if(exporting)return;
@@ -73,7 +72,7 @@ async function presentMovie(film,exporting=false){
         if(exporting)finish(true);else stop();
         return;
       }
-      if(f!==at)paint(Math.max(0,f));
+      if(f!==at)paint(MovieFrames.advance(reel,at,Math.max(0,f)));
       rafId=requestAnimationFrame(tick);
     }catch(error){finish();toast(error.message)}
   }
@@ -134,11 +133,11 @@ async function presentMovie(film,exporting=false){
     if(exporting){
       // Keep music cuts on the same clock as the picture. A real-time
       // recorder may start its audio stream several frames after frame 0.
-      offline=(hasShader||hasAudio)&&await FrameExport.supported(hasAudio);
+      offline=(hasShader||hasAudio||hasTransition)&&await FrameExport.supported(hasAudio);
       if(closed)return;
       if(offline){
         panel.querySelector('p').textContent='Rendering every frame at full resolution.'+
-          (hasShader?' Complex backgrounds may take a little longer.':' Mixing the soundtrack.');
+          (hasShader?' Complex backgrounds may take a little longer.':hasAudio?' Mixing the soundtrack.':'');
         const blob=await FrameExport.encode(screen,reel,hasAudio,paint,controller.signal);
         if(closed)return;
         finish(true);
