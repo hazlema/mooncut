@@ -82,6 +82,7 @@ function draw(f=frame) {
   const position=100*frame/duration+'%';
   $('#cursor').style.left=position;
   $('#ruler').style.setProperty('--playhead',position);
+  Region.preview();
   updateSegmentTools();
   if(playing)revealPlayhead();
 }

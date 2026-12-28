@@ -24,10 +24,28 @@ main{min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) 55px
 #time{color:#f1f1f6;padding:0;letter-spacing:.2px}.transport-controls{gap:5px}.transport-controls svg{width:17px}
 #play{border-radius:50%;height:35px;width:35px;background:var(--lav);color:#211732;margin:0 6px}#play:hover{background:#d5c8ff}#play svg{width:19px}
 .view-controls{justify-self:end;gap:5px}
-#timeline{height:calc(var(--bar) + var(--row)*5 + 41px);min-width:0;display:flex;flex-direction:column;overflow:hidden}
+#timeline{height:calc(var(--bar) + var(--row)*5 + 41px);min-width:0;display:flex;flex-direction:column;overflow:hidden;container-type:inline-size}
 .toolbar{height:var(--bar);display:flex;gap:7px;align-items:center;padding:0 15px 0 20px;border-bottom:1px solid #2e2e34;flex-shrink:0}
 .toolbar strong{font-size:14px}.toolbar .sep{height:15px;margin:0 5px}.fps{color:var(--muted);font-size:12px}.mini{height:24px;min-width:24px;padding:0 3px;border-radius:5px}.mini svg{width:15px}
 #add{margin-left:3px;background:#303037;color:#e0dfea}
+#app{--mint:#82ecd6}
+#regionTools{display:flex;align-items:center;gap:9px;white-space:nowrap}
+#region{height:28px;min-width:114px;padding:0 7px;gap:6px;font-size:12px;font-weight:600;border-color:#46464f}
+#region svg,#regionHint svg{width:16px;height:16px}
+#regionRange,#regionHint{font-size:12px;font-variant-numeric:tabular-nums;color:var(--mint)}
+#regionRange{min-width:138px}
+#regionRange:empty,#timeline[data-region] #segmentRange{display:none}
+#regionHint:not([hidden]){display:flex;align-items:center;gap:5px;margin:0 4px 5px}
+#timeline[data-region] #region{color:var(--mint);border-color:#3c746a;background:#203735}
+#timeline[data-region="selected"] #region:hover{background:#2b4b47}
+#timeline[data-region="draft"] #region{background:var(--mint);color:#102522}
+#timeline[data-region="draft"] #region:hover{background:#a2f6e5}
+#timeline[data-region] :is(#ruler,#cursorArea):before{
+  content:"";position:absolute;inset:0 auto 0 var(--region-start);width:var(--region-width);min-width:2px;
+  background:#66e5cc20;box-shadow:inset 1px 0 #82ecd699,inset -1px 0 #82ecd699;pointer-events:none
+}
+#timeline[data-region] #ruler:before{background:#66e5cc32;border-bottom:3px solid var(--mint)}
+#timeline[data-region="draft"] #ruler:before{border-bottom-style:dashed}
 #segmentTools{gap:2px}
 #segmentTools button{height:28px;padding:0 7px;gap:6px;font-size:12px;min-width:26px}
 #segmentTools button[hidden]{display:none}
@@ -35,7 +53,7 @@ main{min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) 55px
 #segmentTools button:enabled:hover{color:var(--lav);background:#322d40}
 #segmentTools [id^="delete"]:enabled:hover{color:#ff92ae;background:#402935}
 #segmentRange{color:var(--lav);font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
-#zoom{cursor:pointer;appearance:none;background:#414149;height:4px;border-radius:4px;width:90px;margin:0}
+#zoom{cursor:pointer;appearance:none;background:#414149;height:4px;border-radius:4px;width:90px;min-width:38px;margin:0}
 #zoom::-webkit-slider-thumb{appearance:none;background:#c7c6d1;width:11px;height:11px;border-radius:50%}#fit{margin-left:7px}
 #scroll{position:relative;overflow:auto;flex:1;scrollbar-gutter:stable;overflow-anchor:none;scrollbar-width:thin;scrollbar-color:#41414c transparent}
 #tracks{position:relative;isolation:isolate;min-width:100%;--gutter:11px}
@@ -123,9 +141,20 @@ dialog textarea{border:1px solid #4c4a5c;background:#18181e;border-radius:6px;pa
 .clip.piece{box-shadow:inset 3px 0 #17171c,inset -3px 0 #17171c}
 #tracks.sliding,#tracks.sliding *{cursor:grabbing}
 #tracks.sliding .current{filter:brightness(1.27)}
-@media(max-width:1110px){.toolbar .fps,#segmentRange{display:none}}
-@media(min-width:881px) and (max-width:980px),(max-width:670px){#segmentTools button span{display:none}#segmentTools button{padding:0 4px}.toolbar .sep{margin:0 4px}}
-@media(max-width:460px){.toolbar .sep,.toolbar strong{display:none}#add{margin:0}#segmentTools button{font-size:10px}}
+@container (max-width:1020px){.toolbar .fps,#segmentRange{display:none}}
+@container (max-width:930px){#segmentTools button span{display:none}#segmentTools button{padding:0 5px}}
+@container (max-width:750px){.toolbar{padding:0 8px;gap:3px}.toolbar .sep{margin:0 3px}#zoom{width:58px}}
+@container (max-width:640px){.toolbar strong,.toolbar .sep{display:none}#add{margin:0}}
+@container (max-width:535px){
+  #regionTools{position:relative;justify-content:center}
+  #region{width:132px;height:32px}
+  #timeline[data-region] #region{padding-bottom:12px}
+  #regionRange{position:absolute;bottom:1px;font-size:10px;pointer-events:none;min-width:0}
+  #timeline[data-region="draft"] #regionRange{color:#102522}
+}
+@container (max-width:405px){#zoom{width:38px}#fit{margin-left:0}#segmentTools button{padding:0 3px}}
+@container (max-width:380px){.toolbar{padding:0 3px;gap:1px}#region{width:118px}}
+@container (max-width:340px){#zoom{display:none}}
 #ideas button.selection{overflow:hidden;max-width:45%;text-overflow:ellipsis;display:block;color:var(--lav);background:#2a2536;border-color:#53476e}
 .try{display:grid;gap:7px;margin:15px 0 19px}.try .prompt-example{font-size:13px;border:1px solid #383842;background:#23232b;text-align:left;justify-content:space-between;height:auto;white-space:normal;padding:9px 12px;color:#e6e3f5}.prompt-example:after{content:'↗';font-size:15px;color:var(--lav)}
 .tip{border-top:1px solid var(--line);padding:19px 1px}.tip p{margin:5px 0 12px;color:#c1c0cd}.tip button{font-size:13px;padding:0 11px}
@@ -175,8 +204,6 @@ dialog:has(.rigLayout){max-width:min(1060px,94vw)}dialog:has(.reactionLayout){ma
 .rxRow{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-bottom:5px;font-size:12px;color:#cdc9dc}
 .rxRow input{width:100%;color:white}#rxKeys{max-height:210px;overflow:auto;margin-bottom:7px}
 #rxKeys button{min-width:26px}#clearBeat,#addBeat{font-size:12px}
-@media(max-width:1210px){.toolbar .fps,#segmentRange{display:none}}
-@media(min-width:881px) and (max-width:1060px),(max-width:740px){#segmentTools button span{display:none}#segmentTools button{padding:0 5px}}
 @media(max-width:770px){.rigLayout,.reactionLayout{grid-template-columns:1fr;gap:15px}.reactionLayout>div+div{padding-left:0;border:0}}
 @media(max-width:580px){.folderIcon{display:none}.label .grip{margin-left:calc(var(--depth)*4px)}.label .fold{min-width:13px}}
 

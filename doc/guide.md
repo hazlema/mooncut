@@ -170,6 +170,18 @@ Add a song, then ask for something on the beat, like “The @Lamp light gets bri
 
 Hits closer than a fifth of a second count as one. A drone, soft ambience or silence has no beats, and the director is told to say so rather than guess. The keys it writes are ordinary keyframes. If you later move the clip or choose another passage, send the direction again to match the new timing.
 
+## Direct one moment
+
+Want the bear to wave for just one second? Open **Advanced** and use the button beside **Timeline**.
+
+1. Scrub the ruler to frame 30 and click **Start Region**.
+2. Scrub to frame 59. The mint highlight follows the playhead. Click **End Region** to keep those 30 frames selected.
+3. Ask your AI director to “Make the bear wave.” The frames appear above the prompt and go with each direction, even if you move the playhead or return to Canvas.
+
+Both ends count. You can mark them in either order or click twice at the same frame for a single frame. To pick a different moment, click **Clear Region** first. Changing scenes also clears it.
+
+The region tells the AI where to focus. Preview the result and use **Undo** if it changed more than you wanted. **Quick edits**, clip tools and playback work as usual.
+
 ## Cut, move and delete
 
 Turn on **Advanced**. Click a clip to select its layer and set the playhead. The outlined segment is the one the toolbar will edit. Scrub on the ruler or in a gap. Use the arrow keys to step one frame. Cutting, deleting and nudging clips with the keyboard only work while the timeline is visible.
@@ -300,3 +312,4 @@ For browser checks after building, use `playwright-core` and its Chromium browse
 - `node tests/test-arrange-browser.mjs` checks edge snapping, temporary guides, background fill, layer ordering, locks, touch controls and keyboard access.
 - `node tests/test-svg-browser.mjs` rigs the lamp offline, downloads the SVG, drops it into another scene and verifies independent copies.
 - `node tests/test-browser.mjs` checks the full timeline, playback, posing, reactions, rig reuse and project reopening.
+- `node tests/test-region-browser.mjs` checks region selection, zoom, retiming, small screens and which frames reach each AI director.

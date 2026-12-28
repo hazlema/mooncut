@@ -4,15 +4,7 @@ Imagine the spaceship flying out of sight. The bear stops waving. The music keep
 
 Here’s what we’d like to add to [Mooncut](../README.md) to make that story easier to tell. These are planned features in a suggested order. The [full guide](guide.md) covers what works today.
 
-## 1. Range selection in Advanced mode
-
-**Work on just the moment between the wave and the punchline.**
-
-Drag across the timeline to mark a stretch of time. Adjust either end and play it on a loop until the timing feels right. Choose which layers to include so you can move a gesture and its sound effect together.
-
-Try selecting the last second of the wave and moving it into a gap. Locked layers and everything outside the selection should stay put. One **Undo** should restore the whole edit.
-
-## 2. Background music across scenes
+## 1. Background music across scenes
 
 **Give the whole movie one soundtrack.**
 
@@ -20,7 +12,7 @@ Add a song once, choose where it starts, set the volume, and fade it in or out. 
 
 Try it with [Three Scenes](../Examples/Three-Scenes.mooncut). Start playback halfway through the second scene, then rearrange the scenes and export. The same point in the movie should always land on the same beat.
 
-## 3. Scene transitions
+## 2. Scene transitions
 
 **Choose how one scene gives way to the next.**
 
@@ -28,7 +20,7 @@ Keep a straight cut for a surprise, dissolve between two places, or fade through
 
 The first test is a one-second dissolve between two five-second scenes. With one second of overlap, the movie should run for nine seconds. The soundtrack should play straight through, and the exported video should match the preview.
 
-## 4. Voice acting and lip sync
+## 3. Voice acting and lip sync
 
 **Cast a specially rigged avatar, give it a line, and direct the delivery.**
 

@@ -121,8 +121,9 @@ function snapshot(direction,project=scene,at=frame,requestedLength){
   });
   const selected=Scene.get(project,focusLayer);
   const selectedSegment=selected&&Scene.segmentAt(project,selected,at);
-  const allowRetime=!requestedLength&&!layers.some(l=>l.locked)&&Commands.wholeVideo(direction);
-  return {direction,frame:at,selected:focusLayer,selectedSegment,staged:Workspace.staged,allowRetime,requestedLength,
+  const region=Region.selected(project.length);
+  const allowRetime=!region&&!requestedLength&&!layers.some(l=>l.locked)&&Commands.wholeVideo(direction);
+  return {direction,frame:at,region,selected:focusLayer,selectedSegment,staged:Workspace.staged,allowRetime,requestedLength,
     scene:{name:Scenes.name,length:project.length,layers},conversation:conversation.slice(-6)};
 }
 function parse(text){

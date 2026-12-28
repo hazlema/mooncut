@@ -1,6 +1,53 @@
 let undoStack=[],redoStack=[],folded=new Set(),picked=new Set();
 const Rig=Scene.rig;
 let focusLayer=null, drag=null;
+// A region belongs to the active scene, outside the movie and its undo history.
+// Store positions relative to the last frame so a retime (or undo) follows the keys.
+const Region=(()=>{
+  const button=$('#region'),timeline=$('#timeline'),range=$('#regionRange'),hint=$('#regionHint');
+  let start=null,end=null;
+  function bounds(length){
+    const a=Math.round(start*(length-1)),b=end===null?frame:Math.round(end*(length-1));
+    return {from:Math.min(a,b),to:Math.max(a,b),frameCount:Math.abs(a-b)+1};
+  }
+  function render(){
+    if(start===null)return;
+    const {from,to,frameCount}=bounds(duration);
+    const frames=from===to?String(from):from+'–'+to;
+    range.textContent=frames+' · '+frameCount+(frameCount===1?' frame':' frames');
+    timeline.style.setProperty('--region-start',100*from/duration+'%');
+    timeline.style.setProperty('--region-width',100*frameCount/duration+'%');
+    if(end!==null)hint.querySelector('span').textContent='AI region · '+(from===to?'Frame ':'Frames ')+frames;
+  }
+  function clear(){
+    start=end=null;
+    delete timeline.dataset.region;
+    range.textContent='';
+    hint.hidden=true;
+    hint.querySelector('span').textContent='';
+    button.querySelector('span').textContent='Start Region';
+    button.title='Mark the first frame for the scene agent';
+  }
+  button.onclick=()=>{
+    if(end!==null){clear();return}
+    pause();
+    if(start===null){
+      start=frame/(duration-1);
+      timeline.dataset.region='draft';
+      button.querySelector('span').textContent='End Region';
+      button.title='Scrub to the other end, then click to finish the region';
+    }else{
+      end=frame/(duration-1);
+      timeline.dataset.region='selected';
+      hint.hidden=false;
+      button.querySelector('span').textContent='Clear Region';
+      button.title='Remove the region from future directions';
+    }
+    render();
+  };
+  return {clear,render,preview(){if(end===null&&start!==null)render()},
+    selected(length){return end===null?undefined:bounds(length)}};
+})();
 function remember(old) {
   undoStack.push(old);
   if(undoStack.length>60)undoStack.shift();
@@ -195,6 +242,7 @@ function refresh(f=frame) {
   // Menus can contain layer positions from before an undo or scene edit.
   menu.hidden=true;
   duration=scene.length;
+  Region.render();
   if(!Scene.get(scene,focusLayer))focusLayer=null;
   Scenes.header();
   $('#undo').disabled=!undoStack.length;$('#redo').disabled=!redoStack.length;

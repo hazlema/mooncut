@@ -1,4 +1,5 @@
 const shapes={
+  region:'M8 5H4v14h4m8-14h4v14h-4M8 12h8',
   landscape:'M3 4h18v16H3ZM3 16l6-7 6 7 3-3 3 3M18 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',
   scenes:'M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 9 2 5l18-3 1 4ZM7 4.2l3.5 3.6m3-4.7L17 6.7',
   back:'M20 12H4m7-7-7 7 7 7',

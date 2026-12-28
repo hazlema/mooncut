@@ -228,6 +228,7 @@ $('#help').onclick=()=>popup('Direct a video',
   '<p>Find <strong>Rig</strong> beside the + under the prompt in either view. Drop a plain SVG to rig it. Select a piece, choose Pin, click the joint, then select the attached piece. Use Test turn and Set as start. Find part and Reset position recover lost pieces. Save rig stores the pins in the SVG.</p>'+
   '<p>Drop a saved SVG to add it to a scene. Alt-drag a pinned part to turn it at this frame. Shift-drag a limb to pose two joints. Use Rig → Group layers (Ctrl G) to group drawings.</p>'+
   '<p><strong>Advanced (T)</strong> opens the timeline and full conversation. Select a part on the canvas first to reveal its track. Click a layer name for properties and keyframes. Drag the six dots to reorder, or click a padlock to protect a layer.</p>'+
+  '<p>To direct one moment, scrub to its first frame and click <strong>Start Region</strong>. Scrub to its last frame and click <strong>End Region</strong>. Each AI direction includes those frames until you click <strong>Clear Region</strong> or change scenes.</p>'+
   '<p>Click a sound waveform to choose the part of the recording to play. Drag the highlight or type a start time. The selection fits that clip. Choose <strong>Preview</strong> to hear it, then <strong>Apply</strong>. Each cut can use a different section.</p>'+
   '<p>Scrub on the ruler. Drag clips or keyframe diamonds to retime. S cuts at the playhead. Delete leaves a gap. Shift + Delete removes the whole layer. Alt + arrows nudges a segment. Green strips open reactions.</p>'+
   '<p>Space plays or pauses. Arrows step one frame. F expands the preview. Esc leaves the prompt or preview. Ctrl Z undoes an edit.</p>',
@@ -475,7 +476,7 @@ document.addEventListener('keydown',e=>{
       else if(e.target===promptBox)promptBox.blur();
     }
   }
-  if(drag||e.key===' '&&e.target.closest('header button,.label button,#menu button,#segmentTools button,#welcome button,#chat button'))return;
+  if(drag||e.key===' '&&e.target.closest('header button,.label button,#menu button,#region,#segmentTools button,#welcome button,#chat button'))return;
   if(!dialog.open&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){
     e.preventDefault();save();return;
   }

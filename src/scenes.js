@@ -20,6 +20,7 @@ const Scenes=(()=>{
   }
   function activate(){
     const entry=current(),saved=entry.session;
+    Region.clear();
     scene=entry.scene;
     folded=new Set(entry.folded);
     picked=saved?.picked||new Set();

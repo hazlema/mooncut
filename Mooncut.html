@@ -31,10 +31,28 @@ main{min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) 55px
 #time{color:#f1f1f6;padding:0;letter-spacing:.2px}.transport-controls{gap:5px}.transport-controls svg{width:17px}
 #play{border-radius:50%;height:35px;width:35px;background:var(--lav);color:#211732;margin:0 6px}#play:hover{background:#d5c8ff}#play svg{width:19px}
 .view-controls{justify-self:end;gap:5px}
-#timeline{height:calc(var(--bar) + var(--row)*5 + 41px);min-width:0;display:flex;flex-direction:column;overflow:hidden}
+#timeline{height:calc(var(--bar) + var(--row)*5 + 41px);min-width:0;display:flex;flex-direction:column;overflow:hidden;container-type:inline-size}
 .toolbar{height:var(--bar);display:flex;gap:7px;align-items:center;padding:0 15px 0 20px;border-bottom:1px solid #2e2e34;flex-shrink:0}
 .toolbar strong{font-size:14px}.toolbar .sep{height:15px;margin:0 5px}.fps{color:var(--muted);font-size:12px}.mini{height:24px;min-width:24px;padding:0 3px;border-radius:5px}.mini svg{width:15px}
 #add{margin-left:3px;background:#303037;color:#e0dfea}
+#app{--mint:#82ecd6}
+#regionTools{display:flex;align-items:center;gap:9px;white-space:nowrap}
+#region{height:28px;min-width:114px;padding:0 7px;gap:6px;font-size:12px;font-weight:600;border-color:#46464f}
+#region svg,#regionHint svg{width:16px;height:16px}
+#regionRange,#regionHint{font-size:12px;font-variant-numeric:tabular-nums;color:var(--mint)}
+#regionRange{min-width:138px}
+#regionRange:empty,#timeline[data-region] #segmentRange{display:none}
+#regionHint:not([hidden]){display:flex;align-items:center;gap:5px;margin:0 4px 5px}
+#timeline[data-region] #region{color:var(--mint);border-color:#3c746a;background:#203735}
+#timeline[data-region="selected"] #region:hover{background:#2b4b47}
+#timeline[data-region="draft"] #region{background:var(--mint);color:#102522}
+#timeline[data-region="draft"] #region:hover{background:#a2f6e5}
+#timeline[data-region] :is(#ruler,#cursorArea):before{
+  content:"";position:absolute;inset:0 auto 0 var(--region-start);width:var(--region-width);min-width:2px;
+  background:#66e5cc20;box-shadow:inset 1px 0 #82ecd699,inset -1px 0 #82ecd699;pointer-events:none
+}
+#timeline[data-region] #ruler:before{background:#66e5cc32;border-bottom:3px solid var(--mint)}
+#timeline[data-region="draft"] #ruler:before{border-bottom-style:dashed}
 #segmentTools{gap:2px}
 #segmentTools button{height:28px;padding:0 7px;gap:6px;font-size:12px;min-width:26px}
 #segmentTools button[hidden]{display:none}
@@ -42,7 +60,7 @@ main{min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) 55px
 #segmentTools button:enabled:hover{color:var(--lav);background:#322d40}
 #segmentTools [id^="delete"]:enabled:hover{color:#ff92ae;background:#402935}
 #segmentRange{color:var(--lav);font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
-#zoom{cursor:pointer;appearance:none;background:#414149;height:4px;border-radius:4px;width:90px;margin:0}
+#zoom{cursor:pointer;appearance:none;background:#414149;height:4px;border-radius:4px;width:90px;min-width:38px;margin:0}
 #zoom::-webkit-slider-thumb{appearance:none;background:#c7c6d1;width:11px;height:11px;border-radius:50%}#fit{margin-left:7px}
 #scroll{position:relative;overflow:auto;flex:1;scrollbar-gutter:stable;overflow-anchor:none;scrollbar-width:thin;scrollbar-color:#41414c transparent}
 #tracks{position:relative;isolation:isolate;min-width:100%;--gutter:11px}
@@ -130,9 +148,20 @@ dialog textarea{border:1px solid #4c4a5c;background:#18181e;border-radius:6px;pa
 .clip.piece{box-shadow:inset 3px 0 #17171c,inset -3px 0 #17171c}
 #tracks.sliding,#tracks.sliding *{cursor:grabbing}
 #tracks.sliding .current{filter:brightness(1.27)}
-@media(max-width:1110px){.toolbar .fps,#segmentRange{display:none}}
-@media(min-width:881px) and (max-width:980px),(max-width:670px){#segmentTools button span{display:none}#segmentTools button{padding:0 4px}.toolbar .sep{margin:0 4px}}
-@media(max-width:460px){.toolbar .sep,.toolbar strong{display:none}#add{margin:0}#segmentTools button{font-size:10px}}
+@container (max-width:1020px){.toolbar .fps,#segmentRange{display:none}}
+@container (max-width:930px){#segmentTools button span{display:none}#segmentTools button{padding:0 5px}}
+@container (max-width:750px){.toolbar{padding:0 8px;gap:3px}.toolbar .sep{margin:0 3px}#zoom{width:58px}}
+@container (max-width:640px){.toolbar strong,.toolbar .sep{display:none}#add{margin:0}}
+@container (max-width:535px){
+  #regionTools{position:relative;justify-content:center}
+  #region{width:132px;height:32px}
+  #timeline[data-region] #region{padding-bottom:12px}
+  #regionRange{position:absolute;bottom:1px;font-size:10px;pointer-events:none;min-width:0}
+  #timeline[data-region="draft"] #regionRange{color:#102522}
+}
+@container (max-width:405px){#zoom{width:38px}#fit{margin-left:0}#segmentTools button{padding:0 3px}}
+@container (max-width:380px){.toolbar{padding:0 3px;gap:1px}#region{width:118px}}
+@container (max-width:340px){#zoom{display:none}}
 #ideas button.selection{overflow:hidden;max-width:45%;text-overflow:ellipsis;display:block;color:var(--lav);background:#2a2536;border-color:#53476e}
 .try{display:grid;gap:7px;margin:15px 0 19px}.try .prompt-example{font-size:13px;border:1px solid #383842;background:#23232b;text-align:left;justify-content:space-between;height:auto;white-space:normal;padding:9px 12px;color:#e6e3f5}.prompt-example:after{content:'↗';font-size:15px;color:var(--lav)}
 .tip{border-top:1px solid var(--line);padding:19px 1px}.tip p{margin:5px 0 12px;color:#c1c0cd}.tip button{font-size:13px;padding:0 11px}
@@ -182,8 +211,6 @@ dialog:has(.rigLayout){max-width:min(1060px,94vw)}dialog:has(.reactionLayout){ma
 .rxRow{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin-bottom:5px;font-size:12px;color:#cdc9dc}
 .rxRow input{width:100%;color:white}#rxKeys{max-height:210px;overflow:auto;margin-bottom:7px}
 #rxKeys button{min-width:26px}#clearBeat,#addBeat{font-size:12px}
-@media(max-width:1210px){.toolbar .fps,#segmentRange{display:none}}
-@media(min-width:881px) and (max-width:1060px),(max-width:740px){#segmentTools button span{display:none}#segmentTools button{padding:0 5px}}
 @media(max-width:770px){.rigLayout,.reactionLayout{grid-template-columns:1fr;gap:15px}.reactionLayout>div+div{padding-left:0;border:0}}
 @media(max-width:580px){.folderIcon{display:none}.label .grip{margin-left:calc(var(--depth)*4px)}.label .fold{min-width:13px}}
 
@@ -1453,6 +1480,11 @@ dialog:has(#workspaceBrowse[hidden]){width:470px}
     <div class="toolbar">
       <strong>Timeline</strong><button class="mini" id="add" title="Add a layer" data-i="plus"></button>
       <i class="sep"></i>
+      <div id="regionTools">
+        <button id="region" title="Mark the first frame for the scene agent" aria-describedby="regionRange"><i data-i="region"></i><span>Start Region</span></button>
+        <span id="regionRange"></span>
+      </div>
+      <i class="sep"></i>
       <div class="group" id="segmentTools">
         <button id="cutSegment" title="Cut at playhead (S)" aria-label="Cut segment" disabled><i data-i="cut"></i><span>Cut</span></button>
         <button id="deleteSegment" title="Delete segment (Delete)" aria-label="Delete segment" disabled><i data-i="removeClip"></i><span>Delete segment</span></button>
@@ -1491,7 +1523,8 @@ dialog:has(#workspaceBrowse[hidden]){width:470px}
       <button id="cancelPlan" hidden>Cancel <span id="planElapsed" class="planElapsed" aria-hidden="true"></span></button>
     </div>
     <form id="chat">
-      <textarea aria-label="Describe your video or an edit" placeholder="Describe your video…" maxlength="100000" rows="2"></textarea>
+      <div id="regionHint" hidden title="Included with AI directions. Use Clear Region in Advanced to remove it."><i data-i="region"></i><span></span></div>
+      <textarea aria-label="Describe your video or an edit" aria-describedby="regionHint" placeholder="Describe your video…" maxlength="100000" rows="2"></textarea>
       <div class="group">
         <button type="button" id="engine" title="Choose a director"><i class="lav" data-i="spark"></i><span>Quick edits</span><i data-i="down"></i></button>
         <button type="button" id="attach" title="Add media, text or shapes" data-i="plus"></button>
@@ -3069,13 +3102,14 @@ const contract=`You are an animation director. The user wants a finished video, 
 {"edits":[{"id":"actualLayerId","set":{"color":"#408aff"}}],"help":""}
 Take responsibility for composition, pacing, easing and holds. For a new video, arrange the user's drawings, stage the action over the full running time, and leave the result editable. A loop should meet smoothly at its ends. For a revision keep the artist's manual placements, keys and timing except where the direction asks for a change. Use help for a short plain-language summary of the visible result.
 scene.length is the total frame count. Use frames 0 through scene.length minus 1. The requested duration, if detected, is already applied to this working copy. When requestedLength is present include that exact number in a top-level length field with your edits. If allowRetime is true and the user leaves the overall timing to you, you may instead specify a new top-level length (integer frame count, 30 through 1800). Existing keys and clips stretch proportionally before your edits. Use the new frame numbers for every edit. A duration for one gesture or a cue is local. Preserve the whole video length for those. For a clarification omit length and return no edits.
+When region is present, work only from region.from through region.to, inclusive (region.frameCount frames). These are absolute timeline frames, even if the playhead is elsewhere. Use only beats in this interval. Preserve existing keys and motion outside it when replacing tracks. Match the original pose at the boundaries where needed. Limit new layers to the region. If the change requires a scene-wide edit, return no edits and explain why in help.
 If staged is true, the separated drawings are a starting layout. Compose them into the requested shot. Use the provided assets, including the actual scenery and moving parts. For a whole drawing, world.bounds describes its current footprint in video pixels as left, top, width and height. To scale an actor by a ratio r about its pivot and move a point (u,v) on the drawing to (a,b), use scale* r, x = a - px - (u - x - px)*r and y = b - py - (v - y - py)*r, where [px,py] is its pivot or [0,0]. Position roots before attaching actors that should move together. Keep their internal rigs intact.
 Each edit references a precise id. Match the named object first, using the selection for pronouns. Do not recolor a different object. If ambiguous or unsupported, give a short clarification in help and an empty edits array. Don't simulate an absent ability by changing unrelated controls. Preserve all unrelated properties and layers.
 Layers with locked:true are read-only. Only the user can unlock them in the timeline. Do not edit, move, retime, remove or reorder a locked layer. You may place other layers above or below it. If the request needs a locked layer changed, return no edits and explain which layer to unlock in help.
 Use the rig and scene geometry to direct reactions. The metadata baseType, role (anatomical side), joint, facing, actions, pivot and limits describe each actor and its parts. Prefer the actual rig or exposed controls over drawing replacement parts. world gives current resolved x,y,rotation,scale and visibility in the picture. Inspect the source object's path to choose direction and timing. Preserve unrelated tracks and pivot points. If a subject has a tagged rig, coordinate its appropriate parts, including gaze and posture when relevant. For a flat image without separate parts, explain the limitation and offer to animate the whole image.
 An SVG part's startAngle is its read-only starting rotation in degrees. Local rotation, keys and limits are relative to that angle, so zero returns to the starting angle. An SVG pin holds a part's pivot at pin.at in its parent's local coordinates. Animate the pinned part's rotation or move its ancestor. Preserve the pin, pivot and parent. A pin overrides local x and y movement. With keepAngle enabled the part inherits the whole drawing's rotation and skips turns of the intermediate links.
 An optional placementAngle tilts the whole drawing after the joint limits and starting angle have been applied. Preserve it when animating the rotation channel. It is a fixed scene placement in degrees, independent of the saved SVG.
-An audio layer's beats lists the timeline frames where that sound hits, such as kicks, claps and strong accents. They are measured from the recording and already follow its start, chosen passage and cuts. You cannot hear the audio, so use beats for anything timed to the music and never assume a tempo. Reach the peak value on the beat frame, then settle over the next few frames, finishing before the next beat. Use every listed beat unless the direction asks for fewer, and give layers that share a pulse the same frames. beats is read-only. If it is empty the sound has no clear hits. Say so in help, and use an even pulse only if the direction still calls for one.
+An audio layer's beats lists the timeline frames where that sound hits, such as kicks, claps and strong accents. They are measured from the recording and already follow its start, chosen passage and cuts. You cannot hear the audio, so use beats for anything timed to the music and never assume a tempo. Reach the peak value on the beat frame, then settle over the next few frames, finishing before the next beat. Use every beat within the requested range unless the direction asks for fewer, and give layers that share a pulse the same frames. beats is read-only. If it is empty the sound has no clear hits. Say so in help, and use an even pulse only if the direction still calls for one.
 An edit may include:
 - A layer with shader:true is an animated background fixed behind the artwork. Use set.speed (0 through 4, 1 is normal) and set.opacity (0 through 1) or animate these with keys. Speed changes accumulate smoothly. Use set.audioSource with an audio layer ID for one voice or song, "*" for scene audio, or null to turn off audio reaction. The animation responds to that audio automatically. Color and accent are palette inputs only for shaders that use them. For shadertoy:true the colors are built in. Lower opacity to show the base color. Linked audio varies the animation speed. Never send shader code or an asset ID. If asked to create a new shader, guide the artist to Assets → New asset → Generate background. Using remove:true on a shader restores the plain fill.
 - add:"folder" creates a transform for one group of visual parts. Children inherit movement, rotation, scale, opacity and visibility. The top-level parent moves the whole rig. Siblings are stacked back to front. Use parent:"id" alongside id, not inside set, to attach a part to a folder or visual, or parent:null to detach. Use at:<current frame> to maintain placement on reparent. Build the rest pose before animating a new parent in a later edit. When moving a folder in time use segment move on the folder alone. Do not set its from or to. Use set.role, set.baseType, set.joint, set.actions, set.facing (short strings), set.pivot:[dx,dy] relative to the center in unscaled part pixels and set.limits:[minDegrees,maxDegrees]. Animated rotations are local and clamped to limits. Do not modify mount, world or crop.
@@ -4028,6 +4062,7 @@ const Art=(()=>{
 })();
 
 const shapes={
+  region:'M8 5H4v14h4m8-14h4v14h-4M8 12h8',
   landscape:'M3 4h18v16H3ZM3 16l6-7 6 7 3-3 3 3M18 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0',
   scenes:'M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM3 9 2 5l18-3 1 4ZM7 4.2l3.5 3.6m3-4.7L17 6.7',
   back:'M20 12H4m7-7-7 7 7 7',
@@ -4179,6 +4214,7 @@ function draw(f=frame) {
   const position=100*frame/duration+'%';
   $('#cursor').style.left=position;
   $('#ruler').style.setProperty('--playhead',position);
+  Region.preview();
   updateSegmentTools();
   if(playing)revealPlayhead();
 }
@@ -4482,6 +4518,53 @@ const AudioPanel=(()=>{
 let undoStack=[],redoStack=[],folded=new Set(),picked=new Set();
 const Rig=Scene.rig;
 let focusLayer=null, drag=null;
+// A region belongs to the active scene, outside the movie and its undo history.
+// Store positions relative to the last frame so a retime (or undo) follows the keys.
+const Region=(()=>{
+  const button=$('#region'),timeline=$('#timeline'),range=$('#regionRange'),hint=$('#regionHint');
+  let start=null,end=null;
+  function bounds(length){
+    const a=Math.round(start*(length-1)),b=end===null?frame:Math.round(end*(length-1));
+    return {from:Math.min(a,b),to:Math.max(a,b),frameCount:Math.abs(a-b)+1};
+  }
+  function render(){
+    if(start===null)return;
+    const {from,to,frameCount}=bounds(duration);
+    const frames=from===to?String(from):from+'–'+to;
+    range.textContent=frames+' · '+frameCount+(frameCount===1?' frame':' frames');
+    timeline.style.setProperty('--region-start',100*from/duration+'%');
+    timeline.style.setProperty('--region-width',100*frameCount/duration+'%');
+    if(end!==null)hint.querySelector('span').textContent='AI region · '+(from===to?'Frame ':'Frames ')+frames;
+  }
+  function clear(){
+    start=end=null;
+    delete timeline.dataset.region;
+    range.textContent='';
+    hint.hidden=true;
+    hint.querySelector('span').textContent='';
+    button.querySelector('span').textContent='Start Region';
+    button.title='Mark the first frame for the scene agent';
+  }
+  button.onclick=()=>{
+    if(end!==null){clear();return}
+    pause();
+    if(start===null){
+      start=frame/(duration-1);
+      timeline.dataset.region='draft';
+      button.querySelector('span').textContent='End Region';
+      button.title='Scrub to the other end, then click to finish the region';
+    }else{
+      end=frame/(duration-1);
+      timeline.dataset.region='selected';
+      hint.hidden=false;
+      button.querySelector('span').textContent='Clear Region';
+      button.title='Remove the region from future directions';
+    }
+    render();
+  };
+  return {clear,render,preview(){if(end===null&&start!==null)render()},
+    selected(length){return end===null?undefined:bounds(length)}};
+})();
 function remember(old) {
   undoStack.push(old);
   if(undoStack.length>60)undoStack.shift();
@@ -4676,6 +4759,7 @@ function refresh(f=frame) {
   // Menus can contain layer positions from before an undo or scene edit.
   menu.hidden=true;
   duration=scene.length;
+  Region.render();
   if(!Scene.get(scene,focusLayer))focusLayer=null;
   Scenes.header();
   $('#undo').disabled=!undoStack.length;$('#redo').disabled=!redoStack.length;
@@ -5836,8 +5920,9 @@ function snapshot(direction,project=scene,at=frame,requestedLength){
   });
   const selected=Scene.get(project,focusLayer);
   const selectedSegment=selected&&Scene.segmentAt(project,selected,at);
-  const allowRetime=!requestedLength&&!layers.some(l=>l.locked)&&Commands.wholeVideo(direction);
-  return {direction,frame:at,selected:focusLayer,selectedSegment,staged:Workspace.staged,allowRetime,requestedLength,
+  const region=Region.selected(project.length);
+  const allowRetime=!region&&!requestedLength&&!layers.some(l=>l.locked)&&Commands.wholeVideo(direction);
+  return {direction,frame:at,region,selected:focusLayer,selectedSegment,staged:Workspace.staged,allowRetime,requestedLength,
     scene:{name:Scenes.name,length:project.length,layers},conversation:conversation.slice(-6)};
 }
 function parse(text){
@@ -8427,6 +8512,7 @@ const Scenes=(()=>{
   }
   function activate(){
     const entry=current(),saved=entry.session;
+    Region.clear();
     scene=entry.scene;
     folded=new Set(entry.folded);
     picked=saved?.picked||new Set();
@@ -9463,6 +9549,7 @@ $('#help').onclick=()=>popup('Direct a video',
   '<p>Find <strong>Rig</strong> beside the + under the prompt in either view. Drop a plain SVG to rig it. Select a piece, choose Pin, click the joint, then select the attached piece. Use Test turn and Set as start. Find part and Reset position recover lost pieces. Save rig stores the pins in the SVG.</p>'+
   '<p>Drop a saved SVG to add it to a scene. Alt-drag a pinned part to turn it at this frame. Shift-drag a limb to pose two joints. Use Rig → Group layers (Ctrl G) to group drawings.</p>'+
   '<p><strong>Advanced (T)</strong> opens the timeline and full conversation. Select a part on the canvas first to reveal its track. Click a layer name for properties and keyframes. Drag the six dots to reorder, or click a padlock to protect a layer.</p>'+
+  '<p>To direct one moment, scrub to its first frame and click <strong>Start Region</strong>. Scrub to its last frame and click <strong>End Region</strong>. Each AI direction includes those frames until you click <strong>Clear Region</strong> or change scenes.</p>'+
   '<p>Click a sound waveform to choose the part of the recording to play. Drag the highlight or type a start time. The selection fits that clip. Choose <strong>Preview</strong> to hear it, then <strong>Apply</strong>. Each cut can use a different section.</p>'+
   '<p>Scrub on the ruler. Drag clips or keyframe diamonds to retime. S cuts at the playhead. Delete leaves a gap. Shift + Delete removes the whole layer. Alt + arrows nudges a segment. Green strips open reactions.</p>'+
   '<p>Space plays or pauses. Arrows step one frame. F expands the preview. Esc leaves the prompt or preview. Ctrl Z undoes an edit.</p>',
@@ -9710,7 +9797,7 @@ document.addEventListener('keydown',e=>{
       else if(e.target===promptBox)promptBox.blur();
     }
   }
-  if(drag||e.key===' '&&e.target.closest('header button,.label button,#menu button,#segmentTools button,#welcome button,#chat button'))return;
+  if(drag||e.key===' '&&e.target.closest('header button,.label button,#menu button,#region,#segmentTools button,#welcome button,#chat button'))return;
   if(!dialog.open&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){
     e.preventDefault();save();return;
   }

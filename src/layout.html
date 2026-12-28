@@ -82,6 +82,11 @@
     <div class="toolbar">
       <strong>Timeline</strong><button class="mini" id="add" title="Add a layer" data-i="plus"></button>
       <i class="sep"></i>
+      <div id="regionTools">
+        <button id="region" title="Mark the first frame for the scene agent" aria-describedby="regionRange"><i data-i="region"></i><span>Start Region</span></button>
+        <span id="regionRange"></span>
+      </div>
+      <i class="sep"></i>
       <div class="group" id="segmentTools">
         <button id="cutSegment" title="Cut at playhead (S)" aria-label="Cut segment" disabled><i data-i="cut"></i><span>Cut</span></button>
         <button id="deleteSegment" title="Delete segment (Delete)" aria-label="Delete segment" disabled><i data-i="removeClip"></i><span>Delete segment</span></button>
@@ -120,7 +125,8 @@
       <button id="cancelPlan" hidden>Cancel <span id="planElapsed" class="planElapsed" aria-hidden="true"></span></button>
     </div>
     <form id="chat">
-      <textarea aria-label="Describe your video or an edit" placeholder="Describe your video…" maxlength="100000" rows="2"></textarea>
+      <div id="regionHint" hidden title="Included with AI directions. Use Clear Region in Advanced to remove it."><i data-i="region"></i><span></span></div>
+      <textarea aria-label="Describe your video or an edit" aria-describedby="regionHint" placeholder="Describe your video…" maxlength="100000" rows="2"></textarea>
       <div class="group">
         <button type="button" id="engine" title="Choose a director"><i class="lav" data-i="spark"></i><span>Quick edits</span><i data-i="down"></i></button>
         <button type="button" id="attach" title="Add media, text or shapes" data-i="plus"></button>
