@@ -5,13 +5,13 @@ import {mkdtemp,readFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {chromium} from 'playwright-core';
-import {makeHandler} from './server/server.mjs';
-import {makeLibrary} from './server/library.mjs';
+import {makeHandler} from '../server/server.mjs';
+import {makeLibrary} from '../server/library.mjs';
 
-const html=new URL('./Mooncut.html',import.meta.url).href;
+const html=new URL('../Mooncut.html',import.meta.url).href;
 const url='http://127.0.0.1:'+(process.env.PORT||'4318')+'/';
 const temp=await mkdtemp(join(tmpdir(),'mooncut-glsl-test-'));
-const glsl=await readFile(new URL('./Examples/Backgrounds/Context-Window.glsl',import.meta.url),'utf8');
+const glsl=await readFile(new URL('../Examples/Backgrounds/Context-Window.glsl',import.meta.url),'utf8');
 const sunrise='vec3 bg(vec2 p,float t,float lvl,vec3 a,vec3 b){return vec3(.75,.2+.1*sin(2.*t+p.y),.05+lvl*.5);}';
 const invalid='vec3 bg(vec2 p,float t,float lvl,vec3 a,vec3 b){\nreturn MISSING;\n}';
 const requests=[],errors=[];
@@ -61,7 +61,7 @@ try{
   assert.deepEqual(await state(),before);
   await create();assert.equal(await q('#generateSource').inputValue(),'server');
   assert.equal(await q('#generateTitle').innerText(),'Generate background');
-  await q('#referenceFiles').setInputFiles(new URL('./Examples/Bear.svg',import.meta.url).pathname);
+  await q('#referenceFiles').setInputFiles(new URL('../Examples/Bear.svg',import.meta.url).pathname);
   await q('.referenceThumb').waitFor();
   await q('#assetPrompt').fill('A warm sunrise');await click('#generateAsset');
   await q('#generatedShader').waitFor();
@@ -158,7 +158,7 @@ try{
   await offline.waitForFunction(()=>scene.layers[0].name==='Sky');
   const stored=await offline.evaluate(async()=>{await AssetBrowser.ready();return (await AssetStore.send({action:'list'})).items});
   assert.deepEqual(stored.map(i=>i.kind),['shader']);
-  const lamp=await readFile(new URL('./Examples/Lamp-rigged.svg',import.meta.url),'utf8');
+  const lamp=await readFile(new URL('../Examples/Lamp-rigged.svg',import.meta.url),'utf8');
   await offline.locator('#preview').drop({files:[file('Lamp.svg',lamp),file('Sunrise.glsl',sunrise)]});
   await offline.waitForFunction(()=>scene.layers[0].name==='Sunrise'&&scene.layers.some(l=>l.svg));
   const placement=()=>offline.evaluate(()=>JSON.stringify(scene.layers.slice(1)));

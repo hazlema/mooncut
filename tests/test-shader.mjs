@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync,readdirSync} from 'node:fs';
-import Scene from './src/scene.js';
-import Movie from './src/movie.js';
-import ShaderSpec from './src/shader-spec.js';
-import ShaderClock from './src/shader-clock.js';
-const root=new URL('./Examples/Backgrounds/',import.meta.url);
+import Scene from '../src/scene.js';
+import Movie from '../src/movie.js';
+import ShaderSpec from '../src/shader-spec.js';
+import ShaderClock from '../src/shader-clock.js';
+const root=new URL('../Examples/Backgrounds/',import.meta.url);
 const sample=readFileSync(new URL('Context-Window.glsl',root),'utf8');
 const background=()=>Scene.withShader(Scene.blank(90),'pattern','Context Window');
 test('Shadertoy Image passes keep original source, helpers, comments, defines and bounded loops',()=>{

@@ -5,11 +5,11 @@ import {mkdtemp,readFile,rm,unlink} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {chromium} from 'playwright-core';
-import {makeHandler} from './server/server.mjs';
-import {makeLibrary} from './server/library.mjs';
+import {makeHandler} from '../server/server.mjs';
+import {makeLibrary} from '../server/library.mjs';
 
-const html=new URL('./Mooncut.html',import.meta.url).href;
-const lamp={name:'Lamp-rigged.svg',mimeType:'image/svg+xml',buffer:await readFile(new URL('./Examples/Lamp-rigged.svg',import.meta.url))};
+const html=new URL('../Mooncut.html',import.meta.url).href;
+const lamp={name:'Lamp-rigged.svg',mimeType:'image/svg+xml',buffer:await readFile(new URL('../Examples/Lamp-rigged.svg',import.meta.url))};
 const sketch={name:'Landscape.svg',mimeType:'image/svg+xml',buffer:Buffer.from(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 60"><rect width="100" height="60" fill="#32d9df"/></svg>')};
 const sound=Buffer.alloc(44+8000);
@@ -109,7 +109,7 @@ try{
   await create('#newEpisode','Pilot');
   await q('#newEpisode').click();await q('#assetName').fill('pilot');await q('#assetName').press('Enter');
   await q('#assetIssue').getByText(/already/).waitFor();await page.keyboard.press('Escape');
-  await q('#assetFiles').setInputFiles(new URL('./Examples/Fireplace/Grandma.svg',import.meta.url).pathname);
+  await q('#assetFiles').setInputFiles(new URL('../Examples/Fireplace/Grandma.svg',import.meta.url).pathname);
   await ready();assert.ok((await entries()).includes('Grandma'));
   await create('#newEpisode','Finale');assert.ok(!(await entries()).includes('Grandma'));
   await folder('Shared');assert.deepEqual(await entries(),['Lamp','Room tone','Landscape']);
@@ -160,7 +160,7 @@ try{
   await q('#newAsset').click();
   const pick=page.waitForEvent('filechooser');
   await q('#assetMenu').getByText('Rig an SVG').click();
-  await (await pick).setFiles(new URL('./Examples/Lamp.svg',import.meta.url).pathname);
+  await (await pick).setFiles(new URL('../Examples/Lamp.svg',import.meta.url).pathname);
   await q('#saveAssetRig').click();await ready();
   assert.deepEqual(await entries(),['Lamp']);
   assert.ok(await page.evaluate(()=>document.activeElement.hasAttribute('data-asset-id')));

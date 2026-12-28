@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright-core';
 
 const browser=await chromium.launch(),errors=[];
-const html=new URL('./Mooncut.html',import.meta.url).href;
+const html=new URL('../Mooncut.html',import.meta.url).href;
 try{
   const page=await browser.newPage({viewport:{width:1440,height:900}});
   page.setDefaultTimeout(4500);page.on('pageerror',e=>{errors.push(e);console.error(e)});
@@ -120,7 +120,7 @@ try{
   // selected part and local history must survive a trip to a blank scene.
   await page.setViewportSize({width:1440,height:900});
   await page.reload();await q('#advanced').click();
-  await q('#load').setInputFiles(new URL('./Examples/Fireside-break.mooncut',import.meta.url).pathname);
+  await q('#load').setInputFiles(new URL('../Examples/Fireside-break.mooncut',import.meta.url).pathname);
   await page.waitForFunction(()=>scene.name==='Fireside break');
   await page.evaluate(()=>{
     selectLayer(scene.layers.find(l=>l.name==='Hands and sign').id);

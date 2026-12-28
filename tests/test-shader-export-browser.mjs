@@ -5,7 +5,7 @@ import {spawnSync} from 'node:child_process';
 import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright-core';
 
-const html=new URL('./Mooncut.html',import.meta.url).href;
+const html=new URL('../Mooncut.html',import.meta.url).href;
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
 const errors=[],downloads=[];
 try{

@@ -281,22 +281,22 @@ The director can create a layer and refer to its ID again to animate or position
 
 The sample drawings and their controls live in src/art.js and src/template.js. The sample bear exposes mouth, paw, head tilt, sleep and hug controls. These are specific to the artwork. The heart effect and chime use the generic follow property to track the peak of another layer’s channel. Imported layers do not acquire those sample controls.
 
-Run `node build.mjs` to regenerate the standalone HTML and `node test.mjs` for the logic tests. The optional server uses the generated HTML. The tests use a simulated model response. Project files from the first demo are migrated on open, with approximate timing and appearance for the old custom effects.
+Run `node build.mjs` to regenerate the standalone HTML and `npm test` for the logic tests. The optional server uses the generated HTML. The tests use a simulated model response. Project files from the first demo are migrated on open, with approximate timing and appearance for the old custom effects.
 
 For browser checks after building, use `playwright-core` and its Chromium browser. The tests run without live model calls.
 
-- `node test-scenes-browser.mjs` checks scene creation, selection, independent editing history, deletion, keyboard and touch reordering, scrolling, legacy files and saving from the grid.
-- `node test-movie-browser.mjs` reopens a rigged movie, edits its third scene, tests preview and export cancellation, then decodes the WebM to check the order of the shots and the timing of the sound.
-- `node test-audio-browser.mjs` checks waveform selection, audition, cuts, short recordings, touch, project reopening, the beats sent to the director and the audio in the exported WebM.
-- `node test-assets-browser.mjs` checks workspace and episode folders, search, ordering, independent layers, SVG editing, project reopening and narrow layouts in both storage modes.
-- `node test-workspaces-browser.mjs` checks the header, workspace previews, switching, cancellation, failed saves, corrupt media and reopening movies in both storage modes.
-- `node test-generation-browser.mjs` checks references, previews, cancellation, the handoff to another chat, rigging and reuse with simulated model responses.
-- `node test-shader-browser.mjs` checks the 15 backgrounds, generation with references, invalid shader handling, import, editing, keyframes, project portability and storage.
-- `node test-shadertoy-browser.mjs` checks direct paste, preview, saving, folder refresh, invalid files, small screens and standalone import. Set `MOONCUT_TEST_SHADER` to try another self-contained Image pass.
-- `node test-shader-export-browser.mjs` checks WebCodecs, frame timing, audio response, seeking across cuts, PNG, cancellation and real-time fallback. It also counts decoded frames with `ffprobe` when available.
-- `node test-canvas-browser.mjs` checks the first video, SVG layout, director timing, cancellation, manual keyframe edits, view switching, reopening, PNG and WebM export.
-- `node test-resize-browser.mjs` checks corner handles, animated rigs, placement, touch, keyboard control, undo, cancellation and clean PNG exports.
-- `node test-rotate-browser.mjs` checks whole-drawing rotation, pivots, angle snapping, grouped artwork, touch controls, cancellation, undo, audio preservation and project reopening.
-- `node test-arrange-browser.mjs` checks edge snapping, temporary guides, background fill, layer ordering, locks, touch controls and keyboard access.
-- `node test-svg-browser.mjs` rigs the lamp offline, downloads the SVG, drops it into another scene and verifies independent copies.
-- `node test-browser.mjs` checks the full timeline, playback, posing, reactions, rig reuse and project reopening.
+- `node tests/test-scenes-browser.mjs` checks scene creation, selection, independent editing history, deletion, keyboard and touch reordering, scrolling, legacy files and saving from the grid.
+- `node tests/test-movie-browser.mjs` reopens a rigged movie, edits its third scene, tests preview and export cancellation, then decodes the WebM to check the order of the shots and the timing of the sound.
+- `node tests/test-audio-browser.mjs` checks waveform selection, audition, cuts, short recordings, touch, project reopening, the beats sent to the director and the audio in the exported WebM.
+- `node tests/test-assets-browser.mjs` checks workspace and episode folders, search, ordering, independent layers, SVG editing, project reopening and narrow layouts in both storage modes.
+- `node tests/test-workspaces-browser.mjs` checks the header, workspace previews, switching, cancellation, failed saves, corrupt media and reopening movies in both storage modes.
+- `node tests/test-generation-browser.mjs` checks references, previews, cancellation, the handoff to another chat, rigging and reuse with simulated model responses.
+- `node tests/test-shader-browser.mjs` checks the 15 backgrounds, generation with references, invalid shader handling, import, editing, keyframes, project portability and storage.
+- `node tests/test-shadertoy-browser.mjs` checks direct paste, preview, saving, folder refresh, invalid files, small screens and standalone import. Set `MOONCUT_TEST_SHADER` to try another self-contained Image pass.
+- `node tests/test-shader-export-browser.mjs` checks WebCodecs, frame timing, audio response, seeking across cuts, PNG, cancellation and real-time fallback. It also counts decoded frames with `ffprobe` when available.
+- `node tests/test-canvas-browser.mjs` checks the first video, SVG layout, director timing, cancellation, manual keyframe edits, view switching, reopening, PNG and WebM export.
+- `node tests/test-resize-browser.mjs` checks corner handles, animated rigs, placement, touch, keyboard control, undo, cancellation and clean PNG exports.
+- `node tests/test-rotate-browser.mjs` checks whole-drawing rotation, pivots, angle snapping, grouped artwork, touch controls, cancellation, undo, audio preservation and project reopening.
+- `node tests/test-arrange-browser.mjs` checks edge snapping, temporary guides, background fill, layer ordering, locks, touch controls and keyboard access.
+- `node tests/test-svg-browser.mjs` rigs the lamp offline, downloads the SVG, drops it into another scene and verifies independent copies.
+- `node tests/test-browser.mjs` checks the full timeline, playback, posing, reactions, rig reuse and project reopening.

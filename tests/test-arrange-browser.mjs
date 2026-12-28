@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright-core';
 
-const html=new URL('./Mooncut.html',import.meta.url).href;
+const html=new URL('../Mooncut.html',import.meta.url).href;
 const browser=await chromium.launch(),errors=[];
 try{
   const page=await browser.newPage({viewport:{width:1440,height:900}});
@@ -145,7 +145,7 @@ try{
   // disturbing its drawing order, pivot, or the selected piece.
   await page.reload();
   const drawing=async name=>({name:name+'.svg',mimeType:'image/svg+xml',
-    buffer:await readFile(new URL('./Examples/Fireplace/'+name+'.svg',import.meta.url))});
+    buffer:await readFile(new URL('../Examples/Fireplace/'+name+'.svg',import.meta.url))});
   await canvas.drop({files:[await drawing('Fireplace'),await drawing('Rocking chair'),await drawing('Grandma')]});
   await q('#fileNames button').filter({hasText:'Rocking chair'}).waitFor();
   const chair=await page.evaluate(()=>{

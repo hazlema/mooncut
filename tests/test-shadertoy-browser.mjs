@@ -5,8 +5,8 @@ import {mkdir,mkdtemp,readFile,rm,unlink,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {chromium} from 'playwright-core';
-import {makeHandler} from './server/server.mjs';
-import {makeLibrary} from './server/library.mjs';
+import {makeHandler} from '../server/server.mjs';
+import {makeLibrary} from '../server/library.mjs';
 
 const url='http://127.0.0.1:'+(process.env.PORT||'4318')+'/';
 const temp=await mkdtemp(join(tmpdir(),'mooncut-toy-')),folder=join(temp,'Backgrounds');
@@ -173,7 +173,7 @@ try{
       return kind==='webgl2'?null:get.call(this,kind,...args);
     };
   });
-  await offline.goto(new URL('./Mooncut.html',import.meta.url).href);
+  await offline.goto(new URL('../Mooncut.html',import.meta.url).href);
   await offline.locator('#openAssets').click();
   await offline.locator('#assetBackgrounds').click();
   await offline.locator('#pasteShader').click();

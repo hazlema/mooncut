@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url';
 
 const browser=await chromium.launch();
 try{
-  await checkTimeline(await browser.newPage(),fileURLToPath(new URL('./Mooncut.html',import.meta.url)));
+  await checkTimeline(await browser.newPage(),fileURLToPath(new URL('../Mooncut.html',import.meta.url)));
   console.log('Timeline layout, history, preview, additions, locks, draw order, segment edits, playback, rigs and live timing passed.');
 }finally{await browser.close()}
 

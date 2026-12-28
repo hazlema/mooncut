@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import S from './src/scene.js';
-import Movie from './src/movie.js';
-import ShaderClock from './src/shader-clock.js';
+import S from '../src/scene.js';
+import Movie from '../src/movie.js';
+import ShaderClock from '../src/shader-clock.js';
 
 const minute={duration:60};
 function music(from=0,to=149){

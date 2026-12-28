@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import {mkdir,mkdtemp,readFile,readdir,rm,symlink,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import Catalog from './src/catalog.js';
-import Movie from './src/movie.js';
-import {makeLibrary} from './server/library.mjs';
-import {makeHandler} from './server/server.mjs';
+import Catalog from '../src/catalog.js';
+import Movie from '../src/movie.js';
+import {makeLibrary} from '../server/library.mjs';
+import {makeHandler} from '../server/server.mjs';
 
-const lamp=await readFile(new URL('./Examples/Lamp-rigged.svg',import.meta.url),'utf8');
+const lamp=await readFile(new URL('../Examples/Lamp-rigged.svg',import.meta.url),'utf8');
 const add={action:'add',name:'Lamp',kind:'rig',digest:'a'.repeat(64),source:lamp,preview:'data:image/png;base64,AA=='};
 const list={action:'list'};
 const reference=(item,action='read')=>({action,workspace:item.workspace,episode:item.episode,id:item.id});
@@ -46,7 +46,7 @@ test('Backgrounds scans only the designated folder, isolates bad files and never
 
 test('shader originals are plain .glsl files with workspace and episode scope',async t=>{
   const {root,send}=await library(t);
-  const source=await readFile(new URL('./Examples/Backgrounds/Context-Window.glsl',import.meta.url),'utf8');
+  const source=await readFile(new URL('../Examples/Backgrounds/Context-Window.glsl',import.meta.url),'utf8');
   await send({action:'episode',name:'Pilot'});
   const asset={...add,name:'Context Window',kind:'shader',episode:'Pilot',source};
   await send(asset);assert.equal((await send(asset)).existing,true);

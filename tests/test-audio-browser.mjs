@@ -19,7 +19,7 @@ function signal(seconds){
   return {name:'Test signal.wav',mimeType:'audio/wav',buffer:wav};
 }
 const browser=await chromium.launch(),errors=[];
-const html=new URL('./Mooncut.html',import.meta.url).href;
+const html=new URL('../Mooncut.html',import.meta.url).href;
 try{
   const page=await browser.newPage({viewport:{width:1340,height:850}});
   page.setDefaultTimeout(10000);

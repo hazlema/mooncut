@@ -2,8 +2,8 @@
 // frames are exact.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import S from './src/scene.js';
-import Beats from './src/beats.js';
+import S from '../src/scene.js';
+import Beats from '../src/beats.js';
 
 const rate=3000;
 function track(seconds,hits,{pad=0,channels=1,quiet=1}={}){

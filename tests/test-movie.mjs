@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import S from './src/scene.js';
-import Movie from './src/movie.js';
+import S from '../src/scene.js';
+import Movie from '../src/movie.js';
 
 function three(){
   const film=Movie.create({...S.blank(31),name:'An afternoon'});

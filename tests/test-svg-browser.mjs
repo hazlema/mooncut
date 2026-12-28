@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright-core';
 
-const url=new URL('./Mooncut.html',import.meta.url).href;
-const lamp={name:'Lamp.svg',mimeType:'image/svg+xml',buffer:await readFile(new URL('./Examples/Lamp.svg',import.meta.url))};
+const url=new URL('../Mooncut.html',import.meta.url).href;
+const lamp={name:'Lamp.svg',mimeType:'image/svg+xml',buffer:await readFile(new URL('../Examples/Lamp.svg',import.meta.url))};
 const browser=await chromium.launch();
 const errors=[];
 try{
@@ -421,7 +421,7 @@ try{
 
   // Test the finished example itself, with three links and independent paint order.
   await blank();
-  const example=await readFile(new URL('./Examples/Lamp-rigged.svg',import.meta.url));
+  const example=await readFile(new URL('../Examples/Lamp-rigged.svg',import.meta.url));
   await drop({...lamp,buffer:example});await page.waitForFunction(()=>scene.layers.length===8);
   await page.evaluate(()=>{
     const part=name=>scene.layers.find(l=>l.name===name);

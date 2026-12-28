@@ -5,8 +5,8 @@ import {readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright-core';
 
-const html=new URL('./Mooncut.html',import.meta.url);
-const sample=JSON.parse(await readFile(new URL('./Examples/Fireside-break.mooncut',import.meta.url),'utf8'));
+const html=new URL('../Mooncut.html',import.meta.url);
+const sample=JSON.parse(await readFile(new URL('../Examples/Fireside-break.mooncut',import.meta.url),'utf8'));
 const url='http://127.0.0.1:4318/';
 const browser=await chromium.launch(),errors=[];
 try{
@@ -227,7 +227,7 @@ try{
   await toggle();
   await el('#newProject').click();await el('#menu').getByText('Blank video').click();
   const drawing=async name=>({name:name+'.svg',mimeType:'image/svg+xml',
-    buffer:await readFile(new URL('./Examples/Fireplace/'+name+'.svg',import.meta.url))});
+    buffer:await readFile(new URL('../Examples/Fireplace/'+name+'.svg',import.meta.url))});
   await el('#preview').drop({files:[await drawing('Grandma')]});
   await page.waitForFunction(()=>scene.layers.length===9);
   const solo=await state();

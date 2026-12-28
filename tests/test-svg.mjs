@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import S from './src/scene.js';
-import Parts from './src/svg-parts.js';
+import S from '../src/scene.js';
+import Parts from '../src/svg-parts.js';
 
 function drawing(){
   const make=(id,x,parent)=>S.layer(id,parent?'image':'folder',id,150,{

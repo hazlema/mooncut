@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import S from './src/scene.js';
+import S from '../src/scene.js';
 const rig=S.rig,pose=(s,id,f)=>S.pose(s,S.get(s,id),f);
 function sampleScene(){
   return S.apply(S.blank(),[

@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import {mkdtemp,writeFile,readFile,rm} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
-import AssetSpec from './src/asset-spec.js';
-import RequestTime from './src/request-time.js';
-import {draw,makeHandler} from './server/server.mjs';
-import {drawCodex} from './server/codex.mjs';
+import AssetSpec from '../src/asset-spec.js';
+import RequestTime from '../src/request-time.js';
+import {draw,makeHandler} from '../server/server.mjs';
+import {drawCodex} from '../server/codex.mjs';
 
 const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 68 68"><circle cx="34" cy="34" r="32"/></svg>';
 const drawing={name:'Ink',svg};
