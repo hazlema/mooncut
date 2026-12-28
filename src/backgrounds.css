@@ -1,0 +1,93 @@
+/* Shader art keeps its 16:9 shape in the same picker as regular artwork. */
+#assetBackgrounds{border:1px solid #484653;gap:6px;padding:0 10px;height:30px;margin-left:auto;flex-shrink:0}
+#assetBackgrounds svg{color:var(--lav);width:16px}
+#assetBackgrounds[aria-pressed=true]{color:#e4d9ff;background:#383149;border-color:#76649c}
+#assetBackgrounds+.assetOrder{margin-left:4px}
+#backgroundTools{display:flex;align-items:center;gap:8px;padding:0 var(--gap) 12px}
+#backgroundTools button{height:32px;padding:0 10px;gap:7px;font-size:13px}
+#backgroundTools svg{color:var(--lav);width:16px;height:16px}
+#backgroundTools #pasteShader{background:#373043;color:#eadfff;border-color:#675683}
+#backgroundTools #pasteShader:hover:not(:disabled){background:#45385c}
+#refreshShaders{margin-left:auto;color:#bdbbcd}
+#backgroundTools #refreshShaders svg:last-child{color:inherit}
+.shaderTile .assetArt[aria-busy=true]::before{content:"Rendering…";color:#bcb9ca;font-size:12px}
+.shaderTile.invalidShader .assetArt{color:#ffacb9;font-size:13px;background:#30232e;border-color:#62404d}
+.shaderTile .assetArt{aspect-ratio:16/9;background:#17171f}
+.shaderTile .assetArt :is(canvas,img){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:none}
+.shaderTile[aria-pressed=true] .assetArt{box-shadow:0 0 0 2px #a78bdc;border-color:#1d1a27}
+#assetResults>.examplesTitle:first-child{margin:6px 0 12px;color:#c5c3d1}
+#backgroundTools:not([hidden])+#assetResults .assetGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+dialog:has(.shaderEditor){max-width:min(1000px,95vw);scrollbar-width:thin}
+.shaderEditor{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(292px,1fr);gap:24px}
+.shaderMonitor,.shaderProperties{min-width:0}
+#shaderMonitor{display:block;width:100%;aspect-ratio:16/9;max-height:54vh;object-fit:contain;border-radius:6px;background:#17171e}
+.shaderMonitor .group{margin-top:9px;gap:10px}
+#shaderPlay{height:32px;min-width:32px;border-radius:50%;padding:0}
+#shaderTime{min-width:60px;font-variant-numeric:tabular-nums;font-size:13px}
+.shaderEditor input[type=range]{flex:1;min-width:0;accent-color:var(--lav);padding:0;cursor:pointer}
+.shaderMonitor label{justify-content:start;gap:8px;color:#c8c6d5;font-size:13px}
+#shaderDraft{width:auto;accent-color:var(--lav);margin:0}
+.shaderProperties label{gap:10px;font-size:14px;margin-top:0;margin-bottom:16px}
+.shaderProperties [name=audioSource]{width:66%;text-overflow:ellipsis}
+.shaderProperties .shaderRange{display:grid;grid-template-columns:64px minmax(0,1fr) 48px}
+.shaderRange input[type=range]{width:100%}
+.shaderRange output{text-align:right;color:#d7c9fe;font-variant-numeric:tabular-nums}
+.shaderProperties p{font-size:13px;color:#bdbbcf;line-height:1.5;margin:0 0 12px}
+.shaderProperties #issue{color:#ff9cb3;white-space:pre-line;overflow-wrap:anywhere}
+dialog:has(.shaderEditor) .foot .danger{margin-right:auto}
+.shaderGenerator .generateStage{grid-template: minmax(0,1fr) auto / minmax(0,1fr)}
+#generatedShader{display:block;width:100%;height:100%;object-fit:contain;min-width:0;min-height:0}
+#shaderPreviewTools{display:flex;align-items:center;gap:8px;padding:8px 10px;width:100%;background:#1a1a21;border-top:1px solid var(--rule)}
+#shaderPreviewTools button{height:31px;font-size:12px;gap:6px}
+#shaderPreviewPlay{background:#393241;color:var(--lav);width:31px;border-radius:50%}
+#shaderPulse{border:1px solid #494856;padding:0 9px}
+#shaderPulse[aria-pressed=true]{background:#3b324e;border-color:#79669f;color:#e5d9ff}
+.shaderGenerator .generateStage[aria-busy=true] #generatedShader{opacity:.6}
+/* Keep the same monitor and save controls for generated and pasted art. */
+.shaderPaste .generateInputs>:not(#assetHandoff,#generateStatus){display:none}
+.shaderPaste .generateInputs{display:flex;flex-direction:column}
+.shaderPaste #assetHandoff{margin:0;flex:1;display:flex;flex-direction:column;min-height:200px}
+.shaderPaste #assetReply{
+  display:block;flex:1;width:100%;min-height:100px;resize:none;margin-top:14px;
+  line-height:1.65;tab-size:2;white-space:pre;overflow:auto;scrollbar-width:thin;
+  font:13px/1.6 ui-monospace,"Cascadia Code",monospace;color:#e1daef;background:#17171f
+}
+.shaderPaste #assetReply::placeholder{white-space:normal}
+.shaderPaste #pasteHelp{color:#bdbbcf;font-size:13px;line-height:1.5;margin:0}
+.shaderPaste #previewReply{flex:none}
+.shaderPaste #generateStatus{font-size:13px;white-space:pre-line}
+@media(min-width:731px){
+  .shaderPaste .generateBody{grid-template-columns:43% minmax(0,1fr)}
+}
+@media(max-width:690px) and (min-height:421px),(max-width:559px){
+  .shaderPaste #assetHandoff{min-height:clamp(245px,38vh,330px)}
+  .shaderPaste #assetReply{margin-top:8px;font-size:14px}
+  .shaderPaste #generateStatus:not(:empty){margin-top:9px}
+}
+@media(max-width:800px){
+  .shaderEditor{grid-template-columns:1fr;gap:14px}
+  #shaderMonitor{max-height:33vh}
+  dialog:has(.shaderEditor){padding:15px;max-width:min(555px,96vw)}
+  dialog:has(.shaderEditor) .foot{position:sticky;bottom:-15px;background:#26262e;border-top:1px solid #41414a;
+    margin:6px -15px -15px;gap:6px;padding:10px 12px}
+  dialog:has(.shaderEditor) .foot button{font-size:13px;padding:0 8px}
+}
+@media(max-width:610px){
+  #backgroundTools:not([hidden])+#assetResults .assetGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #backgroundTools{padding-bottom:9px;gap:5px}
+  #backgroundTools button{padding:0 6px;gap:5px;font-size:12px}
+  .assetTools{gap:5px}
+  .assetTools #assetBackgrounds{padding:0 6px;gap:4px;font-size:12px}
+}
+@media(max-width:470px){
+  #refreshShaders span,#refreshShaders svg:first-child{display:none}
+  #assetBackgrounds+.assetOrder svg,#assetCount{display:none}
+  #assetSort{width:90px;font-size:12px}
+  #assetHeading{font-size:13px}
+  .shaderGenerator .generateTop{column-gap:8px}
+  .shaderGenerator .generateTop h2{padding-left:10px;font-size:17px}
+  .shaderGenerator #generatedActions button{padding-inline:6px}
+}
+@media(max-width:360px){
+  #assetBackgrounds svg{display:none}
+}

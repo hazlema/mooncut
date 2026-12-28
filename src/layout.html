@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Mooncut · Untitled</title>
+<style>/*styles*/</style>
+</head>
+<body>
+<div id="app" class="empty">
+<header>
+  <div class="brand"><svg viewBox="0 0 34 34" width="33" height="33" aria-hidden="true"><path d="M17 2A15 15 0 1 0 32 20A13 13 0 0 1 17 2" fill="#bca3ff"/><path d="M24 2Q25 9 32 10Q25 11 24 18Q23 11 16 10Q23 9 24 2" fill="#fce2a1"/><path d="M12 13 L12 25 L21 19Z" fill="#282037"/></svg>Mooncut</div>
+  <i class="sep"></i>
+  <nav id="location" aria-label="Workspace and scene">
+    <button id="openWorkspaces" aria-haspopup="dialog" title="Switch workspace"><i data-i="folder"></i><span id="workspaceName">default</span></button>
+    <span aria-hidden="true">/</span>
+    <button id="currentScene" aria-haspopup="dialog" title="Browse scenes">Scene 1</button>
+    <button id="project" title="Project menu"><span class="projectLabel">Project menu for <span id="name"></span></span><i data-i="more"></i></button>
+  </nav>
+  <div class="flex"></div>
+  <div class="group history"><button id="undo" title="Undo (Ctrl Z)" data-i="undo"></button><button id="redo" title="Redo (Ctrl Shift Z)" data-i="redo"></button></div>
+  <i class="sep"></i>
+  <button id="openAssets" title="Browse assets (A)" aria-label="Assets" aria-haspopup="dialog" aria-keyshortcuts="A"><i data-i="assets"></i><span>Assets</span></button>
+  <button id="openScenes" title="Browse scenes" aria-label="Scenes" aria-haspopup="dialog"><i data-i="scenes"></i><span>Scenes</span></button>
+  <button id="advanced" title="Show timeline and full controls (T)" aria-controls="timeline" aria-expanded="false" aria-pressed="false" aria-keyshortcuts="T"><i data-i="timeline"></i><span>Advanced</span></button>
+  <button id="newProject" class="outline" title="New video" aria-label="New"><i data-i="plus"></i><span>New</span></button>
+  <button id="import" class="outline" title="Import images, SVGs or audio" aria-label="Import"><i data-i="import"></i><span>Import</span></button>
+  <button id="export" class="accent" aria-label="Export" title="Export"><i data-i="export"></i><span>Export</span></button>
+</header>
+<main>
+  <div id="stage">
+    <div id="mat"><div id="surface">
+      <canvas width="1280" height="720" id="preview" aria-label="Animation preview"></canvas>
+      <div id="welcome">
+        <svg viewBox="0 0 106 78" aria-hidden="true" class="dropMark">
+          <g transform="translate(4 17) rotate(-14)">
+            <rect x="1" y="1" width="60" height="52" rx="7" fill="#45405f" stroke="#a88de6" stroke-width="2"/><circle cx="18" cy="16" r="6" fill="#f3cc84"/><path d="M4 44L21 24L31 33L45 19L58 36V46Q58 50 54 50H8Q4 50 4 44Z" fill="#a88de6"/>
+          </g>
+          <g transform="translate(40 10) rotate(10)">
+            <rect x="1" y="1" width="60" height="52" rx="7" fill="#30294b" stroke="#d2bcff" stroke-width="2"/><path d="M12 36Q19 10 37 19L48 13" fill="none" stroke="#ceb5ff" stroke-width="3"/><g fill="#30294b" stroke="#eadfff" stroke-width="2.5"><circle cx="12" cy="36" r="4"/><circle cx="37" cy="19" r="4"/><circle cx="48" cy="13" r="3"/></g><path d="M42 28Q44 35 50 36Q44 37 42 44Q41 37 34 36Q41 35 42 28" fill="#ffe19d"/>
+          </g>
+        </svg>
+        <h1>Drop your artwork here</h1>
+        <p>Rigged SVGs keep their joints. Add images, sound or a .glsl background.</p>
+        <div class="group">
+          <button class="accent" id="importFiles"><i data-i="import"></i>Import files</button>
+          <button class="outline" id="examples"><span></span>Try example files</button>
+        </div>
+      </div>
+      <div id="fileNames"></div>
+      <svg width="0" height="0" aria-hidden="true" style="position:absolute;visibility:hidden"><path id="measurePath"/></svg>
+      <div id="resizeBox" role="group" aria-label="Resize selection" hidden>
+        <button data-corner="nw" aria-label="Resize from top left"></button>
+        <button data-corner="ne" aria-label="Resize from top right"></button>
+        <button data-corner="sw" aria-label="Resize from bottom left"></button>
+        <button data-corner="se" aria-label="Resize from bottom right"></button>
+        <span id="turnRay" aria-hidden="true"></span>
+        <button id="rotateHandle" aria-label="Rotate drawing" title="Drag to rotate. Hold Shift for 15° steps. Use arrows for 1° adjustments."><i data-i="rotate"></i></button>
+        <output id="turnAngle" aria-live="off"></output>
+      </div>
+    </div></div>
+    <div id="drop">Drop an SVG to rig it or add a saved rig</div>
+  </div>
+  <div id="transport">
+    <div class="timecode"><button id="time" title="Jump to a frame"></button><span class="muted">/</span><button class="muted" title="Change scene length" id="duration">00:05:00</button></div>
+    <div class="group transport-controls">
+      <button data-i="start" title="Go to start (Home)" id="first"></button>
+      <button data-i="prev" title="Previous frame (←)" id="prev"></button>
+      <button data-i="play" id="play" title="Play (Space)"></button>
+      <button data-i="next" title="Next frame (→)" id="next"></button>
+      <button data-i="end" title="Go to end (End)" id="last"></button>
+    </div>
+    <input id="scrub" type="range" min="0" max="149" value="0" aria-label="Scrub video">
+    <div class="group view-controls">
+      <button id="loop" data-i="loop" class="active" title="Loop playback" aria-pressed="true"></button>
+      <button id="mute" data-i="volume" title="Mute preview"></button>
+      <button id="full" data-i="full" title="Expand preview (F)"></button>
+    </div>
+  </div>
+  <section id="timeline" aria-label="Timeline" hidden>
+    <div class="toolbar">
+      <strong>Timeline</strong><button class="mini" id="add" title="Add a layer" data-i="plus"></button>
+      <i class="sep"></i>
+      <div class="group" id="segmentTools">
+        <button id="cutSegment" title="Cut at playhead (S)" aria-label="Cut segment" disabled><i data-i="cut"></i><span>Cut</span></button>
+        <button id="deleteSegment" title="Delete segment (Delete)" aria-label="Delete segment" disabled><i data-i="removeClip"></i><span>Delete segment</span></button>
+        <button id="restoreSegment" title="Restore the original clip" aria-label="Restore clip" hidden><i data-i="replay"></i><span>Restore</span></button>
+        <button id="deleteLayer" title="Delete layer (Shift + Delete)" aria-label="Delete layer" disabled><i data-i="trash"></i><span>Delete layer</span></button>
+      </div>
+      <span id="segmentRange"></span><div class="flex"></div><span class="fps">30 fps</span>
+      <button id="zoomOut" class="mini" data-i="minus" title="Zoom out timeline"></button>
+      <input id="zoom" type="range" min="1" max="4" step=".25" value="1" aria-label="Timeline zoom">
+      <button id="zoomIn" class="mini" data-i="plus" title="Zoom in timeline"></button>
+      <button id="fit" class="mini" data-i="fit" title="Fit timeline"></button>
+    </div>
+    <div id="scroll">
+      <div id="tracks">
+        <div class="row head"><button id="frames" title="Jump to a frame"></button><div id="ruler"></div></div>
+        <div id="rows"></div>
+        <div id="cursorArea"><div id="cursor"></div></div>
+      </div>
+    </div>
+  </section>
+</main>
+<aside>
+  <div id="conversation">
+    <div class="panelhead"><i class="lav" data-i="spark"></i><strong>Scene agent</strong><div class="flex"></div>
+      <button id="help" data-i="help" title="Commands and shortcuts"></button>
+      <button id="settings" data-i="settings" title="Agent settings"></button>
+      <button id="closeHistory" data-i="close" title="Close conversation"></button>
+    </div>
+    <div id="messages" aria-live="polite"></div>
+  </div>
+  <div class="composer">
+    <div id="contextBar">
+      <button id="status" aria-live="polite" title="Show conversation" hidden></button>
+      <div id="ideas"></div>
+      <button id="examplePrompt" hidden>Use fireplace prompt<i data-i="arrow"></i></button>
+      <button id="cancelPlan" hidden>Cancel <span id="planElapsed" class="planElapsed" aria-hidden="true"></span></button>
+    </div>
+    <form id="chat">
+      <textarea aria-label="Describe your video or an edit" placeholder="Describe your video…" maxlength="100000" rows="2"></textarea>
+      <div class="group">
+        <button type="button" id="engine" title="Choose a director"><i class="lav" data-i="spark"></i><span>Quick edits</span><i data-i="down"></i></button>
+        <button type="button" id="attach" title="Add media, text or shapes" data-i="plus"></button>
+        <button type="button" id="studio" title="Rig, group layers or link reactions" aria-label="Rig" aria-haspopup="true"><i data-i="rig"></i><span>Rig</span></button>
+        <button type="button" id="mention" title="Mention a layer" data-i="at"></button>
+        <button type="button" id="historyToggle" title="Show conversation" aria-controls="conversation" aria-expanded="false" data-i="message"></button>
+        <div class="flex"></div>
+        <span id="lengthHint" hidden><i data-i="clock"></i><span></span></span>
+        <button type="submit" id="send" title="Apply edit (Enter)" class="accent" disabled><span>Animate</span><i data-i="send"></i></button>
+      </div>
+    </form>
+  </div>
+</aside>
+</div>
+<div id="menu" hidden></div>
+<dialog id="dialog"></dialog>
+<template id="workspacesTemplate">
+  <div class="workspaceLayout">
+    <div id="workspaceBrowse">
+      <div class="workspaceTop">
+        <h2 id="workspacesTitle"><i data-i="folder"></i>Workspaces</h2>
+        <button class="accent" id="createWorkspace"><i data-i="plus"></i>New workspace</button>
+        <button id="closeWorkspaces" title="Close workspaces" data-i="close"></button>
+      </div>
+      <div id="workspaceList" role="list" aria-label="Workspace folders"></div>
+      <div class="workspaceBottom">
+        <i data-i="storage"></i><span id="workspaceStorage"></span>
+        <span id="workspaceCount"></span>
+      </div>
+    </div>
+    <form id="workspaceDetails" hidden>
+      <h2 id="workspaceFormTitle"></h2>
+      <label>Workspace name<input id="workspaceFolder" type="text" required maxlength="80" autocomplete="off" placeholder="Folder name"></label>
+      <label><span>Description <small>(optional)</small></span>
+        <textarea id="workspaceDescription" rows="3" maxlength="180" placeholder="What are you working on?"></textarea></label>
+      <div class="foot">
+        <button type="button" class="outline" id="cancelWorkspaceDetails">Cancel</button>
+        <button type="submit" class="accent" id="submitWorkspaceDetails">Continue</button>
+      </div>
+    </form>
+    <div id="workspaceConfirm" hidden>
+      <h2 id="workspaceQuestion">Save before switching?</h2>
+      <p id="workspaceSwitchText"></p>
+      <p id="workspaceWarning">If you don’t save, you’ll lose unsaved changes to this movie. Your assets will stay in the folder.</p>
+      <div class="foot">
+        <button class="outline" id="cancelWorkspaceSwitch">Cancel</button>
+        <button id="skipWorkspaceSave">Don’t save</button>
+        <button class="accent" id="saveWorkspaceSwitch">Save and switch</button>
+      </div>
+    </div>
+    <div id="workspaceIssue" role="alert" hidden></div>
+  </div>
+</template>
+<template id="scenesTemplate">
+  <div class="scenesLayout">
+    <div class="scenesTop">
+      <h2 id="scenesTitle"><i data-i="scenes"></i>Scenes</h2>
+      <span id="sceneLocation"></span>
+      <button class="accent" id="newScene"><i data-i="plus"></i>New scene</button>
+      <button id="closeScenes" title="Close scenes" data-i="close"></button>
+    </div>
+    <div id="sceneGrid" aria-label="Movie order" role="list"></div>
+    <div class="scenesBottom">
+      <button id="previewMovie" class="outline"><i data-i="play"></i>Play movie</button>
+      <span id="sceneTotal"></span>
+      <div class="flex"></div>
+      <span id="sceneHint">Drag scenes to reorder</span>
+      <button id="doneScenes" class="accent">Done</button>
+    </div>
+    <div id="sceneConfirm" hidden>
+      <div role="alertdialog" aria-labelledby="sceneQuestion" aria-describedby="sceneWarning">
+        <h2 id="sceneQuestion"></h2><p id="sceneWarning"></p>
+        <div class="foot"><button class="outline" id="keepScene">Cancel</button>
+          <button id="confirmDeleteScene">Delete scene</button></div>
+      </div>
+    </div>
+  </div>
+</template>
+<template id="assetTemplate">
+  <div class="assetLayout">
+    <div class="assetTop">
+      <h2 id="assetTitle"><i data-i="assets"></i>Assets</h2>
+      <label class="assetSearch"><i data-i="search"></i><input id="assetSearch" type="search" placeholder="Search assets…" aria-label="Search assets" autocomplete="off" autofocus></label>
+      <button id="newAsset" class="accent" aria-haspopup="true"><i data-i="plus"></i>New asset<i data-i="down"></i></button>
+      <button id="closeAssets" data-i="close" title="Close assets"></button>
+    </div>
+    <div class="assetNav">
+      <div class="assetWorkspace">
+        <div class="assetNavTitle"><label for="assetWorkspace">Workspace</label><button id="newWorkspace" data-i="plus" title="New workspace"></button></div>
+        <select id="assetWorkspace" aria-label="Workspace"></select>
+      </div>
+      <div id="assetLocations"></div>
+      <div class="assetEpisodes">
+        <div class="assetNavTitle"><label for="assetEpisode">Episodes</label><button id="newEpisode" data-i="plus" title="New episode"></button></div>
+        <select id="assetEpisode" aria-label="Episode or folder"></select>
+        <div id="episodeList"></div>
+      </div>
+      <div class="assetStorage"><i data-i="storage"></i><span id="assetStorage"></span></div>
+    </div>
+    <div class="assetMain">
+      <div class="assetTools">
+        <h3 id="assetHeading">All assets</h3><span id="assetCount"></span>
+        <button id="assetBackgrounds" aria-pressed="false" title="Show animated backgrounds"><i data-i="landscape"></i>Backgrounds</button>
+        <label class="assetOrder"><i data-i="sort"></i>
+          <select id="assetSort" aria-label="Sort assets">
+            <option value="used">Most used</option><option value="new">Newest first</option><option value="name">Name</option>
+          </select>
+        </label>
+      </div>
+      <div id="backgroundTools" hidden>
+        <button id="pasteShader" class="outline" aria-keyshortcuts="Control+V Meta+V"><i data-i="code"></i>Paste shader</button>
+        <button id="generateBackground"><i data-i="spark"></i>Generate</button>
+        <button id="refreshShaders" title="Refresh .glsl and .frag files in Mooncut/Backgrounds/" aria-label="Refresh Backgrounds folder" hidden>
+          <i data-i="folder"></i><span>Backgrounds/</span><i data-i="rotate"></i>
+        </button>
+      </div>
+      <div id="assetResults"></div>
+      <div class="assetFooter">
+        <div id="assetNotice" role="status" aria-live="polite"></div>
+        <span id="assetAdded" hidden></span>
+        <button id="doneAssets" class="outline">Done</button>
+      </div>
+    </div>
+    <div id="assetMenu" hidden></div>
+    <div class="assetShade" hidden>
+      <form id="assetForm" role="dialog" aria-labelledby="assetFormTitle" aria-modal="true">
+        <h3 id="assetFormTitle"></h3>
+        <p></p>
+        <input id="assetName" aria-label="Name" type="text" maxlength="80" required autocomplete="off">
+        <div id="assetIssue" role="alert"></div>
+        <div class="group"><button type="button" id="cancelAssetForm">Cancel</button><button class="accent" type="submit"></button></div>
+      </form>
+    </div>
+    <div class="assetDrop" hidden><i data-i="import"></i><strong>Drop files to add to Assets</strong><span></span></div>
+    <section id="assetGenerator" aria-labelledby="generateTitle" hidden>
+      <div class="generateTop">
+        <button id="backToAssets"><i data-i="back"></i>Assets</button>
+        <h2 id="generateTitle">Generate asset</h2>
+        <div><i data-i="folder"></i><span id="generateFolder"></span></div>
+      </div>
+      <div class="generateBody">
+        <div class="generateInputs">
+          <label for="assetPrompt">Describe your drawing</label>
+          <textarea id="assetPrompt" maxlength="2000" placeholder="A mint-green desk fan with three orange blades, seen from the front. Keep the blades together so I can spin them."></textarea>
+          <div class="generateReferences">
+            <input id="referenceFiles" type="file" accept="image/*,.svg" multiple hidden>
+            <button id="addReferences" aria-label="Add reference images" aria-describedby="referenceHint">
+              <i data-i="imagePlus"></i>Add reference images<span id="referenceHint">Drop or paste</span>
+            </button>
+            <div id="referenceList" role="list" aria-label="Reference images" hidden></div>
+            <div id="referenceIssue" role="alert" hidden></div>
+          </div>
+          <div class="generateControls">
+            <select id="generateSource" aria-label="Generate with"></select>
+            <button id="generateAsset" class="accent" aria-describedby="generateWait generateInfo"><i data-i="spark"></i><span>Generate</span></button>
+            <button id="stopGenerating" class="outline" hidden>Stop <span id="generateElapsed" aria-hidden="true"></span></button>
+            <button id="copyAssetBrief" class="outline" hidden>Copy prompt</button>
+          </div>
+          <p id="generateWait"><i data-i="clock"></i>Generation can take a few minutes.</p>
+          <p id="generateInfo"></p>
+          <div id="assetHandoff" hidden>
+            <textarea id="assetBrief" readonly aria-label="Prompt to copy" hidden></textarea>
+            <label for="assetReply">Paste the reply</label>
+            <p id="pasteHelp" hidden>Copy the Image tab from Shadertoy or paste a Unit 404 background. Preview runs locally.</p>
+            <textarea id="assetReply" spellcheck="false" placeholder="Paste the SVG or JSON here…"></textarea>
+            <button id="previewReply" class="accent"><i data-i="eye"></i>Preview SVG</button>
+          </div>
+          <div id="generateStatus" role="status" aria-live="polite"></div>
+        </div>
+        <div class="generateOutput">
+          <div class="generateStage">
+            <div id="artPlaceholder">
+              <svg viewBox="0 0 102 82" width="102" height="82" aria-hidden="true">
+                <g fill="none" stroke="#82759f" stroke-width="1.5" stroke-dasharray="4 4"><rect x="16" y="13" width="62" height="56" rx="2"/></g>
+                <path d="M21 55Q36 12 63 45T86 26" fill="none" stroke="#bfa5ff" stroke-width="3" stroke-linecap="round"/>
+                <path d="M21 55 34 19M63 45 76 61" fill="none" stroke="#9985c9" stroke-width="1.5"/>
+                <g fill="#292933" stroke="#bfa5ff" stroke-width="2"><circle cx="34" cy="19" r="3"/><circle cx="76" cy="61" r="3"/><rect x="17" y="51" width="8" height="8" rx="1"/><rect x="59" y="41" width="8" height="8" rx="1"/></g>
+                <path fill="#f3d382" d="M80 3q1 10 11 11-10 1-11 11-1-10-11-11Q79 13 80 3"/>
+              </svg>
+              <span>Your SVG preview will appear here</span>
+            </div>
+            <img id="generatedArt" alt="Generated drawing" hidden>
+            <canvas id="generatedShader" width="640" height="360" aria-label="Animated background preview" hidden></canvas>
+            <div id="shaderPreviewTools" hidden>
+              <button id="shaderPreviewPlay" title="Pause background preview" data-i="pause"></button>
+              <button id="shaderPulse" aria-pressed="false" title="Simulate a sound without using a recording">Test audio response</button>
+            </div>
+            <button id="generateContrast" data-i="contrast" title="Toggle preview background" aria-pressed="false"></button>
+            <span id="generateParts" hidden></span>
+            <div id="referenceDrop" hidden><i data-i="imagePlus"></i>Drop to add reference images</div>
+          </div>
+          <div id="generatedActions" hidden>
+            <label for="generatedName">Name<input type="text" id="generatedName" maxlength="80" required></label>
+            <div class="group">
+              <button class="outline" id="rigGenerated"><i data-i="rig"></i>Rig drawing…</button>
+              <button class="accent" id="saveGenerated">Save to Assets</button>
+              <button class="accent" id="useGenerated" hidden>Save &amp; use</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <input id="assetFiles" type="file" accept="image/*,audio/*,.svg,.mp3,.wav,.ogg,.m4a,.mooncut,.glsl,.frag" multiple hidden>
+    <input id="assetDrawing" type="file" accept="image/svg+xml,.svg" hidden>
+  </div>
+</template>
+<div id="toast" role="status"></div>
+<input id="file" type="file" accept="image/*,audio/*,.svg,.mp3,.wav,.ogg,.m4a,.glsl,.frag" multiple hidden>
+<input id="photos" type="file" accept="image/*,.svg" multiple hidden>
+<input id="savedRig" type="file" accept=".svg,image/svg+xml,.mooncut,.json" hidden>
+<input id="svgRig" type="file" accept=".svg,image/svg+xml" hidden>
+<input id="editSvg" type="file" accept=".svg,image/svg+xml" hidden>
+<input id="svgImage" type="file" accept=".svg,image/svg+xml" multiple hidden>
+<input id="load" type="file" accept=".json,.mooncut" hidden>
+<script>/*scripts*/</script>
+</body>
+</html>

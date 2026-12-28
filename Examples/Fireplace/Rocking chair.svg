@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="600 104 600 570" width="600" height="570" data-mooncut-rig="1" data-mooncut-id="p3" data-mooncut-name="Rocking chair" data-base-type="Rocking chair" data-actions="Rock gently on the runners" data-pivot="900 642" data-joint="Rocking point" data-limits="-10 10" stroke="#40212a" stroke-linejoin="round" stroke-linecap="round" stroke-width="5">
+<title>Hazelwood rocker</title>
+<defs>
+  <linearGradient id="oak" x1="0" y1="0" x2="0.74" y2="1">
+    <stop stop-color="#f4ab5c"/><stop offset=".3" stop-color="#c66a3c"/><stop offset=".78" stop-color="#984031"/><stop offset="1" stop-color="#70302e"/>
+  </linearGradient>
+  <linearGradient id="rim" x2="0" y2="1">
+    <stop stop-color="#ffc878"/><stop offset=".38" stop-color="#d6783e"/><stop offset="1" stop-color="#8c3934"/>
+  </linearGradient>
+  <linearGradient id="velvet" x1=".17" x2="1" y2=".7">
+    <stop stop-color="#e6804a"/><stop offset=".6" stop-color="#be4c3c"/><stop offset="1" stop-color="#80313a"/>
+  </linearGradient>
+</defs>
+<g data-part="" data-mooncut-id="p1" data-mooncut-parent="p3" data-mooncut-name="Frame and cushion" data-role="Back and seat">
+  <path d="M726 472l-39 115h25l53-115M1003 491l45 100h26l-36-121" fill="url(#oak)"/>
+  <path d="M625 548Q755 635 1096 558Q1116 556 1108 572Q856 658 631 572Q609 562 625 548Z" fill="#82372b"/>
+  <path d="M842 481L800 168Q938 90 1128 161L1083 488Z" fill="url(#oak)"/>
+  <path d="M814 194Q961 121 1109 181L1076 464L849 474Z" fill="url(#velvet)"/>
+  <path d="M810 150Q970 83 1133 149Q1144 160 1131 175Q968 116 813 178Q796 172 810 150Z" fill="url(#rim)"/>
+  <path d="M828 152Q980 100 1117 152" fill="none" stroke="#ffcf88" stroke-width="4"/>
+  <path d="M815 185L845 469M1111 184L1070 465" fill="none" stroke="#7d3135" stroke-width="18"/>
+  <path d="M824 187L850 434M1109 183L1073 427" fill="none" stroke="#e27a4a" stroke-width="4"/>
+  <g fill="none" stroke="#84343a" stroke-width="3" opacity=".8">
+    <path d="M978 162L1088 246L933 392M1094 210L996 295L1071 361M1015 161L1099 227"/>
+    <circle cx="1088" cy="246" r="6" fill="#6b2e36"/><circle cx="1071" cy="361" r="6" fill="#6b2e36"/>
+  </g>
+  <path d="M1114 157Q1100 164 1111 182L1058 492L1088 496L1137 186Q1156 163 1133 157Z" fill="url(#oak)"/>
+  <path d="M1118 191L1070 474" stroke="#f6a563" stroke-width="5"/>
+  <circle cx="1125" cy="147" r="23" fill="url(#oak)"/>
+  <path d="M1110 146q1-13 16-13" fill="none" stroke="#ffe59f" stroke-width="5"/>
+  <path d="M1111 177l26 3M1109 189l26 3" stroke="#79322c" stroke-width="4"/>
+  <path d="M703 452l25-120h-32l-21 120M727 472l15-139h23l-10 139" fill="url(#oak)"/>
+  <path d="M870 323Q800 311 675 333Q649 338 661 354Q690 365 861 350Z" fill="url(#rim)"/>
+  <path d="M677 339L790 329" stroke="#ffe7a8" stroke-width="5"/>
+  <path d="M674 442Q644 457 678 485L1069 499Q1112 493 1102 469L1059 440Z" fill="url(#oak)"/>
+  <path d="M689 409Q866 391 1056 426Q1087 432 1065 461Q934 478 677 453Q649 429 689 409Z" fill="url(#velvet)"/>
+  <path d="M682 444Q856 466 1053 452" fill="none" stroke="#fbac60" stroke-width="5"/>
+</g>
+<g data-part="" data-mooncut-id="p2" data-mooncut-parent="p1" data-mooncut-name="Armrest and runners" data-role="Curved runners">
+  <path d="M917 482L886 629L859 630L880 480M1069 478L1102 615L1075 618L1030 480" fill="url(#oak)"/>
+  <path d="M869 551L1070 543L1074 563L865 573Z" fill="url(#oak)"/>
+  <path d="M892 491L868 613M1044 495L1079 602" fill="none" stroke="#f39c56" stroke-width="5"/>
+  <path d="M639 579C741 643 1006 646 1148 575Q1173 564 1177 588C1177 627 827 709 635 606Q613 592 626 579Q631 574 639 579Z" fill="url(#rim)"/>
+  <path d="M633 586Q867 689 1163 584" fill="none" stroke="#f9ad60" stroke-width="5"/>
+  <path d="M997 369L978 484L1007 485L1025 370M1097 357L1064 479L1087 480L1121 359" fill="url(#oak)"/>
+  <path d="M982 337Q1051 354 1106 325Q1129 320 1132 341Q1125 365 1044 377L971 376Q940 366 956 346Q962 335 982 337Z" fill="url(#rim)"/>
+  <path d="M969 346Q1052 362 1114 335" stroke="#ffbc72" stroke-width="5" fill="none"/>
+  <path d="M951 472L1085 464Q1112 475 1093 494L969 503" fill="url(#rim)"/>
+  <circle cx="1067" cy="482" r="6" fill="#eaa45d" stroke-width="3"/>
+  <path d="M1090 484l4-2M1027 485h-38" stroke="#ffaf65" stroke-width="3"/>
+</g>
+</svg>

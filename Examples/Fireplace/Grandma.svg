@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="595 10 530 640" width="530" height="640" data-mooncut-rig="1" data-mooncut-id="p8" data-mooncut-name="Grandma" data-base-type="Seated woman" data-actions="Lift the sign in both hands, nod and blink" data-facing="Left" stroke="#452334" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+<title>Grandma Rose and her handmade sign</title>
+<defs>
+  <linearGradient id="wool" x1=".1" y1=".2" x2=".8" y2="1">
+    <stop stop-color="#93c6ac"/><stop offset=".43" stop-color="#479993"/><stop offset="1" stop-color="#285166"/>
+  </linearGradient>
+  <linearGradient id="skin" x1=".12" y1=".15" x2=".9" y2=".7">
+    <stop stop-color="#ffdf9c"/><stop offset=".42" stop-color="#ffbb87"/><stop offset="1" stop-color="#eb8977"/>
+  </linearGradient>
+  <linearGradient id="hair" x1=".08" y1=".3" x2="1" y2=".6">
+    <stop stop-color="#ffe3ab"/><stop offset=".23" stop-color="#fff0d1"/><stop offset=".62" stop-color="#d2c3cc"/><stop offset="1" stop-color="#a198b8"/>
+  </linearGradient>
+  <linearGradient id="plaid" x1=".1" x2=".85" y2="1">
+    <stop stop-color="#dd7d50"/><stop offset=".44" stop-color="#ba4851"/><stop offset="1" stop-color="#733350"/>
+  </linearGradient>
+  <linearGradient id="paper" x1="0" x2=".8" y2="1">
+    <stop stop-color="#fff6ca"/><stop offset=".5" stop-color="#ffe5a3"/><stop offset="1" stop-color="#ffcb7e"/>
+  </linearGradient>
+</defs>
+<g data-part="" data-mooncut-id="p1" data-mooncut-parent="p8" data-mooncut-name="Slippers and blanket" data-role="Legs">
+  <path fill="url(#wool)" d="M708 505L679 566L714 587L755 510M809 536L784 585L828 594L861 511Z"/>
+  <path d="M690 548l33 16M686 555l35 17M800 567l38 16M797 574l38 16" fill="none" stroke="#f7dc99" stroke-width="4"/>
+  <path d="M682 553Q696 585 723 565L725 592Q716 614 634 580Q609 566 630 547Q649 530 682 553Z" fill="#b55048"/>
+  <path d="M625 565Q656 585 717 590" stroke="#ffd483" fill="none" stroke-width="5"/>
+  <path d="M786 565Q800 599 833 579L834 599Q832 621 799 613L742 597Q715 585 733 566Q748 547 786 565Z" fill="#c55442"/>
+  <path d="M730 582Q759 600 826 605" stroke="#ffcc79" stroke-width="5" fill="none"/>
+  <circle cx="662" cy="545" r="12" fill="#ffe6ac"/><circle cx="768" cy="560" r="12" fill="#ffe6ac"/>
+  <path d="M998 414C997 476 945 484 926 488L895 535Q784 561 664 511Q698 395 745 392Z" fill="#394b69"/>
+  <path d="M997 409Q982 471 929 475Q897 520 891 553Q854 572 807 553Q766 561 739 536Q689 538 647 514Q679 449 707 426Q749 392 816 405Z" fill="url(#plaid)"/>
+  <path d="M697 436L914 484M679 463L903 515M661 493L888 540M753 421L689 526M803 433L750 539M852 440L812 550M903 446L869 550" fill="none" stroke="#ffbe75" stroke-width="10" opacity=".42"/>
+  <path d="M716 422L927 467M682 454L906 506M665 483L888 531M653 508Q762 538 881 555M737 430L681 518M786 429L734 533M836 442L796 547M887 450L853 551" stroke="#ffe2a1" stroke-width="2.7" opacity=".68" fill="none"/>
+  <path d="M658 507Q691 517 741 524Q774 544 809 540Q858 553 884 544M751 517l34-62M807 530l22-62" stroke="#7e3143" stroke-width="6" fill="none" opacity=".75"/>
+</g>
+<g data-part="" data-mooncut-id="p2" data-mooncut-parent="p8" data-mooncut-name="Cardigan" data-role="Body">
+  <path d="M806 269Q854 247 953 274Q1007 294 1017 361Q1037 434 996 453Q908 475 776 430Q725 400 740 351Q745 302 806 269Z" fill="url(#wool)"/>
+  <path d="M769 338Q745 326 719 349Q675 390 698 418Q724 439 779 402M967 322Q1044 330 1051 407Q1045 455 991 448L944 416" fill="url(#wool)"/>
+  <path d="M761 316Q730 339 721 357M730 366l-6 9M997 318Q1023 347 1026 366" stroke="#ffd68a" stroke-width="5" fill="none"/>
+  <path d="M798 286L816 304L835 286L854 305L875 291L894 311L920 290L938 311L959 298L978 315M777 305l-10 11M792 319l-8 9M976 325l9 11M964 332l10 11" fill="none" stroke="#f4d18a" stroke-width="5"/>
+  <path d="M794 278L806 263H929L943 281L912 329L865 296L825 319Z" fill="#fff0c3"/>
+  <path d="M861 305Q874 355 860 441" fill="none" stroke="#164857" stroke-width="7"/>
+  <circle cx="866" cy="313" r="10" fill="#fac35c" stroke-width="4"/>
+  <circle cx="868" cy="344" r="7" fill="#fff0c3" stroke-width="3"/>
+</g>
+<g data-part="" data-mooncut-id="p3" data-mooncut-parent="p2" data-mooncut-name="Head and bun" data-role="Head" data-joint="Neck" data-pivot="881 286" data-mooncut-pin="follow" data-limits="-15 15">
+  <path d="M945 130C889 79 929 22 981 29C1055 35 1060 124 992 139Z" fill="url(#hair)"/>
+  <path d="M938 82Q946 43 994 52M964 93Q971 61 1007 68Q1031 78 1011 103M985 89q15-10 21 2" fill="none" stroke="#826a8b" opacity=".65" stroke-width="4"/>
+  <path d="M937 82Q979 88 1005 139L983 146Q970 110 923 102Z" fill="#b44958"/>
+  <path d="M768 219Q738 184 765 140Q767 95 832 83Q886 57 942 88Q990 99 1004 151Q1023 208 980 245Q953 276 875 269L799 249Z" fill="url(#hair)"/>
+  <path d="M951 183Q987 150 995 185Q1003 220 966 227M784 197Q749 171 749 199Q751 222 787 228" fill="url(#skin)"/>
+  <path d="M975 196q11-16 11 2" stroke="#bf5c58" fill="none" stroke-width="4"/>
+  <path d="M775 195Q775 134 820 118Q897 98 950 162L961 201C979 241 947 282 875 286C812 288 749 253 775 195Z" fill="url(#skin)"/>
+  <path d="M783 229Q798 268 849 275" stroke="#ffe3a0" stroke-width="5" fill="none"/>
+  <path d="M765 181C752 153 769 106 810 101C838 61 922 73 967 108Q995 132 988 161Q983 183 960 190C940 187 942 156 920 151Q885 149 863 110C858 150 811 138 790 161Q786 184 771 193Z" fill="url(#hair)"/>
+  <path d="M777 145q11-30 53-32M789 140q41-7 56-33M887 98q8 28 42 34q25 6 35 31M909 98q23 17 42 19q26 7 28 31" fill="none" stroke-width="4" stroke="#ac8f99"/>
+  <path d="M772 142Q780 112 810 107M822 96Q848 82 877 86M934 71Q941 46 966 40" fill="none" stroke="#fff6d5" stroke-width="6"/>
+  <ellipse cx="799" cy="231" rx="22" ry="12" fill="#ef7970" stroke="none" opacity=".83"/>
+  <ellipse cx="927" cy="228" rx="22" ry="13" fill="#e66668" stroke="none" opacity=".8"/>
+  <path d="M791 228l-3 6m12-6l-3 6M931 224l-3 7m13-7l-3 7" stroke="#ffbd93" stroke-width="3"/>
+  <path d="M802 168q10-10 24-5M891 161q16-5 26 4" stroke="#806070" fill="none" stroke-width="5"/>
+  <path d="M832 250Q852 271 877 247" fill="#8b3a49"/>
+  <path d="M843 254q12 4 22-1" stroke="#ff9b88" stroke-width="5" fill="none"/>
+  <path d="M821 243l-3 6M887 243l3 6" stroke="#c45e5a" stroke-width="3" fill="none"/>
+  <circle cx="975" cy="226" r="9" fill="#ffd76f" stroke-width="4"/>
+  <circle cx="973" cy="223" r="3" fill="#fffacc" stroke="none"/>
+</g>
+<g data-part="" data-mooncut-id="p4" data-mooncut-parent="p3" data-mooncut-name="Eyes" data-role="Eyes">
+  <g fill="#452334" stroke="none">
+    <ellipse cx="817" cy="204" rx="7" ry="10"/><ellipse cx="895" cy="201" rx="7" ry="10"/>
+    <circle cx="815" cy="200" r="2.4" fill="white"/><circle cx="893" cy="197" r="2.4" fill="white"/>
+  </g>
+</g>
+<g data-part="" data-mooncut-id="p5" data-mooncut-parent="p3" data-mooncut-name="Closed eyes" data-role="Eyelids">
+  <path d="M807 206q9 7 19-1M885 203q10 7 19-1" fill="none" stroke-width="3.6"/>
+</g>
+<g data-part="" data-mooncut-id="p6" data-mooncut-parent="p3" data-mooncut-name="Spectacles" data-role="Glasses">
+  <g stroke="#48263a" stroke-width="6">
+    <circle cx="812" cy="201" r="33" fill="#fff2b5" fill-opacity=".13"/>
+    <circle cx="901" cy="198" r="35" fill="#fff2b5" fill-opacity=".13"/>
+    <path d="M765 188l16 7M845 195q9-7 21-1M936 194l36-13" fill="none"/>
+  </g>
+  <path d="M788 198q2-13 13-18M876 195q2-14 15-19M918 218l5-6" stroke="#fff8d9" stroke-width="4" fill="none"/>
+  <path d="M850 208Q820 231 850 232Q875 231 861 212" fill="#f08871" stroke="#bf5950" stroke-width="3.5"/>
+  <path d="M842 218l5-3" stroke="#ffe3b5" stroke-width="4"/>
+</g>
+<g data-part="" data-mooncut-id="p7" data-mooncut-parent="p2" data-mooncut-name="Hands and sign" data-role="Hands holding a Be Right Back sign" data-actions="Lift together">
+  <path d="M788 415Q724 356 697 392Q666 441 748 456L788 452M943 417Q1019 358 1047 403Q1055 454 986 467L939 455" fill="url(#wool)"/>
+  <path d="M704 417L738 407L753 439L720 449ZM991 413L1024 425L1015 456L979 444Z" fill="#498d85"/>
+  <path d="M719 420l6 16M730 417l6 16M1001 425l-6 16M1012 428l-6 16" fill="none" stroke="#a6c794" stroke-width="4"/>
+  <path d="M715 334L995 331Q1006 330 1007 343L1011 460Q1012 472 1000 473L716 478Q703 478 704 464L702 346Q702 334 715 334Z" fill="#934537"/>
+  <path d="M712 325L992 322Q1004 322 1004 334L1007 455Q1007 464 996 464L714 470Q702 470 701 459L698 339Q697 326 712 325Z" fill="url(#paper)"/>
+  <g transform="translate(710 334) rotate(-1)">
+    <rect x="0" y="0" width="282" height="126" rx="6" fill="none" stroke="#d98851" stroke-width="3" stroke-dasharray="6 6"/>
+    <g fill="none" stroke="#613039" stroke-width="7.8">
+      <path d="M32 53V19h10c14 0 14 16 0 16H32h11c15 0 15 18 0 18ZM83 19H64v34h20M65 35h14"/>
+      <path d="M108 53V19h10c16 0 16 18 0 18h-10m10 0l12 16M145 19v34M185 26Q182 17 172 19Q158 20 160 40Q161 57 185 52V38h-9M200 19v34m21-34v34M200 35h21M234 19h25m-13 0v34"/>
+    </g>
+    <g fill="none" stroke="#9d3c35" stroke-width="10.5">
+      <path d="M66 108V69h12c18 0 18 18 0 18H66h13c20 0 20 21 1 21ZM106 108l14-39h5l14 39m-27-12h21M179 76Q172 63 157 72Q148 79 151 96Q157 116 178 103M195 69v39m27-39l-27 24m12-10l16 25"/>
+    </g>
+    <g stroke="none" fill="#cd6844">
+      <path d="M34 84c-13-17-25 2 0 17c25-15 13-34 0-17ZM250 84c-13-17-25 2 0 17c25-15 13-34 0-17Z"/>
+    </g>
+  </g>
+  <path d="M700 376Q704 366 714 370Q722 374 718 386Q736 396 718 407Q726 416 709 421Q685 419 685 399Q684 381 700 376Z" fill="url(#skin)" stroke-width="4.5"/>
+  <path d="M713 387l-11 2M715 406l-12-1" stroke="#c46258" stroke-width="3" fill="none"/>
+  <path d="M1003 371Q997 364 989 369Q982 373 987 383Q967 394 985 405Q977 418 997 419Q1020 418 1021 395Q1022 376 1003 371Z" fill="url(#skin)" stroke-width="4.5"/>
+  <path d="M991 385l12 2M988 404l13-2" stroke="#c46258" stroke-width="3" fill="none"/>
+</g>
+</svg>

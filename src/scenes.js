@@ -1,0 +1,57 @@
+// The existing editor always operates in one scene's local coordinates.
+// Only switch the editor state if the actual scene changes, never on a move.
+const Scenes=(()=>{
+  let movie=Movie.create(scene);
+  const current=()=>movie.scenes[movie.active];
+  function project(){
+    Object.assign(current(),{scene,frame,folded:[...folded]});
+    return movie;
+  }
+  function header(){
+    const label='Scene '+(movie.active+1),workspace=AssetBrowser.location().workspace;
+    $('#workspaceName').textContent=workspace;
+    $('#openWorkspaces').title='Switch workspace · '+workspace;
+    $('#openWorkspaces').setAttribute('aria-label','Workspace: '+workspace);
+    $('#name').textContent=movie.name;
+    $('#currentScene').textContent=label;
+    $('#project').title='Project menu · '+movie.name;
+    $('#currentScene').title=$('#openScenes').title='Browse scenes · '+label+' of '+movie.scenes.length;
+    document.title='Mooncut · '+movie.name+' · '+label;
+  }
+  function activate(){
+    const entry=current(),saved=entry.session;
+    scene=entry.scene;
+    folded=new Set(entry.folded);
+    picked=saved?.picked||new Set();
+    focusLayer=saved?.focusLayer??null;
+    layerTints=saved?.layerTints||new Map();
+    undoStack=saved?.undoStack||[];redoStack=saved?.redoStack||[];
+    cover=saved?.cover??false;
+    promptBox.value=saved?.draft||'';
+    $('#zoom').value=saved?.view.zoom||1;
+    refresh(entry.frame);
+    Workspace.resetView(saved?.view);
+    if(saved){
+      conversation=saved.conversation;
+      $('#messages').replaceChildren(...saved.messages);scrollChat();
+    }else intro();
+    promptBox.oninput();
+    delete entry.session;
+  }
+  function change(edit){
+    pause();
+    const previous=current();
+    edit(project());
+    if(previous===current()){header();return}
+    // Keep live replay buttons and typed directions in memory. These and
+    // the edit history are intentionally excluded from saved projects.
+    previous.session={picked,focusLayer,layerTints,undoStack,redoStack,cover,conversation,
+      draft:promptBox.value,messages:[...$('#messages').children],view:Workspace.viewState()};
+    activate();
+  }
+  function load(next){
+    pause();movie=next;activate();
+  }
+  function rename(name){movie.name=name;header()}
+  return {project,change,load,header,rename,get name(){return movie.name},get count(){return movie.scenes.length}};
+})();

@@ -1,0 +1,296 @@
+/* Canvas and Advanced share one preview, one composer and one project. */
+#app{--panel:#1c1c23;--lav:#c1abff;--content:980px}
+#menu{max-width:calc(100vw - 12px)}
+#menu .menuHeading{
+  padding:5px 10px 9px;margin:0 0 4px;border-bottom:1px solid #41414b;
+  color:#cdbbff;font-size:12px;font-weight:600;white-space:nowrap;max-width:min(245px,100vw - 38px);
+  text-overflow:ellipsis;overflow:hidden
+}
+#menu .menuHeading~button{gap:11px}
+#menu .menuHeading~button svg{color:#cdc4e2}
+#menu .menuHeading~button:last-child{margin-top:9px;position:relative}
+#menu .menuHeading~button:last-child::before{content:'';position:absolute;top:-5px;left:0;right:0;border-top:1px solid #41414b}
+#ideas #arrange{gap:5px}
+#ideas #arrange svg{color:var(--lav)}
+#timeline[hidden],#contextBar [hidden],#lengthHint[hidden],#ideas:empty{display:none}
+#app header{background:#1c1c23}
+.brand{font-size:20px;letter-spacing:-.9px}
+.brand svg{width:29px}
+#openScenes,#advanced{background:transparent;border:1px solid transparent;padding:0 9px;gap:7px;font-size:13px;color:#d3d1de;height:34px;font-weight:500}
+#openScenes:hover,#advanced:hover,#historyToggle[aria-expanded=true]{background:#33303e;color:#e1d8ff}
+#advanced[aria-pressed=true]{background:#3a314e;color:#e0d3ff;border-color:#65528b}
+#stage{background-color:#111116;background-image:radial-gradient(#2c2b36 1px,transparent 1px)}
+#mat{container-type:size}
+#surface{position:relative;width:min(100cqw,177.77778cqh);aspect-ratio:16/9}
+#surface[data-snap]::after{
+  content:'';position:absolute;inset:0;pointer-events:none;border:0 solid #79f1d5;
+  filter:drop-shadow(0 0 2px #0d403e)
+}
+#surface[data-snap~=left]::after{border-left-width:2px}
+#surface[data-snap~=right]::after{border-right-width:2px}
+#surface[data-snap~=top]::after{border-top-width:2px}
+#surface[data-snap~=bottom]::after{border-bottom-width:2px}
+#preview{width:100%;height:100%}
+#welcome,#fileNames{position:absolute;inset:0;pointer-events:none;display:none}
+#app:not(.advanced,.big).empty #welcome{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;background:#21212c;
+  border:1px dashed #6b5f86;border-radius:6px;text-align:center;padding:12px;
+}
+.empty #preview{cursor:default}
+.dropMark{width:clamp(64px,18cqh,103px);margin-bottom:12px}
+#welcome h1{font-size:clamp(21px,5.6cqh,29px);line-height:1.25;letter-spacing:-1.1px;margin:0;font-weight:600}
+#welcome p{font-size:14px;color:#bdbbcf;margin:9px 0 21px}
+#welcome .group{gap:10px}
+#welcome button{pointer-events:auto;height:39px;padding:0 16px;font-size:13px;gap:9px}
+#examples span{display:flex;margin-left:4px}
+#examples img{margin-left:-6px;width:26px;height:26px;object-fit:cover;background:#854a45;border:1.5px solid #25252d;border-radius:50%}
+#app:not(.advanced,.big,.empty) #fileNames{display:block}
+#fileNames button{
+  position:absolute;transform:translate(-50%,-50%);pointer-events:auto;padding:0 4px;gap:6px;
+  font-size:clamp(10px,1vw,14px);color:#e8e7f3;line-height:1.2;height:26px;text-shadow:0 1px 4px #13131a;
+}
+#fileNames button span{overflow:hidden;text-overflow:ellipsis}
+#fileNames button svg,#status svg{color:var(--lav)}
+.dragging #welcome,.dragging #fileNames{visibility:hidden}
+/* Only the grips intercept input. Keep them reachable at the frame edges
+   and far enough apart to move even a small piece by its center. */
+#resizeBox{
+  --spacing:18px;
+  --rx:max(var(--spacing),calc(var(--half-width) + 4px));
+  --ry:max(var(--spacing),calc(var(--half-height) + 4px));
+  --inset-limit:calc(100% - 2 * var(--spacing) - 8px);
+  position:absolute;pointer-events:none;
+  /* Inset each edge independently. Keeping a grip on screen must not
+     push the opposite grip away from the corner it controls. */
+  left:clamp(8px,calc(var(--cx) - var(--rx)),var(--inset-limit));
+  top:clamp(8px,calc(var(--cy) - var(--ry)),var(--inset-limit));
+  right:clamp(8px,calc(100% - var(--cx) - var(--rx)),var(--inset-limit));
+  bottom:clamp(8px,calc(100% - var(--cy) - var(--ry)),var(--inset-limit));
+  outline:1.5px solid var(--lav);box-shadow:0 0 0 2.5px #24164399,inset 0 0 0 1px #24164366
+}
+.dragging #resizeBox{visibility:hidden}
+#resizeBox button{
+  position:absolute;pointer-events:auto;touch-action:none;transform:translate(-50%,-50%);
+  background:transparent;border:0;padding:0;min-width:0;width:24px;height:24px;cursor:nwse-resize
+}
+#resizeBox [data-corner]::after{
+  content:'';display:block;width:9px;height:9px;border-radius:3px;
+  background:#fff;border:1.5px solid #9977f6;box-shadow:0 0 0 1px #251744bf,0 1px 4px #120e24a6
+}
+#resizeBox [data-corner]:is(:hover,:focus-visible,:active)::after{background:#e0d3ff;transform:scale(1.18)}
+#resizeBox [data-corner^=n]{top:0}
+#resizeBox [data-corner^=s]{top:100%}
+#resizeBox [data-corner$=w]{left:0}
+#resizeBox [data-corner$=e]{left:100%}
+#resizeBox :is([data-corner=ne],[data-corner=sw]){cursor:nesw-resize}
+#resizeBox[data-size]::after{
+  content:attr(data-size);position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);
+  padding:3px 8px;border-radius:5px;background:#201933f2;color:#f3edff;box-shadow:0 0 0 1px #bda2ff80;
+  font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap
+}
+#resizeBox.inside[data-size]::after{bottom:auto;top:10px}
+@media(pointer:coarse){
+  #resizeBox{--spacing:25px}
+  #resizeBox button{width:34px;height:34px}
+  #resizeBox [data-corner]::after{width:12px;height:12px}
+}
+/* Put the turn grip on a short stem, flipping it when the art is close
+   to an edge. Only the round grip itself should take pointer input. */
+#resizeBox #rotateHandle{
+  --reach:29px;left:var(--grip-x);top:var(--grip-y);width:30px;height:30px;
+  border-radius:50%;cursor:grab;color:#402c69
+}
+#rotateHandle::before{
+  content:'';position:absolute;top:50%;height:var(--reach);width:1.5px;pointer-events:none;
+  background:var(--lav);box-shadow:0 0 0 1px #24164380;
+  transform-origin:50% 0;transform:rotate(var(--stem))
+}
+#rotateHandle i{
+  position:relative;pointer-events:none;align-items:center;justify-content:center;
+  width:23px;height:23px;border:1.5px solid #9977f6;border-radius:50%;background:#fff;
+  box-shadow:0 0 0 1px #251744bf,0 2px 5px #120e2466
+}
+#rotateHandle svg{width:16px;height:16px;stroke-width:2.3}
+#rotateHandle:is(:hover,:focus-visible) i,.turning #rotateHandle i{background:#e4d9ff}
+#turnRay,#turnAngle,#resizeBox[data-size] #rotateHandle{display:none}
+@media(pointer:coarse){
+  #resizeBox #rotateHandle{--reach:36px;width:40px;height:40px}
+  #rotateHandle i{width:28px;height:28px}
+  #rotateHandle svg{width:18px;height:18px}
+}
+#resizeBox.turning{inset:0;overflow:hidden;outline:none;box-shadow:none}
+#resizeBox.turning [data-corner],#resizeBox.turning #rotateHandle::before{display:none}
+#resizeBox.turning #rotateHandle{left:var(--hand-x);top:var(--hand-y);cursor:grabbing;outline:none}
+.turning #turnRay{
+  position:absolute;display:block;transform-origin:left center;height:0;
+  border-top:1.5px dashed #efe8ff;filter:drop-shadow(0 0 1px #211532)
+}
+#turnRay::before{
+  content:'';position:absolute;left:0;top:-1px;transform:translate(-50%,-50%);
+  width:7px;height:7px;border-radius:50%;border:2px solid white;background:#8b65df;box-shadow:0 0 0 1px #34245e
+}
+.turning #turnAngle{
+  position:absolute;display:block;transform:translate(-50%,-50%);white-space:nowrap;
+  left:clamp(40px,var(--hand-x),calc(100% - 40px));top:clamp(16px,calc(var(--hand-y) - var(--lift)),calc(100% - 16px));
+  padding:3px 9px;border-radius:6px;color:white;background:#211936f5;box-shadow:0 0 0 1px #c4acffb3;
+  font-size:13px;font-weight:600;font-variant-numeric:tabular-nums
+}
+#conversation{display:flex;flex:1;min-height:0;flex-direction:column}
+.advanced :is(#historyToggle,#closeHistory,#scrub,#status,#cancelPlan,#examplePrompt,#send span){display:none}
+#chat #engine{margin-right:7px;color:#dedbe9}
+#engine i:first-child svg{color:var(--lav);width:17px}
+#engine i:last-child svg{width:13px}
+#chat #send{gap:6px}
+#lengthHint{display:inline-flex;align-items:center;gap:5px;color:#d2c1ff;white-space:nowrap;font-size:12px;margin-right:11px}
+#lengthHint svg{width:15px}
+.advanced #lengthHint{margin-right:5px}
+.advanced #lengthHint svg{display:none}
+.advanced #engine span{max-width:90px}
+.advanced #engine{min-width:0}
+#app:not(.advanced,.big){display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:57px minmax(0,1fr) auto;height:100dvh}
+#app:not(.advanced,.big) main{grid-template-rows:minmax(0,1fr) auto}
+#app:not(.advanced,.big) #stage{padding:22px 24px 8px}
+#app:not(.advanced,.big):is(.empty,.arranging) #stage{padding-bottom:22px}
+#app:not(.advanced,.big):is(.empty,.arranging) #transport{display:none}
+#app:not(.advanced) #transport{
+  grid-template-columns:auto auto minmax(40px,1fr) auto;gap:14px;min-height:50px;padding:2px 0 10px;
+  width:min(var(--content),100% - 36px);justify-self:center;background:#111116;border:0;
+}
+#app:not(.advanced) .transport-controls{order:-1}
+#app:not(.advanced) .transport-controls button:not(#play){display:none}
+#app:not(.advanced) #play{width:31px;min-width:31px;height:31px;padding:0;margin:0}
+#app:not(.advanced) #play svg{width:16px}
+#app:not(.advanced) :is(.timecode span.muted,#duration){display:inline-flex}
+#scrub{appearance:none;cursor:pointer;background:transparent;height:30px;width:100%;margin:0;padding:0;border:0}
+#scrub::-webkit-slider-runnable-track{height:4px;border-radius:5px;background:linear-gradient(to right,var(--lav) var(--progress),#41414d var(--progress))}
+#scrub::-webkit-slider-thumb{appearance:none;margin-top:-4px;width:12px;height:12px;border-radius:50%;background:var(--lav)}
+#scrub::-moz-range-track{height:4px;border-radius:5px;background:#41414d}
+#scrub::-moz-range-progress{height:4px;border-radius:5px;background:var(--lav)}
+#scrub::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--lav);border:0}
+#app:not(.advanced,.big) aside{
+  border:0;border-top:1px solid #383842;min-height:0;flex:initial;align-items:center;position:relative;
+}
+#app:not(.advanced) .composer{width:min(var(--content),100% - 36px);padding:15px 0 16px;border:0;position:static}
+#app:not(.advanced) #conversation{
+  display:none;position:absolute;bottom:calc(100% + 8px);left:max(18px,(100% - var(--content))/2);
+  width:min(460px,100% - 36px);max-height:min(54dvh,560px);z-index:5;background:var(--panel);
+  border-radius:14px;box-shadow:0 8px 36px #05050a99;border:1px solid #484653;overflow:hidden;
+}
+#app:not(.advanced).chat-open #conversation{display:flex}
+#app:not(.advanced) #messages{min-height:0;flex:1 1 auto}
+#app:not(.advanced) #contextBar{display:flex;gap:10px;align-items:center;justify-content:space-between}
+/* The picture must stay still between pointerdown and pointerup, even when
+   the selection changes from the whole scene to a joint. */
+#app:not(.advanced,.empty) #contextBar{height:36px}
+#app:not(.advanced) #contextBar>button{color:#c9c6d7;gap:6px;font-size:12px;padding:0 2px;margin:-6px 0 7px}
+#app:not(.advanced) #contextBar>button:hover{color:white}
+#app:not(.advanced) #contextBar #examplePrompt,#app:not(.advanced) #cancelPlan{color:#d3bfff;margin-left:auto}
+#contextBar svg{width:15px}
+#status{min-width:0;justify-content:start}
+#status span{overflow:hidden;text-overflow:ellipsis}
+.planElapsed{font-variant-numeric:tabular-nums;color:var(--lav)}
+#app:not(.advanced) #ideas{min-width:0;margin:-3px 0 9px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+#app:not(.advanced) #ideas button{flex-shrink:0}
+#app:not(.advanced) #ideas .selection{flex-shrink:1;min-width:68px}
+#app:not(.advanced) #contextBar:has(#cancelPlan:not([hidden])) #ideas{display:none}
+#app:not(.advanced) #ideas:not(:empty){display:flex}
+#app:not(.advanced) #chat{padding:11px 12px 9px;background:#24242e}
+#app:not(.advanced) #chat textarea{min-height:50px;font-size:15px;margin-bottom:3px}
+#app:not(.advanced) #chat #send{width:auto;min-width:102px;height:33px;border-radius:7px;padding:0 14px;font-size:13px}
+#app:not(.advanced) #send svg{width:16px;stroke-width:1.9}
+#chat #send:disabled{opacity:.48}
+#app:not(.advanced) #chat .group{gap:5px}
+#chat #historyToggle[aria-expanded=true]{color:var(--lav)}
+#app.big #stage{padding:10px}
+@media(max-height:760px){
+  #app:not(.advanced,.big){grid-template-rows:51px minmax(0,1fr) auto}
+  #app:not(.advanced,.big) #stage{padding:12px 16px 3px}
+  #app:not(.advanced,.big):is(.empty,.arranging) #stage{padding-bottom:12px}
+  #app:not(.advanced) #transport{min-height:44px;padding:0 0 4px}
+  #app:not(.advanced) .composer{padding:9px 0 10px}
+  #app:not(.advanced) #chat{padding:7px 10px}
+  #app:not(.advanced) #chat textarea{min-height:35px;max-height:92px}
+  #app:not(.advanced) #contextBar>button,#app:not(.advanced) #ideas{margin:-3px 0 4px}
+  #app:not(.advanced,.empty) #contextBar{height:33px}
+}
+@media(max-width:1150px){
+  header{gap:5px;padding:0 10px}
+  header :is(.outline,.accent),#newProject,#advanced,#openScenes{padding:0 8px;gap:5px}
+  header .sep{margin:0 2px}
+}
+@media(max-width:880px){
+  header{height:auto;min-height:50px}
+  .advanced header{position:sticky;top:0;z-index:5}
+  header :is(.outline,.accent) span,.history+.sep{display:none}
+  #app:not(.advanced,.big){grid-template-rows:52px minmax(0,1fr) auto}
+  #app:not(.advanced,.big) #stage{padding:10px 10px 0}
+  #app:not(.advanced,.big):is(.empty,.arranging) #stage{padding-bottom:10px}
+  #app:not(.advanced) #transport,#app:not(.advanced) .composer{width:calc(100% - 20px)}
+  #app:not(.advanced) #chat textarea{font-size:16px}
+  #app:not(.advanced) #conversation{left:10px;width:min(460px,100% - 20px)}
+  #app:not(.advanced) #transport{gap:9px}
+  .advanced #conversation{flex:1 1 auto}
+  .advanced #messages{max-height:50dvh}
+}
+@media(max-width:685px){
+  #studio span{display:none}
+  #welcome p{font-size:13px;max-width:90%}
+  #app:not(.advanced) #chat .group{gap:2px}
+  #app:not(.advanced) #chat #send{min-width:auto;padding:0 10px}
+  #app:not(.advanced) #transport{gap:7px}
+  #app:not(.advanced) .timecode{gap:4px}
+}
+@media(max-width:580px){
+  header{padding:0 6px;gap:2px}
+  #app header #advanced span{display:inline}
+  #advanced{font-size:12px}
+  header :is(.outline,.accent),#newProject,#openScenes,#advanced{padding:0 6px;height:32px}
+  #app:not(.advanced) #transport{min-height:44px;padding:0 0 4px}
+  #app:not(.advanced) .composer{padding:10px 0 12px}
+  #app:not(.advanced) #chat{padding:9px}
+  #app:not(.advanced) #engine span{max-width:80px}
+  #app:not(.advanced) #chat #engine{margin:0;gap:4px}
+  #app:not(.advanced) #ideas{gap:4px}
+  #app:not(.advanced) #ideas button{padding:0 8px}
+  #app:not(.advanced) #ideas .selection{max-width:36vw}
+  #fileNames button{gap:3px}
+  #fileNames button svg{width:12px}
+  #lengthHint{margin-right:5px}
+  #lengthHint svg{display:none}
+}
+@media(max-width:465px){
+  header #advanced i,.brand{display:none}
+  #advanced{border-color:#494654}
+  #app:not(.advanced) #chat #send{padding:0 8px;gap:3px}
+  #app:not(.advanced) #engine i:first-child{display:none}
+  #app:not(.advanced) #transport{gap:5px}
+  #app:not(.advanced) .timecode{font-size:10px;gap:2px}
+  #app:not(.advanced) #play{min-width:28px;width:28px;height:28px}
+  #openScenes,#newProject,header :is(.outline,.accent){padding:0 4px}
+}
+@media(max-width:375px){
+  #app:not(.advanced) #send span{display:none}
+  #app:not(.advanced) #ideas{gap:3px}
+  #app:not(.advanced) #ideas button{padding:0 6px}
+  #app:not(.advanced) #ideas #arrange svg{display:none}
+  #advanced{padding:0 4px}
+  #chat #engine span{max-width:67px}
+  #zoom{width:38px}
+}
+@container (max-width:540px) or (max-height:290px){
+  .dropMark{width:54px;margin-bottom:7px}
+  #welcome h1{font-size:20px;letter-spacing:-.6px}
+  #welcome p{font-size:12px;max-width:290px;margin:5px 0 13px}
+  #welcome button{height:34px;padding:0 10px;font-size:12px;gap:6px}
+  #examples img{width:19px;height:19px}
+}
+@container (max-width:360px) or (max-height:195px){
+  #examples span{display:none}
+  #welcome .group{gap:5px}
+  #welcome p{max-width:96%}
+  #welcome button{padding:0 7px}
+}
+@container (max-height:165px){
+  .dropMark,#welcome p{display:none}
+  #welcome h1{font-size:16px;margin:0 0 8px}
+}

@@ -1,0 +1,274 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdir,mkdtemp,readFile,readdir,rm,symlink,writeFile} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import Catalog from './src/catalog.js';
+import Movie from './src/movie.js';
+import {makeLibrary} from './library.mjs';
+import {makeHandler} from './server.mjs';
+
+const lamp=await readFile(new URL('./Examples/Lamp-rigged.svg',import.meta.url),'utf8');
+const add={action:'add',name:'Lamp',kind:'rig',digest:'a'.repeat(64),source:lamp,preview:'data:image/png;base64,AA=='};
+const list={action:'list'};
+const reference=(item,action='read')=>({action,workspace:item.workspace,episode:item.episode,id:item.id});
+async function library(t){
+  const temp=await mkdtemp(join(tmpdir(),'mooncut-test-'));
+  t.after(()=>rm(temp,{recursive:true,force:true}));
+  const root=join(temp,'Workspaces');
+  return {temp,root,send:makeLibrary(root)};
+}
+
+test('Backgrounds scans only the designated folder, isolates bad files and never imports them into a workspace',async t=>{
+  const {temp,root}=await library(t);
+  const folder=join(temp,'Backgrounds'),send=makeLibrary(root,folder);
+  const scan=()=>send({action:'backgrounds',path:temp,workspace:'..'});
+  assert.deepEqual(await scan(),[]);
+  await mkdir(folder);
+  const good='void mainImage(out vec4 c, in vec2 p){c=vec4(p/iResolution.xy,iTime,1.);}\n';
+  const put=(name,text)=>writeFile(join(folder,name),text);
+  await put('Sky.frag',good);await put('Bad.glsl','no code');
+  await put('Oversize.GLSL',' '.repeat(33000));await put('.secret.glsl',good);
+  await put('other.txt',good);await mkdir(join(folder,'nested.glsl'));
+  await writeFile(join(temp,'private.glsl'),good);
+  await symlink(join(temp,'private.glsl'),join(folder,'link.glsl'));
+  const entries=await scan();
+  assert.deepEqual(entries.map(e=>e.file),['Bad.glsl','Oversize.GLSL','Sky.frag']);
+  assert.match(entries[0].error,/mainImage/);assert.match(entries[1].error,/32 KB/);
+  assert.equal(entries[2].source,good);
+  await assert.rejects(readdir(root),{code:'ENOENT'});
+  await put('Sky.frag',good+'// change');
+  assert.equal((await scan()).at(-1).source,good+'// change');
+  assert.deepEqual((await send(list)).items,[]);
+  await symlink(folder,join(temp,'link'),'dir');
+  await assert.rejects(makeLibrary(root,join(temp,'link'))({action:'backgrounds'}),/Backgrounds folder/);
+});
+
+test('shader originals are plain .glsl files with workspace and episode scope',async t=>{
+  const {root,send}=await library(t);
+  const source=await readFile(new URL('./Examples/Backgrounds/Context-Window.glsl',import.meta.url),'utf8');
+  await send({action:'episode',name:'Pilot'});
+  const asset={...add,name:'Context Window',kind:'shader',episode:'Pilot',source};
+  await send(asset);assert.equal((await send(asset)).existing,true);
+  const {items}=await send(list),[item]=items;
+  assert.equal(items.length,1);
+  assert.match(item.file,/\.glsl$/);assert.equal(item.source,undefined);
+  assert.equal(Catalog.visible(items,'Pilot','background glsl').length,1);
+  assert.equal(Catalog.visible(items,'','shader').length,0);
+  assert.equal(await readFile(join(root,'default','Episodes','Pilot','Assets',item.file),'utf8'),source);
+  assert.equal(await send(reference(item)),source);
+  await assert.rejects(send({...asset,source:'not a shader'}),/bg\(/);
+});
+
+test('workspace cards summarize legacy folders, shared assets and episodes without leaking originals',()=>{
+  const catalog=Catalog.empty(),send=req=>Catalog.apply(catalog,req).result;
+  send(add);
+  delete catalog.workspaces[0].modified;
+  catalog.items[0].lastUsed=123;
+  const cards={action:'workspaces'};
+  const [legacy]=send(cards);
+  assert.equal(legacy.modified,123);
+  assert.equal(legacy.preview,add.preview);
+  assert.equal(legacy.assets,1);
+  assert.equal(legacy.revision,null);
+  assert.equal(legacy.description,'');
+  send({action:'workspace',name:'Shorts',description:'  Small stories  '});
+  send({action:'episode',name:'Pilot'});
+  send({...add,episode:'Pilot'});
+  send({...add,workspace:'Shorts'});
+  let [first,second]=send(cards);
+  assert.equal(first.assets,2);
+  assert.equal(first.episodes,1);
+  assert.ok(first.modified>123);
+  assert.equal(second.assets,1);assert.equal(second.description,'Small stories');
+  assert.ok(!JSON.stringify(send(cards)).includes('<svg'));
+  assert.throws(()=>send({action:'describe',workspace:'Shorts',description:'X'.repeat(181)}),/180/);
+  send({action:'describe',workspace:'Shorts',description:'The lamp & the mouse'});
+  assert.equal(send(cards)[1].description,'The lamp & the mouse');
+  assert.throws(()=>send({action:'workspace',name:'shorts'}),/already/);
+  assert.throws(()=>send({action:'describe',workspace:'Missing',description:''}),/folder/);
+});
+
+test('workspace saves reopen all scenes after a restart and replace only their own managed file',async t=>{
+  const {root,send}=await library(t),workspace='Shorts';
+  await send({action:'workspace',name:workspace});
+  await send({action:'episode',workspace,name:'Pilot'});
+  await send({...add,workspace,episode:'Pilot'});
+  const movie=Movie.create();
+  Movie.add(movie);movie.name='Pip & Lamp';movie.scenes[1].frame=70;
+  const encode=()=>JSON.stringify(Movie.encode(movie,new Map(),{workspace,episode:'Pilot'}));
+  const save={action:'saveMovie',workspace,source:encode(),preview:'data:image/webp;base64,QQ==',revision:null};
+  const load={action:'loadMovie',workspace},cards={action:'workspaces'};
+  assert.equal(await send(load),null);
+  const id=await send(save);
+  const fresh=makeLibrary(root);
+  assert.equal(await fresh(load),save.source);
+  assert.equal(await fresh({action:'loadMovie'}),null);
+  const [blank,row]=await fresh(cards);
+  assert.equal(blank.revision,null);
+  assert.equal(row.revision,id);assert.equal(row.scenes,2);assert.equal(row.assets,1);
+  assert.equal(row.project,movie.name);assert.equal(row.preview,save.preview);
+  const {items,workspaces}=await fresh({...list,workspace});
+  assert.deepEqual(workspaces[1],{name:workspace,episodes:['Pilot']});
+  const dir=join(root,workspace);
+  const original=(await readdir(dir)).find(name=>name.endsWith('.mooncut'));
+  assert.equal(await readFile(join(dir,original),'utf8'),save.source);
+  await writeFile(join(dir,'Personal copy.mooncut'),'my other movie');
+  movie.name='Take two';Movie.remove(movie,0);
+  const next=await fresh({...save,source:encode(),revision:id,preview:''});
+  assert.notEqual(next,id);
+  assert.equal(await fresh(load),encode());
+  assert.equal((await fresh(cards))[1].scenes,1);
+  assert.equal((await fresh(cards))[1].preview,add.preview);
+  assert.ok(!(await readdir(dir)).includes(original));
+  assert.equal(await readFile(join(dir,'Personal copy.mooncut'),'utf8'),'my other movie');
+  assert.equal(await fresh(reference(items[0])),lamp);
+  await assert.rejects(fresh({...save,revision:id}),/newer copy/);
+  await assert.rejects(fresh({...save,workspace:'default'}),/movie from this workspace/);
+  await assert.rejects(fresh({...save,revision:next,preview:'https://untrusted.invalid/'}),/thumbnail/);
+  const damaged=JSON.parse(save.source);
+  damaged.scenes[1].scene.length=0;
+  await assert.rejects(fresh({...save,source:JSON.stringify(damaged),revision:next}),/seconds/);
+  assert.equal(await fresh(load),encode());
+});
+
+test('a failed workspace write keeps the previous movie and any untracked files intact',async t=>{
+  const {root,send}=await library(t),workspace='default';
+  const source=JSON.stringify(Movie.encode(Movie.create(),new Map(),{workspace}));
+  const save={action:'saveMovie',workspace,source,preview:'',revision:null};
+  const revision=await send(save);
+  const file=join(root,workspace,'2-Untitled.mooncut');
+  await writeFile(file,'a file outside the catalog');
+  await assert.rejects(send({...save,revision}),{code:'EEXIST'});
+  assert.equal(await readFile(file,'utf8'),'a file outside the catalog');
+  assert.equal(await send({action:'loadMovie',workspace}),source);
+  assert.equal((await send({action:'workspaces'}))[0].revision,revision);
+});
+
+test('asset catalog separates shared art, episode art, workspaces and searches',()=>{
+  const catalog=Catalog.empty(),send=req=>Catalog.apply(catalog,req).result;
+  assert.deepEqual(send(list),{workspace:'default',workspaces:[{name:'default',episodes:[]}],items:[]});
+  send({action:'workspace',name:'Cartoons'});
+  send({action:'episode',name:'Episode 1'});
+  send({action:'episode',name:'Episode 2'});
+  send(add);send({...add,name:'Desk',episode:'Episode 1'});send({...add,name:'Window',episode:'Episode 2'});
+  send({...add,name:'Private',workspace:'Cartoons'});
+  const {items}=send(list);
+  assert.deepEqual(Catalog.visible(items,null).map(i=>i.name),['Window','Desk','Lamp']);
+  assert.deepEqual(Catalog.visible(items,'').map(i=>i.name),['Lamp']);
+  assert.deepEqual(Catalog.visible(items,'Episode 1').map(i=>i.name),['Desk','Lamp']);
+  assert.deepEqual(Catalog.visible(items,'Episode 2','LAMP rig').map(i=>i.name),['Lamp']);
+  assert.deepEqual(Catalog.visible(items,null,'episode 1 SVG').map(i=>i.name),['Desk']);
+  assert.deepEqual(send({...list,workspace:'Cartoons'}).items.map(i=>i.name),['Private']);
+  assert.deepEqual(send({...list,workspace:'unknown'}).items,items);
+  for(const action of ['read','remove','use','rename']){
+    assert.throws(()=>send({...reference(items[1],action),episode:'Episode 2',name:'Try'}),/no longer/);
+    assert.throws(()=>send({...reference(items[0],action),workspace:'Cartoons',name:'Try'}),/no longer/);
+  }
+  assert.throws(()=>send({...add,episode:'Missing'}),/folder/);
+});
+
+test('asset names are unique within a folder, downloads and ratings stay tied to IDs',()=>{
+  const catalog=Catalog.empty(),send=req=>Catalog.apply(catalog,req).result;
+  const a=send(add),b=send({...add,name:'lamp',digest:'b'.repeat(64)});
+  assert.equal(b.name,'lamp 2');
+  const dupe=send({...add,name:'Other name'});
+  assert.equal(dupe.id,a.id);assert.equal(dupe.existing,true);
+  const {items}=send(list);
+  assert.equal(items.length,2);
+  assert.equal(items[0].uses,0);
+  send({...add,used:true});send(reference(items[0],'use'));
+  send({...reference(items[0],'rename'),name:'Desk lamp'});
+  assert.equal(items[0].uses,2);
+  for(const [order,id] of [['used',a.id],['new',b.id],['name',a.id]]){
+    assert.equal(Catalog.visible(items,null,'',order)[0].id,id);
+  }
+  assert.throws(()=>send({...reference(items[0],'rename'),name:'LAMP 2'}),/already/);
+  assert.equal(Catalog.unique(['x'.repeat(80)],'x'.repeat(80)).length,80);
+  for(const name of ['','..','../workspace','/tmp','a\\b','NUL','file:1','.hidden','x'.repeat(81)]){
+    assert.throws(()=>send({action:'episode',name}),/name/);
+  }
+  assert.throws(()=>send({action:'workspace',name:' DEFAULT '}),/already/);
+  assert.throws(()=>send({...add,kind:'javascript'}),/SVG/);
+  assert.throws(()=>send({...add,preview:'https://example.invalid/'}),/thumbnail/);
+  assert.throws(()=>send({...add,kind:'image',mime:'image/png'}),/media/);
+});
+
+test('managed files survive a restart and remove affects only the chosen copy',async t=>{
+  const {root,send}=await library(t);
+  assert.equal((await send(list)).workspace,'default');
+  assert.deepEqual(await readdir(join(root,'default','Assets')),[]);
+  const where={workspace:'A show',episode:'Pilot'};
+  await send({action:'workspace',name:where.workspace});
+  await send({action:'episode',workspace:where.workspace,name:where.episode});
+  const saved=await send({...add,...where});
+  const binary=Buffer.from([0,1,0,13,255,220,77]);
+  const image={...add,...where,kind:'image',name:'Night',mime:'image/png',source:'data:image/png;base64,'+binary.toString('base64')};
+  await send(image);
+  const another=makeLibrary(root);
+  const {items}=await another({...list,workspace:where.workspace});
+  const folder=join(root,where.workspace,'Episodes',where.episode,'Assets');
+  assert.equal(items[0].id,saved.id);
+  assert.equal(await readFile(join(folder,items[0].file),'utf8'),lamp);
+  assert.deepEqual(await readFile(join(folder,items[1].file)),binary);
+  assert.ok(items.every(i=>!('source' in i)),'list must contain only metadata and previews');
+  assert.equal(await another(reference(items[0])),lamp);
+  assert.equal(await another(reference(items[1])),image.source);
+  await another({...reference(items[0],'rename'),name:'Renamed'});
+  assert.equal(await another(reference(items[0])),lamp);
+  await another(reference(items[0],'remove'));
+  await assert.rejects(another(reference(items[0])),/no longer/);
+  assert.deepEqual(await readdir(folder),[items[1].file]);
+  assert.equal(await another(reference(items[1])),image.source);
+});
+
+test('concurrent library calls preserve usage counts and never replace an unrelated file',async t=>{
+  const {root,send}=await library(t);
+  await send(list);
+  const path=join(root,'default','Assets','1-Lamp.svg');
+  await writeFile(path,'user artwork');
+  await assert.rejects(send(add),{code:'EEXIST'});
+  assert.equal(await readFile(path,'utf8'),'user artwork');
+  await Promise.all(Array.from({length:8},()=>send({...add,name:'Anglepoise',used:true})));
+  const {items}=await send(list);
+  assert.equal(items.length,1);
+  assert.equal(items[0].uses,8);
+  await Promise.all(Array.from({length:12},()=>send(reference(items[0],'use'))));
+  assert.equal((await send(list)).items[0].uses,20);
+});
+
+test('a linked folder or a broken catalog cannot redirect or erase new files',async t=>{
+  const {temp,root,send}=await library(t);
+  await send(list);
+  await symlink(temp,join(root,'Linked'),'dir');
+  await assert.rejects(send({action:'workspace',name:'Linked'}),/local folder/);
+  assert.deepEqual(await readdir(temp),['Workspaces']);
+  await send(add);
+  const index=join(root,'.mooncut-library.json');
+  await writeFile(index,'corrupted');
+  await assert.rejects(send(add),/asset catalog/);
+  assert.equal(await readFile(index,'utf8'),'corrupted');
+  assert.equal(await readFile(join(root,'default','Assets','1-Lamp.svg'),'utf8'),lamp);
+});
+
+test('loopback library accepts local requests only and never contacts a model',async t=>{
+  const {send}=await library(t);
+  let modelCalls=0;
+  const handle=makeHandler({library:send,run:()=>{modelCalls++}});
+  const host='127.0.0.1:'+(process.env.PORT||'4318');
+  async function request(data,override={}){
+    const req={url:'/library',method:'POST',headers:{host,origin:'http://'+host,'content-type':'application/json',...override},
+      setEncoding(){},async *[Symbol.asyncIterator](){yield JSON.stringify(data)}};
+    const res={setHeader(){},writeHead(n){this.code=n},end(s){this.data=JSON.parse(s)}};
+    await handle(req,res);return res;
+  }
+  assert.equal((await request(add,{origin:'https://elsewhere.invalid'})).code,403);
+  assert.equal((await request(add,{host:'example.invalid'})).code,403);
+  assert.equal((await request(add,{'content-type':'text/plain'})).code,403);
+  assert.equal((await request({action:'workspace',name:'..'})).code,400);
+  assert.equal((await request(list)).data.result.items.length,0);
+  assert.equal((await request({...add,source:'x'.repeat(257000)})).code,200);
+  assert.equal((await request(list)).data.result.items.length,1);
+  assert.equal(modelCalls,0);
+});
+

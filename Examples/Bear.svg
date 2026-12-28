@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 540" data-base-type="Humanoid" data-facing="Front" data-actions="Wave, look, nod" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="fur" x2="0" y2="1"><stop stop-color="#ffc078"/><stop offset="1" stop-color="#d77842"/></linearGradient>
+    <linearGradient id="suit" x2="0" y2="1"><stop stop-color="#89e3dc"/><stop offset="1" stop-color="#42839c"/></linearGradient>
+  </defs>
+  <ellipse aria-label="Shadow" cx="262" cy="507" rx="181" ry="21" fill="#442761" opacity=".55"/>
+  <g aria-label="Left arm" data-part="" data-role="Left arm" data-joint="Shoulder" data-pivot="348 311" data-limits="-150 40">
+    <path d="M331 289Q369 266 429 358C455 416 387 450 356 389L316 331Z" fill="url(#fur)" stroke="#562b32" stroke-width="9"/>
+    <path d="M392 343q26 4 33 30" fill="none" stroke="#ffcb8b" stroke-width="10"/>
+  </g>
+  <g aria-label="Left foot" data-part="" data-role="Left foot" data-pivot="326 437">
+    <path d="M281 424Q366 374 387 458C404 531 284 525 276 481Z" fill="url(#fur)" stroke="#562b32" stroke-width="9"/>
+    <ellipse cx="341" cy="480" rx="33" ry="19" fill="#ffdfa5"/>
+  </g>
+  <g aria-label="Right foot" data-part="" data-role="Right foot" data-pivot="191 437">
+    <path d="M149 428Q126 444 133 483C143 529 257 510 243 458Q215 385 149 428Z" fill="url(#fur)" stroke="#562b32" stroke-width="9"/>
+    <ellipse cx="179" cy="480" rx="33" ry="19" fill="#ffdfa5"/>
+  </g>
+  <g aria-label="Body" data-part="" data-role="Torso" data-joint="Waist" data-pivot="260 428">
+    <path d="M170 291Q261 240 350 300Q410 428 336 454Q262 481 183 455Q116 431 170 291Z" fill="url(#suit)" stroke="#562b32" stroke-width="10"/>
+    <path d="M161 375Q247 403 366 375L368 401Q250 425 155 399Z" fill="#225578"/>
+    <rect x="230" y="384" rx="7" width="57" height="36" fill="#ffc95a" stroke="#633535" stroke-width="6"/>
+    <rect x="242" y="395" rx="4" width="33" height="14" fill="#795144"/>
+    <path d="M152 298Q228 327 362 296L361 326Q241 367 148 324Z" fill="#fc626d" stroke="#612e33" stroke-width="7"/>
+    <path d="M170 303q58 21 134 9" stroke="#ffb087" stroke-width="8" fill="none"/>
+    <circle cx="311" cy="359" r="14" fill="#ffdc73" stroke="#376084" stroke-width="5"/>
+  </g>
+  <g aria-label="Head" data-role="Head" data-joint="Neck" data-pivot="261 291" data-limits="-28 28" data-actions="Nod, look">
+    <g aria-label="Face" data-part="">
+      <g stroke="#562b32" stroke-width="10" fill="url(#fur)">
+        <circle cx="139" cy="98" r="65"/><circle cx="379" cy="98" r="65"/>
+      </g>
+      <g fill="#9a4943"><circle cx="139" cy="98" r="39"/><circle cx="379" cy="98" r="39"/></g>
+      <path d="M102 175C114 91 167 62 226 59L219 39L248 51Q268 30 283 37L278 56C371 61 412 112 420 176C453 309 351 315 256 315C157 315 66 296 102 175Z" fill="url(#fur)" stroke="#562b32" stroke-width="10"/>
+      <path d="M129 158Q145 95 216 82M312 80Q374 98 387 141" stroke="#ffda98" stroke-width="12" fill="none"/>
+      <g fill="#ed7971"><ellipse cx="156" cy="238" rx="31" ry="16"/><ellipse cx="363" cy="238" rx="31" ry="16"/></g>
+      <g fill="#fff4db" stroke="#653937" stroke-width="5"><ellipse cx="196" cy="187" rx="34" ry="42"/><ellipse cx="324" cy="187" rx="34" ry="42"/></g>
+      <path d="M171 134q19-18 38-9M309 124q23-7 41 9" stroke="#633239" stroke-width="9" fill="none"/>
+      <ellipse cx="260" cy="251" rx="70" ry="48" fill="#ffdfa5"/>
+      <path d="M230 227Q260 215 290 227Q299 240 261 255Q226 246 230 227Z" fill="#472637"/>
+      <path d="M243 231q6-3 14-2" stroke="#ffe2c4" stroke-width="5"/>
+      <path d="M261 251v11M232 263q14 19 29-1q14 18 29-1" fill="none" stroke="#502738" stroke-width="7"/>
+    </g>
+    <g aria-label="Eyes" data-part="" data-role="Pupils" data-actions="Look">
+      <g fill="#301d31"><ellipse cx="196" cy="187" rx="18" ry="24"/><ellipse cx="324" cy="187" rx="18" ry="24"/></g>
+      <g fill="white"><circle cx="190" cy="177" r="7"/><circle cx="318" cy="177" r="7"/></g>
+    </g>
+  </g>
+  <g aria-label="Right arm" data-role="Right arm" data-joint="Shoulder" data-pivot="162 322" data-limits="-35 160" data-actions="Raise, lower">
+    <g aria-label="Sleeve" data-part="">
+      <path d="M187 347Q200 303 162 296Q123 291 78 397L123 421Z" fill="url(#suit)" stroke="#562b32" stroke-width="9"/>
+      <path d="M118 355Q135 318 158 315" stroke="#c6ffee" stroke-width="9" fill="none"/>
+    </g>
+    <g aria-label="Right hand" data-part="" data-role="Right hand" data-joint="Wrist" data-pivot="102 395" data-limits="-45 45" data-actions="Wave">
+      <path d="M59 386C5 411 38 482 83 471Q130 465 131 416C161 375 121 361 109 386Q89 365 59 386Z" fill="url(#fur)" stroke="#562b32" stroke-width="9"/>
+      <ellipse cx="83" cy="418" rx="24" ry="18" fill="#9f4844"/>
+      <g fill="#9f4844"><circle cx="56" cy="438" r="8"/><circle cx="79" cy="450" r="8"/><circle cx="103" cy="443" r="8"/></g>
+    </g>
+  </g>
+</svg>

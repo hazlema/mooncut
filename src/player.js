@@ -1,0 +1,132 @@
+const $ = selector=>document.querySelector(selector);
+const canvas=$('#preview'), dialog=$('#dialog'), menu=$('#menu');
+const {fps,clamp}=Scene;
+let scene=Scene.blank(),frame=0,cover=false,playing=false,looping=true,muted=false;
+let duration=scene.length;
+let context, mix, sparkleBuffer, recording=null, startTime=0, raf, toastTimeout;
+const sources=new Set(), assets=new Map(), files=new Map();
+const esc=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+function toast(message) {
+  clearTimeout(toastTimeout);$('#toast').textContent=message;
+  toastTimeout=setTimeout(()=>$('#toast').textContent='',3200);
+}
+function download(blob,name) {
+  const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=name;
+  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+}
+function audioInit() {
+  if(context) return;
+  context=new AudioContext();
+  mix=context.createMediaStreamDestination();
+  const hz=context.sampleRate;
+  sparkleBuffer=context.createBuffer(1,Math.round(hz*1.54),hz);
+  const arr=sparkleBuffer.getChannelData(0);
+  // A short pop and scattered glass tinkles, all part of one sound effect.
+  for(let i=0;i<arr.length;i++) {
+    const t=i/hz;
+    arr[i]=.45*Math.sin(6.283*(240*t+120*(1-Math.exp(-t*18))))*Math.exp(-t*14);
+  }
+  for(let j=0;j<23;j++) {
+    const offset=Math.floor(hz*.00082*((j*137)%823));
+    const freq=1290+(j*1709)%2700;
+    for(let i=offset;i<arr.length;i++){
+      const t=(i-offset)/hz;
+      arr[i]+=.095*Math.sin(t*freq*6.283)*Math.exp(-t*(9+j%6))*Math.min(1,t*340);
+    }
+  }
+}
+function stopSound(){for(const node of sources)node.stop();sources.clear()}
+function soundBuffer(l,media=assets){
+  if(l.asset!=='chime')return media.get(l.asset);
+  if(!sparkleBuffer)audioInit();
+  return sparkleBuffer;
+}
+function syncSound() {
+  stopSound();
+  if(!context||!playing||muted)return;
+  scheduleSound(scene,frame,context.currentTime);
+}
+// A negative local frame schedules a later scene on the same audio clock.
+function scheduleSound(s,local,t,engine=context,output=engine.destination) {
+  function schedule(buffer,from,to,volume,sourceOffset) {
+    if(!buffer||local>=to||from>=to)return;
+    const offset=(sourceOffset+Math.max(0,local-from))/fps;
+    if(offset>=buffer.duration)return;
+    const node=engine.createBufferSource(),gain=engine.createGain();
+    node.buffer=buffer;gain.gain.value=volume;
+    node.connect(gain);gain.connect(output);
+    if(engine===context){sources.add(node);node.onended=()=>sources.delete(node)}
+    node.start(t+Math.max(0,(from-local)/fps),offset,(to-Math.max(local,from))/fps);
+  }
+  for(const l of s.layers)if(l.type==='audio'&&!l.hidden&&l.volume>0){
+    const buffer=soundBuffer(l);
+    if(!buffer)continue;
+    for(const part of Scene.segments(s,l))
+      schedule(buffer,part.from,part.to+1,l.volume,Scene.audioRange(l,part,buffer).offset);
+  }
+}
+function timecode(f) {
+  return [Math.floor(f/(fps*60)),Math.floor(f/fps)%60,f%fps].map(n=>String(n).padStart(2,'0')).join(':');
+}
+function draw(f=frame) {
+  frame=clamp(Math.round(f),0,duration-1);
+  Art.draw(canvas,scene,frame,assets,false,playing?ShaderArt.playbackWidth:1280);
+  CanvasTransform.update();
+  const stamp=Workspace.advanced?timecode:f=>Math.floor(f/(fps*60))+':'+String(Math.floor(f/fps)%60).padStart(2,'0');
+  $('#time').textContent=stamp(frame);
+  $('#duration').textContent=stamp(duration);
+  const scrub=$('#scrub');
+  scrub.max=duration-1;scrub.value=frame;scrub.setAttribute('aria-valuetext',timecode(frame));
+  scrub.style.setProperty('--progress',100*frame/(duration-1)+'%');
+  $('#frames').textContent='Frame '+frame;
+  const position=100*frame/duration+'%';
+  $('#cursor').style.left=position;
+  $('#ruler').style.setProperty('--playhead',position);
+  updateSegmentTools();
+  if(playing)revealPlayhead();
+}
+function revealPlayhead() {
+  if(!Workspace.timelineVisible)return;
+  const el=$('#scroll');
+  if(el.scrollWidth<=el.clientWidth)return;
+  const left=$('#frames').getBoundingClientRect().right,right=el.getBoundingClientRect().left+el.clientWidth;
+  const x=$('#cursor').getBoundingClientRect().x+1;
+  if(x<left || x>right-6)el.scrollLeft+=x-left-(playing?12:(right-left)/2);
+}
+function pause() {
+  const wasPlaying=playing;
+  playing=false;stopSound();cancelAnimationFrame(raf);
+  if(wasPlaying){
+    if(Scene.isShader(scene.layers[0]))Art.draw(canvas,scene,frame,assets);
+    CanvasTransform.update();
+  }
+  $('#play').innerHTML=icon('play');$('#play').title='Play (Space)';
+  $('#play').setAttribute('aria-label','Play');
+}
+function seek(f){cover=false;pause();draw(f);revealPlayhead()}
+function tick(t) {
+  if(!playing) return;
+  const f=Math.max(0,Math.floor((t-startTime)*fps/1000));
+  if(f>=duration) {
+    if(!looping){seek(duration-1);return}
+    startTime=t;draw(0);syncSound();
+  }else if(f!==frame)draw(f);
+  raf=requestAnimationFrame(tick);
+}
+function play(f) {
+  if(cover && f==null)f=0;
+  $('#app').classList.remove('arranging');
+  cover=false;
+  pause();audioInit();context.resume();
+  playing=true;draw(f??(frame===duration-1?0:frame));
+  startTime=performance.now()-frame*1000/fps;
+  $('#play').innerHTML=icon('pause');$('#play').title='Pause (Space)';$('#play').setAttribute('aria-label','Pause');
+  syncSound();raf=requestAnimationFrame(tick);
+}
+$('#play').onclick=()=>playing?pause():play();
+$('#first').onclick=()=>seek(0);$('#last').onclick=()=>seek(duration-1);
+$('#prev').onclick=()=>seek(frame-1);$('#next').onclick=()=>seek(frame+1);
+$('#loop').onclick=()=>{looping=!looping;$('#loop').classList.toggle('active',looping);$('#loop').setAttribute('aria-pressed',looping)};
+$('#mute').onclick=()=>{muted=!muted;$('#mute').innerHTML=icon(muted?'mute':'volume');$('#mute').title=muted?'Unmute preview':'Mute preview';syncSound()};
+$('#scrub').oninput=e=>seek(+e.target.value);
+$('#full').onclick=()=>Workspace.expand();

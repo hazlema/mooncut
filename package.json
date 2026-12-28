@@ -1,0 +1,10 @@
+{
+  "name": "mooncut",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.mjs",
+    "build": "node build.mjs",
+    "test": "node test.mjs"
+  }
+}

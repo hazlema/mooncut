@@ -1,0 +1,190 @@
+// Offline editing, navigation, storage and whole-movie rendering.
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {chromium} from 'playwright-core';
+
+const browser=await chromium.launch(),errors=[];
+const html=new URL('./Mooncut.html',import.meta.url).href;
+try{
+  const page=await browser.newPage({viewport:{width:1440,height:900}});
+  page.setDefaultTimeout(4500);page.on('pageerror',e=>{errors.push(e);console.error(e)});
+  const q=s=>page.locator(s),grid=q('#sceneGrid'),tiles=grid.locator('.sceneSelect'),box=q('#chat textarea');
+  const state=()=>page.evaluate(()=>({scene,frame,focusLayer,draft:promptBox.value,folded:[...folded],
+    undo:undoStack.length,redo:redoStack.length,conversation}));
+  const open=()=>q('#openScenes').click();
+  const done=()=>q('#doneScenes').click();
+  const add=()=>q('#newScene').click();
+  const active=()=>grid.locator('[aria-current=true]').getAttribute('aria-label');
+  async function landscape(){
+    await q('#previewMovie').click();
+    await page.setViewportSize({width:844,height:390});
+    for(const selector of ['#backScenes','#moviePlay']){
+      const r=await q(selector).boundingBox();
+      assert.ok(r.y>=0&&r.y+r.height<390,selector+' should fit in landscape');
+    }
+    await q('#backScenes').click();
+    await page.setViewportSize({width:1440,height:900});
+  }
+  async function save(){
+    const event=page.waitForEvent('download');
+    await page.keyboard.press('Control+s');
+    const file=await event;
+    return {name:file.suggestedFilename(),mimeType:'application/json',buffer:await readFile(await file.path())};
+  }
+  async function edit(color){
+    await box.fill(JSON.stringify({edits:[{id:'canvas',set:{color}}]}));await box.press('Enter');
+    await page.waitForFunction(c=>Scene.get(scene,'canvas').color===c,color);
+  }
+  const center=async el=>{const r=await el.boundingBox();return [r.x+r.width/2,r.y+r.height/2]};
+  async function move(from,to,cancel=false){
+    await page.mouse.move(...await center(tiles.nth(from)));await page.mouse.down();
+    await page.mouse.move(...await center(tiles.nth(to)),{steps:9});
+    if(cancel)await page.keyboard.press('Escape');
+    await page.mouse.up();
+  }
+  await page.goto(html);
+  assert.equal(await q('header #studio').count(),0,'Scenes replaces Rig in the header');
+  assert.ok(await q('header #openScenes').isVisible());assert.ok(await q('#studio').isVisible());
+  assert.equal(await q('#currentScene').textContent(),'Scene 1');
+  await open();
+  assert.equal(await tiles.count(),1);assert.equal(await active(),'Scene 1');
+  assert.match(await q('#sceneLocation').textContent(),/default/);
+  await landscape();
+  await q('#closeScenes').click();
+  await q('#project').click();await q('#menu').getByText('Rename project').click();
+  await q('dialog input').fill('Dancing mouse');await q('dialog input').press('Enter');
+  await edit('#e22626');await page.evaluate(()=>seek(42));await box.fill('private draft');
+  const red=await state();
+  await open();await add();
+  assert.ok(await grid.isVisible());assert.equal(await active(),'Scene 2');
+  assert.equal(await q('#currentScene').textContent(),'Scene 2');
+  await landscape();
+  await done();
+  assert.ok(await q('#welcome').isVisible());
+  assert.equal((await state()).draft,'');assert.equal((await state()).undo,0);
+  await edit('#22c745');await q('#undo').click();
+  assert.equal((await state()).scene.layers.length,1);await q('#redo').click();
+  await open();await add();await done();
+  await edit('#254de9');await page.evaluate(()=>seek(89));
+  const blue=await state();
+  await open();await tiles.nth(0).click();
+  assert.ok(await grid.isVisible(),'a selection leaves the grid open');
+  assert.deepEqual(await state(),red);
+  await page.keyboard.press('Escape');assert.ok(await grid.isHidden());
+  assert.equal(await q('#name').textContent(),'Dancing mouse');
+  const file=await save(),doc=JSON.parse(file.buffer);
+  assert.equal(file.name,'Dancing mouse.mooncut');
+  assert.equal(doc.active,0);assert.equal(doc.scenes.length,3);assert.equal(doc.library.workspace,'default');
+  assert.ok(!file.buffer.includes('private draft'));
+  await page.reload();
+  await q('#newProject').click();await q('#menu').getByText('Open project').click();
+  await q('#load').setInputFiles(file);
+  await page.waitForFunction(()=>frame===42);
+  await open();await tiles.nth(2).click();await done();
+  assert.deepEqual((await state()).scene,blue.scene);assert.equal((await state()).frame,89);
+  await edit('#f7bb25');await open();
+  await move(2,0,true);assert.equal(await active(),'Scene 3');
+  await move(2,0);assert.equal(await active(),'Scene 1');
+  await move(1,2);assert.equal(await active(),'Scene 1');
+  await done();
+  const order=async()=>JSON.parse((await save()).buffer).scenes.map(e=>e.scene.layers[0].color);
+  assert.deepEqual(await order(),['#f7bb25','#22c745','#e22626']);
+  await open();
+  await tiles.nth(0).press('Alt+ArrowRight');assert.equal(await active(),'Scene 2');
+  await grid.locator('.deleteScene').first().click();
+  await page.keyboard.press('Escape');assert.equal(await tiles.count(),3);assert.ok(await grid.isVisible());
+  await grid.locator('.deleteScene').first().click();await q('#confirmDeleteScene').click();
+  assert.equal(await tiles.count(),2);assert.equal(await active(),'Scene 1');
+  await done();assert.deepEqual(await order(),['#f7bb25','#e22626']);
+  await open();await grid.locator('.deleteScene').first().click();await q('#confirmDeleteScene').click();
+  await done();assert.equal((await state()).scene.layers[0].color,'#e22626');
+  assert.equal((await state()).frame,42);
+  await open();await grid.locator('.deleteScene').first().click();await q('#confirmDeleteScene').click();
+  assert.equal(await tiles.count(),1);await done();
+  assert.ok(await q('#welcome').isVisible());assert.equal(await q('#name').textContent(),'Dancing mouse');
+  for(const width of [1024,820,660,580,390,360,320]){
+    await page.setViewportSize({width,height:730});
+    for(const selector of ['#project','#currentScene','#openScenes','#advanced','#export','#studio','#send']){
+      const r=await q(selector).boundingBox();
+      assert.ok(r&&r.width>10&&r.x>=0&&r.x+r.width<=width+1,selector+' at '+width);
+    }
+  }
+  await open();await add();await add();await add();
+  await move(0,3);
+  assert.equal(await active(),'Scene 3','moving a different scene should keep the same drawing active');
+  await grid.locator('.deleteScene').first().click();
+  assert.ok(await q('#sceneConfirm').isVisible(),'the first action after dragging should work');
+  await q('#keepScene').click();await done();
+
+  // Start with a real v2 project. The original rig, folded groups, zoom,
+  // selected part and local history must survive a trip to a blank scene.
+  await page.setViewportSize({width:1440,height:900});
+  await page.reload();await q('#advanced').click();
+  await q('#load').setInputFiles(new URL('./Examples/Fireside-break.mooncut',import.meta.url).pathname);
+  await page.waitForFunction(()=>scene.name==='Fireside break');
+  await page.evaluate(()=>{
+    selectLayer(scene.layers.find(l=>l.name==='Hands and sign').id);
+    setZoom(2.5);seek(223);
+  });
+  const original=await state();
+  await open();await add();await done();
+  assert.equal(await q('#zoom').inputValue(),'1');
+  await q('#project').click();await q('#menu').getByText('Scene length').click();
+  await q('dialog input').fill('9');await q('dialog input').press('Enter');
+  await open();await move(0,1);await tiles.nth(1).click();
+  assert.deepEqual(await state(),original);assert.equal(await q('#zoom').inputValue(),'2.5');
+  const gridFile=await save(),saved=JSON.parse(gridFile.buffer);
+  assert.equal(saved.active,1);assert.deepEqual(saved.scenes.map(e=>e.scene.length),[270,450]);
+  assert.ok(await grid.isVisible());
+  await done();await page.reload();await q('#load').setInputFiles(gridFile);
+  await page.waitForFunction(()=>frame===223);
+  assert.equal(await q('#currentScene').textContent(),'Scene 2');
+  assert.deepEqual((await state()).folded,original.folded);
+  assert.equal((await state()).scene.layers.length,original.scene.layers.length);
+  // Open the grid in the same task that starts an asynchronous project read.
+  // It must never expose the old cards over a different, newly loaded movie.
+  for(const contents of ['broken project',file.buffer.toString()]){
+    const result=await page.evaluate(async contents=>{
+      const pending=openProject(new File([contents],'Project.mooncut'));
+      $('#openScenes').click();
+      const oldGrid=dialog.open;
+      await pending;
+      return {oldGrid,enabled:!$('#openScenes').disabled};
+    },contents);
+    assert.deepEqual(result,{oldGrid:false,enabled:true});
+  }
+  await open();assert.equal(await tiles.count(),3);await done();
+
+  const phone=await browser.newPage({hasTouch:true,isMobile:true,viewport:{width:375,height:712}});
+  phone.on('pageerror',e=>errors.push(e));phone.setDefaultTimeout(4000);
+  await phone.goto(html);
+  const p=s=>phone.locator(s),mobileActive=()=>p('.sceneSelect[aria-current=true]').getAttribute('aria-label');
+  await p('#openScenes').tap();
+  for(let i=0;i<3;i++)await p('#newScene').tap();
+  const session=await phone.context().newCDPSession(phone);
+  const touch=(type,...touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints});
+  const grip=async i=>{const [x,y]=await center(p('.sceneName svg').nth(i));return {x,y}};
+  async function slide(from,to,end='touchEnd'){
+    const a=await grip(from),b=await grip(to);
+    await touch('touchStart',a);
+    for(let i=1;i<=6;i++)await touch('touchMove',{x:a.x+(b.x-a.x)*i/6,y:a.y+(b.y-a.y)*i/6});
+    await p('.lifting').waitFor();await touch(end);
+    await p('.lifting').waitFor({state:'hidden'});
+  }
+  await slide(3,0);
+  assert.equal(await mobileActive(),'Scene 1');
+  await p('.sceneSelect').nth(1).tap();
+  assert.equal(await mobileActive(),'Scene 2','a tap right after a drag should load the tapped scene');
+  await slide(1,3,'touchCancel');
+  assert.equal(await mobileActive(),'Scene 2');
+  for(let i=0;i<12;i++)await p('#newScene').tap();
+  assert.equal(await mobileActive(),'Scene 16');
+  const rect=await p('#sceneGrid').boundingBox(),a=await grip(15);
+  await touch('touchStart',a);await touch('touchMove',{x:a.x,y:rect.y+6});
+  await phone.waitForFunction(()=>$('#sceneGrid').scrollTop===0);
+  await touch('touchMove',await grip(0));await touch('touchEnd');
+  await p('.lifting').waitFor({state:'hidden'});
+  assert.equal(await mobileActive(),'Scene 1');
+  assert.deepEqual(errors,[]);
+  console.log('Scene selection, history, mouse and touch reorder, scrolling, deletion and editing scene three after reopening passed.');
+}finally{await browser.close()}

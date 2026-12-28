@@ -1,0 +1,85 @@
+// Encode every composited frame on the movie clock and mix the selected
+// audio passages offline, one scene at a time. The preview's mute button
+// and playback quality never apply.
+const FrameExport=(()=>{
+  const videoConfig={codec:'vp8',width:1280,height:720,framerate:fps,bitrate:5500000,latencyMode:'quality'};
+  const audioConfig={codec:'opus',numberOfChannels:2,sampleRate:48000,bitrate:128000};
+  const samples=audioConfig.sampleRate/fps;
+  const micros=f=>Math.round(f*1e6/fps);
+  async function supported(sound){
+    try{
+      if(!window.VideoFrame||!window.VideoEncoder||!(await VideoEncoder.isConfigSupported(videoConfig)).supported)return false;
+      return !sound||!!(window.AudioData&&window.OfflineAudioContext&&window.AudioEncoder&&
+        (await AudioEncoder.isConfigSupported(audioConfig)).supported);
+    }catch{return false}
+  }
+  async function mixScene(s){
+    const offline=new OfflineAudioContext(2,samples*s.length,audioConfig.sampleRate);
+    scheduleSound(s,0,0,offline);
+    return offline.startRendering();
+  }
+  async function encode(screen,reel,sound,paint,signal){
+    const video=[],audio=[];
+    let failure,opus,colorSpace,pictures,track;
+    const error=e=>{failure=e};
+    function check(){
+      signal.throwIfAborted();
+      if(failure)throw failure;
+    }
+    function output(packets){
+      let origin;
+      return (chunk,metadata)=>{
+        origin??=chunk.timestamp;
+        if(metadata.decoderConfig?.description&&packets===audio)opus=new Uint8Array(metadata.decoderConfig.description);
+        if(metadata.decoderConfig?.colorSpace&&packets===video)colorSpace=metadata.decoderConfig.colorSpace;
+        const bytes=new Uint8Array(chunk.byteLength);
+        chunk.copyTo(bytes);
+        packets.push({bytes,time:chunk.timestamp-origin,key:chunk.type==='key',duration:chunk.duration});
+      };
+    }
+    try{
+      pictures=new VideoEncoder({output:output(video),error});
+      pictures.configure(videoConfig);
+      if(sound){
+        track=new AudioEncoder({output:output(audio),error});
+        track.configure(audioConfig);
+      }
+      const stereo=new Float32Array(samples*2);
+      let yieldAt=performance.now()+45;
+      for(const clip of reel.clips){
+        check();
+        const buffer=track?await mixScene(clip.scene):null;
+        for(let local=0;local<clip.scene.length;local++){
+          check();
+          const f=clip.from+local,timestamp=micros(f);
+          paint(f);
+          const image=new VideoFrame(screen,{timestamp,duration:micros(f+1)-timestamp});
+          try{pictures.encode(image,{keyFrame:!local||f%(2*fps)===0})}finally{image.close()}
+          if(track){
+            buffer.copyFromChannel(stereo.subarray(0,samples),0,local*samples);
+            buffer.copyFromChannel(stereo.subarray(samples),1,local*samples);
+            const data=new AudioData({format:'f32-planar',timestamp,data:stereo,
+              numberOfFrames:samples,numberOfChannels:2,sampleRate:audioConfig.sampleRate});
+            try{track.encode(data)}finally{data.close()}
+          }
+          // Bound outstanding surfaces and let the user cancel a slow render.
+          if(performance.now()>=yieldAt||pictures.encodeQueueSize>8||track?.encodeQueueSize>16){
+            do{
+              await new Promise(resolve=>setTimeout(resolve,4));
+              check();
+            }while(pictures.encodeQueueSize>8||track?.encodeQueueSize>16);
+            yieldAt=performance.now()+45;
+          }
+        }
+      }
+      await Promise.all([pictures.flush(),track?.flush()]);
+      check();
+      if(video.length!==reel.length||sound&&!audio.length)throw Error('The browser returned an incomplete movie.');
+      return WebM.file({video,audio,opus,colorSpace,width:screen.width,height:screen.height,rate:fps,frames:reel.length});
+    }finally{
+      if(pictures?.state==='configured')pictures.close();
+      if(track?.state==='configured')track.close();
+    }
+  }
+  return {supported,encode};
+})();

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="440" viewBox="-40 10 480 440" stroke="#302942" stroke-linejoin="round" stroke-linecap="round" stroke-width="7" data-mooncut-rig="1" data-mooncut-id="p7" data-mooncut-name="Lamp" data-actions="Reach, nod, shine" data-base-type="Desk lamp" data-facing="Left">
+  <title>Workshop lamp</title>
+  <defs>
+    <linearGradient id="enamel" x2="0" y2="1">
+      <stop stop-color="#a6edda"/><stop offset="1" stop-color="#54adba"/>
+    </linearGradient>
+    <radialGradient id="glass">
+      <stop stop-color="#fffadf"/><stop offset="1" stop-color="#ffcb66"/>
+    </radialGradient>
+  </defs>
+  <g id="base" aria-label="Base" data-part="" data-mooncut-id="p1" data-mooncut-parent="p7" data-mooncut-name="Base" data-role="Stand">
+    <path fill="#457286" d="M109 402v12q0 8 9 8h200q10 0 10-8v-12Z"/>
+    <path fill="url(#enamel)" d="M109 403q4-46 67-46h83q63 0 69 46Z"/>
+    <path stroke="#cdfcee" fill="none" stroke-width="5" d="M131 389q11-17 38-17h58"/>
+    <rect x="185" y="324" width="56" height="35" rx="7" fill="#457286"/>
+  </g>
+  <g id="switch" aria-label="Switch" data-part="" data-mooncut-id="p2" data-mooncut-parent="p1" data-mooncut-name="Switch" data-role="Power switch" data-actions="Press">
+    <path d="M259 369v-9q0-6 8-6h10q8 0 8 6v9Z" fill="#ff917e" stroke-width="5"/>
+  </g>
+  <g id="lower" aria-label="Lower arm" data-part="" data-mooncut-id="p3" data-mooncut-parent="p1" data-mooncut-name="Lower arm" data-mooncut-pin="follow" data-pivot="213 334" data-limits="-36 42" data-role="Lower arm" data-joint="Base hinge" data-actions="Raise, lower">
+    <path d="M225 344 345 205l-28-20-118 139Z" fill="#4e8598"/>
+    <path d="m216 330 107-125" stroke="#9ceddb" stroke-width="9"/>
+    <circle cx="213" cy="334" r="22" fill="url(#enamel)"/>
+    <circle cx="213" cy="334" r="8" fill="#ffc26a" stroke-width="5"/>
+  </g>
+  <g id="upper" aria-label="Upper arm" data-part="" data-mooncut-id="p4" data-mooncut-parent="p3" data-mooncut-name="Upper arm" data-mooncut-pin="follow" data-pivot="329 194" data-limits="-40 50" data-role="Upper arm" data-joint="Elbow" data-actions="Reach, retract">
+    <path d="m315 204-151-95 17-28 158 97Z" fill="url(#enamel)"/>
+    <path d="m190 99 124 76" stroke="#cffdee" stroke-width="5"/>
+    <circle cx="329" cy="194" r="23" fill="#68c5bd"/>
+    <circle cx="329" cy="194" r="9" fill="#ffc26a" stroke-width="5"/>
+  </g>
+  <g id="bulb" aria-label="Bulb" data-part="" data-mooncut-id="p5" data-mooncut-parent="p6" data-mooncut-name="Bulb" data-role="Light bulb" data-actions="Glow">
+    <circle cx="98" cy="198" r="42" fill="url(#glass)"/>
+    <path stroke="#fffce5" stroke-width="6" d="M78 210q6 9 18 10"/>
+    <path stroke="#ffcf74" stroke-width="8" d="m20 197-25 3m43 46-21 16m61-3-10 28m60-29 5 18"/>
+  </g>
+  <g id="shade" aria-label="Shade" data-part="" data-mooncut-id="p6" data-mooncut-parent="p4" data-mooncut-name="Shade" data-mooncut-pin="follow" data-pivot="173 95" data-limits="-50 40" data-role="Lamp head" data-joint="Neck" data-actions="Tilt, nod">
+    <path d="m133 87 24-31q6-8 16-2l36 25q10 6 4 16l-21 33Z" fill="#45869b"/>
+    <circle cx="173" cy="95" r="17" fill="#ffc26a"/>
+    <path d="m168 98 10-6" stroke-width="4"/>
+    <path d="M22 141q73-101 144-49 66 49 2 157Z" fill="url(#enamel)"/>
+    <path d="M59 127q36-41 77-28" fill="none" stroke="#e0fff2" stroke-width="9"/>
+    <path d="M24 131q-5-3-10 4l-5 7q-4 7 2 11l148 109q7 5 12-2l6-8q4-6-3-11Z" fill="#ffb371"/>
+  </g>
+</svg>
