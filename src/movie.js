@@ -3,7 +3,7 @@ const Movie=(()=>{
   const S=typeof module!=='undefined'?require('./scene.js'):Scene;
   // Transition lengths are whole movie frames. A null gap is a straight cut.
   const effects={
-    none:{name:'No transition',length:0},static:{name:'Static',length:1},
+    none:{name:'No transition',length:0},static:{name:'Static',length:1,volume:.5},
     dissolve:{name:'Dissolve',length:2*S.fps},wipe:{name:'Wipe',length:S.fps/2}
   };
   function transitions({scenes,transitions}){
@@ -11,10 +11,14 @@ const Movie=(()=>{
     if(!Array.isArray(transitions)||transitions.length!==scenes.length-1)throw Error('Invalid scene transitions.');
     return transitions.map(effect=>{
       if(effect===null)return null;
-      const {type,length,direction}=effect;
+      const {type,length,direction,volume}=effect;
       if(typeof type!=='string'||!Object.hasOwn(effects,type)||type==='none'||
          !Number.isInteger(length)||length<1||length>60*S.fps||
          type==='wipe'&&!['right','left','up','down'].includes(direction))throw Error('Invalid scene transition.');
+      if(type==='static'&&volume!==undefined){
+        if(!Number.isFinite(volume)||volume<0||volume>1)throw Error('Invalid static volume.');
+        return {type,length,volume};
+      }
       return type==='wipe'?{type,length,direction}:{type,length};
     });
   }
@@ -83,7 +87,9 @@ const Movie=(()=>{
       if(previous)previous.fadeOut=fadeIn;
       const from=length-fadeIn;
       length=from+scene.length;
-      previous={scene,index,from,fadeIn,fadeOut:0,transition:fadeIn?{...effect,length:fadeIn}:null};
+      const transition=fadeIn?{...effect,length:fadeIn}:null;
+      if(transition?.type==='static')transition.volume??=effects.static.volume;
+      previous={scene,index,from,fadeIn,fadeOut:0,transition};
       return previous;
     });
     return {clips,length,at:f=>clips.findLast(c=>f>=c.from)};

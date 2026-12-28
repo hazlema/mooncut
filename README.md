@@ -41,6 +41,7 @@ Open **Scenes** to add another shot, drag scenes into order, and choose **Play m
 ## Keep a copy and share your movie
 
 - **To edit again later**, choose **Export → Editable project** before you close the tab. The `.mooncut` file keeps your scenes, artwork, and sound together. Reopen it with **New → Open project**.
+- **To keep just one shot**, open **Scenes** and choose **… → Save scene** under its thumbnail. You’ll get a separate editable `.mooncut` file.
 - **To send the movie to someone**, choose **Export → Video · WebM**. Keep the tab open and visible until the video downloads.
 - **To save a picture**, pause on your favorite moment and choose **Export → Current frame · PNG**.
 

@@ -71,8 +71,8 @@ function transitionLabel(effect){
   return Movie.effects[type].name+' · '+transitionTime(type,length)+(type==='static'?' ms':' s');
 }
 
-// A silent, scrubbable preview around just this gap. Work on a draft so
-// cancelling never changes the scenes, their playheads or the saved effects.
+// Preview just this gap and its effect sound. Work on a draft so cancelling
+// never changes the scenes, their playheads or the saved effects.
 function editTransition(film,gap,done){
   const grid=$('.scenesLayout'),original=Movie.sequence(film);
   const limit=Movie.transitionLimit(original,gap),current=original.clips[gap+1].transition;
@@ -86,30 +86,39 @@ function editTransition(film,gap,done){
   const panel=$('.transitionLayout'),screen=$('#transitionCanvas'),scrub=$('#transitionScrub');
   const toggle=$('#playTransition'),types=$('#transitionTypes'),duration=$('#transitionDuration');
   const direction=$('#wipeDirection select'),apply=$('#applyTransition');
+  const volume=$('#staticVolume'),readout=$('#staticVolumeValue');
+  const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
   renderIcons(panel);
   $('#transitionPair').textContent='Scene '+(gap+1)+' → Scene '+(gap+2);
   direction.value=current?.direction||'right';
+  volume.value=Math.round(100*(current?.volume??Movie.effects.static.volume));
   types.innerHTML=Object.entries(Movie.effects).map(([key,e])=>
     '<button data-effect="'+key+'">'+icon(key,23)+e.name+'</button>').join('');
-  let reel,first,last,raf;
+  let reel,incoming,first,last,raf,liveLevel;
   function paint(f){
     MovieFrames.paint(screen,reel,f);
     scrub.value=f;
     scrub.setAttribute('aria-valuetext',timecode(f));
   }
   function stop(){
-    cancelAnimationFrame(raf);raf=null;
+    cancelAnimationFrame(raf);raf=null;liveLevel=null;stopSound();
     toggle.innerHTML=icon('play',16);
-    toggle.title='Preview transition without sound';toggle.setAttribute('aria-label','Preview transition');
+    toggle.title=type==='static'&&muted?'Preview transition (muted)':'Preview transition';
+    toggle.setAttribute('aria-label',toggle.title);
   }
   function play(){
     stop();
-    const start=performance.now();
     paint(first);
+    // Keep the picker adjustable even if the slider starts at zero.
+    const monitor=type==='static'&&!muted;
+    if(monitor){audioInit();context.resume()}
+    const now=monitor?()=>context.currentTime:()=>performance.now()/1000;
+    const start=now();
+    if(monitor)liveLevel=scheduleStatic(incoming,first-incoming.from,start,context);
     toggle.innerHTML=icon('pause',16);
     toggle.title='Pause transition';toggle.setAttribute('aria-label',toggle.title);
-    function tick(now){
-      const f=Math.min(last,first+Math.max(0,Math.floor((now-start)*fps/1000)));
+    function tick(){
+      const f=Math.min(last,first+Math.max(0,Math.floor((now()-start)*fps)));
       const at=+scrub.value;
       if(f!==at)paint(MovieFrames.advance(reel,at,f));
       if(+scrub.value===last)stop();
@@ -117,21 +126,31 @@ function editTransition(film,gap,done){
     }
     raf=requestAnimationFrame(tick);
   }
+  function setVolume(){
+    const level=+volume.value/100;
+    readout.value=volume.value+'%';
+    volume.setAttribute('aria-valuetext',readout.value);
+    incoming.transition.volume=level;
+    if(liveLevel)liveLevel.value=level;
+  }
   function update(autoplay=false,typing=false){
     stop();
     const length=lengths[type],cut=type==='none';
     draft.transitions[gap]=cut?null:type==='wipe'?{type,length,direction:direction.value}:{type,length};
     reel=Movie.sequence(draft);
-    const a=reel.clips[gap],b=reel.clips[gap+1];
-    first=Math.max(a.from+a.fadeIn,b.from-fps/2);
-    last=Math.min(b.from+b.scene.length-b.fadeOut,b.from+length+fps/2)-1;
+    const outgoing=reel.clips[gap];
+    incoming=reel.clips[gap+1];
+    first=Math.max(outgoing.from+outgoing.fadeIn,incoming.from-fps/2);
+    last=Math.min(incoming.from+incoming.scene.length-incoming.fadeOut,incoming.from+length+fps/2)-1;
     scrub.min=first;scrub.max=last;
     const percent=f=>100*(f-first)/(last-first)+'%';
-    scrub.style.setProperty('--begin',percent(b.from));
-    scrub.style.setProperty('--finish',percent(b.from+length));
+    scrub.style.setProperty('--begin',percent(incoming.from));
+    scrub.style.setProperty('--finish',percent(incoming.from+length));
     for(const button of types.children)button.setAttribute('aria-pressed',button.dataset.effect===type);
     $('#transitionLength').hidden=cut;
     $('#cutNote').hidden=!cut;
+    $('#staticVolumeRow').hidden=type!=='static';
+    if(type==='static')setVolume();
     $('#wipeDirection').hidden=type!=='wipe';
     if(!typing){
       duration.value=transitionTime(type,length);
@@ -143,15 +162,15 @@ function editTransition(film,gap,done){
     $('#longerTransition').disabled=length>=limit;
     $('#transitionTotal').textContent='Movie · '+movieTime(reel.length);
     apply.disabled=false;
-    if(autoplay&&!matchMedia('(prefers-reduced-motion: reduce)').matches)play();
-    else paint(b.from+Math.floor(length/2));
+    if(autoplay&&!reducedMotion.matches)play();
+    else paint(incoming.from+Math.floor(length/2));
   }
   types.onclick=e=>{
     const button=e.target.closest('button');
     if(button){type=button.dataset.effect;update(true)}
   };
   duration.oninput=()=>{
-    if(!(+duration.value>0)){apply.disabled=true;return}
+    if(!(+duration.value>0)){stop();apply.disabled=true;return}
     lengths[type]=clamp(Math.round(+duration.value*fps/(type==='static'?1000:1)),1,limit);
     update(false,true);
   };
@@ -159,17 +178,25 @@ function editTransition(film,gap,done){
   $('#shorterTransition').onclick=()=>{lengths[type]--;update()};
   $('#longerTransition').onclick=()=>{lengths[type]++;update()};
   direction.onchange=()=>update(true);
+  volume.oninput=setVolume;
+  volume.onchange=()=>{
+    // A brief burst may already be over by the time the slider is released.
+    if(!muted&&!reducedMotion.matches&&incoming.transition.volume>0&&
+       (!liveLevel||+scrub.value>=incoming.from+incoming.fadeIn))play();
+  };
   toggle.onclick=()=>raf==null?play():stop();
   scrub.oninput=()=>{stop();paint(+scrub.value)};
+  function visibility(){if(document.hidden)stop()}
   function cleanup(){
     stop();
+    document.removeEventListener('visibilitychange',visibility);
     dialog.removeEventListener('cancel',cancel);
     dialog.removeEventListener('close',cleanup);
     panel.remove();
   }
   function finish(save){
     cleanup();
-    if(save)film.transitions[gap]=draft.transitions[gap];
+    if(save)film.transitions[gap]=incoming.transition;
     grid.hidden=false;dialog.setAttribute('aria-labelledby','scenesTitle');
     done(save);
   }
@@ -180,6 +207,7 @@ function editTransition(film,gap,done){
     if(e.key==='Enter'&&e.target===duration){e.preventDefault();apply.click()}
     if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='s')e.preventDefault();
   };
+  document.addEventListener('visibilitychange',visibility);
   dialog.addEventListener('cancel',cancel);
   dialog.addEventListener('close',cleanup);
   update();

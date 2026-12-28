@@ -126,6 +126,22 @@ test('shorter shots limit adjacent transitions and restore their lengths when ex
   film.scenes[0].scene=S.blank(150);film.scenes[1].scene=S.blank(150);
   assert.deepEqual(Movie.sequence(film).clips.map(c=>c.fadeIn),[0,60,45]);
 });
+test('static volume belongs to each gap and older projects play at the original level',()=>{
+  const film=three();
+  film.transitions=[{type:'static',length:3},{type:'static',length:1,volume:0}];
+  const reopen=()=>Movie.read(Movie.encode(film,new Map()));
+  const levels=()=>Movie.sequence(reopen()).clips.slice(1).map(c=>c.transition.volume);
+  assert.deepEqual(levels(),[.5,0]);
+  assert.deepEqual(reopen().transitions,film.transitions);
+  film.transitions[0].volume=.23;
+  film.transitions[1].volume=1;
+  assert.deepEqual(levels(),[.23,1]);
+  const doc=Movie.encode(film,new Map());
+  for(const volume of [-.1,1.1,Infinity,NaN,null,'0.4',false]){
+    doc.transitions[0].volume=volume;
+    assert.throws(()=>Movie.read(doc),/volume/);
+  }
+});
 test('invalid effects cannot enter a movie through a project or workspace file',()=>{
   const doc=Movie.encode(three(),new Map());
   for(const transitions of [null,[null],{},[null,null,null],[{type:'dissolve',length:0},null],

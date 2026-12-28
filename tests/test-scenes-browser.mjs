@@ -15,6 +15,8 @@ try{
   const done=()=>q('#doneScenes').click();
   const add=()=>q('#newScene').click();
   const active=()=>grid.locator('[aria-current=true]').getAttribute('aria-label');
+  const more=i=>grid.locator('.sceneMore').nth(i);
+  const remove=async i=>{await more(i).click();await q('#deleteScene').click()};
   async function landscape(){
     await q('#previewMovie').click();
     await page.setViewportSize({width:844,height:390});
@@ -49,6 +51,20 @@ try{
   await open();
   assert.equal(await tiles.count(),1);assert.equal(await active(),'Scene 1');
   assert.match(await q('#sceneLocation').textContent(),/default/);
+  await more(0).press('ArrowUp');
+  assert.deepEqual(await q('#sceneMenu [role=menuitem]').allTextContents(),['Save scene','Duplicate scene','Delete scene']);
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'deleteScene');
+  await page.keyboard.press('ArrowDown');
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'saveScene');
+  await page.keyboard.press('Escape');
+  assert.ok(await q('#sceneMenu').isHidden()&&await grid.isVisible());
+  assert.ok(await more(0).evaluate(b=>document.activeElement===b&&b.getAttribute('aria-expanded')==='false'));
+  for(let i=0;i<3;i++){
+    await more(0).click();await page.keyboard.press('Escape');
+    assert.ok(await grid.isVisible()&&await q('#sceneMenu').isHidden(),'Escape closes just the menu each time');
+  }
+  await more(0).click();await q('#newScene').focus();
+  assert.ok(await q('#sceneMenu').isHidden(),'Moving focus out dismisses the menu');
   await landscape();
   await q('#closeScenes').click();
   await q('#project').click();await q('#menu').getByText('Rename project').click();
@@ -91,15 +107,16 @@ try{
   assert.deepEqual(await order(),['#f7bb25','#22c745','#e22626']);
   await open();
   await tiles.nth(0).press('Alt+ArrowRight');assert.equal(await active(),'Scene 2');
-  await grid.locator('.deleteScene').first().click();
+  await remove(0);
   await page.keyboard.press('Escape');assert.equal(await tiles.count(),3);assert.ok(await grid.isVisible());
-  await grid.locator('.deleteScene').first().click();await q('#confirmDeleteScene').click();
+  assert.ok(await more(0).evaluate(b=>document.activeElement===b));
+  await remove(0);await q('#confirmDeleteScene').click();
   assert.equal(await tiles.count(),2);assert.equal(await active(),'Scene 1');
   await done();assert.deepEqual(await order(),['#f7bb25','#e22626']);
-  await open();await grid.locator('.deleteScene').first().click();await q('#confirmDeleteScene').click();
+  await open();await remove(0);await q('#confirmDeleteScene').click();
   await done();assert.equal((await state()).scene.layers[0].color,'#e22626');
   assert.equal((await state()).frame,42);
-  await open();await grid.locator('.deleteScene').first().click();await q('#confirmDeleteScene').click();
+  await open();await remove(0);await q('#confirmDeleteScene').click();
   assert.equal(await tiles.count(),1);await done();
   assert.ok(await q('#welcome').isVisible());assert.equal(await q('#name').textContent(),'Dancing mouse');
   for(const width of [1024,820,660,580,390,360,320]){
@@ -112,7 +129,7 @@ try{
   await open();await add();await add();await add();
   await move(0,3);
   assert.equal(await active(),'Scene 3','moving a different scene should keep the same drawing active');
-  await grid.locator('.deleteScene').first().click();
+  await remove(0);
   assert.ok(await q('#sceneConfirm').isVisible(),'the first action after dragging should work');
   await q('#keepScene').click();await done();
 
@@ -136,6 +153,17 @@ try{
   const gridFile=await save(),saved=JSON.parse(gridFile.buffer);
   assert.equal(saved.active,1);assert.deepEqual(saved.scenes.map(e=>e.scene.length),[270,450]);
   assert.ok(await grid.isVisible());
+  // After reordering, save the blank shot without the active shot's artwork.
+  await more(0).click();
+  assert.equal(await more(0).getAttribute('aria-expanded'),'true');
+  const singleDownload=page.waitForEvent('download');
+  await q('#saveScene').click();
+  const singleFile=await singleDownload,single=JSON.parse(await readFile(await singleFile.path(),'utf8'));
+  assert.equal(singleFile.suggestedFilename(),'Fireside break - Scene 1.mooncut');
+  assert.deepEqual(single,{version:2,...saved.scenes[0],rig:false,media:{}});
+  assert.equal(await active(),'Scene 2');
+  assert.ok(await q('#sceneMenu').isHidden());
+  assert.deepEqual(await state(),original);
   await done();await page.reload();await q('#load').setInputFiles(gridFile);
   await page.waitForFunction(()=>frame===223);
   assert.equal(await q('#currentScene').textContent(),'Scene 2');
@@ -154,7 +182,8 @@ try{
     assert.deepEqual(result,{oldGrid:false,enabled:true});
   }
   await open();assert.equal(await tiles.count(),3);
-  await grid.getByRole('button',{name:'Duplicate Scene 1'}).press('Enter');
+  await grid.getByRole('button',{name:'Actions for Scene 1'}).press('Enter');
+  await page.keyboard.press('ArrowDown');await page.keyboard.press('Enter');
   assert.equal(await tiles.count(),4);assert.equal(await active(),'Scene 2');
   assert.equal(await q('#currentScene').textContent(),'Scene 2');
   const copy=await state();
@@ -170,7 +199,7 @@ try{
   await phone.goto(html);
   const p=s=>phone.locator(s),mobileActive=()=>p('.sceneSelect[aria-current=true]').getAttribute('aria-label');
   await p('#openScenes').tap();
-  await p('.duplicateScene').tap();
+  await p('.sceneMore').tap();await p('#duplicateScene').tap();
   assert.equal(await mobileActive(),'Scene 2');
   for(let i=0;i<2;i++)await p('#newScene').tap();
   const session=await phone.context().newCDPSession(phone);
@@ -191,6 +220,10 @@ try{
   assert.equal(await mobileActive(),'Scene 2');
   for(let i=0;i<12;i++)await p('#newScene').tap();
   assert.equal(await mobileActive(),'Scene 16');
+  await p('.sceneMore').last().tap();
+  const menuRect=await p('#sceneMenu').boundingBox();
+  assert.ok(menuRect&&menuRect.x>=0&&menuRect.x+menuRect.width<=375&&menuRect.y>=0&&menuRect.y+menuRect.height<=712);
+  await p('#scenesTitle').tap();assert.ok(await p('#sceneMenu').isHidden());
   const rect=await p('#sceneGrid').boundingBox(),a=await grip(15);
   await touch('touchStart',a);await touch('touchMove',{x:a.x,y:rect.y+6});
   await phone.waitForFunction(()=>$('#sceneGrid').scrollTop===0);

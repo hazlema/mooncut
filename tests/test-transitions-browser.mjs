@@ -13,6 +13,16 @@ try{
   await page.goto(new URL('../Mooncut.html',import.meta.url).href);
   const q=s=>page.locator(s),click=s=>q(s).click(),open=i=>q('.sceneTransition').nth(i).click();
   const choose=type=>click('[data-effect="'+type+'"]'),length=q('#transitionDuration');
+  const volume=q('#staticVolume');
+  const checkLayout=async()=>{
+    for(const [width,height] of [[320,580],[390,760],[844,390],[1320,820]]){
+      await page.setViewportSize({width,height});
+      assert.ok(await page.evaluate(()=>{
+        const el=$('#dialog'),r=$('#applyTransition').getBoundingClientRect();
+        return el.scrollWidth<=el.clientWidth&&r.bottom<=innerHeight&&r.right<=innerWidth;
+      }),'Transition controls at '+width+' × '+height);
+    }
+  };
   const save=async()=>{
     const waiting=page.waitForEvent('download');
     await page.keyboard.press('Control+s');
@@ -32,20 +42,46 @@ try{
   await click('#openScenes');
   assert.equal(await q('.sceneTransition:visible').count(),3);
   await open(0);
-  assert.ok(await length.isHidden());
+  assert.ok(await length.isHidden()&&await volume.isHidden());
   await choose('static');
+  assert.equal(await volume.inputValue(),'50');
+  assert.equal(await q('#staticVolumeValue').textContent(),'50%');
   assert.equal(await length.inputValue(),'33');
   assert.equal(await q('#transitionUnit').textContent(),'ms');
   await length.fill('100');
   assert.equal(await q('#transitionCount').textContent(),'3 frames');
+  assert.deepEqual(await page.evaluate(()=>{
+    const counts=[sources.size];
+    $('#playTransition').click();counts.push(sources.size);
+    $('#transitionScrub').dispatchEvent(new Event('input'));counts.push(sources.size);
+    return counts;
+  }),[0,1,0],'Preview schedules the hiss and scrubbing stops it');
+  await volume.press('Home');
+  assert.equal(await q('#staticVolumeValue').textContent(),'0%');
+  assert.ok(await page.evaluate(()=>{
+    const play=$('#playTransition'),slider=$('#staticVolume');
+    play.click();
+    const [source]=sources;
+    slider.value=65;slider.dispatchEvent(new Event('input'));slider.dispatchEvent(new Event('change'));
+    const continuous=sources.has(source);
+    play.click();
+    return continuous;
+  }),'Raising the volume from zero keeps the preview running');
+  await checkLayout();
   await length.fill('33');
   await click('#longerTransition');
   assert.equal(await q('#transitionCount').textContent(),'2 frames');
   await page.keyboard.press('Escape');
   assert.ok(await q('#sceneGrid').isVisible());
   assert.match(await q('.sceneTransition').first().textContent(),/No transition/);
-  await open(0);await choose('static');await click('#applyTransition');
+  await open(0);await choose('static');
+  assert.equal(await volume.inputValue(),'50','Cancel discards the draft volume');
+  await volume.fill('25');
+  await choose('wipe');assert.ok(await volume.isHidden());
+  await choose('static');assert.equal(await volume.inputValue(),'25');
+  await click('#applyTransition');
   await open(1);await choose('dissolve');
+  assert.ok(await volume.isHidden());
   assert.equal(await q('#transitionUnit').textContent(),'s');
   assert.match(await q('#transitionCount').textContent(),/43 frames \(max\)/);
   await length.fill('0.5');await length.press('Enter');
@@ -62,17 +98,11 @@ try{
     });
     assert.deepEqual(pixels,{left:[0,255,0,255],right:[255,0,255,0],up:[0,0,255,255],down:[255,255,0,0]}[direction]);
   }
-  for(const [width,height] of [[320,580],[390,760],[844,390],[1320,820]]){
-    await page.setViewportSize({width,height});
-    assert.ok(await page.evaluate(()=>{
-      const el=$('#dialog'),r=$('#applyTransition').getBoundingClientRect();
-      return el.scrollWidth<=el.clientWidth&&r.bottom<=innerHeight&&r.right<=innerWidth;
-    }),'Transition controls at '+width+' × '+height);
-  }
+  await checkLayout();
   await click('#applyTransition');
   assert.match(await q('#sceneTotal').textContent(),/0:04.97/);
   const file=await save(),doc=JSON.parse(file);
-  assert.deepEqual(doc.transitions,[{type:'static',length:1},{type:'dissolve',length:15},{type:'wipe',length:15,direction:'right'}]);
+  assert.deepEqual(doc.transitions,[{type:'static',length:1,volume:.25},{type:'dissolve',length:15},{type:'wipe',length:15,direction:'right'}]);
   await open(1);await choose('none');await click('#applyTransition');
   assert.equal(await page.evaluate(()=>Scenes.project().transitions[1]),null);
   await click('#doneScenes');await page.reload();
@@ -80,8 +110,24 @@ try{
   await page.waitForFunction(()=>Scenes.count===4);
   assert.deepEqual(await page.evaluate(()=>Scenes.project().transitions),doc.transitions);
   assert.equal(await page.evaluate(()=>MovieFrames.advance(Movie.sequence(Scenes.project()),43,46)),44);
-  await click('#openScenes');await click('#previewMovie');
+  await click('#openScenes');await open(0);
+  assert.equal(await volume.inputValue(),'25');
+  await volume.press('End');assert.equal(await volume.getAttribute('aria-valuetext'),'100%');
+  await click('#cancelTransition');
+  assert.equal(await page.evaluate(()=>Scenes.project().transitions[0].volume),.25);
+  await click('#previewMovie');
   assert.equal(await q('#movieScrub').getAttribute('max'),'148');
+  await page.waitForFunction(()=>$('#moviePlay').title==='Pause movie');
+  assert.deepEqual(await page.evaluate(()=>{
+    const scrub=$('#movieScrub'),mute=$('#movieMute'),counts=[];
+    for(const f of [44,45]){
+      scrub.value=f;scrub.dispatchEvent(new Event('input'));
+      $('#moviePlay').click();counts.push(sources.size);
+      mute.click();counts.push(sources.size);
+      mute.click();counts.push(sources.size);
+    }
+    return counts;
+  }),[1,0,1,0,0,0],'Mute and resume only play static while the snow is visible');
   const frames=[43,44,45,81,111,148];
   const preview=await page.evaluate(frames=>frames.map(f=>{
     const s=$('#movieScrub');s.value=f;s.dispatchEvent(new Event('input'));
@@ -94,14 +140,30 @@ try{
   await click('#backScenes');await click('#doneScenes');
   assert.equal(await page.evaluate(()=>frame),13);
 
-  // Even silent movies need every frame encoded or the TV snow can vanish.
-  const silent=await exportMovie();
+  // With no scene audio, the only sound should be the single frame of snow.
+  await click('#mute'); // preview mute must not silence the export
+  const snow=await exportMovie();
   const probe=spawnSync('ffprobe',['-v','error','-count_frames','-show_entries',
-    'stream=codec_name,nb_read_frames','-of','json',silent],{encoding:'utf8'});
+    'stream=codec_name,nb_read_frames','-of','json',snow],{encoding:'utf8'});
   if(probe.error?.code!=='ENOENT'){
     assert.equal(probe.status,0,probe.stderr);
-    assert.deepEqual(JSON.parse(probe.stdout).streams.map(s=>[s.codec_name,+s.nb_read_frames]),[['vp8',149]]);
+    const {streams}=JSON.parse(probe.stdout);
+    assert.deepEqual(streams.map(s=>s.codec_name),['vp8','opus']);
+    assert.equal(+streams[0].nb_read_frames,149);
   }
+  const audible=await page.evaluate(async data=>{
+    const raw=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+    const sound=await new AudioContext({sampleRate:48000}).decodeAudioData(raw.buffer);
+    const samples=sound.getChannelData(0),frames=[];
+    for(let f=0;f<149;f++){
+      const a=samples.subarray(f*1600,(f+1)*1600);
+      const level=Math.sqrt(a.reduce((sum,v)=>sum+v*v,0)/a.length);
+      if(level>.02)frames.push({f,level});
+    }
+    return frames;
+  },(await readFile(snow)).toString('base64'));
+  assert.deepEqual(audible.map(a=>a.f),[44]);
+  assert.ok(Math.abs(audible[0].level-.044)<.015,'WebM keeps the selected 25% volume');
 
   // Separate test signals in left and right channels expose the level of
   // each shot before, during and after the shared section of the movie.
@@ -119,7 +181,7 @@ try{
   const decoded=await page.evaluate(async({data,frames})=>{
     const raw=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
     const audio=await new AudioContext({sampleRate:48000}).decodeAudioData(raw.buffer.slice(0));
-    const levels=[51,81,97,111,139].map(f=>[0,1].map(i=>{
+    const levels=[44,51,81,97,111,139].map(f=>[0,1].map(i=>{
       const a=audio.getChannelData(i).slice(f*1600,(f+1)*1600);
       return Math.sqrt(a.reduce((sum,v)=>sum+v*v,0)/a.length);
     }));
@@ -147,8 +209,18 @@ try{
     if(i===1)assert.ok(pixels[1]-pixels[0]>130,'One full frame of TV snow survived encoding');
     else assert.ok(pixels.flat().every((v,k)=>Math.abs(v-preview[i].flat()[k])<10),'Decoded frame '+frames[i]);
   }
-  const expected=[[.28,0],[.14,.14],[0,.28],[0,.14],[0,0]];
+  const expected=[[.17,.045],[.28,0],[.14,.14],[0,.28],[0,.14],[0,0]];
   assert.ok(decoded.levels.flat().every((v,i)=>Math.abs(v-expected.flat()[i])<.035),JSON.stringify(decoded.levels));
+  // The incoming scene has a left-channel signal. Turning down just the
+  // static should silence the right channel and leave the left fade intact.
+  await click('#openScenes');await open(0);await volume.press('Home');await click('#applyTransition');
+  const peaks=await page.evaluate(async()=>{
+    const clip=Movie.sequence(Scenes.project()).clips[1],engine=new OfflineAudioContext(2,1600,48000);
+    scheduleClipSound(clip,0,0,engine);
+    const sound=await engine.startRendering();
+    return [0,1].map(i=>Math.max(...sound.getChannelData(i).map(Math.abs)));
+  });
+  assert.ok(peaks[0]>.35&&peaks[1]===0,JSON.stringify(peaks));
   assert.deepEqual(errors,[]);
-  console.log('Transition controls, duration, wipe directions, preview, reopening, WebM pixels and crossfaded audio passed.');
+  console.log('Transition controls, duration, wipe directions, preview, reopening, WebM pixels, static hiss and crossfaded audio passed.');
 }finally{await browser.close()}

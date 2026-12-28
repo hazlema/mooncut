@@ -28,7 +28,8 @@ async function presentMovie(film,exporting=false){
   const screen=$('#movieCanvas'),counter=$('#movieCounter'),stamp=$('#movieTime');
   const scrub=$('#movieScrub'),toggle=$('#moviePlay'),progress=panel.querySelector('progress');
   const total=movieTime(reel.length),chunks=[];
-  const hasAudio=reel.clips.some(c=>c.scene.layers.some(l=>l.type==='audio'&&!l.hidden&&l.volume>0));
+  const hasAudio=reel.clips.some(c=>c.transition?.volume>0||
+    c.scene.layers.some(l=>l.type==='audio'&&!l.hidden&&l.volume>0));
   const hasShader=reel.clips.some(c=>c.scene.layers.some(l=>Scene.isShader(l)&&!l.hidden));
   const hasTransition=reel.clips.some(c=>c.fadeIn);
   const controller=new AbortController();

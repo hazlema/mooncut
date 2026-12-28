@@ -22,7 +22,7 @@ function openScenes(){
   const film=Scenes.project(),where=AssetBrowser.location();
   dialog.replaceChildren($('#scenesTemplate').content.cloneNode(true));
   dialog.setAttribute('aria-labelledby','scenesTitle');
-  const root=$('.scenesLayout'),grid=$('#sceneGrid'),confirm=$('#sceneConfirm');
+  const root=$('.scenesLayout'),grid=$('#sceneGrid'),actions=$('#sceneMenu'),confirm=$('#sceneConfirm');
   renderIcons(root);
   $('#sceneLocation').textContent=[where.workspace,where.episode].filter(Boolean).join(' / ');
   const still=document.createElement('canvas');
@@ -35,9 +35,8 @@ function openScenes(){
       '<span class="sceneStill"><canvas width="480" height="270"></canvas>'+
       '<span class="editing">'+icon('check',14)+'Editing</span><span class="sceneTime">'+movieTime(s.length)+'</span></span>'+
       '<span class="sceneName">'+icon('grip',18)+'<strong></strong></span></button>'+
-      '<button class="sceneTransition" hidden></button><div class="sceneActions">'+
-      '<button class="duplicateScene">'+icon('duplicate',17)+'</button>'+
-      '<button class="deleteScene">'+icon('trash',16)+'</button></div></div>';
+      '<button class="sceneTransition" hidden></button>'+
+      '<button class="sceneMore" aria-haspopup="menu" aria-controls="sceneMenu" aria-expanded="false">'+icon('more',18)+'</button></div>';
     sceneStill(still,entry);
     el.querySelector('canvas').getContext('2d').drawImage(still,0,0,480,270);
     if(emptyScene(entry))
@@ -60,18 +59,18 @@ function openScenes(){
     $('#sceneHint').hidden=n===1;
   }
   function refreshGrid(focus=film.active){
+    closeActions();
     const list=film.scenes.map((entry,i)=>{
       if(!cards.has(entry))cards.set(entry,card(entry));
       const el=cards.get(entry),select=el.querySelector('.sceneSelect');
-      const duplicate=el.querySelector('.duplicateScene'),del=el.querySelector('.deleteScene');
+      const more=el.querySelector('.sceneMore');
       const name='Scene '+(i+1);
       el.dataset.index=i;
       select.querySelector('strong').textContent=name;
       select.setAttribute('aria-label',name);
       select.setAttribute('aria-current',i===film.active);
       select.title='Open '+name+'. Drag to reorder or press Alt + ← / →.';
-      duplicate.title='Duplicate '+name;duplicate.setAttribute('aria-label',duplicate.title);
-      del.title='Delete '+name;del.setAttribute('aria-label',del.title);
+      more.title='Actions for '+name;more.setAttribute('aria-label',more.title);
       return el;
     });
     grid.replaceChildren(...list);
@@ -92,7 +91,7 @@ function openScenes(){
       confirm.hidden=true;
       for(const panel of root.children)panel.inert=false;
     }
-    $('#keepScene').onclick=()=>{hide();el.querySelector('.deleteScene').focus()};
+    $('#keepScene').onclick=()=>{hide();el.querySelector('.sceneMore').focus()};
     $('#confirmDeleteScene').onclick=()=>{
       hide();cards.delete(film.scenes[index]);
       Scenes.change(m=>Movie.remove(m,index));refreshGrid();
@@ -102,16 +101,68 @@ function openScenes(){
     if(from===to||!film.scenes[to])return;
     Scenes.change(m=>Movie.move(m,from,to));refreshGrid(to);
   }
+  // One menu outside the scrollable grid can reach past a card's edges.
+  let anchor;
+  function closeActions(restore=false){
+    if(!anchor)return;
+    const button=anchor;anchor=null;
+    actions.hidden=true;button.setAttribute('aria-expanded','false');
+    if(restore)button.focus({preventScroll:true});
+  }
+  function placeActions(){
+    if(!anchor)return;
+    const area=root.getBoundingClientRect(),r=anchor.getBoundingClientRect();
+    const w=actions.offsetWidth,h=actions.offsetHeight;
+    const above=r.top-area.top-h-5,below=r.bottom-area.top+5;
+    const fitsAbove=above>=grid.offsetTop,overflowBelow=below+h>area.height-8;
+    const top=fitsAbove||(overflowBelow&&above>=8)?above:below;
+    actions.style.left=clamp(r.right-area.left-w,8,area.width-w-8)+'px';
+    actions.style.top=clamp(top,8,area.height-h-8)+'px';
+  }
+  function toggleActions(button,last=false){
+    if(anchor===button){closeActions(true);return}
+    closeActions();anchor=button;
+    anchor.setAttribute('aria-expanded','true');
+    actions.setAttribute('aria-label',anchor.title);
+    actions.hidden=false;placeActions();
+    (last?actions.lastElementChild:actions.firstElementChild).focus({preventScroll:true});
+  }
+  function outsideActions(e){
+    if(anchor&&!actions.contains(e.target)&&!anchor.contains(e.target))closeActions();
+  }
+  dialog.addEventListener('pointerdown',outsideActions);
+  root.addEventListener('focusin',outsideActions);
+  grid.onscroll=()=>closeActions(true);
+  window.addEventListener('resize',placeActions);
+  actions.onkeydown=e=>{
+    if(e.key==='Tab')closeActions(true);
+    else menuArrows(e);
+  };
+  actions.onclick=e=>{
+    const choice=e.target.closest('button');
+    if(!anchor||!choice)return;
+    const el=anchor.closest('.sceneCard'),index=+el.dataset.index;
+    closeActions(true);
+    if(choice.id==='saveScene')saveScene(film,index);
+    else if(choice.id==='duplicateScene'){
+      Scenes.change(m=>Movie.duplicate(m,index));refreshGrid();
+    }else if(choice.id==='deleteScene')askDelete(el);
+  };
   $('#newScene').onclick=()=>{Scenes.change(Movie.add);refreshGrid()};
   $('#closeScenes').onclick=$('#doneScenes').onclick=()=>dialog.close();
   $('#previewMovie').onclick=()=>presentMovie(film);
   root.onkeydown=e=>{
+    // A repeated Escape can produce a non-cancelable dialog cancel event.
+    if(e.key==='Escape'){escape(e);return}
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){
       e.preventDefault();
-      if(!moving&&confirm.hidden&&!e.repeat)save();
+      if(!moving&&confirm.hidden&&!e.repeat){closeActions(true);save()}
     }
   };
   grid.onkeydown=e=>{
+    if(e.target.matches('.sceneMore')&&['ArrowDown','ArrowUp'].includes(e.key)){
+      e.preventDefault();toggleActions(e.target,e.key==='ArrowUp');return;
+    }
     if(!e.altKey||!['ArrowLeft','ArrowRight'].includes(e.key)||moving)return;
     e.preventDefault();
     const from=+e.target.closest('.sceneCard').dataset.index;
@@ -127,15 +178,12 @@ function openScenes(){
     if(ignoreClick&&e.detail)return;
     const el=e.target.closest('.sceneCard');
     if(!el)return;
-    const transition=e.target.closest('.sceneTransition');
-    if(transition)editTransition(film,+el.dataset.index,save=>{
+    const transition=e.target.closest('.sceneTransition'),more=e.target.closest('.sceneMore');
+    if(more)toggleActions(more);
+    else if(transition)editTransition(film,+el.dataset.index,save=>{
       if(save)refreshTransitions();
       transition.focus();
     });
-    else if(e.target.closest('.duplicateScene')){
-      Scenes.change(m=>Movie.duplicate(m,+el.dataset.index));refreshGrid();
-    }
-    else if(e.target.closest('.deleteScene'))askDelete(el);
     else selectCard(el);
   };
 
@@ -190,11 +238,14 @@ function openScenes(){
   grid.onpointercancel=grid.onlostpointercapture=e=>{if(e.pointerId===moving?.id)finish(false)};
   function escape(e){
     if(moving){e.preventDefault();finish(false)}
+    else if(anchor){e.preventDefault();closeActions(true)}
     else if(!confirm.hidden){e.preventDefault();$('#keepScene').click()}
   }
   dialog.addEventListener('cancel',escape);
   dialog.addEventListener('close',()=>{
     finish(false);dialog.removeEventListener('cancel',escape);
+    dialog.removeEventListener('pointerdown',outsideActions);
+    window.removeEventListener('resize',placeActions);
     if(!root.isConnected||dialog.open)return;
     dialog.removeAttribute('aria-labelledby');dialog.replaceChildren();
   },{once:true});

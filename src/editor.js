@@ -30,16 +30,19 @@ function dropdown(target,items,{heading,at}={}) {
   menu.style.top=Math.max(6,r.bottom+menu.offsetHeight>innerHeight?r.top-menu.offsetHeight-5:r.bottom+6)+'px';
   if(heading)menu.querySelector('button:enabled')?.focus({preventScroll:true});
 }
-menu.onkeydown=e=>{
-  const buttons=[...menu.querySelectorAll('button:enabled')],i=buttons.indexOf(e.target);
-  if(e.key==='Escape'){
-    e.preventDefault();e.stopPropagation();menu.hidden=true;
-    (menu.anchor||$('#arrange'))?.focus({preventScroll:true});return;
-  }
+function menuArrows(e){
+  const buttons=[...e.currentTarget.querySelectorAll('button:enabled')],i=buttons.indexOf(e.target);
   if(i<0||!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
   e.preventDefault();e.stopPropagation();
   const next=e.key==='Home'?0:e.key==='End'?buttons.length-1:i+(e.key==='ArrowDown'?1:-1);
   buttons[(next+buttons.length)%buttons.length].focus();
+}
+menu.onkeydown=e=>{
+  if(e.key==='Escape'){
+    e.preventDefault();e.stopPropagation();menu.hidden=true;
+    (menu.anchor||$('#arrange'))?.focus({preventScroll:true});return;
+  }
+  menuArrows(e);
 };
 document.addEventListener('pointerdown',e=>{if(!menu.contains(e.target)&&!menu.anchor?.contains(e.target))menu.hidden=true});
 function inputPopup(title,label,value,fn,range) {
@@ -213,7 +216,8 @@ $('#mention').onclick=e=>dropdown(e.currentTarget,trackList().map(l=>[l.name,()=
 $('#help').onclick=()=>popup('Direct a video',
   '<p><strong>Canvas</strong> opens ready for your artwork. Drop files, choose Import, or use + for text and shapes. Enter a direction like “Create a 15 second video. Make the lamp extend, pause, then switch on.” Choose the director beside the prompt for AI options.</p>'+
   '<p>Click the <strong>workspace name</strong> at the top left to open or create a folder. Save and switch keeps the current movie in the folder you’re leaving. To save without leaving, choose <strong>… → Save to workspace</strong>. Click the <strong>scene number</strong> to browse the movie.</p>'+
-  '<p><strong>Scenes</strong> shows your movie in order. Choose New scene to add a blank shot. Click a thumbnail to edit that scene, then choose Done. The overlapping squares beside the trash button duplicate the scene and select the copy. Drag the six dots to reorder scenes or focus a thumbnail and press Alt + ← or →. The trash button removes a scene after confirmation.</p>'+
+  '<p><strong>Scenes</strong> shows your movie in order. Choose New scene to add a blank shot. Click a thumbnail to edit that scene, then choose Done. Drag the six dots to reorder scenes or focus a thumbnail and press Alt + ← or →.</p>'+
+  '<p>Open <strong>…</strong> under a thumbnail. <strong>Save scene</strong> downloads that shot as an editable .mooncut file. <strong>Duplicate scene</strong> puts a copy after the original. <strong>Delete scene</strong> asks for confirmation.</p>'+
   '<p>Choose <strong>No transition</strong> under a scene to try a burst of static, a dissolve or a wipe into the next shot. Adjust the length, preview the change and click <strong>Apply</strong>.</p>'+
   '<p>Space plays the current scene. Use <strong>Scenes → Play movie</strong> to preview all the scenes with sound. Ctrl S downloads an editable copy of the project. <strong>Export → Video</strong> records the whole movie in grid order.</p>'+
   '<p><strong>Assets (A)</strong> opens your library. Click thumbnails to add layers, then choose Done. Drop files inside Assets to save them for later. Choose an episode for its own files, or Shared for art you use across episodes.</p>'+
@@ -344,6 +348,15 @@ document.addEventListener('drop',e=>{e.preventDefault();document.body.classList.
 function rigData(project) {
   return {version:2,scene:project,media:Movie.media([project],files),frame,folded:[...folded].filter(id=>Scene.get(project,id)),rig:true};
 }
+function downloadProject(data,name){
+  download(new Blob([JSON.stringify(data)],{type:'application/json'}),name+'.mooncut');
+}
+function saveScene(film,index){
+  const shot=film.scenes[index];
+  const name=film.scenes.length===1?film.name:shot.scene.name;
+  const data=Movie.encode({name,scenes:[shot]},files);
+  downloadProject(data,film.name+' - Scene '+(index+1));
+}
 function save(rigOnly=false) {
   const rig=rigOnly,selected=Scene.get(scene,focusLayer);
   if(rig&&!Rig.visual(selected)){toast('Select a character or part first.');return}
@@ -353,7 +366,7 @@ function save(rigOnly=false) {
   }
   const data=rig?rigData(Rig.extract(scene,selected)):Movie.encode(Scenes.project(),files,AssetBrowser.location());
   const name=rig?data.scene.name+'.rig':Scenes.name;
-  download(new Blob([JSON.stringify(data)],{type:'application/json'}),name+'.mooncut');
+  downloadProject(data,name);
 }
 function insertRig(project,name){
   const copy=Scene.resize(project,duration),ids=new Map(),merged={...scene,layers:scene.layers.slice()};

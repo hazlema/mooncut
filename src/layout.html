@@ -196,6 +196,11 @@
       <span id="sceneHint">Drag scenes to reorder</span>
       <button id="doneScenes" class="accent">Done</button>
     </div>
+    <div id="sceneMenu" role="menu" hidden>
+      <button id="saveScene" role="menuitem" tabindex="-1"><i data-i="import"></i>Save scene</button>
+      <button id="duplicateScene" role="menuitem" tabindex="-1"><i data-i="duplicate"></i>Duplicate scene</button>
+      <button id="deleteScene" role="menuitem" tabindex="-1"><i data-i="trash"></i>Delete scene</button>
+    </div>
     <div id="sceneConfirm" hidden>
       <div role="alertdialog" aria-labelledby="sceneQuestion" aria-describedby="sceneWarning">
         <h2 id="sceneQuestion"></h2><p id="sceneWarning"></p>
@@ -226,6 +231,11 @@
           <span id="transitionUnit"></span><button id="longerTransition" title="One frame longer" data-i="plus"></button>
         </div>
         <span id="transitionCount"></span>
+      </div>
+      <div id="staticVolumeRow" hidden>
+        <label for="staticVolume">Static volume</label>
+        <input id="staticVolume" type="range" min="0" max="100" step="1">
+        <output id="staticVolumeValue" for="staticVolume"></output>
       </div>
       <label id="wipeDirection">Direction
         <select aria-label="Wipe direction">

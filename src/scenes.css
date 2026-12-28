@@ -98,29 +98,39 @@ dialog:has(.scenesLayout:not([hidden]) .sceneCard:nth-child(2):last-child){width
 .editing{display:none;top:8px;left:8px;background:var(--lav);color:#231735;font-weight:600;padding:0 7px 0 5px}
 .sceneSelect[aria-current=true] .editing{display:flex}
 .editing svg{stroke-width:2.4}
-.sceneName{height:41px;display:flex;align-items:center;gap:6px;touch-action:none;padding-right:62px}
+.sceneName{height:41px;display:flex;align-items:center;gap:6px;touch-action:none;padding-right:36px}
 .sceneName svg{color:#a8a5bb;stroke-width:3.4;margin-left:-3px}
 .sceneCard:only-child .sceneName svg{display:none}
 .sceneSelect[aria-current=true] .sceneName{color:#d6c7ff}
 .emptyScene{color:#aaa8c1;font-size:13px;font-weight:400}
-.sceneActions{position:absolute;display:flex;bottom:4px;right:-5px}
-.sceneActions button{color:#a8a6b8}
-.scenePiece .duplicateScene:hover{color:#d5c4ff;background:#3b344c}
-.scenePiece .deleteScene:hover{color:#ff97b2;background:#512e3c}
+.sceneMore{position:absolute;bottom:4px;right:0;width:32px;padding:0;color:#cbc8da;background:#282831}
+.sceneMore svg{stroke-width:3.4}
+.sceneMore:hover:not(:disabled),.sceneMore[aria-expanded=true]{background:#3b344c;color:#dfd1ff}
+#sceneMenu{
+  position:absolute;z-index:5;display:grid;gap:2px;width:178px;max-width:calc(100% - 16px);
+  max-height:calc(100% - 16px);overflow:auto;padding:6px;background:#2e2e38;
+  border:1px solid #4d4c5a;border-radius:10px;box-shadow:0 8px 32px #09091388
+}
+#sceneMenu button{justify-content:start;gap:11px;height:36px;padding:0 10px;color:#f0eef5}
+#sceneMenu svg{width:17px;height:17px;color:#cdbfe9}
+#sceneMenu #deleteScene{margin-top:8px;position:relative;color:#ffa0b5}
+#deleteScene svg{color:inherit}
+#deleteScene::before{content:'';position:absolute;top:-6px;left:0;right:0;border-top:1px solid #484753}
+#deleteScene:hover:not(:disabled){background:#512e3c}
 .sceneTransition{
-  position:absolute;right:64px;bottom:6px;height:29px;max-width:calc(100% - 144px);
+  position:absolute;right:38px;bottom:6px;height:29px;max-width:calc(100% - 128px);
   padding:0 7px;gap:5px;font-size:12px;color:#bdbacb;font-variant-numeric:tabular-nums
 }
 .sceneTransition span{overflow:hidden;text-overflow:ellipsis}
 .sceneTransition.active{background:#30293f;color:#d5c4ff}
 .sceneTransition:hover:not(:disabled){background:#3b344c}
-@container (min-width:274px) and (max-width:305px){
-  .sceneTransition.active{gap:3px;padding:0 4px}
-  .sceneTransition.active svg:first-child{display:none}
+@container (min-width:240px) and (max-width:305px){
+  .sceneTransition{gap:4px;padding:0 6px}
+  .sceneTransition svg:first-child{display:none}
 }
-@container (max-width:274px){
+@container (width < 240px){
   .sceneTransition{position:static;width:100%;max-width:none;background:#25252d;gap:4px;font-size:11px;padding:0 3px}
-  .scenePiece:has(.sceneTransition:not([hidden])) .sceneActions{bottom:33px}
+  .scenePiece:has(.sceneTransition:not([hidden])) .sceneMore{bottom:33px}
 }
 @container (max-width:161px){
   .sceneTransition svg:first-child{display:none}
@@ -227,6 +237,9 @@ dialog:has(.transitionLayout){
 .frameStepper button:first-child{border-right:1px solid var(--line);border-radius:6px 0 0 6px}
 .frameStepper button:last-child{border-left:1px solid var(--line);border-radius:0 6px 6px 0}
 .frameStepper svg{width:15px}
+#staticVolumeRow{display:flex;flex:1 1 100%;align-items:center;gap:10px}
+#staticVolume{flex:1;height:28px;padding:0;margin:0;cursor:pointer;accent-color:var(--lav)}
+#staticVolumeValue{width:5ch;text-align:right;color:#d7c9fe;font-variant-numeric:tabular-nums}
 #wipeDirection{margin-left:auto}
 #wipeDirection select{width:auto}
 .transitionLayout .foot{

@@ -18,11 +18,15 @@ To try an existing movie, choose **New → Open project** and open [Three-Scenes
 
 1. Make your first shot. Choose **Scenes → New scene** to add a blank five-second scene at the end. Its thumbnail gets the **Editing** marker. Choose **Done** to return to the canvas.
 2. Open **Scenes** and click any thumbnail to load that scene in the editor. The grid stays open until you choose **Done**, click **×** or press **Escape**. Each scene has its own playhead, layers, timeline, drafts and undo history. The scenes share your asset library.
-3. Drag a thumbnail to another slot to change the movie order. On a touchscreen, drag the six dots under the thumbnail to move between rows. With a thumbnail focused, **Alt + ← / →** moves it one slot. The numbers follow the new order. Use the trash button and confirm to remove a scene. Deleting the only scene leaves a blank Scene 1. The original assets stay in the library.
+3. Drag a thumbnail to another slot to change the movie order. On a touchscreen, drag the six dots under the thumbnail to move between rows. With a thumbnail focused, **Alt + ← / →** moves it one slot. The numbers follow the new order.
 4. **Space** plays the scene you are editing. **Scenes → Play movie** plays every scene in order. Scrub through the cuts or press **Escape** to return to the grid. The editor stays on your original frame.
 5. Press **Ctrl S** or **Command S** in the editor or grid to download an editable `.mooncut` project with all scenes, their order, timing and media. **New → Open project** restores the selected scene. To revise the third shot, open **Scenes**, click **Scene 3**, choose **Done** and edit it. **Export → Video · WebM** always records the entire movie from the first scene. **Current frame · PNG** saves just the frame you are viewing.
 
-To try another take, click **Duplicate** (the overlapping squares beside the trash button) under any thumbnail. The copy becomes the next scene and opens at the same frame, with its own layers, animation and sound settings. Choose **Done** to start editing. The two shots have a straight cut between them. Any transition into the following shot stays with that shot.
+Open **…** under any thumbnail to work with that scene.
+
+- **Save scene** downloads just that shot as an editable `.mooncut` file. It keeps the artwork, sound, animation and playhead. Transitions stay with the movie. Choose **New → Open project** to open the saved scene on its own.
+- **Duplicate scene** puts a copy right after the original and selects it at the same frame. Choose **Done** to edit the copy independently. The two shots have a straight cut between them. Any transition into the following shot stays with that shot.
+- **Delete scene** asks for confirmation. Deleting the only scene leaves a blank Scene 1. The original assets stay in the library.
 
 Timeline edits, director prompts and length changes apply to the active scene. Conversation, drafts and undo history stay with the original when you duplicate a scene. They last for this editing session. Save your project before starting a new video or closing the tab.
 
@@ -30,14 +34,16 @@ Timeline edits, director prompts and length changes apply to the active scene. C
 
 Open **Scenes** and click **No transition** under the shot you’re leaving. The preview shows how it leads into the next shot. Try a few effects before you click **Apply**.
 
-| Effect | Starting length | What you’ll see |
+| Effect | Starting length | What happens |
 | --- | --- | --- |
 | No transition | 0 | Cut straight to the next shot. |
-| Static | 33 ms | A single frame of TV snow. Try 100 ms for a longer burst. |
+| Static | 33 ms | A single frame of TV snow with a matching hiss. Try 100 ms for a longer burst. |
 | Dissolve | 2 seconds | The first picture fades away as the next appears. |
 | Wipe | 0.5 seconds | The next picture sweeps across the screen. Choose right, left, up or down. |
 
-Type a **Length** or use **−** and **+** to change it one frame at a time. Mooncut rounds to the nearest frame at 30 frames per second. Drag the preview slider to see a single frame or press play to watch just the change. This short preview is silent. Choose **Play movie** to hear the scene sounds crossfade too.
+Type a **Length** or use **−** and **+** to change it one frame at a time. Mooncut rounds to the nearest frame at 30 frames per second. Drag the preview slider to see a single frame or press play to watch the change.
+
+For **Static**, drag **Static volume** to adjust the hiss for this transition. It starts at **50%**. Set it to **0%** to keep the snow and hear only the scene sounds as they crossfade. Press play to hear the hiss on its own, then click **Apply** and choose **Play movie** to hear the mix. The exported video uses the saved level even if you mute the preview.
 
 The two shots overlap for the length of the effect. A two-second dissolve between two five-second scenes makes an eight-second movie. The original scenes stay intact. **Movie** shows the new running time before you apply the change.
 
@@ -316,7 +322,7 @@ Run `node build.mjs` to regenerate the standalone HTML and `npm test` for the lo
 
 For browser checks after building, use `playwright-core` and its Chromium browser. The tests run without live model calls.
 
-- `node tests/test-scenes-browser.mjs` checks scene creation, duplication, selection, independent editing history, deletion, keyboard and touch reordering, scrolling, legacy files and saving from the grid.
+- `node tests/test-scenes-browser.mjs` checks scene creation, the scene menu, saving a single shot, duplication, selection, independent editing history, deletion, keyboard and touch reordering, scrolling and legacy files.
 - `node tests/test-movie-browser.mjs` reopens a rigged movie, edits its third scene, tests preview and export cancellation, then decodes the WebM to check the order of the shots and the timing of the sound.
 - `node tests/test-transitions-browser.mjs` checks transition settings, previews, reopening and the picture and sound of an exported movie.
 - `node tests/test-audio-browser.mjs` checks waveform selection, audition, cuts, short recordings, touch, project reopening, the beats sent to the director and the audio in the exported WebM.

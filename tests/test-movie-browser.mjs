@@ -123,9 +123,19 @@ try{
   assert.ok(levels[0]<.01&&levels[1]>.08&&levels[2]<.01,'unexpected audio windows '+levels);
   const wanted=[[255,197,17],[51,187,85],[238,34,51]];
   for(const [i,sample] of colors.entries())assert.ok(sample.every((v,j)=>Math.abs(v-wanted[i][j])<15),'shot '+i+' was '+sample);
+  // Save a nonselected shot without switching away from the current edit.
+  await open();await q('.sceneMore').nth(1).click();
+  const savingShot=page.waitForEvent('download');
+  await q('#saveScene').click();
+  const shotFile=await savingShot,standalone=JSON.parse(await readFile(await shotFile.path(),'utf8'));
+  assert.equal(shotFile.suggestedFilename(),'Untitled - Scene 2.mooncut');
+  assert.equal(standalone.version,2);assert.equal(standalone.rig,false);
+  assert.equal(standalone.frame,middle.frame);assert.deepEqual(standalone.folded,middle.folded);
+  assert.deepEqual(Object.values(standalone.media).sort(),Object.values(doc.media).sort());
+  assert.deepEqual(await state(),third);
   // Duplicate the inactive rig with its audio. Its saved session includes
   // live DOM nodes, which must stay with the original scene.
-  await open();await q('.duplicateScene').nth(1).click();await done();
+  await q('.sceneMore').nth(1).click();await q('#duplicateScene').click();await done();
   const copy=await state(),duplicated=await project();
   assert.equal(duplicated.active,2);
   assert.deepEqual(duplicated.scenes[2],duplicated.scenes[1]);
@@ -135,6 +145,10 @@ try{
   assert.equal((await state()).pixels,middle.pixels);
   const resaved=await project();
   assert.equal(Object.keys(resaved.media).length,Object.keys(doc.media).length,'Reopening must not multiply shared media');
+  await page.reload();await load(standalone);await page.waitForFunction(()=>frame===6);
+  assert.equal(await page.evaluate(()=>Scenes.count),1);
+  assert.ok((await state()).pixels===middle.pixels,'Saved scene restores the original pose');
+  assert.equal(await page.evaluate(()=>soundBuffer(scene.layers.find(l=>l.type==='audio')).duration),.5);
   assert.deepEqual(errors,[]);
   console.log('Reopened rig and audio, movie preview, cancellation, and decoded WebM passed.',{colors,levels,seconds});
 }finally{await browser.close()}
