@@ -197,6 +197,6 @@ function reactionDialog(id=focusLayer){
 $('#studio').onclick=e=>{
   const items=[['Edit SVG file…',()=>$('#editSvg').click()],['Group layers…',()=>groupDialog()],['Rig & pivots…',()=>rigDialog()],['Link reaction…',()=>reactionDialog()]];
   items.push(...Talk.actions(Scene.get(scene,focusLayer)));
-  if(Scene.get(scene,focusLayer)?.type==='folder')items.push(['Ungroup',()=>editSelection('layer')]);
+  if(Scene.get(scene,focusLayer)?.type==='folder')items.push(['Ungroup',()=>removeLayer(focusLayer)]);
   dropdown(e.currentTarget,items);
 };

@@ -171,7 +171,7 @@ const AssetMedia=(()=>{
       if(!active()||drag||recording)throw Error('Scene changed. Try adding the asset again.');
       if(scene.layers.length+count>100)throw Error('This asset would exceed the 100-layer limit.');
     }
-    const name=AssetCatalog.unique(scene.layers.map(l=>l.name),item.name);
+    const at=frame,name=AssetCatalog.unique(scene.layers.map(l=>l.name),item.name);
     let project,actor;
     if(item.kind==='shader'){
       check(scene.layers.some(l=>l.type==='background')?0:1);
@@ -179,7 +179,7 @@ const AssetMedia=(()=>{
     }else if(item.kind==='rig'||item.kind==='actor'){
       const drawing=await SvgRig.read(source,name+'.svg');
       check(drawing.draft.layers.length);
-      ({project,actor}=SvgRig.insert(scene,drawing,drawing.draft));
+      ({project,actor}=SvgRig.insert(scene,drawing,drawing.draft,at));
       actor.name=name;
     }else if(item.kind==='layer'){
       const doc=layerDoc(source);
@@ -189,7 +189,6 @@ const AssetMedia=(()=>{
       return insertRig(doc.scene,name);
     }else{
       const type=item.kind==='audio'?'audio':'image';
-      const at=frame;
       const data=item.kind==='svg'?await svgUrl(source):source,asset=await decode(type,data);
       check(1);
       const key='file'+(++serial);

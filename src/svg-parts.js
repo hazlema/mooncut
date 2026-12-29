@@ -123,7 +123,7 @@ const SvgParts=(()=>{
     }
     return S.apply(scene,[op]);
   }
-  function insert(scene,draft,source,images){
+  function insert(scene,draft,source,images,at){
     if(scene.layers.length+draft.layers.length>100)
       throw Error('This SVG needs '+draft.layers.length+' layers. The scene has room for '+(100-scene.layers.length)+'.');
     const next={...scene,layers:scene.layers.slice()},ids=new Map();
@@ -138,6 +138,12 @@ const SvgParts=(()=>{
     }
     for(const l of parts)if(l.parent)l.parent=ids.get(l.parent);
     const actor=parts.find(l=>!l.parent),base=actor.name;
+    // Only an editor drop supplies a playhead. Keep the children intact so
+    // either handle can reopen the whole actor, including its mouth poses.
+    if(at!=null&&S.speech.actor(next,actor)){
+      const to=Math.min(scene.length,at+S.fps)-1;
+      if(at>0||to<scene.length-1)actor.trim=[at,to];
+    }
     let n=1;
     while(scene.layers.some(l=>l.name.toLowerCase()===actor.name.toLowerCase()))
       actor.name=base.slice(0,76)+' '+(++n);

@@ -69,6 +69,8 @@ Open **Assets** in the header or press **A** outside a text field. Mooncut start
 
 Choose **Done** or press Escape to return to the canvas. Each drawing or sound gets its own layer and undo step. A rig comes in as one expandable layer with its pins, starting pose and editable parts. Animated backgrounds share the fixed layer behind your artwork.
 
+New actors appear at the playhead for **30 frames** (one second), or until the scene ends if less time remains. In **Advanced**, drag the actor’s bar to move it or either edge to change how long the actor stays on screen. Voice clips keep their own timing, so extend the actor’s bar to cover longer lines.
+
 Use the tabs above the thumbnails to filter the current folder. Your search stays in place as you switch tabs. With a tab focused, use the left and right arrow keys to switch, or Home and End to jump to the first or last tab.
 
 - **All** shows every type of saved asset. Sort by **Most used**, newest first or name. Examples appear separately until you use one.
@@ -290,8 +292,8 @@ Hits closer than a fifth of a second count as one. A drone, soft ambience or sil
 Want the bear to wave for just one second? Open **Advanced** and use the button beside **Timeline**.
 
 1. Scrub the ruler to frame 30 and click **Start Region**.
-2. Scrub to frame 59. The mint highlight follows the playhead. Click **End Region** to keep those 30 frames selected.
-3. Ask your AI director to “Make the bear wave.” The frames appear above the prompt and go with each direction, even if you move the playhead or return to Canvas.
+2. Scrub to frame 59. The mint highlight follows the playhead, and the readout shows **30–59 · 30 frames · 1.00s**. Click **End Region** to keep the selection.
+3. Ask your AI director to “Make the bear wave.” The frame range and duration stay above the prompt, even if you move the playhead or return to Canvas.
 
 Both ends count. You can mark them in either order or click twice at the same frame for a single frame. To pick a different moment, click **Clear Region** first. Changing scenes also clears it.
 
@@ -306,7 +308,8 @@ Turn on **Advanced**. Click a clip to select its layer and set the playhead. The
 - **Cut** (`S` or `Ctrl+B`) splits the segment at the playhead on the same row. The current frame starts the right piece. A cut keeps the animation, fades and sound continuous.
 - **Delete segment** (`Delete` or `Backspace`) leaves a gap. To remove a pause, cut at both ends, click the waveform between the cuts and choose **Delete segment** in the audio editor. Drag the next piece left to close the gap. If the row is empty, **Restore** brings back the original clip.
 - **Drag the body** of a clip left or right to move it with its keyframes. Drag a diamond to retime that keyframe. Hold near the edge to scroll while zoomed, or press Escape to cancel a move. `Alt+←` and `Alt+→` nudge one frame. A piece stops at the next piece or the video edge. Make space first if a clip fills the row.
-- **Delete layer** (`Shift+Delete`) removes the row and every segment on it. Open the six-dot menu beside the layer name or select the row and choose **Delete layer** in the side panel. Folders offer **Ungroup** instead. The solid background stays in place.
+- **Delete layer** (`Shift+Delete`) removes the row and every segment on it. Open the six-dot menu beside the layer name or select the row and choose **Delete layer** in the side panel. The solid background stays in place.
+- In a folder’s six-dot menu, **Ungroup** keeps the contents. **Delete group** removes the folder and everything nested inside it in one undoable edit. Separate voice tracks stay on the timeline as ordinary audio. Undo restores the group and its voice links.
 
 Trimming the start of a recording skips the same amount of sound and lip movement. Trimming the end keeps the current starting point. To pick a different passage at the same length, slide the selection in **Full song**. Audio segments can each have their own passage and volume. A cut through a quiet piece gives both halves the same level.
 

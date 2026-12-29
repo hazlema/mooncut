@@ -104,7 +104,7 @@ const Workspace=(()=>{
     const cols=ids.length<4?ids.length:Math.ceil(Math.sqrt(ids.length*1.65));
     const rows=Math.ceil(ids.length/cols),w=1180/cols,h=596/rows;
     ids.forEach((id,index)=>{
-      const actor=Scene.get(next,id),box=bounds(next,actor,0);
+      const actor=Scene.get(next,id),box=bounds(next,actor,Scene.start(next,actor));
       if(!box)return;
       const row=Math.floor(index/cols),n=Math.min(cols,ids.length-row*cols);
       const x=640+(index%cols-(n-1)/2)*w,y=356+(row-(rows-1)/2)*h;

@@ -34,11 +34,13 @@ try{
   assert.equal(await button.textContent(),'Start Region');
   await button.click();
   assert.equal(await button.textContent(),'End Region');
-  assert.equal(await range.textContent(),'30 · 1 frame');
+  assert.equal(await range.textContent(),'30 · 1 frame · 0.03s');
   const cut=await q('#cutSegment').boundingBox();
+  await page.mouse.click(x(0),y);
+  assert.equal(await range.textContent(),'0–30 · 31 frames · 1.03s');
   await page.mouse.move(x(30),y);await page.mouse.down();
   await page.mouse.move(x(59),y,{steps:5});
-  assert.equal(await range.textContent(),'30–59 · 30 frames');
+  assert.equal(await range.textContent(),'30–59 · 30 frames · 1.00s');
   assert.equal((await q('#cutSegment').boundingBox()).x,cut.x);
   await page.mouse.up();
   await send('Animate the scene');
@@ -46,7 +48,7 @@ try{
   await button.click();
   assert.equal(await button.textContent(),'Clear Region');
   await page.mouse.click(x(90),y);
-  assert.equal(await range.textContent(),'30–59 · 30 frames');
+  assert.equal(await range.textContent(),'30–59 · 30 frames · 1.00s');
   await send('Animate the scene');
   const region={from:30,to:59,frameCount:30};
   assert.deepEqual(requests[1].region,region);
@@ -66,6 +68,7 @@ try{
   }
   await q('#advanced').click();
   assert.ok(await q('#regionHint').isVisible());
+  assert.equal(await q('#regionHint span').textContent(),'AI region · Frames 30–59 · 1.00s');
   await box.fill('Make the bear wave');
   await q('#engine').click();await q('dialog').getByText('Use another chat',{exact:true}).click();
   const prompt=await q('dialog textarea').inputValue();
@@ -84,7 +87,7 @@ try{
   await page.evaluate(()=>choose('server'));
   await send('Make a 10 second scene and have the bear wave');
   assert.deepEqual(requests[2].region,{from:60,to:118,frameCount:59});
-  assert.equal(await range.textContent(),'30–59 · 30 frames','A proposed retime leaves the current selection intact');
+  assert.equal(await range.textContent(),'30–59 · 30 frames · 1.00s','A proposed retime leaves the current selection intact');
   await button.click();
   assert.equal(await button.textContent(),'Start Region');
   assert.ok(!await q('#regionHint').isVisible());
@@ -95,7 +98,7 @@ try{
 
   // Mark backwards, retime the scene, then undo without rounding away the selection.
   await q('#last').click();await button.click();await q('#first').click();await button.click();
-  assert.equal(await range.textContent(),'0–149 · 150 frames');
+  assert.equal(await range.textContent(),'0–149 · 150 frames · 5.00s');
   // Selecting a shader keeps the region readout clear of the segment and zoom controls.
   await page.evaluate(()=>{
     const [name,shader]=exampleBackgrounds[0];
@@ -103,19 +106,21 @@ try{
     commit(Scene.withShader(Scene.resize(scene,1800),'testBackdrop',name));
     selectLayer(scene.layers[0].id);
   });
-  assert.equal(await range.textContent(),'0–1799 · 1800 frames');
-  for(const width of [1440,1280,1259,1024,881,640,540,410,375,320]){
+  assert.equal(await range.textContent(),'0–1799 · 1800 frames · 60.00s');
+  for(const width of [1440,1280,1259,1160,1024,881,640,586,540,410,375,341,320]){
     await page.setViewportSize({width,height:820});
     assert.ok(await page.evaluate(()=>{
       const bar=$('.toolbar'),readout=$('#regionRange').getBoundingClientRect();
-      return bar.scrollWidth<=bar.clientWidth&&readout.width>0&&readout.bottom<=bar.getBoundingClientRect().bottom;
+      return bar.scrollWidth<=bar.clientWidth&&readout.width>0&&readout.bottom<=bar.getBoundingClientRect().bottom&&
+        readout.left>=$('#add').getBoundingClientRect().right&&readout.right<=$('#cutSegment').getBoundingClientRect().left;
     }),'Toolbar at '+width+'px');
   }
+  assert.match(await q('#regionTools').ariaSnapshot(),/0–1799 · 1800 frames · 60\.00s/);
   await page.setViewportSize({width:1440,height:900});
   await q('#undo').click();
-  assert.equal(await range.textContent(),'0–149 · 150 frames');
+  assert.equal(await range.textContent(),'0–149 · 150 frames · 5.00s');
   await button.click();await button.press('Space');await button.press('Space');
-  assert.equal(await range.textContent(),'0 · 1 frame');
+  assert.equal(await range.textContent(),'0 · 1 frame · 0.03s');
   assert.equal(await page.evaluate(()=>playing),false);
   await page.evaluate(()=>Scenes.change(Movie.add));
   assert.equal(await button.textContent(),'Start Region');

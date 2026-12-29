@@ -33,7 +33,7 @@ main{min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) 55px
 #region{height:28px;min-width:114px;padding:0 7px;gap:6px;font-size:12px;font-weight:600;border-color:#46464f}
 #region svg,#regionHint svg{width:16px;height:16px}
 #regionRange,#regionHint{font-size:12px;font-variant-numeric:tabular-nums;color:var(--mint)}
-#regionRange{min-width:138px}
+#regionRange{min-width:188px}
 #regionRange:empty,#timeline[data-region] #segmentRange{display:none}
 #regionHint:not([hidden]){display:flex;align-items:center;gap:5px;margin:0 4px 5px}
 #timeline[data-region] #region{color:var(--mint);border-color:#3c746a;background:#203735}
@@ -180,18 +180,22 @@ dialog textarea{border:1px solid #4c4a5c;background:#18181e;border-radius:6px;pa
 #tracks.sliding,#tracks.sliding *{cursor:grabbing}
 #tracks.sliding .current{filter:brightness(1.27)}
 @container (max-width:1020px){.toolbar .fps,#segmentRange{display:none}}
+@container (max-width:840px){#timeline[data-region] #segmentTools button span{display:none}}
 @container (max-width:790px){#segmentTools button span{display:none}#segmentTools button{padding:0 5px}}
 @container (max-width:750px){.toolbar{padding:0 8px;gap:3px}.toolbar .sep{margin:0 3px}#zoom{width:58px}}
 @container (max-width:640px){.toolbar strong,.toolbar .sep{display:none}#add{margin:0}}
-@container (max-width:535px){
+@container (max-width:585px){
   #regionTools{position:relative;justify-content:center}
   #region{width:132px;height:32px}
   #timeline[data-region] #region{padding-bottom:12px}
   #regionRange{position:absolute;bottom:1px;font-size:10px;pointer-events:none;min-width:0}
+  #regionRange span{font-size:0}
+  /* Keep the full unit in the button description for screen readers. */
+  #regionRange span::after{content:'f' / '';font-size:10px}
   #timeline[data-region="draft"] #regionRange{color:#102522}
 }
 @container (max-width:405px){#zoom{width:38px}#fit{margin-left:0}#segmentTools button{padding:0 3px}}
-@container (max-width:380px){.toolbar{padding:0 3px;gap:1px}#region{width:118px}}
+@container (max-width:380px){.toolbar{padding:0 3px;gap:1px}}
 @container (max-width:340px){#zoom{display:none}}
 #ideas button.selection{overflow:hidden;max-width:45%;text-overflow:ellipsis;display:block;color:var(--lav);background:#2a2536;border-color:#53476e}
 .try{display:grid;gap:7px;margin:15px 0 19px}.try .prompt-example{font-size:13px;border:1px solid #383842;background:#23232b;text-align:left;justify-content:space-between;height:auto;white-space:normal;padding:9px 12px;color:#e6e3f5}.prompt-example:after{content:'↗';font-size:15px;color:var(--lav)}

@@ -92,13 +92,21 @@ try{
     assert.ok(check.changed>150,name+' should visibly speak');
     assert.ok(check.features===4&&check.related&&check.steady&&check.tilt&&check.neck&&check.anchored,name+' '+JSON.stringify(check));
   }
-  await page.evaluate(()=>fresh(Scene.blank()));
+  await page.evaluate(()=>fresh(Scene.blank(),47));
   await open();
   assert.deepEqual((await q('[data-asset-id] .assetLabel').allTextContents()).sort(),[...cast].sort());
   await pick('Unit 404');await pick('Channel Zero');await pick('Frosty');await done();
-  const boxes=await page.evaluate(()=>scene.layers.filter(l=>l.svg&&!l.parent).map(l=>Workspace.bounds(scene,l,0)));
+  const boxes=await page.evaluate(()=>scene.layers.filter(l=>l.svg&&!l.parent).map(l=>Workspace.bounds(scene,l,frame)));
   assert.equal(boxes.length,3);assert.ok(boxes.slice(1).every((b,i)=>boxes[i].left+boxes[i].width<b.left));
   assert.ok(boxes.every(b=>b.top+b.height>=720));
+  const spans=()=>page.evaluate(()=>scene.layers.filter(l=>l.svg&&!l.parent).map(l=>[Scene.start(scene,l),Scene.finish(scene,l)]));
+  assert.deepEqual(await spans(),[[47,76],[47,76],[47,76]]);
+  await page.evaluate(()=>{fresh(Scene.blank());seek(143)});
+  await open();await pick('Bear');await done();
+  assert.deepEqual(await spans(),[[143,149]]);
+  assert.deepEqual(await page.evaluate(()=>[frame,duration]),[143,150]);
+  await click('#undo');assert.deepEqual(await spans(),[]);
+  await click('#redo');assert.deepEqual(await spans(),[[143,149]]);
   assert.deepEqual(errors,[]);
   console.log('All nine Unit 404 actors speak offline, hold their neck pivots and reopen from Assets.');
 }finally{

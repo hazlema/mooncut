@@ -1,10 +1,12 @@
 let undoStack=[],redoStack=[],folded=new Set(),picked=new Set();
 const Rig=Scene.rig;
 let focusLayer=null, drag=null;
+const frameDuration=count=>(count/fps).toFixed(2)+'s';
 // A region belongs to the active scene, outside the movie and its undo history.
 // Store positions relative to the last frame so a retime (or undo) follows the keys.
 const Region=(()=>{
   const button=$('#region'),timeline=$('#timeline'),range=$('#regionRange'),hint=$('#regionHint');
+  const unit=document.createElement('span');
   let start=null,end=null;
   function bounds(length){
     const a=Math.round(start*(length-1)),b=end===null?frame:Math.round(end*(length-1));
@@ -14,10 +16,12 @@ const Region=(()=>{
     if(start===null)return;
     const {from,to,frameCount}=bounds(duration);
     const frames=from===to?String(from):from+'–'+to;
-    range.textContent=frames+' · '+frameCount+(frameCount===1?' frame':' frames');
+    const seconds=frameDuration(frameCount);
+    unit.textContent=frameCount===1?' frame':' frames';
+    range.replaceChildren(frames+' · '+frameCount,unit,' · '+seconds);
     timeline.style.setProperty('--region-start',100*from/duration+'%');
     timeline.style.setProperty('--region-width',100*frameCount/duration+'%');
-    if(end!==null)hint.querySelector('span').textContent='AI region · '+(from===to?'Frame ':'Frames ')+frames;
+    if(end!==null)hint.querySelector('span').textContent='AI region · '+(from===to?'Frame ':'Frames ')+frames+' · '+seconds;
   }
   function clear(){
     start=end=null;
@@ -140,10 +144,18 @@ function updateSegmentTools(){
 function removalLabel(l){
   return l.type==='folder'?'Ungroup':Scene.isShader(l)?'Remove background':'Delete layer';
 }
-function removeLayer(id){
+function removeLayer(id,withChildren=false){
   const l=Scene.get(scene,id);
   if(!l||Rig.locked(scene,l)||recording||drag)return;
-  perform([{id,remove:true,at:frame}],frame,id===focusLayer);
+  // Removing a parent normally releases its children. Delete a group from
+  // the leaves up, in one transaction, so locks and Undo cover every part.
+  const edits=[];
+  function remove(part){
+    if(withChildren)for(const child of Rig.children(scene,part))remove(child);
+    edits.push({id:part.id,remove:true,at:frame});
+  }
+  remove(l);
+  perform(edits,frame,edits.some(op=>op.id===focusLayer));
 }
 function editSelection(action,delta=0){
   const l=Scene.get(scene,focusLayer);
@@ -288,6 +300,7 @@ function refresh(f=frame) {
   duration=scene.length;
   Region.render();
   if(!Scene.get(scene,focusLayer))focusLayer=null;
+  for(const id of picked)if(!Scene.get(scene,id))picked.delete(id);
   Scenes.header();
   $('#undo').disabled=!undoStack.length;$('#redo').disabled=!redoStack.length;
   Workspace.refresh();
@@ -370,6 +383,7 @@ function orderMenu(grip){
     if(l.parent)items.push(['Move out one level',()=>placeInside(l.id,Scene.get(scene,l.parent).parent??null)]);
   }
   items.push([removalLabel(l),()=>removeLayer(l.id),l.type==='folder'?null:'trash']);
+  if(l.type==='folder')items.push(['Delete group',()=>removeLayer(l.id,true),'trash']);
   dropdown(grip,items);
 }
 function showDrop(){
@@ -424,7 +438,7 @@ function showTrim(d){
   const hint=$('#trimHint'),box=clip.getBoundingClientRect();
   const from=d.edge==='from'?d.to:d.part.from,to=d.edge==='to'?d.to:d.part.to;
   const length=to-from+1;
-  hint.textContent=from+'–'+to+'  ·  '+length+'f  ·  '+(length/fps).toFixed(2)+'s';
+  hint.textContent=from+'–'+to+'  ·  '+length+'f  ·  '+frameDuration(length);
   hint.style.setProperty('--tint',tintFor(scene,Scene.get(scene,d.id)));
   hint.hidden=false;
   const x=d.edge==='from'?box.left:box.right,half=hint.offsetWidth/2;

@@ -267,12 +267,13 @@ $('#help').onclick=()=>popup('Direct a video',
   '<p>Find <strong>Rig</strong> beside the + under the prompt in either view. Drop a plain SVG to rig it. Select a piece, choose Pin, click the joint, then select the attached piece. Use Test turn and Set as start. Find part and Reset position recover lost pieces. Save rig stores the pins in the SVG.</p>'+
   '<p>Drop a saved SVG to add it to a scene. Alt-drag a pinned part to turn it at this frame. Shift-drag a limb to pose two joints. Use Rig → Group layers (Ctrl G) to group drawings.</p>'+
   '<p><strong>Advanced (T)</strong> opens the timeline and full conversation. Select a part on the canvas first to reveal its track. Click a layer name for properties and keyframes. Drag the six dots to reorder, or click a padlock to protect a layer.</p>'+
-  '<p>To direct one moment, scrub to its first frame and click <strong>Start Region</strong>. Scrub to its last frame and click <strong>End Region</strong>. Each AI direction includes those frames until you click <strong>Clear Region</strong> or change scenes.</p>'+
+  '<p>To direct one moment, click <strong>Start Region</strong> on its first frame. Scrub to see the frame count and duration in seconds, then click <strong>End Region</strong>. Each AI direction includes those frames until you click <strong>Clear Region</strong> or change scenes.</p>'+
   '<p>Import music at the playhead. In <strong>Full song</strong>, drag the mint highlight to slide the music under the scene. Drag its top or bottom handle to trim the start or end. Click <strong>Full song</strong> for exact timing, volume and a looping preview.</p>'+
   '<p>For music across scenes, choose <strong>Scenes → Soundtrack</strong> or <strong>Use as soundtrack</strong> in a music clip. Pick a passage, click a scene label to cue it with <strong>Start here</strong>, then adjust the volume and fades with <strong>Play mix</strong>.</p>'+
   '<p>To lower music under speech, cut the music on either side of the line. Click the middle piece, lower <strong>Segment volume</strong> and choose <strong>Apply</strong>. Check <strong>Apply to all segments</strong> only to change the whole row.</p>'+
   '<p>Scrub on the ruler. Drag either end of a bar to trim it or drag the middle to move it. Drag a diamond to retime a keyframe. Escape cancels a trim or move. Tab to a trim handle and use the arrows for one frame, or Shift + arrows for one second.</p>'+
   '<p>S cuts at the playhead. Delete removes just that segment and leaves a gap. Use the six-dot menu, side panel or Shift + Delete to remove the whole layer. Alt + arrows nudges a segment. Green strips open reactions.</p>'+
+  '<p>Open a folder’s six-dot menu and choose <strong>Ungroup</strong> to keep its layers or <strong>Delete group</strong> to remove the folder and everything inside it.</p>'+
   '<p>Space plays or pauses. Arrows step one frame. F expands the preview. Esc leaves the prompt or preview. Ctrl Z undoes an edit.</p>',
   [['Got it',()=>dialog.close()]]);
 const fileData=file=>new Promise((resolve,reject)=>{
@@ -325,7 +326,7 @@ async function readFiles(list,slideshow,flat) {
         const xml=await file.text();
         if(/\bdata-(mooncut-rig|joint|pivot)\s*=/.test(xml)||SvgRig.hasMouth(SvgRig.parse(xml))){
           const drawing=await SvgRig.read(xml,file.name);
-          const {project,actor}=SvgRig.insert(next,drawing,drawing.draft);
+          const {project,actor}=SvgRig.insert(next,drawing,drawing.draft,at);
           next=project;added.push(actor);names.add(actor.name.toLowerCase());continue;
         }
       }

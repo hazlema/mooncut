@@ -40,7 +40,7 @@ main{min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) 55px
 #region{height:28px;min-width:114px;padding:0 7px;gap:6px;font-size:12px;font-weight:600;border-color:#46464f}
 #region svg,#regionHint svg{width:16px;height:16px}
 #regionRange,#regionHint{font-size:12px;font-variant-numeric:tabular-nums;color:var(--mint)}
-#regionRange{min-width:138px}
+#regionRange{min-width:188px}
 #regionRange:empty,#timeline[data-region] #segmentRange{display:none}
 #regionHint:not([hidden]){display:flex;align-items:center;gap:5px;margin:0 4px 5px}
 #timeline[data-region] #region{color:var(--mint);border-color:#3c746a;background:#203735}
@@ -187,18 +187,22 @@ dialog textarea{border:1px solid #4c4a5c;background:#18181e;border-radius:6px;pa
 #tracks.sliding,#tracks.sliding *{cursor:grabbing}
 #tracks.sliding .current{filter:brightness(1.27)}
 @container (max-width:1020px){.toolbar .fps,#segmentRange{display:none}}
+@container (max-width:840px){#timeline[data-region] #segmentTools button span{display:none}}
 @container (max-width:790px){#segmentTools button span{display:none}#segmentTools button{padding:0 5px}}
 @container (max-width:750px){.toolbar{padding:0 8px;gap:3px}.toolbar .sep{margin:0 3px}#zoom{width:58px}}
 @container (max-width:640px){.toolbar strong,.toolbar .sep{display:none}#add{margin:0}}
-@container (max-width:535px){
+@container (max-width:585px){
   #regionTools{position:relative;justify-content:center}
   #region{width:132px;height:32px}
   #timeline[data-region] #region{padding-bottom:12px}
   #regionRange{position:absolute;bottom:1px;font-size:10px;pointer-events:none;min-width:0}
+  #regionRange span{font-size:0}
+  /* Keep the full unit in the button description for screen readers. */
+  #regionRange span::after{content:'f' / '';font-size:10px}
   #timeline[data-region="draft"] #regionRange{color:#102522}
 }
 @container (max-width:405px){#zoom{width:38px}#fit{margin-left:0}#segmentTools button{padding:0 3px}}
-@container (max-width:380px){.toolbar{padding:0 3px;gap:1px}#region{width:118px}}
+@container (max-width:380px){.toolbar{padding:0 3px;gap:1px}}
 @container (max-width:340px){#zoom{display:none}}
 #ideas button.selection{overflow:hidden;max-width:45%;text-overflow:ellipsis;display:block;color:var(--lav);background:#2a2536;border-color:#53476e}
 .try{display:grid;gap:7px;margin:15px 0 19px}.try .prompt-example{font-size:13px;border:1px solid #383842;background:#23232b;text-align:left;justify-content:space-between;height:auto;white-space:normal;padding:9px 12px;color:#e6e3f5}.prompt-example:after{content:'↗';font-size:15px;color:var(--lav)}
@@ -4175,7 +4179,7 @@ const SvgParts=(()=>{
     }
     return S.apply(scene,[op]);
   }
-  function insert(scene,draft,source,images){
+  function insert(scene,draft,source,images,at){
     if(scene.layers.length+draft.layers.length>100)
       throw Error('This SVG needs '+draft.layers.length+' layers. The scene has room for '+(100-scene.layers.length)+'.');
     const next={...scene,layers:scene.layers.slice()},ids=new Map();
@@ -4190,6 +4194,12 @@ const SvgParts=(()=>{
     }
     for(const l of parts)if(l.parent)l.parent=ids.get(l.parent);
     const actor=parts.find(l=>!l.parent),base=actor.name;
+    // Only an editor drop supplies a playhead. Keep the children intact so
+    // either handle can reopen the whole actor, including its mouth poses.
+    if(at!=null&&S.speech.actor(next,actor)){
+      const to=Math.min(scene.length,at+S.fps)-1;
+      if(at>0||to<scene.length-1)actor.trim=[at,to];
+    }
     let n=1;
     while(scene.layers.some(l=>l.name.toLowerCase()===actor.name.toLowerCase()))
       actor.name=base.slice(0,76)+' '+(++n);
@@ -6618,10 +6628,12 @@ const AudioPanel=(()=>{
 let undoStack=[],redoStack=[],folded=new Set(),picked=new Set();
 const Rig=Scene.rig;
 let focusLayer=null, drag=null;
+const frameDuration=count=>(count/fps).toFixed(2)+'s';
 // A region belongs to the active scene, outside the movie and its undo history.
 // Store positions relative to the last frame so a retime (or undo) follows the keys.
 const Region=(()=>{
   const button=$('#region'),timeline=$('#timeline'),range=$('#regionRange'),hint=$('#regionHint');
+  const unit=document.createElement('span');
   let start=null,end=null;
   function bounds(length){
     const a=Math.round(start*(length-1)),b=end===null?frame:Math.round(end*(length-1));
@@ -6631,10 +6643,12 @@ const Region=(()=>{
     if(start===null)return;
     const {from,to,frameCount}=bounds(duration);
     const frames=from===to?String(from):from+'–'+to;
-    range.textContent=frames+' · '+frameCount+(frameCount===1?' frame':' frames');
+    const seconds=frameDuration(frameCount);
+    unit.textContent=frameCount===1?' frame':' frames';
+    range.replaceChildren(frames+' · '+frameCount,unit,' · '+seconds);
     timeline.style.setProperty('--region-start',100*from/duration+'%');
     timeline.style.setProperty('--region-width',100*frameCount/duration+'%');
-    if(end!==null)hint.querySelector('span').textContent='AI region · '+(from===to?'Frame ':'Frames ')+frames;
+    if(end!==null)hint.querySelector('span').textContent='AI region · '+(from===to?'Frame ':'Frames ')+frames+' · '+seconds;
   }
   function clear(){
     start=end=null;
@@ -6757,10 +6771,18 @@ function updateSegmentTools(){
 function removalLabel(l){
   return l.type==='folder'?'Ungroup':Scene.isShader(l)?'Remove background':'Delete layer';
 }
-function removeLayer(id){
+function removeLayer(id,withChildren=false){
   const l=Scene.get(scene,id);
   if(!l||Rig.locked(scene,l)||recording||drag)return;
-  perform([{id,remove:true,at:frame}],frame,id===focusLayer);
+  // Removing a parent normally releases its children. Delete a group from
+  // the leaves up, in one transaction, so locks and Undo cover every part.
+  const edits=[];
+  function remove(part){
+    if(withChildren)for(const child of Rig.children(scene,part))remove(child);
+    edits.push({id:part.id,remove:true,at:frame});
+  }
+  remove(l);
+  perform(edits,frame,edits.some(op=>op.id===focusLayer));
 }
 function editSelection(action,delta=0){
   const l=Scene.get(scene,focusLayer);
@@ -6905,6 +6927,7 @@ function refresh(f=frame) {
   duration=scene.length;
   Region.render();
   if(!Scene.get(scene,focusLayer))focusLayer=null;
+  for(const id of picked)if(!Scene.get(scene,id))picked.delete(id);
   Scenes.header();
   $('#undo').disabled=!undoStack.length;$('#redo').disabled=!redoStack.length;
   Workspace.refresh();
@@ -6987,6 +7010,7 @@ function orderMenu(grip){
     if(l.parent)items.push(['Move out one level',()=>placeInside(l.id,Scene.get(scene,l.parent).parent??null)]);
   }
   items.push([removalLabel(l),()=>removeLayer(l.id),l.type==='folder'?null:'trash']);
+  if(l.type==='folder')items.push(['Delete group',()=>removeLayer(l.id,true),'trash']);
   dropdown(grip,items);
 }
 function showDrop(){
@@ -7041,7 +7065,7 @@ function showTrim(d){
   const hint=$('#trimHint'),box=clip.getBoundingClientRect();
   const from=d.edge==='from'?d.to:d.part.from,to=d.edge==='to'?d.to:d.part.to;
   const length=to-from+1;
-  hint.textContent=from+'–'+to+'  ·  '+length+'f  ·  '+(length/fps).toFixed(2)+'s';
+  hint.textContent=from+'–'+to+'  ·  '+length+'f  ·  '+frameDuration(length);
   hint.style.setProperty('--tint',tintFor(scene,Scene.get(scene,d.id)));
   hint.hidden=false;
   const x=d.edge==='from'?box.left:box.right,half=hint.offsetWidth/2;
@@ -7422,7 +7446,7 @@ const Workspace=(()=>{
     const cols=ids.length<4?ids.length:Math.ceil(Math.sqrt(ids.length*1.65));
     const rows=Math.ceil(ids.length/cols),w=1180/cols,h=596/rows;
     ids.forEach((id,index)=>{
-      const actor=Scene.get(next,id),box=bounds(next,actor,0);
+      const actor=Scene.get(next,id),box=bounds(next,actor,Scene.start(next,actor));
       if(!box)return;
       const row=Math.floor(index/cols),n=Math.min(cols,ids.length-row*cols);
       const x=640+(index%cols-(n-1)/2)*w,y=356+(row-(rows-1)/2)*h;
@@ -8661,7 +8685,7 @@ function reactionDialog(id=focusLayer){
 $('#studio').onclick=e=>{
   const items=[['Edit SVG file…',()=>$('#editSvg').click()],['Group layers…',()=>groupDialog()],['Rig & pivots…',()=>rigDialog()],['Link reaction…',()=>reactionDialog()]];
   items.push(...Talk.actions(Scene.get(scene,focusLayer)));
-  if(Scene.get(scene,focusLayer)?.type==='folder')items.push(['Ungroup',()=>editSelection('layer')]);
+  if(Scene.get(scene,focusLayer)?.type==='folder')items.push(['Ungroup',()=>removeLayer(focusLayer)]);
   dropdown(e.currentTarget,items);
 };
 
@@ -8976,16 +9000,16 @@ const SvgRig=(()=>{
     download(new Blob([xml],{type:mime}),filename);
     return filename;
   }
-  function insert(base,drawing,draft){
+  function insert(base,drawing,draft,at){
     const source='file'+(++serial),ids=new Map(),xml=write(drawing,draft);
     for(const key of drawing.images.keys())ids.set(key,'file'+(++serial));
-    const result=SvgParts.insert(base,draft,source,ids);
+    const result=SvgParts.insert(base,draft,source,ids,at);
     files.set(source,xml);
     for(const [key,id] of ids){files.set(id,drawing.raws.get(key));assets.set(id,drawing.images.get(key))}
     return result;
   }
-  function use(drawing,draft){
-    const {project,actor}=insert(scene,drawing,draft);
+  function use(drawing,draft,at=frame){
+    const {project,actor}=insert(scene,drawing,draft,at);
     folded.delete(actor.id);Workspace.imported(project,[actor]);$('#scroll').scrollTop=0;
     const tip=draft.layers.some(l=>l.pin)?'Alt-drag a pinned piece to turn it at the playhead.':'Alt-drag to move a single part.';
     const msg=bubble('agent','Added '+actor.name+' with '+drawing.images.size+' editable pieces. Drag to move the whole drawing. '+tip);
@@ -9009,7 +9033,7 @@ const SvgRig=(()=>{
   async function open(file,mode='auto'){
     if(!file||recording)return;
     pause();
-    const base=scene;
+    const base=scene,at=frame;
     try{
       if(file.size>limit)throw Error('Use a layered SVG under 3 MB.');
       const drawing=await read(await file.text(),file.name);
@@ -9022,7 +9046,7 @@ const SvgRig=(()=>{
         scrollChat();return;
       }
       if(mode==='edit'||!drawing.rigged)svgEditor(drawing,null,file);
-      else use(drawing,drawing.draft);
+      else use(drawing,drawing.draft,at);
     }catch(error){toast(error.message||'Could not read the SVG.')}
   }
   return {open,edit,save,use,insert,read,write,parse,isSvg,hasMouth,source};
@@ -9722,7 +9746,7 @@ const AssetMedia=(()=>{
       if(!active()||drag||recording)throw Error('Scene changed. Try adding the asset again.');
       if(scene.layers.length+count>100)throw Error('This asset would exceed the 100-layer limit.');
     }
-    const name=AssetCatalog.unique(scene.layers.map(l=>l.name),item.name);
+    const at=frame,name=AssetCatalog.unique(scene.layers.map(l=>l.name),item.name);
     let project,actor;
     if(item.kind==='shader'){
       check(scene.layers.some(l=>l.type==='background')?0:1);
@@ -9730,7 +9754,7 @@ const AssetMedia=(()=>{
     }else if(item.kind==='rig'||item.kind==='actor'){
       const drawing=await SvgRig.read(source,name+'.svg');
       check(drawing.draft.layers.length);
-      ({project,actor}=SvgRig.insert(scene,drawing,drawing.draft));
+      ({project,actor}=SvgRig.insert(scene,drawing,drawing.draft,at));
       actor.name=name;
     }else if(item.kind==='layer'){
       const doc=layerDoc(source);
@@ -9740,7 +9764,6 @@ const AssetMedia=(()=>{
       return insertRig(doc.scene,name);
     }else{
       const type=item.kind==='audio'?'audio':'image';
-      const at=frame;
       const data=item.kind==='svg'?await svgUrl(source):source,asset=await decode(type,data);
       check(1);
       const key='file'+(++serial);
@@ -13357,12 +13380,13 @@ $('#help').onclick=()=>popup('Direct a video',
   '<p>Find <strong>Rig</strong> beside the + under the prompt in either view. Drop a plain SVG to rig it. Select a piece, choose Pin, click the joint, then select the attached piece. Use Test turn and Set as start. Find part and Reset position recover lost pieces. Save rig stores the pins in the SVG.</p>'+
   '<p>Drop a saved SVG to add it to a scene. Alt-drag a pinned part to turn it at this frame. Shift-drag a limb to pose two joints. Use Rig → Group layers (Ctrl G) to group drawings.</p>'+
   '<p><strong>Advanced (T)</strong> opens the timeline and full conversation. Select a part on the canvas first to reveal its track. Click a layer name for properties and keyframes. Drag the six dots to reorder, or click a padlock to protect a layer.</p>'+
-  '<p>To direct one moment, scrub to its first frame and click <strong>Start Region</strong>. Scrub to its last frame and click <strong>End Region</strong>. Each AI direction includes those frames until you click <strong>Clear Region</strong> or change scenes.</p>'+
+  '<p>To direct one moment, click <strong>Start Region</strong> on its first frame. Scrub to see the frame count and duration in seconds, then click <strong>End Region</strong>. Each AI direction includes those frames until you click <strong>Clear Region</strong> or change scenes.</p>'+
   '<p>Import music at the playhead. In <strong>Full song</strong>, drag the mint highlight to slide the music under the scene. Drag its top or bottom handle to trim the start or end. Click <strong>Full song</strong> for exact timing, volume and a looping preview.</p>'+
   '<p>For music across scenes, choose <strong>Scenes → Soundtrack</strong> or <strong>Use as soundtrack</strong> in a music clip. Pick a passage, click a scene label to cue it with <strong>Start here</strong>, then adjust the volume and fades with <strong>Play mix</strong>.</p>'+
   '<p>To lower music under speech, cut the music on either side of the line. Click the middle piece, lower <strong>Segment volume</strong> and choose <strong>Apply</strong>. Check <strong>Apply to all segments</strong> only to change the whole row.</p>'+
   '<p>Scrub on the ruler. Drag either end of a bar to trim it or drag the middle to move it. Drag a diamond to retime a keyframe. Escape cancels a trim or move. Tab to a trim handle and use the arrows for one frame, or Shift + arrows for one second.</p>'+
   '<p>S cuts at the playhead. Delete removes just that segment and leaves a gap. Use the six-dot menu, side panel or Shift + Delete to remove the whole layer. Alt + arrows nudges a segment. Green strips open reactions.</p>'+
+  '<p>Open a folder’s six-dot menu and choose <strong>Ungroup</strong> to keep its layers or <strong>Delete group</strong> to remove the folder and everything inside it.</p>'+
   '<p>Space plays or pauses. Arrows step one frame. F expands the preview. Esc leaves the prompt or preview. Ctrl Z undoes an edit.</p>',
   [['Got it',()=>dialog.close()]]);
 const fileData=file=>new Promise((resolve,reject)=>{
@@ -13415,7 +13439,7 @@ async function readFiles(list,slideshow,flat) {
         const xml=await file.text();
         if(/\bdata-(mooncut-rig|joint|pivot)\s*=/.test(xml)||SvgRig.hasMouth(SvgRig.parse(xml))){
           const drawing=await SvgRig.read(xml,file.name);
-          const {project,actor}=SvgRig.insert(next,drawing,drawing.draft);
+          const {project,actor}=SvgRig.insert(next,drawing,drawing.draft,at);
           next=project;added.push(actor);names.add(actor.name.toLowerCase());continue;
         }
       }

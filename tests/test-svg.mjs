@@ -12,6 +12,28 @@ function drawing(){
   ]});
 }
 const images=new Map([['arm','file1'],['hand','file2']]);
+test('new actors start at the playhead for 30 frames, without trimming their parts or other rigs',()=>{
+  const draft=drawing(),base=S.blank();
+  const ordinary=Parts.insert(base,draft,'prop',images,47);
+  assert.deepEqual(S.segments(ordinary.project,ordinary.actor),[{from:0,to:149,source:0}]);
+  Object.assign(S.get(draft,'hand'),{lips:'single',crop:[0,0,24,12]});
+  for(const [at,end] of [[0,29],[47,76],[120,149],[142,149],[149,149]]){
+    const {project,actor}=Parts.insert(base,draft,'cast',images,at);
+    assert.deepEqual(S.segments(project,actor),[{from:at,to:end,source:at}]);
+    assert.equal(project.length,150);
+    const mouth=S.speech.mouths(project,actor)[0];
+    assert.deepEqual([at-1,at,end,end+1].map(f=>S.rig.visible(project,mouth,f)),[false,true,true,false]);
+    assert.deepEqual([mouth.from,mouth.to],[0,149]);
+  }
+  const {project,actor}=Parts.insert(base,draft,'cast',images,47);
+  const moved=S.apply(project,[{id:actor.id,segment:{action:'move',frame:47,to:82}}]);
+  assert.deepEqual(S.get(moved,actor.id).trim,[82,111]);
+  const opened=S.trim(S.trim(moved,actor.id,82,'from',0),actor.id,82,'to',149);
+  assert.equal(S.get(opened,actor.id).trim,undefined);
+  assert.deepEqual(opened,Parts.insert(base,draft,'cast',images).project);
+  assert.deepEqual(base,S.blank());
+  assert.equal(S.get(draft,'actor').trim,undefined);
+});
 test('reusable SVG copies bind file-local keys to new layers at the target duration',()=>{
   const draft=drawing(),base=S.apply(S.blank(315),[{id:'part1',add:'star'}]);
   const first=Parts.insert(base,draft,'svg1',images);

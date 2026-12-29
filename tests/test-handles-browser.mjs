@@ -184,6 +184,47 @@ try{
   assert.deepEqual(await range(actor),[[0,152]]);
   await undo();assert.deepEqual(await range(actor),[[15,167]]);
 
+  // A folded actor contains nested groups and pinned artwork. The voice is
+  // a separate timeline row, and the menu targets its own row, not focus.
+  const snapshot=()=>page.evaluate(()=>scene);
+  const beforeDelete=await snapshot(),count=await history();
+  const branch=await page.evaluate(id=>Rig.branch(scene,Scene.get(scene,id)).map(l=>l.id),actor);
+  assert.ok(branch.length>2);
+  await page.evaluate(()=>selectLayer('line1'));
+  await q('[data-grip="'+actor+'"]').click();
+  const remove=q('#menu').getByText('Delete group',{exact:true});
+  assert.ok(await q('#menu').getByText('Ungroup',{exact:true}).isVisible());
+  assert.ok(await remove.isVisible());
+  await remove.click();
+  const afterDelete=await snapshot();
+  assert.equal(await history(),count+1);
+  assert.equal(await page.evaluate(()=>focusLayer),'line1');
+  const expected=structuredClone(beforeDelete);
+  expected.layers=expected.layers.filter(l=>!branch.includes(l.id));
+  delete expected.layers.find(l=>l.id==='line1').speech;
+  assert.deepEqual(afterDelete,expected);
+  await undo();assert.deepEqual(await snapshot(),beforeDelete);
+  await q('#redo').click();assert.deepEqual(await snapshot(),afterDelete);
+  await undo();
+
+  // A newly placed actor has an editable one-second bar. Moving and
+  // reopening it must bring every drawing along without a second import.
+  await page.evaluate(()=>fresh(Scene.blank(),47));
+  await q('#openAssets').click();
+  await q('.assetLayout:not([aria-busy])').waitFor();
+  await q('#assetActors').click();
+  await page.getByRole('button',{name:'Add Grandma to the scene',exact:true}).click();
+  await q('.assetLayout:not([aria-busy])').waitFor();
+  await q('#doneAssets').click();
+  const grandma=await page.evaluate(()=>focusLayer);
+  assert.deepEqual(await range(grandma),[[47,76]]);
+  await move(clip(grandma),10);
+  await move(start(grandma),-20);
+  await move(end(grandma),30);
+  assert.deepEqual(await range(grandma),[[37,116]]);
+  assert.deepEqual(await page.evaluate(id=>[36,37,116,117].map(f=>!!Workspace.bounds(scene,Scene.get(scene,id),f)),grandma),
+    [false,true,true,false]);
+
   const phone=await open({viewport:{width:390,height:775},hasTouch:true,isMobile:true});
   await phone.evaluate(()=>fresh(Scene.apply(Scene.blank(),[{id:'dot',add:'circle',set:{from:10,to:139}}])));
   const session=await phone.context().newCDPSession(phone);

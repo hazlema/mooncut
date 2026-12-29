@@ -309,16 +309,16 @@ const SvgRig=(()=>{
     download(new Blob([xml],{type:mime}),filename);
     return filename;
   }
-  function insert(base,drawing,draft){
+  function insert(base,drawing,draft,at){
     const source='file'+(++serial),ids=new Map(),xml=write(drawing,draft);
     for(const key of drawing.images.keys())ids.set(key,'file'+(++serial));
-    const result=SvgParts.insert(base,draft,source,ids);
+    const result=SvgParts.insert(base,draft,source,ids,at);
     files.set(source,xml);
     for(const [key,id] of ids){files.set(id,drawing.raws.get(key));assets.set(id,drawing.images.get(key))}
     return result;
   }
-  function use(drawing,draft){
-    const {project,actor}=insert(scene,drawing,draft);
+  function use(drawing,draft,at=frame){
+    const {project,actor}=insert(scene,drawing,draft,at);
     folded.delete(actor.id);Workspace.imported(project,[actor]);$('#scroll').scrollTop=0;
     const tip=draft.layers.some(l=>l.pin)?'Alt-drag a pinned piece to turn it at the playhead.':'Alt-drag to move a single part.';
     const msg=bubble('agent','Added '+actor.name+' with '+drawing.images.size+' editable pieces. Drag to move the whole drawing. '+tip);
@@ -342,7 +342,7 @@ const SvgRig=(()=>{
   async function open(file,mode='auto'){
     if(!file||recording)return;
     pause();
-    const base=scene;
+    const base=scene,at=frame;
     try{
       if(file.size>limit)throw Error('Use a layered SVG under 3 MB.');
       const drawing=await read(await file.text(),file.name);
@@ -355,7 +355,7 @@ const SvgRig=(()=>{
         scrollChat();return;
       }
       if(mode==='edit'||!drawing.rigged)svgEditor(drawing,null,file);
-      else use(drawing,drawing.draft);
+      else use(drawing,drawing.draft,at);
     }catch(error){toast(error.message||'Could not read the SVG.')}
   }
   return {open,edit,save,use,insert,read,write,parse,isSvg,hasMouth,source};

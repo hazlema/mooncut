@@ -304,13 +304,37 @@ async function checkRig(page,html,paste,send){
   if(!await page.locator('[data-grip="moon"]').isDisabled())throw Error('Folder lock not inherited');
   await page.locator('[data-lock="'+folder+'"]').click();
 
+  const groupAction=async label=>{
+    await page.locator('[data-grip="'+folder+'"]').click();
+    await page.locator('#menu').getByText(label,{exact:true}).click();
+  };
+  await page.locator('[data-lock="moon"]').click();
+  const locked=await page.evaluate(()=>({scene,undo:undoStack.length}));
+  await groupAction('Delete group');
+  if(!await page.evaluate(({scene:before,undo})=>same(scene,before)&&undoStack.length===undo,locked))
+    throw Error('A locked child must protect the whole group');
+  await page.locator('[data-lock="moon"]').click();
+  await groupAction('Ungroup');
+  if(!await page.evaluate(id=>!Scene.get(scene,id)&&['moon','bear'].every(key=>Scene.get(scene,key).parent==null),folder))
+    throw Error('Ungroup must keep both drawings');
+  await page.locator('#undo').click();
+  await groupAction('Delete group');
+  if(!await page.evaluate(id=>[id,'moon','bear'].every(key=>!Scene.get(scene,key))&&
+    ['burst','sound'].every(key=>Scene.get(scene,key).follow===null),folder))
+    throw Error('Group deletion should remove the contents and release external cues');
+
   await page.locator('#newProject').click();
   await page.locator('#menu').getByText('Blank video').click();
+  // The orb passes on frame 40. Insert Bear in time for both wave timings.
+  await page.evaluate(()=>seek(32));
   await page.locator('#import').click();
   await page.locator('#menu').getByText('SVG rig').click();
   await page.locator('#svgRig').setInputFiles(html.replace(/Mooncut\.html$/,'Examples/Bear.svg'));
   await page.waitForFunction(()=>scene.layers.some(l=>l.baseType==='Humanoid'),null,{timeout:5000});
   const hand=await page.evaluate(()=>{
+    const bear=Scene.get(scene,focusLayer);
+    if(frame!==32||Scene.start(scene,bear)!==32||Scene.finish(scene,bear)!==61)
+      throw Error('The imported actor should start at the playhead for 30 frames');
     const hand=scene.layers.find(l=>l.role==='Right hand');
     if(Scene.get(scene,hand.parent).role!=='Right arm'||hand.limits[0]!==-45||!hand.crop)
       throw Error('SVG semantics lost');
