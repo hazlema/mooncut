@@ -2,15 +2,15 @@
 // recording, a camera setting or the contents of the voice pack here.
 const VoicePresets=(()=>{
   const key='mooncut.voicePresets.v1',format='mooncut-voice-preset';
+  const sound=p=>Scene.speech.isSound(p.voice);
   const valid=p=>Scene.speech.validSettings(p)&&p.voice!=='recording'&&
-    Number.isInteger(p.speed*20)&&Number.isInteger(p.pitch);
+    (sound(p)||Number.isInteger(p.speed*20)&&Number.isInteger(p.pitch));
   const validName=name=>typeof name==='string'&&name.trim()&&name.length<=48&&!/[\x00-\x1f]/.test(name);
-  const sameVoice=(a,b)=>a.voice===b.voice&&a.speed===b.speed&&a.pitch===b.pitch;
+  const sameVoice=(a,b)=>a.voice===b.voice&&(sound(a)?a.direction===b.direction:a.speed===b.speed&&a.pitch===b.pitch);
   const sameName=(a,b)=>a.name.toLowerCase()===b.toLowerCase();
   function preset(name,settings){
     if(!validName(name)||!valid(settings))throw Error('Choose a voice preset saved by Mooncut.');
-    const {voice,speed,pitch}=settings;
-    return {name:name.trim(),voice,speed,pitch};
+    return {name:name.trim(),...Scene.speech.profile(settings)};
   }
   // If browser storage is blocked, keep working in this tab and let the
   // artist keep a portable copy through Save voice file.
@@ -26,14 +26,15 @@ const VoicePresets=(()=>{
     saved=list;
     if(!temporary)try{localStorage.setItem(key,JSON.stringify(saved))}catch{temporary=true}
   }
-  function attach(panel,{settings,label,names,apply,signal}){
+  function attach(panel,{settings,label,available,apply,signal}){
     const field=$('.presetField'),picker=$('#talkPreset'),save=$('#saveVoicePreset');
     const menu=$('#presetMenu'),list=$('#presetList'),form=$('#presetForm'),name=$('#presetName');
     const file=$('#voicePresetFile'),load=$('#importVoicePreset'),exportFile=$('#exportVoicePreset');
     const notice=$('#presetNotice'),current=$('#presetCurrent'),store=$('#storePreset');
     let selected,removed;
     read();
-    const summary=p=>label(p.voice)+' · '+p.speed.toFixed(2)+'× · '+(p.pitch>0?'+':'')+p.pitch+' st';
+    const summary=p=>sound(p)?'Sound · '+p.voiceName+(p.direction?' · '+p.direction:''):
+      label(p.voice)+' · '+p.speed.toFixed(2)+'× · '+(p.pitch>0?'+':'')+p.pitch+' st';
     function note(message='',error=false){
       notice.textContent=message;
       notice.classList.toggle('danger',error);notice.hidden=!message;
@@ -51,7 +52,7 @@ const VoicePresets=(()=>{
       sync();
       picker.disabled=busy||locked||!ready;
       save.disabled=exportFile.disabled=picker.disabled||!valid(settings());
-      save.title=save.disabled?'Choose an editable voice to save its settings':'Save the current voice, pace and pitch';
+      save.title=save.disabled?'Choose an editable voice to save its settings':'Save the current voice and delivery';
       if(busy)close();
     }
     function close(focus){
@@ -67,13 +68,16 @@ const VoicePresets=(()=>{
       const box=field.getBoundingClientRect(),above=box.top-top,below=bottom-box.bottom;
       const up=below<310&&above>below;
       popup.classList.toggle('above',up);
-      popup.style.maxHeight=clamp(up?above:below,142,310)+'px';
+      // In landscape the engine selector can leave less than one full
+      // menu below the field. Scroll the rows inside the available space.
+      popup.style.maxHeight=clamp(up?above:below,0,310)+'px';
     }
     function use(p){
       close(picker);storageNote();
       const matches=sameVoice(settings(),p);
-      if(!matches&&!names.includes(p.voice)){
-        note('Install '+label(p.voice)+' in your voice pack to use “'+p.name+'”.',true);
+      if(!matches&&!available(p.voice)){
+        note(sound(p)?'Open Mooncut with npm start to use OpenAI Sound.':
+          'Install '+label(p.voice)+' in your voice pack to use “'+p.name+'”.',true);
         return;
       }
       selected=p;
@@ -88,12 +92,12 @@ const VoicePresets=(()=>{
       for(const p of saved){
         const row=document.createElement('div'),item=document.createElement('button'),remove=document.createElement('button');
         row.className='presetRow';
-        item.disabled=!names.includes(p.voice);
+        item.disabled=!available(p.voice);
         item.setAttribute('aria-pressed',String(p===selected));
         item.title=item.disabled?'Voice unavailable':p.name;
         const title=document.createElement('strong'),details=document.createElement('small');
         title.textContent=p.name;
-        details.textContent=item.disabled?label(p.voice)+' · Not installed':summary(p);
+        details.textContent=item.disabled?(sound(p)?'OpenAI Sound · Offline':label(p.voice)+' · Not installed'):summary(p);
         item.append(title,details);item.onclick=()=>use(p);
         remove.title='Remove '+p.name;remove.setAttribute('aria-label',remove.title);
         remove.innerHTML=icon('close',15);
@@ -113,7 +117,7 @@ const VoicePresets=(()=>{
         list.prepend(undo);
       }else if(!saved.length){
         const empty=document.createElement('div');
-        empty.textContent='Choose a voice, adjust pace and pitch, then click Save to name your preset.';
+        empty.textContent='Choose a voice and delivery, then click Save to name your preset.';
         list.append(empty);
       }
       position(menu);
@@ -145,7 +149,8 @@ const VoicePresets=(()=>{
       if(!store.disabled)put(preset(name.value,settings()));
     };
     exportFile.onclick=()=>{
-      const p=preset(selected?.name||label(settings().voice),settings());
+      const value=settings();
+      const p=preset(selected?.name||value.voiceName?.slice(0,48)||label(value.voice),value);
       const json=JSON.stringify({format,version:1,...p},null,2);
       download(new Blob([json],{type:'application/json'}),p.name.replace(/[\\/:*?"<>|]/g,'-')+'.voice.json');
       close(picker);

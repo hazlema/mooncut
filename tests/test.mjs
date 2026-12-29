@@ -10,6 +10,7 @@ import './test-beats.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import './test-codex.mjs';
+import './test-sound.mjs';
 import './test-assets.mjs';
 import './test-generation.mjs';
 import S from '../src/scene.js';

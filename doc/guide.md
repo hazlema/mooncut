@@ -205,8 +205,8 @@ Choose **New → Talking Bear · voice demo** and press Play. The spaceship leav
 To start with a different speaker, choose **Assets → Actors** or **+ → Actors**. Pick a character and choose **Done**. The [Unit 404 cast](../Examples/Actors/) includes Unit 404, Channel Zero, Santa 404, Anna, Anna with paper, Frosty, Claude, Hootie and Rex. Bear and Grandma are available here too. The drawings work offline in every workspace. Using one saves a copy to the current asset folder.
 
 1. Pause where the line should start. Click any part of the actor and choose **Talk**. You can also right-click the drawing and choose **Talk**.
-2. With the voice pack installed, type a line and choose a voice. Try `I thought *you* packed the sandwiches!` Select words and click **Emphasis** or **Whisper**, or place the cursor between words and click **+ Pause**. Mooncut adds 350 ms of silence and looks for a quiet spot so the preceding word can finish. **Pace** changes speaking speed and **Pitch** is in semitones.
-3. Choose **Preview** or press **Ctrl/Command + Enter**. Drag the scrubber to check the mouth. **Camera zoom** at 100% keeps the full picture. Increase it up to 300% to follow the speaker for this line. Changing the zoom reuses the audio. The crop is part of the exported movie.
+2. Choose [OpenAI Sound](#direct-a-performance-with-openai-sound), [Kokoro or a recording](#local-speech-and-recordings). With Kokoro, try `I thought *you* packed the sandwiches!` Select words and click **Emphasis** or **Whisper**, or place the cursor between words and click **+ Pause**. Mooncut adds 350 ms of silence and looks for a quiet spot so the preceding word can finish. **Pace** changes speaking speed and **Pitch** is in semitones.
+3. Choose **Generate** for a new Sound line or **Preview** to listen. **Ctrl/Command + Enter** activates that same button. Drag the scrubber to check the mouth. **Camera zoom** at 100% keeps the full picture. Increase it up to 300% to follow the speaker for this line. Changing the zoom reuses the audio. The crop is part of the exported movie.
 4. Choose **Add line**. Press Play to hear the line with the rest of the scene. If needed, Mooncut extends the scene up to 60 seconds, keeping existing keyframes and audio at their original times. Uncut visual layers that ran to the end continue to the new end.
 5. To revise the take, select the actor and open **Talk**. The list at the top lets you pick a line or start a new one. If the playhead is inside a line, **New line** starts after it. Different actors can speak together.
 
@@ -214,17 +214,30 @@ Changing **Scene length** keeps each voice at its recorded speed. The start of e
 
 If an older take cuts a word in two, open the line in **Talk**. When Mooncut finds a misplaced pause, **Fix pauses** previews a repair using the saved recording. It keeps the same length and works offline without the voice pack. Choose **Update line** to keep the repair or **Cancel** to keep the original.
 
-For other editable lines, **Regenerate** previews a new take with the same text and settings if the original voice is installed. A new reading can vary slightly in timing. Reopening a project or adjusting the zoom keeps the saved audio.
+For other editable Kokoro lines, **Regenerate** previews a new take with the same text and settings if the original voice is installed. A new reading can vary slightly in timing. Reopening a project or adjusting the zoom keeps the saved audio.
 
 In the timeline, each take has a microphone icon and an audio waveform. Click the waveform for volume, passage selection and **Edit line**. Cuts, moves and changes to the chosen passage keep the sound and lips together. After cutting a line or linking it to a cue, you can still adjust the camera. Add a fresh line to change the words. Removing the actor leaves the recording as ordinary audio.
 
+### Direct a performance with OpenAI Sound
+
+[Start Mooncut with Codex](#start-with-codex) and enable the **Sound** plugin in your signed-in Codex CLI. Restart an older Mooncut server after updating. Sound uses that account and its usage limits. You can use it without installing the local voice pack or entering an API key.
+
+1. Open **Talk → Engine → OpenAI Sound**. Search stock voices by description, such as `robot`, `raspy` or `Welsh`. **Sample** plays the voice's existing audition. The number distinguishes similar descriptions.
+2. Type the words in **Dialogue** and the performance in **Acting direction**. Try “For some reason Grandma is rocking” with “Start puzzled, then whisper the last two words.” Leave **Length** blank for an estimate or enter 1 to 60 seconds in tenths. The line must fit before the end of the 60-second scene limit.
+3. Click **Generate** to hear the take with the actor. Check the first and last words. Sound can add a phrase or misread a word. Try a different length or direction, or choose **New take** for another performance. Each generation uses Sound. **Preview** replays the current recording.
+4. For the same dialogue, use the take list to hear the last two takes and the saved line, if any. **Add line** or **Update line** keeps the selected recording. Changing lines or closing Talk discards unsaved takes. Cancel stops Mooncut from waiting. A request already sent to Sound can still finish.
+
+Mooncut connects to Sound separately from the scene director. It requests the stock catalog and auditions by voice ID. Generating sends the selected voice ID, line, length and acting instructions, without scene artwork, recordings or other lines. The service may keep the generation in your Sound history. If the connection drops during generation, check that history before requesting another take.
+
+Mooncut lifts quiet recordings and derives mouth movement from the audio. Saved projects include the WAV and mouth timing. You can play, trim, adjust zoom and export offline. Choose **Browse voices** to load the catalog when editing a saved Sound line.
+
 ### Save a voice preset
 
-Open **Talk**, choose a **Voice**, then set **Pace** and **Pitch**. Click **+ Save** beside **Preset**, give the voice a name and choose **Save preset**. You can do this before typing a line. To update an existing preset, enter its name and choose **Replace preset**.
+Open **Talk**, choose a **Voice**, then set **Pace** and **Pitch** for Kokoro or **Acting direction** for Sound. Click **+ Save** beside **Preset**, give the voice a name and choose **Save preset**. You can do this before typing a line. To update an existing preset, enter its name and choose **Replace preset**.
 
 Choose a name from the **Preset** dropdown to use it with any actor. You can adjust the settings before you preview. The dialogue, recording and camera zoom stay with the line. Click **×** beside a preset to remove it. **Undo removal** brings it back while the list is open. Existing lines keep their voices.
 
-Presets are shared across projects and workspaces in this browser at the same Mooncut address. To take one elsewhere, select it, open **Preset** again and choose **Save voice file**. You can also save the current custom settings directly. Choose **Load voice file…** in another copy of Mooncut to add the `.voice.json` file to its list. The file contains just the name, voice ID, pace and pitch. The matching voice needs to be installed to generate speech.
+Presets are shared across projects and workspaces in this browser at the same Mooncut address. To take one elsewhere, select it, open **Preset** again and choose **Save voice file**. You can also save the current custom settings directly. Choose **Load voice file…** in another copy of Mooncut to add the `.voice.json` file to its list. The file contains the preset name, voice and delivery settings. The dialogue, audio, length and camera stay with the line. The corresponding voice engine must be available to generate speech.
 
 ### Pose a Unit 404 actor
 
@@ -239,13 +252,13 @@ In **Assets**, look for **Actor rig**. Ordinary **SVG rig** drawings have movabl
 - For a smile painted into a face, select the drawing and choose **Rig → Set up actor**. Drag from one corner of the mouth to the other, or click the center and adjust **Mouth width**. Use the arrow keys on the preview for small adjustments. **Animate original** works well for a detailed open smile. **Draw new** adds a moving mouth over a simple smile. Watch the **Talking** preview or choose a still pose, then select **Save & talk**. Use **Rig → Adjust mouth** to refine it later.
 - For an SVG with a separate mouth, give a painted part the ID or label `mouth` and draw it open. Mooncut can animate a single pose. If you only drew a thin smile, it keeps your smile at rest and draws an opening during speech.
 - For more control, start with `mouth-closed` and `mouth-open`. Add `mouth-mid`, `mouth-wide`, `mouth-round`, `mouth-teeth` and `mouth-fv` for finer articulation. An optional `mouth-rest` supplies the idle expression. Mooncut also recognizes `mouth-a` through `mouth-h` and `mouth-x`. Each pose should occupy the same place on the face.
-- To reuse the cast, select the actor after adding a line and choose **Assets → New asset → Save selection** or **Export → Selected rig**. The SVG keeps the mouth setup, voice, pace and pitch. The movie keeps the dialogue and recordings.
+- To reuse the cast, select the actor after adding a line and choose **Assets → New asset → Save selection** or **Export → Selected rig**. The SVG keeps the mouth setup, voice and delivery settings. The movie keeps the dialogue and recordings.
 
 ### Local speech and recordings
 
 **Use recording** accepts an audio file up to 60 seconds and 32 MB. The mouth follows its loudness. For timed mouth shapes, choose a matching WAV and [Unit 404 performance JSON](https://github.com/hazlema/unit-404/blob/main/docs/PERFORMANCE.md) together in the file picker. This imports speech timing. Set the camera in Mooncut.
 
-To generate new English lines, use a local [Unit 404 installation with Kokoro and its phonemizer set up](https://github.com/hazlema/unit-404/blob/main/docs/VOICES.md). In the Mooncut folder, run this once with Node 22 or later.
+To generate English lines offline, use a local [Unit 404 installation with Kokoro and its phonemizer set up](https://github.com/hazlema/unit-404/blob/main/docs/VOICES.md). In the Mooncut folder, run this once with Node 22 or later.
 
 ```sh
 npm run voices -- /path/to/unit-404

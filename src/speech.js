@@ -28,8 +28,23 @@ function setupSpeech(S){
     if(root&&mouths(s,root).length)return root;
   }
   const defaults={voice:'af_heart',speed:1,pitch:0};
-  const validSettings=v=>v&&typeof v.voice==='string'&&/^(?:[ab][fm]_[a-z]{1,24}|recording)$/.test(v.voice)&&
-    Number.isFinite(v.speed)&&v.speed>=.6&&v.speed<=1.5&&Number.isFinite(v.pitch)&&Math.abs(v.pitch)<=8;
+  // Voicecaster stock IDs are distinct from local voices and recordings.
+  // A profile travels with actors and presets, a target duration only with a line.
+  const isSound=id=>typeof id==='string'&&/^voice_vc_[a-zA-Z0-9_-]{8,100}$/.test(id);
+  const validSeconds=n=>typeof n==='number'&&Number.isInteger(n*10)&&n>=1&&n<=60;
+  function estimateSeconds(text){
+    const words=text.trim().split(/\s+/).filter(Boolean).length;
+    const pauses=(text.match(/[.!?…]+\s/g)||[]).length*.32+(text.match(/[,;:]\s/g)||[]).length*.16;
+    return Math.max(2,Math.ceil((words/2.35+pauses+.95)*10)/10);
+  }
+  function profile({voice,speed,pitch,voiceName,direction}){
+    return isSound(voice)?{voice,voiceName,direction}:{voice,speed,pitch};
+  }
+  const validSettings=v=>v&&typeof v.voice==='string'&&(isSound(v.voice)?
+    typeof v.voiceName==='string'&&!!v.voiceName.trim()&&v.voiceName.length<=64&&
+    typeof v.direction==='string'&&v.direction.length<=500:
+    /^(?:[ab][fm]_[a-z]{1,24}|recording)$/.test(v.voice)&&
+    Number.isFinite(v.speed)&&v.speed>=.6&&v.speed<=1.5&&Number.isFinite(v.pitch)&&Math.abs(v.pitch)<=8);
   function validate(s,l){
     if(l.voice!==undefined&&(!(l.svg||bear(l))||!validSettings(l.voice)))throw Error('Check the actor’s voice settings.');
     if(l.lipStyle!==undefined&&(!Array.isArray(l.lips)||l.lipStyle!=='original'))throw Error('Invalid mouth style on '+l.name+'.');
@@ -42,6 +57,7 @@ function setupSpeech(S){
     if(l.speech===undefined)return;
     const line=l.speech,who=get(s,line?.actor);
     if(l.type!=='audio'||!who||actor(s,who)!==who||!validSettings(line)||typeof line.text!=='string'||line.text.length>2000||
+       (isSound(line.voice)&&line.seconds!==undefined&&!validSeconds(line.seconds))||
        !Number.isFinite(line.zoom)||line.zoom<1||line.zoom>3||!Array.isArray(line.cues)||!line.cues.length||line.cues.length>60*fps||
        line.cues.some(c=>!Array.isArray(c)||c.length!==2||!shapes.includes(c[0])||!Number.isInteger(c[1])||c[1]<0||c[1]>100))
       throw Error('Check the dialogue on '+l.name+'.');
@@ -72,8 +88,7 @@ function setupSpeech(S){
       line[key]={frames:Math.min(prior[key].frames,to-from),elapsed:0};
     if(prior)s.layers[s.layers.indexOf(prior)]=line;
     else s.layers.push(line);
-    const {voice,speed,pitch}=speech;
-    if(voice!=='recording')root.voice={voice,speed,pitch};
+    if(speech.voice!=='recording')root.voice=profile(speech);
     return {scene:S.validate(s),line};
   }
   function sample(s,l,f,assets){
@@ -232,7 +247,7 @@ function setupSpeech(S){
   // silence in our own 24 kHz WAV. Never alter an imported recording.
   function repairPauses(line,source){
     const prefix='data:audio/wav;base64,',sampleRate=24000;
-    if(line.voice==='recording'||typeof source!=='string'||!source.startsWith(prefix)||
+    if(line.voice==='recording'||isSound(line.voice)||typeof source!=='string'||!source.startsWith(prefix)||
         source.length>prefix.length+4*Math.ceil((44+2*60*sampleRate)/3))return;
     const lengths=new Set();
     let last=0,total=0;
@@ -282,6 +297,7 @@ function setupSpeech(S){
     }
     return {samples,sampleRate,cues:updated};
   }
-  return {actor,drawing,mouths,shape,defaults,validSettings,validate,place,sample,cues,recording,wav,repairPauses};
+  return {actor,drawing,mouths,shape,defaults,isSound,validSeconds,estimateSeconds,profile,validSettings,
+    validate,place,sample,cues,recording,wav,repairPauses};
 }
 if(typeof module!=='undefined')module.exports=setupSpeech;

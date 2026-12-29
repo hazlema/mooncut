@@ -214,6 +214,7 @@
         </div>
         <div class="talkTextHeading">
           <label for="talkText">Dialogue</label>
+          <select id="soundTakes" aria-label="Compare takes" title="Listen to the saved line and your two most recent takes" hidden></select>
           <button id="regenerateTalk" hidden>Regenerate</button>
         </div>
         <textarea id="talkText" rows="3" maxlength="500" placeholder="What should they say?"></textarea>
@@ -222,9 +223,24 @@
           <button id="talkPause" title="Insert a short pause">+ Pause</button>
           <button id="talkWhisper" title="Whisper the selected words">Whisper</button>
         </div>
+        <div id="soundDelivery" hidden>
+          <div class="soundHeading">
+            <label for="soundDirection">Acting direction</label>
+            <label for="soundSeconds">Length <input type="number" id="soundSeconds" min="1" max="60" step=".1" placeholder="Auto" title="Leave empty to estimate the length from the dialogue"> s</label>
+          </div>
+          <textarea id="soundDirection" rows="2" maxlength="500" placeholder="Try a dry whisper, then sound surprised on the last word."></textarea>
+          <p id="soundNotice">Generate and New take send this line and its settings to OpenAI Sound via Codex. Account limits apply.</p>
+        </div>
       </div>
       <div class="talkControls">
         <div class="talkVoices">
+          <div id="talkProviderField">
+            <label for="talkProvider">Engine</label>
+            <select id="talkProvider">
+              <option value="kokoro">Kokoro · local</option>
+              <option value="sound">OpenAI Sound</option>
+            </select>
+          </div>
           <div class="presetField">
             <div class="presetHeading">
               <span id="presetLabel">Preset</span>
@@ -236,7 +252,7 @@
             <div id="presetMenu" class="presetPopup" role="group" aria-label="Voice presets" hidden>
               <div id="presetList"></div>
               <div class="presetFiles">
-                <button id="exportVoicePreset" title="Download the current voice, pace and pitch as a .voice.json file"><i data-i="import"></i>Save voice file</button>
+                <button id="exportVoicePreset" title="Download the current voice settings as a .voice.json file"><i data-i="import"></i>Save voice file</button>
                 <button id="importVoicePreset" title="Add a .voice.json preset and use it here"><i data-i="folder"></i>Load voice file…</button>
                 <input id="voicePresetFile" type="file" accept=".json,application/json" hidden>
               </div>
@@ -254,6 +270,16 @@
           <div class="voiceField">
             <label for="talkVoice">Voice</label>
             <select id="talkVoice" disabled><option>Checking voices…</option></select>
+          </div>
+          <div id="soundField" hidden>
+            <div class="soundHeading">
+              <label for="soundVoice">Voice <span id="soundCount"></span></label>
+              <button id="soundSample" disabled><i data-i="play"></i>Sample</button>
+            </div>
+            <input type="search" id="soundSearch" aria-label="Search Sound voices" placeholder="Search voices, accents…" autocomplete="off" hidden>
+            <select id="soundVoice" disabled></select>
+            <div id="soundDescription" role="status"></div>
+            <button id="soundBrowse" class="outline" hidden>Browse voices</button>
           </div>
         </div>
         <div id="presetNotice" role="status" hidden></div>

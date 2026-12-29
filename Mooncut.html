@@ -1758,6 +1758,39 @@ dialog:has(.talkLayout)::backdrop{background:#090910bf}
 .talkControls{display:flex;flex-direction:column;border-left:1px solid #363640}
 .talkControls select{width:100%;height:37px;padding-left:10px}
 .talkVoices{display:grid;position:relative;gap:14px;grid-template-columns:minmax(0,1fr)}
+#talkProviderField,.soundHeading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#talkProviderField{grid-column:1/-1}
+#talkProviderField label,.talkControls .soundHeading label,#soundDelivery label{margin:0}
+#talkProvider{width:auto;flex:1;margin-left:10px;height:32px;font-size:12px}
+#soundField{min-width:0;grid-column:1/-1}
+#soundCount{font-size:11px;font-weight:450;color:#b9b3c9}
+#soundVoice,#soundSearch{margin-top:6px;width:100%;text-overflow:ellipsis;font-size:12px;height:34px}
+#soundVoice{padding-right:3px}
+#soundSearch{padding:6px 10px}
+#soundSample,#soundBrowse{color:var(--lav);font-size:12px;height:26px;gap:4px;padding:0 7px}
+#soundSample svg{width:13px}
+#soundBrowse{margin-top:8px}
+#soundDescription,#soundNotice{font-size:12px;line-height:1.45;color:#bcb8cb;margin:8px 0 0;overflow-wrap:anywhere}
+#soundDescription{max-height:6em;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+#soundDelivery{margin-top:13px}
+#soundDelivery label[for=soundSeconds]{gap:5px;font-size:12px;color:#c5c1d4;font-weight:450}
+#soundSeconds{width:90px;height:28px;padding:4px 7px;font-size:12px;font-variant-numeric:tabular-nums}
+#soundDirection{display:block;width:100%;height:64px;margin-top:6px;resize:vertical;font-size:13px;line-height:1.45;background:#24242e}
+#soundDirection:focus,#soundSeconds:focus,#soundSearch:focus{border-color:#b49be8;outline:none;box-shadow:0 0 0 2px #bca6ff1c}
+#soundDirection::placeholder,#soundSeconds::placeholder,#soundSearch::placeholder{color:#a3a0b3}
+@media(min-width:671px){
+  .talkScript:has(#soundDelivery:not([hidden])) #talkText{height:clamp(76px,10dvh,110px)}
+  .talkScript:has(#soundDelivery:not([hidden])) .talkTextHeading{min-height:27px}
+  .talkScript:has(#soundDelivery:not([hidden])) #talkCanvas{max-height:clamp(140px,94dvh - 484px,270px);object-fit:contain}
+  .talkControls:has(#soundField:not([hidden])) .talkCamera{padding-bottom:8px}
+  .talkControls:has(#soundField:not([hidden])) .talkAudio{padding-top:12px}
+}
+@media(min-width:671px) and (max-height:750px){
+  .talkLayout:has(#soundDelivery:not([hidden])){--inset:14px}
+  .talkControls:has(#soundField:not([hidden])) .talkVoices{gap:8px}
+  .talkControls:has(#soundField:not([hidden])) .talkCamera{margin-top:10px;padding-top:10px}
+  #soundDescription{max-height:4.5em}
+}
 .presetField{position:relative}
 .presetHeading,#talkPreset,.presetActions,.presetRow{display:flex;align-items:center}
 .presetHeading{height:20px;margin-bottom:7px;justify-content:space-between;color:#e8e6f0;font-weight:550}
@@ -1803,6 +1836,7 @@ dialog:has(.talkLayout)::backdrop{background:#090910bf}
 #talkText::placeholder{color:#a3a0b3}
 .talkTextHeading{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
 .talkTextHeading label{margin:0}
+#soundTakes{margin-left:auto;margin-right:6px;height:27px;max-width:38%;padding:0 5px;font-size:12px}
 #talkTips{display:flex;gap:6px;margin-top:8px}
 #talkTips button,#regenerateTalk{font-size:12px;color:#c0bbd1;padding:0 9px;height:27px;border:1px solid #41404b}
 #regenerateTalk{color:#dacaff}
@@ -1834,7 +1868,12 @@ dialog:has(.talkLayout)::backdrop{background:#090910bf}
   .talkControls{border-left:0;border-top:1px solid #393943}
   .talkControls select,#talkPreset{height:32px}
   .talkVoices{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}
-  .presetField{position:static}
+  .talkVoices:has(.voiceField[hidden]) .presetField{grid-column:1/-1}
+  .talkVoices:has(.voiceField:not([hidden])) .presetPopup{right:auto;width:calc(200% + 14px)}
+  #soundDelivery{margin-top:9px}
+  #soundDirection,#soundSearch{font-size:16px}
+  #soundDirection{height:67px}
+  #soundDescription{max-height:4.5em}
   .presetRow button:last-child{width:40px;height:40px}
   #presetForm input{font-size:16px}
   #talkDelivery{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
@@ -1865,6 +1904,7 @@ dialog:has(.talkLayout)::backdrop{background:#090910bf}
 @media(max-width:360px){
   .talkFoot span{flex-basis:100%}
   .talkAudio{display:grid}
+  #soundDelivery .soundHeading{flex-wrap:wrap}
 }
 @media(min-width:671px) and (max-height:610px){
   .talkLayout{--inset:14px}
@@ -2262,6 +2302,7 @@ dialog:has(#workspaceBrowse[hidden]){width:470px}
         </div>
         <div class="talkTextHeading">
           <label for="talkText">Dialogue</label>
+          <select id="soundTakes" aria-label="Compare takes" title="Listen to the saved line and your two most recent takes" hidden></select>
           <button id="regenerateTalk" hidden>Regenerate</button>
         </div>
         <textarea id="talkText" rows="3" maxlength="500" placeholder="What should they say?"></textarea>
@@ -2270,9 +2311,24 @@ dialog:has(#workspaceBrowse[hidden]){width:470px}
           <button id="talkPause" title="Insert a short pause">+ Pause</button>
           <button id="talkWhisper" title="Whisper the selected words">Whisper</button>
         </div>
+        <div id="soundDelivery" hidden>
+          <div class="soundHeading">
+            <label for="soundDirection">Acting direction</label>
+            <label for="soundSeconds">Length <input type="number" id="soundSeconds" min="1" max="60" step=".1" placeholder="Auto" title="Leave empty to estimate the length from the dialogue"> s</label>
+          </div>
+          <textarea id="soundDirection" rows="2" maxlength="500" placeholder="Try a dry whisper, then sound surprised on the last word."></textarea>
+          <p id="soundNotice">Generate and New take send this line and its settings to OpenAI Sound via Codex. Account limits apply.</p>
+        </div>
       </div>
       <div class="talkControls">
         <div class="talkVoices">
+          <div id="talkProviderField">
+            <label for="talkProvider">Engine</label>
+            <select id="talkProvider">
+              <option value="kokoro">Kokoro · local</option>
+              <option value="sound">OpenAI Sound</option>
+            </select>
+          </div>
           <div class="presetField">
             <div class="presetHeading">
               <span id="presetLabel">Preset</span>
@@ -2284,7 +2340,7 @@ dialog:has(#workspaceBrowse[hidden]){width:470px}
             <div id="presetMenu" class="presetPopup" role="group" aria-label="Voice presets" hidden>
               <div id="presetList"></div>
               <div class="presetFiles">
-                <button id="exportVoicePreset" title="Download the current voice, pace and pitch as a .voice.json file"><i data-i="import"></i>Save voice file</button>
+                <button id="exportVoicePreset" title="Download the current voice settings as a .voice.json file"><i data-i="import"></i>Save voice file</button>
                 <button id="importVoicePreset" title="Add a .voice.json preset and use it here"><i data-i="folder"></i>Load voice file…</button>
                 <input id="voicePresetFile" type="file" accept=".json,application/json" hidden>
               </div>
@@ -2302,6 +2358,16 @@ dialog:has(#workspaceBrowse[hidden]){width:470px}
           <div class="voiceField">
             <label for="talkVoice">Voice</label>
             <select id="talkVoice" disabled><option>Checking voices…</option></select>
+          </div>
+          <div id="soundField" hidden>
+            <div class="soundHeading">
+              <label for="soundVoice">Voice <span id="soundCount"></span></label>
+              <button id="soundSample" disabled><i data-i="play"></i>Sample</button>
+            </div>
+            <input type="search" id="soundSearch" aria-label="Search Sound voices" placeholder="Search voices, accents…" autocomplete="off" hidden>
+            <select id="soundVoice" disabled></select>
+            <div id="soundDescription" role="status"></div>
+            <button id="soundBrowse" class="outline" hidden>Browse voices</button>
           </div>
         </div>
         <div id="presetNotice" role="status" hidden></div>
@@ -3048,8 +3114,23 @@ function setupSpeech(S){
     if(root&&mouths(s,root).length)return root;
   }
   const defaults={voice:'af_heart',speed:1,pitch:0};
-  const validSettings=v=>v&&typeof v.voice==='string'&&/^(?:[ab][fm]_[a-z]{1,24}|recording)$/.test(v.voice)&&
-    Number.isFinite(v.speed)&&v.speed>=.6&&v.speed<=1.5&&Number.isFinite(v.pitch)&&Math.abs(v.pitch)<=8;
+  // Voicecaster stock IDs are distinct from local voices and recordings.
+  // A profile travels with actors and presets, a target duration only with a line.
+  const isSound=id=>typeof id==='string'&&/^voice_vc_[a-zA-Z0-9_-]{8,100}$/.test(id);
+  const validSeconds=n=>typeof n==='number'&&Number.isInteger(n*10)&&n>=1&&n<=60;
+  function estimateSeconds(text){
+    const words=text.trim().split(/\s+/).filter(Boolean).length;
+    const pauses=(text.match(/[.!?…]+\s/g)||[]).length*.32+(text.match(/[,;:]\s/g)||[]).length*.16;
+    return Math.max(2,Math.ceil((words/2.35+pauses+.95)*10)/10);
+  }
+  function profile({voice,speed,pitch,voiceName,direction}){
+    return isSound(voice)?{voice,voiceName,direction}:{voice,speed,pitch};
+  }
+  const validSettings=v=>v&&typeof v.voice==='string'&&(isSound(v.voice)?
+    typeof v.voiceName==='string'&&!!v.voiceName.trim()&&v.voiceName.length<=64&&
+    typeof v.direction==='string'&&v.direction.length<=500:
+    /^(?:[ab][fm]_[a-z]{1,24}|recording)$/.test(v.voice)&&
+    Number.isFinite(v.speed)&&v.speed>=.6&&v.speed<=1.5&&Number.isFinite(v.pitch)&&Math.abs(v.pitch)<=8);
   function validate(s,l){
     if(l.voice!==undefined&&(!(l.svg||bear(l))||!validSettings(l.voice)))throw Error('Check the actor’s voice settings.');
     if(l.lipStyle!==undefined&&(!Array.isArray(l.lips)||l.lipStyle!=='original'))throw Error('Invalid mouth style on '+l.name+'.');
@@ -3062,6 +3143,7 @@ function setupSpeech(S){
     if(l.speech===undefined)return;
     const line=l.speech,who=get(s,line?.actor);
     if(l.type!=='audio'||!who||actor(s,who)!==who||!validSettings(line)||typeof line.text!=='string'||line.text.length>2000||
+       (isSound(line.voice)&&line.seconds!==undefined&&!validSeconds(line.seconds))||
        !Number.isFinite(line.zoom)||line.zoom<1||line.zoom>3||!Array.isArray(line.cues)||!line.cues.length||line.cues.length>60*fps||
        line.cues.some(c=>!Array.isArray(c)||c.length!==2||!shapes.includes(c[0])||!Number.isInteger(c[1])||c[1]<0||c[1]>100))
       throw Error('Check the dialogue on '+l.name+'.');
@@ -3092,8 +3174,7 @@ function setupSpeech(S){
       line[key]={frames:Math.min(prior[key].frames,to-from),elapsed:0};
     if(prior)s.layers[s.layers.indexOf(prior)]=line;
     else s.layers.push(line);
-    const {voice,speed,pitch}=speech;
-    if(voice!=='recording')root.voice={voice,speed,pitch};
+    if(speech.voice!=='recording')root.voice=profile(speech);
     return {scene:S.validate(s),line};
   }
   function sample(s,l,f,assets){
@@ -3252,7 +3333,7 @@ function setupSpeech(S){
   // silence in our own 24 kHz WAV. Never alter an imported recording.
   function repairPauses(line,source){
     const prefix='data:audio/wav;base64,',sampleRate=24000;
-    if(line.voice==='recording'||typeof source!=='string'||!source.startsWith(prefix)||
+    if(line.voice==='recording'||isSound(line.voice)||typeof source!=='string'||!source.startsWith(prefix)||
         source.length>prefix.length+4*Math.ceil((44+2*60*sampleRate)/3))return;
     const lengths=new Set();
     let last=0,total=0;
@@ -3302,7 +3383,8 @@ function setupSpeech(S){
     }
     return {samples,sampleRate,cues:updated};
   }
-  return {actor,drawing,mouths,shape,defaults,validSettings,validate,place,sample,cues,recording,wav,repairPauses};
+  return {actor,drawing,mouths,shape,defaults,isSound,validSeconds,estimateSeconds,profile,validSettings,
+    validate,place,sample,cues,recording,wav,repairPauses};
 }
 if(typeof module!=='undefined')module.exports=setupSpeech;
 
@@ -9427,10 +9509,10 @@ const SvgRig=(()=>{
       const head=draft.layers.find(l=>nodes.get(l.id).el===unit.head);
       if(head)for(const l of draft.layers)if(unit.followers.has(nodes.get(l.id).el))l.parent=head.id;
     }
-    if(root.hasAttribute('data-mooncut-voice'))actor.voice={
-      voice:root.getAttribute('data-mooncut-voice'),speed:+(root.getAttribute('data-mooncut-speed')??1),
-      pitch:+(root.getAttribute('data-mooncut-pitch')??0)
-    };
+    const voice=root.getAttribute('data-mooncut-voice');
+    if(voice!==null)actor.voice=Scene.speech.isSound(voice)?
+      {voice,voiceName:root.getAttribute('data-mooncut-voice-name'),direction:root.getAttribute('data-mooncut-direction')||''}:
+      {voice,speed:+(root.getAttribute('data-mooncut-speed')??1),pitch:+(root.getAttribute('data-mooncut-pitch')??0)};
     // Resolve file-local links only after reading all parts, including forward references.
     for(const l of draft.layers){
       const {el}=nodes.get(l.id);
@@ -9479,9 +9561,12 @@ const SvgRig=(()=>{
   function writeActor(root,space,parts){
     const actor=parts.find(l=>!parts.some(p=>p.id===l.parent));
     if(actor?.voice){
-      root.setAttribute('data-mooncut-voice',actor.voice.voice);
-      root.setAttribute('data-mooncut-speed',actor.voice.speed);
-      root.setAttribute('data-mooncut-pitch',actor.voice.pitch);
+      const {voice,speed,pitch,voiceName,direction}=actor.voice;
+      root.setAttribute('data-mooncut-voice',voice);
+      for(const [key,value] of Object.entries({'voice-name':voiceName,direction,speed,pitch})){
+        if(value!=null)root.setAttribute('data-mooncut-'+key,value);
+        else root.removeAttribute('data-mooncut-'+key);
+      }
     }
     for(const l of parts)if(Array.isArray(l.lips)){
       const [u,v,w,h]=l.crop,[dx,dy,width]=l.lips;
@@ -13124,15 +13209,15 @@ async function presentMovie(film,exporting=false){
 // recording, a camera setting or the contents of the voice pack here.
 const VoicePresets=(()=>{
   const key='mooncut.voicePresets.v1',format='mooncut-voice-preset';
+  const sound=p=>Scene.speech.isSound(p.voice);
   const valid=p=>Scene.speech.validSettings(p)&&p.voice!=='recording'&&
-    Number.isInteger(p.speed*20)&&Number.isInteger(p.pitch);
+    (sound(p)||Number.isInteger(p.speed*20)&&Number.isInteger(p.pitch));
   const validName=name=>typeof name==='string'&&name.trim()&&name.length<=48&&!/[\x00-\x1f]/.test(name);
-  const sameVoice=(a,b)=>a.voice===b.voice&&a.speed===b.speed&&a.pitch===b.pitch;
+  const sameVoice=(a,b)=>a.voice===b.voice&&(sound(a)?a.direction===b.direction:a.speed===b.speed&&a.pitch===b.pitch);
   const sameName=(a,b)=>a.name.toLowerCase()===b.toLowerCase();
   function preset(name,settings){
     if(!validName(name)||!valid(settings))throw Error('Choose a voice preset saved by Mooncut.');
-    const {voice,speed,pitch}=settings;
-    return {name:name.trim(),voice,speed,pitch};
+    return {name:name.trim(),...Scene.speech.profile(settings)};
   }
   // If browser storage is blocked, keep working in this tab and let the
   // artist keep a portable copy through Save voice file.
@@ -13148,14 +13233,15 @@ const VoicePresets=(()=>{
     saved=list;
     if(!temporary)try{localStorage.setItem(key,JSON.stringify(saved))}catch{temporary=true}
   }
-  function attach(panel,{settings,label,names,apply,signal}){
+  function attach(panel,{settings,label,available,apply,signal}){
     const field=$('.presetField'),picker=$('#talkPreset'),save=$('#saveVoicePreset');
     const menu=$('#presetMenu'),list=$('#presetList'),form=$('#presetForm'),name=$('#presetName');
     const file=$('#voicePresetFile'),load=$('#importVoicePreset'),exportFile=$('#exportVoicePreset');
     const notice=$('#presetNotice'),current=$('#presetCurrent'),store=$('#storePreset');
     let selected,removed;
     read();
-    const summary=p=>label(p.voice)+' · '+p.speed.toFixed(2)+'× · '+(p.pitch>0?'+':'')+p.pitch+' st';
+    const summary=p=>sound(p)?'Sound · '+p.voiceName+(p.direction?' · '+p.direction:''):
+      label(p.voice)+' · '+p.speed.toFixed(2)+'× · '+(p.pitch>0?'+':'')+p.pitch+' st';
     function note(message='',error=false){
       notice.textContent=message;
       notice.classList.toggle('danger',error);notice.hidden=!message;
@@ -13173,7 +13259,7 @@ const VoicePresets=(()=>{
       sync();
       picker.disabled=busy||locked||!ready;
       save.disabled=exportFile.disabled=picker.disabled||!valid(settings());
-      save.title=save.disabled?'Choose an editable voice to save its settings':'Save the current voice, pace and pitch';
+      save.title=save.disabled?'Choose an editable voice to save its settings':'Save the current voice and delivery';
       if(busy)close();
     }
     function close(focus){
@@ -13189,13 +13275,16 @@ const VoicePresets=(()=>{
       const box=field.getBoundingClientRect(),above=box.top-top,below=bottom-box.bottom;
       const up=below<310&&above>below;
       popup.classList.toggle('above',up);
-      popup.style.maxHeight=clamp(up?above:below,142,310)+'px';
+      // In landscape the engine selector can leave less than one full
+      // menu below the field. Scroll the rows inside the available space.
+      popup.style.maxHeight=clamp(up?above:below,0,310)+'px';
     }
     function use(p){
       close(picker);storageNote();
       const matches=sameVoice(settings(),p);
-      if(!matches&&!names.includes(p.voice)){
-        note('Install '+label(p.voice)+' in your voice pack to use “'+p.name+'”.',true);
+      if(!matches&&!available(p.voice)){
+        note(sound(p)?'Open Mooncut with npm start to use OpenAI Sound.':
+          'Install '+label(p.voice)+' in your voice pack to use “'+p.name+'”.',true);
         return;
       }
       selected=p;
@@ -13210,12 +13299,12 @@ const VoicePresets=(()=>{
       for(const p of saved){
         const row=document.createElement('div'),item=document.createElement('button'),remove=document.createElement('button');
         row.className='presetRow';
-        item.disabled=!names.includes(p.voice);
+        item.disabled=!available(p.voice);
         item.setAttribute('aria-pressed',String(p===selected));
         item.title=item.disabled?'Voice unavailable':p.name;
         const title=document.createElement('strong'),details=document.createElement('small');
         title.textContent=p.name;
-        details.textContent=item.disabled?label(p.voice)+' · Not installed':summary(p);
+        details.textContent=item.disabled?(sound(p)?'OpenAI Sound · Offline':label(p.voice)+' · Not installed'):summary(p);
         item.append(title,details);item.onclick=()=>use(p);
         remove.title='Remove '+p.name;remove.setAttribute('aria-label',remove.title);
         remove.innerHTML=icon('close',15);
@@ -13235,7 +13324,7 @@ const VoicePresets=(()=>{
         list.prepend(undo);
       }else if(!saved.length){
         const empty=document.createElement('div');
-        empty.textContent='Choose a voice, adjust pace and pitch, then click Save to name your preset.';
+        empty.textContent='Choose a voice and delivery, then click Save to name your preset.';
         list.append(empty);
       }
       position(menu);
@@ -13267,7 +13356,8 @@ const VoicePresets=(()=>{
       if(!store.disabled)put(preset(name.value,settings()));
     };
     exportFile.onclick=()=>{
-      const p=preset(selected?.name||label(settings().voice),settings());
+      const value=settings();
+      const p=preset(selected?.name||value.voiceName?.slice(0,48)||label(value.voice),value);
       const json=JSON.stringify({format,version:1,...p},null,2);
       download(new Blob([json],{type:'application/json'}),p.name.replace(/[\\/:*?"<>|]/g,'-')+'.voice.json');
       close(picker);
@@ -13326,6 +13416,159 @@ const VoicePresets=(()=>{
   return {attach};
 })();
 
+// The stock catalog is shared for this tab. Opening a movie or playing an
+// existing take needs neither the catalog nor a connection to Sound.
+const SoundVoices=(()=>{
+  let catalog;
+  async function request(body,signal){
+    let response;
+    try{
+      response=await fetch('/sound',{method:'POST',signal,redirect:'error',
+        headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    }catch{
+      throw Error(body.action==='speak'?'Lost the connection. Check Sound history before requesting another take.':
+        'Could not reach Mooncut. Check that npm start is running.');
+    }
+    if(!response.ok){
+      const data=await response.json().catch(()=>null);
+      throw Error(data?.error||'OpenAI Sound is unavailable. Check your Codex login and Sound plugin.');
+    }
+    if(body.action==='voices')return (await response.json()).voices;
+    if(response.headers.get('content-type')!=='audio/wav')throw Error('Sound did not return a WAV.');
+    return response.arrayBuffer();
+  }
+  function entry({id,description},index){
+    // Several stock voices share the same description. Keep their catalog
+    // numbers visible, but always identify a saved voice by its actual ID.
+    const phrase=description.split(/[.,;] /)[0].trim();
+    const name=(phrase.length>=6?phrase:description).replace(/\s+/g,' ');
+    const label=String(index+1).padStart(3,'0')+' · '+(name.length>52?name.slice(0,51)+'…':name);
+    return {id,label,description};
+  }
+  function attach({signal,changed,controls,stop,message}){
+    const provider=$('#talkProvider'),voice=$('#soundVoice'),search=$('#soundSearch');
+    const direction=$('#soundDirection'),seconds=$('#soundSeconds'),sample=$('#soundSample'),browse=$('#soundBrowse');
+    const description=$('#soundDescription'),notice=$('#soundNotice'),disclosure=notice.textContent;
+    const active=()=>provider.value==='sound';
+    let enabled=false,loading=false,saved,lookupError='',audition,playing,lastSample;
+    const selected=()=>catalog?.find(v=>v.id===voice.value)||(saved?.id===voice.value?saved:null);
+    function options(preferred){
+      const words=search.value.trim().toLowerCase().split(/\s+/);
+      const matches=(catalog||[]).filter(v=>words.every(w=>(v.label+' '+v.description).toLowerCase().includes(w)));
+      voice.replaceChildren(...matches.map(v=>new Option(v.label,v.id)));
+      if(!search.value&&saved&&!catalog?.some(v=>v.id===saved.id))
+        voice.add(new Option(saved.label,saved.id));
+      if(!voice.length)voice.add(new Option(loading?'Loading voices…':catalog?'No matching voices':'Choose a voice',''));
+      if(preferred&&[...voice.options].some(o=>o.value===preferred))voice.value=preferred;
+      $('#soundCount').textContent=catalog?'· '+matches.length:'';
+    }
+    async function load(){
+      if(catalog||loading||!enabled)return;
+      loading=true;lookupError='';options(voice.value);controls();
+      try{
+        const voices=await request({action:'voices'},signal);
+        if(!signal.aborted)catalog=voices.map(entry);
+      }catch(e){lookupError=e.message}
+      finally{
+        loading=false;
+        if(!signal.aborted&&active()){
+          const prior=voice.value;
+          options(prior);
+          if(prior===voice.value)controls();else changed();
+        }
+      }
+    }
+    function set(cast){
+      const remote=Scene.speech.isSound(cast?.voice);
+      provider.value=remote?'sound':'kokoro';
+      saved=remote?{id:cast.voice,label:cast.voiceName}:null;
+      direction.value=remote?cast.direction:'';
+      seconds.value=remote&&cast.seconds!=null?cast.seconds:'';
+      search.value='';lookupError='';
+      options(saved?.id);
+    }
+    function settings(){
+      return {voice:voice.value,voiceName:selected()?.label||'',direction:direction.value.trim(),
+        ...(seconds.value?{seconds:seconds.valueAsNumber}:{})};
+    }
+    const duration=()=>seconds.value?seconds.valueAsNumber:Scene.speech.estimateSeconds($('#talkText').value);
+    function update(busy,locked){
+      const disabled=busy||locked,remote=active();
+      provider.disabled=disabled;
+      $('.voiceField').hidden=remote;
+      $('#soundDelivery').hidden=$('#soundField').hidden=!remote;
+      if(!remote)return;
+      const current=selected(),available=!!current&&(!catalog||!!current.description);
+      const offline=location.protocol==='file:'?
+        'Run npm start and open http://127.0.0.1:4318 to generate speech. Saved lines play offline.':
+        'Save your work, restart the Mooncut server with npm start and refresh to enable Sound.';
+      notice.textContent=enabled?disclosure:offline;
+      $('#soundField').hidden=!enabled&&!current;
+      search.hidden=!catalog;
+      voice.disabled=disabled||!catalog||!voice.value;
+      search.disabled=disabled;
+      browse.hidden=!enabled||loading||!!catalog||locked;
+      browse.disabled=busy;
+      sample.disabled=busy||!enabled||!available||loading;
+      direction.disabled=seconds.disabled=disabled||!enabled;
+      const text=$('#talkText').value;
+      seconds.placeholder=text.trim()?'Auto '+Scene.speech.estimateSeconds(text).toFixed(1):'Auto';
+      const note=lookupError||(loading?'Connecting to Sound through Codex…':
+        current?.description||(catalog?(current?'Saved voice unavailable. Choose another to make a new take.':'Try another search.'):''));
+      if(description.textContent!==note){description.textContent=note;description.scrollTop=0}
+      description.hidden=!note;
+      voice.title=current?.label||'';
+      return enabled&&available&&!loading&&!disabled;
+    }
+    function stopSample(){
+      audition?.abort();audition=null;
+      if(playing){playing.onended=null;playing.stop();playing=null}
+      sample.innerHTML=icon('play',13)+'Sample';
+    }
+    sample.onclick=async()=>{
+      if(audition||playing){stopSample();return}
+      stop();
+      const id=voice.value,job=audition=new AbortController();
+      sample.textContent='Cancel';
+      try{
+        audioInit();await context.resume();
+        if(lastSample?.id!==id){
+          const bytes=await request({action:'sample',voice:id},job.signal);
+          const buffer=await context.decodeAudioData(bytes);
+          if(job.signal.aborted)return;
+          lastSample={id,buffer};
+        }
+        if(job.signal.aborted)return;
+        playing=context.createBufferSource();playing.buffer=lastSample.buffer;playing.connect(context.destination);
+        playing.onended=stopSample;playing.start();
+        sample.innerHTML=icon('stop',13)+'Stop';
+      }catch(e){if(!job.signal.aborted){stopSample();message(e.message,true)}}
+    };
+    signal.addEventListener('abort',stopSample,{once:true});
+    AssetStore.config.then(config=>{
+      if(signal.aborted)return;
+      enabled=config.codexSound===true;
+      controls();
+    });
+    provider.onchange=()=>{
+      if(active()){options(voice.value);load()}
+      changed();
+    };
+    browse.onclick=load;
+    search.oninput=()=>{options(voice.value);changed()};
+    voice.onchange=direction.oninput=seconds.oninput=changed;
+    return {active,get enabled(){return enabled},set,settings,duration,update,stopSample,
+      async generate(text){
+        const {voice,direction}=settings();
+        const bytes=await request({action:'speak',voice,text,direction,seconds:duration()},signal);
+        const source=await fileData(new Blob([bytes],{type:'audio/wav'}));
+        const buffer=await context.decodeAudioData(bytes);
+        return {source,buffer,cues:Scene.speech.cues(buffer)};
+      }};
+  }
+  return {attach};
+})();
+
 const Talk=(()=>{
   const speech=Scene.speech;
   function show(id,title){
@@ -13360,50 +13603,91 @@ const Talk=(()=>{
     for(const l of lines)choose.add(new Option(timecode(where(l))+' · '+(l.speech.text||'Recording').slice(0,64),l.id));
     choose.hidden=!lines.length;
     const names=[],controller=new AbortController();
-    let editing,original,imported,repair,take,node,raf,start=at,busy=false,ready=false;
-    const settings=()=>({voice:voice.value,speed:+speed.value/100,pitch:+pitch.value});
+    let editing,original,imported,repair,take,node,raf,start=at,room,busy=false,ready=false;
+    const compare=$('#soundTakes'),recent=[];
+    let takeNumber=0;
+    const sound=SoundVoices.attach({signal:controller.signal,changed,controls,stop,message});
+    const settings=()=>sound.active()?sound.settings():{voice:voice.value,speed:+speed.value/100,pitch:+pitch.value};
+    const signature=({voice,text,direction,seconds})=>JSON.stringify([voice,text.trim(),direction,seconds]);
+    function choices(){
+      const list=original?.recipe?[original,...recent]:recent;
+      return list.filter(t=>t.recipe.text===text.value.trim());
+    }
+    compare.onchange=()=>{
+      const selected=choices()[compare.selectedIndex];
+      if(!selected)return;
+      stop();sound.set(selected.recipe);take=selected;
+      controls();paint();run(false);
+    };
     const label=id=>id==='recording'?'Imported recording':id.slice(3,4).toUpperCase()+id.slice(4);
-    const presets=VoicePresets.attach(panel,{settings,label,names,signal:controller.signal,apply(preset){
-      voice.value=preset.voice;
-      speed.value=Math.round(preset.speed*100);pitch.value=preset.pitch;
+    const presets=VoicePresets.attach(panel,{settings,label,signal:controller.signal,
+      available:id=>speech.isSound(id)?sound.enabled:names.includes(id),apply(preset){
+      sound.set({...preset,seconds:settings().seconds});
+      if(!sound.active()){
+        voice.value=preset.voice;
+        speed.value=Math.round(preset.speed*100);pitch.value=preset.pitch;
+      }
       changed();
     }});
     function message(note,error=false){
       status.textContent=note;status.classList.toggle('danger',error);
     }
+    function playLabel(){
+      const generate=sound.active()&&!take;
+      play.innerHTML=icon('play',14)+(generate?'Generate':'Preview');
+      play.title=generate?'Generate and preview with OpenAI Sound (Ctrl + Enter)':'Preview this line (Ctrl + Enter)';
+    }
     function controls(){
-      const recorded=voice.value==='recording',locked=!!(editing?.locked||editing?.segments||editing?.follow);
-      const installed=names.includes(voice.value);
+      const remote=sound.active(),recorded=!remote&&voice.value==='recording';
+      const locked=!!(editing?.locked||editing?.segments||editing?.follow);
+      const installed=!remote&&names.includes(voice.value);
+      const canSpeak=sound.update(busy,locked);
       for(const el of [speed,pitch])el.disabled=busy||recorded||locked||!installed;
       text.disabled=busy||locked;
       text.placeholder=recorded?'Optional transcript':'What should '+actor.name+' say?';
       tips.hidden=recorded||locked||!installed;
       for(const b of tips.children)b.disabled=busy;
       voice.disabled=busy||locked||!ready||!names.length;
-      presets.update(busy,locked,ready);
+      presets.update(busy,locked,ready||remote);
       choose.disabled=busy;file.disabled=busy||locked;
       zoom.disabled=!!editing?.locked;
-      const canMake=installed&&!!text.value.trim();
-      regenerate.hidden=locked||recorded||!original||take!==original||(!repair&&!canMake);
+      const words=text.value.trim(),duration=remote?sound.duration():0;
+      const invalid=remote&&!!words&&(!speech.validSeconds(duration)||!$('#soundSeconds').validity.valid);
+      const tooLong=remote&&!!words&&Math.round(duration*fps)>room;
+      const canMake=!!words&&(remote?canSpeak&&!invalid&&!tooLong&&words.length<=500:installed);
+      regenerate.hidden=remote?!take||!canMake:locked||recorded||!original||take!==original||(!repair&&!canMake);
       regenerate.disabled=busy;
-      regenerate.textContent=repair?'Fix pauses':'Regenerate';
-      regenerate.title=repair?'Preview smoother pauses in this recording without changing the take length':
+      const choicesNow=remote?choices():[];
+      compare.hidden=choicesNow.length<2||!take;
+      if(!compare.hidden){
+        compare.replaceChildren(...choicesNow.map(t=>new Option(t.label)));
+        compare.selectedIndex=choicesNow.indexOf(take);compare.disabled=busy;
+      }
+      regenerate.textContent=remote?'New take':repair?'Fix pauses':'Regenerate';
+      regenerate.title=remote?'Generate a new performance through OpenAI Sound':
+        repair?'Preview smoother pauses in this recording without changing the take length':
         'Generate and preview this line again with the same settings';
+      if(!node)playLabel();
       play.disabled=busy||(take?!take.cues.length:!canMake);
-      apply.disabled=play.disabled||!!editing?.locked||start+(take?.cues.length||1)>60*fps;
+      apply.disabled=play.disabled||remote&&!take||!!editing?.locked||start+(take?.cues.length||1)>60*fps;
       apply.textContent=editing?'Update line':'Add line';
       scrub.disabled=busy||!take;
       scrub.max=Math.max(0,(take?.cues.length||1)-1);
-      $('#talkDelivery').hidden=recorded;
+      $('#talkDelivery').hidden=recorded||remote;
       const info=$('#talkEngine');
-      info.hidden=!ready||installed;
+      info.hidden=!ready||installed||remote;
       if(!info.hidden)info.textContent=recorded?'Your recording supplies the voice and mouth timing.':
-        'To type new lines, install the local Kokoro pack with npm run voices. You can still use a recording.';
+        'Install the local pack with npm run voices, choose OpenAI Sound or use a recording.';
       if(!busy){
         const end=start+(take?.cues.length||0);
         if(editing?.locked)message('Unlock this line in the timeline to edit it.');
         else if(take&&!take.cues.length)message('Choose a piece with audio in the timeline.',true);
         else if(locked)message('This clip was cut or linked. You can adjust its zoom.');
+        else if(remote&&!take&&words.length>500)message('Use up to 500 characters for a Sound line.',true);
+        else if(!take&&invalid)message('Set the length from 1 to 60 seconds in tenths of a second.',true);
+        else if(!take&&tooLong)message(start+room<60*fps?
+          'Only '+movieTime(room)+' before this actor’s next line. Shorten the take or move the next line.':
+          'Past 60 seconds. Shorten the take or start earlier.',true);
         else if(take?.repaired)message('Pauses fixed in preview. Choose Update line to keep them.');
         else if(end>60*fps||start>=60*fps)message('Past 60 seconds. Shorten the line or start earlier.',true);
         else if(end>base.length)message('Extends this scene to '+movieTime(end)+'.');
@@ -13417,9 +13701,10 @@ const Talk=(()=>{
       $('#talkTime').textContent=movieTime(node?i:take?.cues.length||0);
     }
     function stop(){
+      sound.stopSample();
       cancelAnimationFrame(raf);
       if(node){node.onended=null;node.stop();node=null}
-      play.innerHTML=icon('play',14)+'Preview';
+      playLabel();
     }
     function preview(){
       stop();
@@ -13447,11 +13732,15 @@ const Talk=(()=>{
     function changed(){
       stop();readout();
       const old=editing?.speech;
-      take=voice.value==='recording'?imported:
+      if(sound.active()){
+        const key=signature({...settings(),text:text.value});
+        if(take?.key!==key)take=choices().findLast(t=>t.key===key)||null;
+      }else take=voice.value==='recording'?imported:
         old&&text.value===old.text&&Object.entries(settings()).every(([k,v])=>old[k]===v)?original:null;
       controls();paint();
     }
     function options(preferred){
+      if(speech.isSound(preferred))preferred=speech.defaults.voice;
       voice.replaceChildren();
       if(imported)voice.add(new Option(label('recording'),'recording'));
       if(preferred&&preferred!=='recording'&&!names.includes(preferred)&&editing)
@@ -13466,17 +13755,26 @@ const Talk=(()=>{
       const saved=l?.speech,cast=saved||actor.voice||speech.defaults;
       text.maxLength=Math.max(500,saved?.text.length||0);
       text.value=saved?.text||'';
-      original=repair=null;
+      recent.length=0;takeNumber=0;take=original=repair=null;
       if(l){
         const buffer=soundBuffer(l),part=Scene.segmentAt(base,l,at)||Scene.segments(base,l)[0];
         const {offset,length}=part?Scene.audioRange(l,part,buffer):{offset:0,length:0};
         if(part)start=part.from;
         original={buffer,offset,cues:saved.cues.slice(offset,offset+length)};
+        if(speech.isSound(saved.voice)){
+          original.recipe={...speech.profile(saved),text:saved.text.trim(),seconds:saved.seconds};
+          original.key=signature(saved);original.label='Saved';
+        }
         if(!l.locked&&!l.segments&&!l.follow&&!offset&&length===saved.cues.length)
           repair=speech.repairPauses(saved,files.get(l.asset));
       }
       imported=saved?.voice==='recording'?original:null;
-      speed.value=Math.round(cast.speed*100);pitch.value=cast.pitch;zoom.value=Math.round((saved?.zoom||1)*100);
+      // Avoid spending a generation on a take that cannot fit here.
+      room=60*fps-start;
+      for(const other of lines)if(other!==editing)for(const part of Scene.segments(base,other))
+        if(part.from>=start)room=Math.min(room,part.from-start);
+      sound.set(cast);
+      speed.value=Math.round((cast.speed??1)*100);pitch.value=cast.pitch??0;zoom.value=Math.round((saved?.zoom||1)*100);
       options(cast.voice);changed();
     }
     function save(){
@@ -13515,7 +13813,16 @@ const Talk=(()=>{
       if(node&&!add&&!retake){stop();paint();return}
       performTask(async()=>{
         audioInit();await context.resume();
-        if(!take||retake){
+        if(sound.active()&&(!take||retake)){
+          const recipe={...settings(),text:text.value.trim()};
+          const since=Date.now(),tick=()=>message('Generating with OpenAI Sound… '+RequestTime.elapsed(since));
+          tick();
+          const timer=setInterval(tick,1000);
+          const result=await sound.generate(recipe.text).finally(()=>clearInterval(timer));
+          if(!alive())return;
+          take={...result,recipe,key:signature(recipe),label:'Take '+(++takeNumber)};
+          recent.push(take);if(recent.length>2)recent.shift();
+        }else if(!take||retake){
           const repaired=retake&&!!repair;
           const data=repaired?repair:speech.recording(await VoicePack.speak(
             text.value.trim(),settings(),note=>message(note),controller.signal));
@@ -13543,7 +13850,7 @@ const Talk=(()=>{
         imported=take={source,buffer,cues};
         text.value=typeof perf?.text==='string'?perf.text.slice(0,2000):'';
         text.maxLength=Math.max(500,text.value.length);
-        options('recording');paint();
+        sound.set();options('recording');paint();
       });
     }
     function mark(before,after){

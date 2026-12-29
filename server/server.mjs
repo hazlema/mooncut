@@ -7,6 +7,8 @@ import AssetSpec from '../src/asset-spec.js';
 import RequestTime from '../src/request-time.js';
 import {directCodex,drawCodex,DirectorError,CodexTimeout} from './codex.mjs';
 import {makeLibrary} from './library.mjs';
+import {makeSound} from './sound.mjs';
+import {SoundError} from './codex-sound.mjs';
 const {MOONCUT_MODEL:model='',MOONCUT_API_KEY:key='',MOONCUT_BASE_URL:base='http://127.0.0.1:11434/v1',PORT='4318'}=process.env;
 const drawingLimit=RequestTime.fromSeconds(process.env.MOONCUT_ASSET_TIMEOUT_SECONDS);
 const editLimit=RequestTime.fromSeconds(process.env.MOONCUT_EDIT_TIMEOUT_SECONDS);
@@ -35,7 +37,7 @@ export async function draw(body,config,request=fetch,signal,timeout=AssetSpec.ti
   return AssetSpec.parse(await complete(AssetSpec.directions(references.length,kind),{prompt},config,request,signal,timeout,references),kind);
 }
 // An explicit compatible model opts into the previous HTTP provider.
-export function makeHandler({name=model||'Codex',library=makeLibrary(),assetTimeoutMs=drawingLimit,editTimeoutMs=editLimit,
+export function makeHandler({name=model||'Codex',library=makeLibrary(),sound=makeSound(),assetTimeoutMs=drawingLimit,editTimeoutMs=editLimit,
   editor=new URL('../Mooncut.html',import.meta.url),voices=new URL('../Voices/',import.meta.url),
   run=model?(data,{signal,timeout})=>direct(data,{model,base,key},fetch,signal,timeout):directCodex,
   generate=model?(data,{signal,timeout})=>draw(data,{model,base,key},fetch,signal,timeout):drawCodex}={}) {
@@ -60,15 +62,16 @@ export function makeHandler({name=model||'Codex',library=makeLibrary(),assetTime
       res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});
       return res.end(html);
     }
-    if(req.method==='GET'&&req.url==='/config')return send(200,{model:name,assetLibrary:'disk',workspaceMovies:true,generateAssets:true,shaderBackgrounds:true,shaderFolder:true,assetReferences:true,assetTimeoutMs,editTimeoutMs});
-    const local=req.url==='/library',art=req.url==='/generate-asset';
-    if(req.method!=='POST'||(!local&&!art&&req.url!=='/direct'))return send(404,{});
+    if(req.method==='GET'&&req.url==='/config')return send(200,{model:name,codexSound:!!sound,assetLibrary:'disk',workspaceMovies:true,generateAssets:true,shaderBackgrounds:true,shaderFolder:true,assetReferences:true,assetTimeoutMs,editTimeoutMs});
+    const local=req.url==='/library',art=req.url==='/generate-asset',talk=!!sound&&req.url==='/sound';
+    if(req.method!=='POST'||(!local&&!art&&!talk&&req.url!=='/direct'))return send(404,{});
     if(req.headers.origin!=='http://'+host||req.headers['content-type']!=='application/json')return send(403,{});
     let shader=false;
     try {
       let body='';req.setEncoding('utf8');
       for await (const piece of req){
         body+=piece;
+        if(talk&&body.length>8192)return send(413,{error:'Use a shorter line and acting direction.'});
         if(art&&body.length>AssetSpec.requestLimit)return send(413,{error:'These images are too large. Try fewer references.'});
         if(!art&&body.length>(local?46*1024*1024:256000))return send(413,{error:local?
           'Too large for the workspace. Use Download project to keep an editable movie copy, or choose an asset under 32 MB.':
@@ -80,6 +83,15 @@ export function makeHandler({name=model||'Codex',library=makeLibrary(),assetTime
         if(!data||typeof data.action!=='string')return send(400,{error:'Invalid library request.'});
         return send(200,{result:await library(data)});
       }
+      const controller=new AbortController();
+      res.once('close',()=>{if(!res.writableEnded)controller.abort()});
+      if(talk){
+        const result=await sound(data,{signal:controller.signal});
+        if(res.destroyed)return;
+        if(!Buffer.isBuffer(result))return send(200,result);
+        res.writeHead(200,{'Content-Type':'audio/wav','Content-Length':result.length,'Cache-Control':'no-store'});
+        return res.end(result);
+      }
       if(art){
         shader=data?.kind==='shader';
         if(body.length>16000&&!data?.references?.length)return send(413,{error:'Describe one asset in up to 2,000 characters.'});
@@ -87,8 +99,6 @@ export function makeHandler({name=model||'Codex',library=makeLibrary(),assetTime
       }else if(data?.references!==undefined||typeof data?.direction!=='string'||!data.direction.trim()||!Array.isArray(data.scene?.layers)||
         data.scene.layers.some(m=>!m||typeof m!=='object'||'data' in m||'asset' in m||'source' in m))
         return send(400,{error:'Expected a direction and scene metadata.'});
-      const controller=new AbortController();
-      res.once('close',()=>{if(!res.writableEnded)controller.abort()});
       const options={signal:controller.signal,timeout:art?assetTimeoutMs:editTimeoutMs};
       const result=art?AssetSpec.parse(await generate(data,options),data.kind):await run(data,options);
       if(!res.destroyed)send(200,result);
@@ -96,6 +106,7 @@ export function makeHandler({name=model||'Codex',library=makeLibrary(),assetTime
       if(local)return send(400,{error:err.code==='ENOENT'?'This file is missing from Workspaces. Import it again to restore it.':
         (err.code||err instanceof SyntaxError)?'Check the Workspaces folder and its permissions.':err.message});
       if(res.destroyed)return;
+      if(talk)return err instanceof SoundError?send(err.status,{error:err.message}):send(502,{error:'Could not reach OpenAI Sound.'});
       if(err instanceof CodexTimeout||err.name==='TimeoutError')
         return send(504,{error:art?AssetSpec.timeoutMessage(name,assetTimeoutMs):RequestTime.editTimeout(name,editTimeoutMs)});
       send(502,{error:err instanceof DirectorError?err.message:

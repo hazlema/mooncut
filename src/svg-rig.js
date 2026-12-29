@@ -203,10 +203,10 @@ const SvgRig=(()=>{
       const head=draft.layers.find(l=>nodes.get(l.id).el===unit.head);
       if(head)for(const l of draft.layers)if(unit.followers.has(nodes.get(l.id).el))l.parent=head.id;
     }
-    if(root.hasAttribute('data-mooncut-voice'))actor.voice={
-      voice:root.getAttribute('data-mooncut-voice'),speed:+(root.getAttribute('data-mooncut-speed')??1),
-      pitch:+(root.getAttribute('data-mooncut-pitch')??0)
-    };
+    const voice=root.getAttribute('data-mooncut-voice');
+    if(voice!==null)actor.voice=Scene.speech.isSound(voice)?
+      {voice,voiceName:root.getAttribute('data-mooncut-voice-name'),direction:root.getAttribute('data-mooncut-direction')||''}:
+      {voice,speed:+(root.getAttribute('data-mooncut-speed')??1),pitch:+(root.getAttribute('data-mooncut-pitch')??0)};
     // Resolve file-local links only after reading all parts, including forward references.
     for(const l of draft.layers){
       const {el}=nodes.get(l.id);
@@ -255,9 +255,12 @@ const SvgRig=(()=>{
   function writeActor(root,space,parts){
     const actor=parts.find(l=>!parts.some(p=>p.id===l.parent));
     if(actor?.voice){
-      root.setAttribute('data-mooncut-voice',actor.voice.voice);
-      root.setAttribute('data-mooncut-speed',actor.voice.speed);
-      root.setAttribute('data-mooncut-pitch',actor.voice.pitch);
+      const {voice,speed,pitch,voiceName,direction}=actor.voice;
+      root.setAttribute('data-mooncut-voice',voice);
+      for(const [key,value] of Object.entries({'voice-name':voiceName,direction,speed,pitch})){
+        if(value!=null)root.setAttribute('data-mooncut-'+key,value);
+        else root.removeAttribute('data-mooncut-'+key);
+      }
     }
     for(const l of parts)if(Array.isArray(l.lips)){
       const [u,v,w,h]=l.crop,[dx,dy,width]=l.lips;
