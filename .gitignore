@@ -3,3 +3,6 @@
 /Voices/
 /Backgrounds/*
 !/Backgrounds/README.md
+/src-tauri/target/
+/src-tauri/gen/
+/dist/

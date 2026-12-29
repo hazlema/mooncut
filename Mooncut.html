@@ -3546,6 +3546,7 @@ if(typeof module!=='undefined')module.exports=setupSpeech;
 // The project is a stack of addressable layers. Neither rendering nor
 // changing a property depends on the layer's display name.
 const Scene=(()=>{
+  const artwork=()=>typeof module!=='undefined'?require('./template.js').parts:Template.parts;
   const fps=30,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const fadeKeys=['fadeIn','fadeOut'];
   const visual={x:[-2560,3840],y:[-1440,2160],scale:[0,20],rotation:[-7200,7200],opacity:[0,1]};
@@ -3594,7 +3595,7 @@ const Scene=(()=>{
     if(l.type==='background')return isShader(l)?{speed:[0,4],opacity:[0,1]}:{};
     return {...visual,...(l.type==='text'?{fontSize:[10,360]}:{}),
       ...(shapes.includes(l.type)?{width:[1,4000],height:[1,4000]}:{}),
-      ...(l.type==='art'?Template.parts[l.source]?.controls:{})};
+      ...(l.type==='art'?artwork()[l.source]?.controls:{})};
   }
   function fields(l){
     if(isShader(l))return ['name','hidden','speed','opacity','color','accent','audioSource'];
@@ -3640,7 +3641,7 @@ const Scene=(()=>{
           end=to;sourceEnd=source+to-from;
         }
       }
-      if(l.type==='art')check(Object.hasOwn(Template.parts,l.source),'Unknown artwork.');
+      if(l.type==='art')check(Object.hasOwn(artwork(),l.source),'Unknown artwork.');
       if(l.type==='image'||l.type==='audio')check(idOK(l.asset),'Missing media.');
       if(isShader(l)){
         check(l===s.layers[0]&&idOK(l.asset)&&l.from===0&&l.to===s.length-1&&!l.follow,'A shader must fill the scene at the back.');
@@ -5335,6 +5336,9 @@ const Drawings = (() => {
     });
   }
   let backdrop, skyKey, grain;
+  function resetSky(){
+    backdrop=skyKey=grain=null;
+  }
   function sky(s) {
     const colors=themes[s.sky];
     const key=s.sky+'-'+s.stars;
@@ -5579,7 +5583,7 @@ const Drawings = (() => {
     };
     painters[p.source]();c.restore();
   }
-  return {paint};
+  return {paint,resetSky};
 })();
 
 // The editor and local bridge check the same two background formats. Keep
@@ -6190,6 +6194,26 @@ const Art=(()=>{
     if(!dest&&p.color&&(p.type==='art'||p.type==='image'))tint(p.color);
   }
   const visible=(s,l,f)=>l.type!=='audio'&&Scene.rig.visible(s,l,f);
+  // WebKitGTK rasterizes a detailed SVG again on every drawImage. Keep one
+  // static backdrop per desktop preview surface. Only a 16:9 image at 4×
+  // its default 320px width maps exactly to the full video frame.
+  const backdrops=new WeakMap();
+  function backdrop(canvas,img){
+    if(!img||img.width*9!==img.height*16)return;
+    const last=backdrops.get(canvas);
+    if(last?.img===img)return last.bitmap;
+    const entry={img};
+    backdrops.set(canvas,entry);
+    const prefix='data:image/svg+xml;base64,';
+    if(!img.src?.startsWith(prefix))return;
+    const xml=atob(img.src.slice(prefix.length));
+    if(/<(?:[\w.-]+:)?(?:animate\w*|set|discard|image|style|foreignObject)\b|animation\s*:/i.test(xml))return;
+    const bitmap=document.createElement('canvas');
+    bitmap.width=1280;bitmap.height=720;
+    bitmap.getContext('2d').drawImage(img,0,0,1280,720);
+    entry.bitmap=bitmap;
+    return bitmap;
+  }
   const views=new WeakMap();
   const view=canvas=>views.get(canvas)||LipArt.full;
   function draw(canvas,s,f,assets,transparent=false,shaderWidth=1280,options={}) {
@@ -6204,6 +6228,7 @@ const Art=(()=>{
     else {dst.fillStyle='#0b0b16';dst.fillRect(0,0,canvas.width,canvas.height)}
     dst.save();
     dst.translate(shot.x,shot.y);dst.scale(shot.z,shot.z);
+    let canCache=window.mooncutDesktop&&options.preview&&shot.z===1;
     for(const l of Scene.rig.tree(s,null,true))if(poses.get(l.id)!==false&&visible(s,l,f)){
       const p=Scene.pose(s,l,f);
       p.talk=poses.get(l.id);
@@ -6213,6 +6238,11 @@ const Art=(()=>{
       }
       if(!p.opacity)continue;
       dst.globalAlpha=p.opacity;
+      if(canCache&&p.type==='image'&&!p.crop&&!p.color&&!p.rotation&&p.x===640&&p.y===360&&p.scale===4){
+        canCache=false;
+        const bitmap=backdrop(canvas,assets.get(p.asset));
+        if(bitmap){dst.drawImage(bitmap,0,0);continue}
+      }
       if(p.type==='art'||(p.type==='image'&&p.color)){
         paint(p,Scene.sourceFrame(s,l,f),assets);
         dst.drawImage(layer,0,0,canvas.width,canvas.height);
@@ -6650,7 +6680,7 @@ function timecode(f) {
 }
 function draw(f=frame) {
   frame=clamp(Math.round(f),0,duration-1);
-  Art.draw(canvas,scene,frame,assets,false,playing?ShaderArt.playbackWidth:1280,{view:drag?.pos?Art.view(canvas):null});
+  Art.draw(canvas,scene,frame,assets,false,playing?ShaderArt.playbackWidth:1280,{preview:playing,view:drag?.pos?Art.view(canvas):null});
   CanvasTransform.update();
   const stamp=Workspace.advanced?timecode:f=>Math.floor(f/(fps*60))+':'+String(Math.floor(f/fps)%60).padStart(2,'0');
   $('#time').textContent=stamp(frame);
@@ -8645,7 +8675,8 @@ if(typeof module!=='undefined')module.exports=AssetCatalog;
 // change and its original together, and never send originals to /direct.
 const AssetStore=(()=>{
   const loopback=location.protocol==='http:'&&['127.0.0.1','localhost'].includes(location.hostname);
-  const config=loopback?fetch('/config',{signal:AbortSignal.timeout(4000)}).then(r=>r.json()).catch(()=>({})):Promise.resolve({});
+  // Resolve endpoints beside the editor, including its private desktop launch path.
+  const config=loopback?fetch('config',{signal:AbortSignal.timeout(4000)}).then(r=>r.json()).catch(()=>({})):Promise.resolve({});
   let opening;
   function database(){
     if(!opening)opening=new Promise((resolve,reject)=>{
@@ -8696,7 +8727,7 @@ const AssetStore=(()=>{
       throw Error('Restart the local Mooncut server and refresh this page to save shader backgrounds.');
     if(!storage.workspaceProjects&&['workspaces','projects','loadMovie','saveMovie','describe'].includes(request.action))
       throw Error('Restart the local Mooncut server and refresh this page to use workspace projects.');
-    const response=await fetch('/library',{method:'POST',headers:{'Content-Type':'application/json'},
+    const response=await fetch('library',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify(request)}).catch(()=>{throw Error('Could not reach the local Mooncut server.')});
     const data=await response.json();
     if(!response.ok)throw Error(data.error||'Could not access the asset library.');
@@ -8916,7 +8947,7 @@ async function requestPlan(request,controller,status,engine=mode){
     const name=modelName;
     const timer=setTimeout(()=>controller.abort('timeout'),editLimit+RequestTime.graceMs);
     try{
-      const res=await fetch('/direct',{method:'POST',headers:{'Content-Type':'application/json'},
+      const res=await fetch('direct',{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify(request),signal:controller.signal});
       if(!res.ok){
         const issue=await res.json().catch(()=>({}));
@@ -10809,7 +10840,7 @@ const AssetGenerator=(()=>{
         throw error;
       }finally{model?.destroy()}
     }
-    const response=await fetch('/generate-asset',{method:'POST',headers:{'Content-Type':'application/json'},
+    const response=await fetch('generate-asset',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify(body),signal});
     const data=await response.json();
     if(!response.ok)throw Error(data.error||'Could not generate the asset. Please try again.');
@@ -12361,7 +12392,7 @@ const MovieFrames=(()=>{
   function paint(screen,reel,f,exporting=false){
     const clip=reel.at(f),local=f-clip.from;
     function draw(canvas,shot){
-      const issue=Art.draw(canvas,shot.scene,f-shot.from,assets,false,exporting?1280:ShaderArt.playbackWidth,{clip:shot});
+      const issue=Art.draw(canvas,shot.scene,f-shot.from,assets,false,exporting?1280:ShaderArt.playbackWidth,{clip:shot,preview:!exporting});
       if(issue&&exporting)throw Error('Scene '+(shot.index+1)+': '+issue.message);
     }
     if(local>=clip.fadeIn){draw(screen,clip);return clip}
@@ -13258,12 +13289,38 @@ const FrameExport=(()=>{
     scheduleMusic(clip.music,clip.from,clip.from+frames,0,offline);
     return offline.startRendering();
   }
+  class LostCanvas extends Error {
+    constructor(){super('The graphics device stopped responding. Try exporting again.')}
+  }
   async function encode(screen,reel,sound,paint,signal){
+    try{return await encodePass(screen,reel,sound,paint,signal)}
+    catch(error){
+      if(!(error instanceof LostCanvas))throw error;
+      // A reset can invalidate frames already queued in the encoder. Discard
+      // that pass and retry once from frame zero on a detached surface.
+      const ctx=screen.getContext('2d'),deadline=performance.now()+3000;
+      while(ctx.isContextLost?.()){
+        signal.throwIfAborted();
+        if(performance.now()>=deadline)throw error;
+        await new Promise(resolve=>setTimeout(resolve,40));
+      }
+      signal.throwIfAborted();
+      Drawings.resetSky();
+      const fallback=screen.cloneNode(false);
+      fallback.getContext('2d',{willReadFrequently:true});
+      return encodePass(fallback,reel,sound,paint,signal);
+    }
+  }
+  async function encodePass(screen,reel,sound,paint,signal){
     const video=[],audio=[];
+    const ctx=screen.getContext('2d');
+    let lost=false;
+    const onLost=()=>{lost=true};
     let failure,opus,colorSpace,pictures,track;
     const error=e=>{failure=e};
     function check(){
       signal.throwIfAborted();
+      if(lost||ctx.isContextLost?.())throw new LostCanvas();
       if(failure)throw failure;
     }
     function output(packets){
@@ -13277,6 +13334,7 @@ const FrameExport=(()=>{
         packets.push({bytes,time:chunk.timestamp-origin,key:chunk.type==='key',duration:chunk.duration});
       };
     }
+    screen.addEventListener('contextlost',onLost);
     try{
       pictures=new VideoEncoder({output:output(video),error});
       pictures.configure(videoConfig);
@@ -13293,7 +13351,7 @@ const FrameExport=(()=>{
         for(let local=0;local<frames;local++){
           check();
           const f=clip.from+local,timestamp=micros(f);
-          paint(f);
+          paint(f,screen);
           const image=new VideoFrame(screen,{timestamp,duration:micros(f+1)-timestamp});
           try{pictures.encode(image,{keyFrame:!local||f%(2*fps)===0})}finally{image.close()}
           if(track){
@@ -13318,6 +13376,7 @@ const FrameExport=(()=>{
       if(video.length!==reel.length||sound&&!audio.length)throw Error('The browser returned an incomplete movie.');
       return WebM.file({video,audio,opus,colorSpace,width:screen.width,height:screen.height,rate:fps,frames:reel.length});
     }finally{
+      screen.removeEventListener('contextlost',onLost);
       if(pictures?.state==='configured')pictures.close();
       if(track?.state==='configured')track.close();
     }
@@ -13368,9 +13427,10 @@ async function presentMovie(film,exporting=false){
   const controller=new AbortController();
   let at=0,start,rafId,running=false,closed=false,quiet=muted;
   let stream,recorder,silence,complete=false,offline=false;
-  function paint(f){
+  function paint(f,target=screen){
     at=f;
-    const clip=MovieFrames.paint(screen,reel,f,exporting);
+    if(target!==screen&&f===0)panel.querySelector('p').textContent='Graphics reset. Rendering again from the start.';
+    const clip=MovieFrames.paint(target,reel,f,exporting);
     counter.textContent='Scene '+(clip.index+1)+' of '+reel.clips.length;
     stamp.textContent=(f===reel.length-1?total:movieTime(f-f%fps))+' / '+total;
     if(progress)progress.value=f+1;
@@ -13469,7 +13529,9 @@ async function presentMovie(film,exporting=false){
     if(exporting){
       // Keep music cuts on the same clock as the picture. A real-time
       // recorder may start its audio stream several frames after frame 0.
-      offline=(hasShader||hasAudio||hasTransition)&&await FrameExport.supported(hasAudio);
+      // Some webviews can encode VP8 frames but cannot record a WebM stream.
+      const canRecord=!!(window.MediaRecorder&&screen.captureStream&&MediaRecorder.isTypeSupported?.('video/webm'));
+      offline=(hasShader||hasAudio||hasTransition||!canRecord)&&await FrameExport.supported(hasAudio);
       if(closed)return;
       if(offline){
         panel.querySelector('p').textContent='Rendering every frame at full resolution.'+
@@ -13480,7 +13542,7 @@ async function presentMovie(film,exporting=false){
         download(blob,film.name+'.webm');
         return;
       }
-      if(!window.MediaRecorder||!screen.captureStream||!MediaRecorder.isTypeSupported('video/webm'))
+      if(!canRecord)
         throw Error('This browser cannot record WebM. Try Chrome or Firefox.');
       panel.querySelector('p').textContent=hasShader?'Recording in real time. Keep this tab visible. Slow backgrounds may skip frames.':
         'Keep this tab visible while the movie plays.';
@@ -13734,7 +13796,7 @@ const SoundVoices=(()=>{
   async function request(body,signal){
     let response;
     try{
-      response=await fetch('/sound',{method:'POST',signal,redirect:'error',
+      response=await fetch('sound',{method:'POST',signal,redirect:'error',
         headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     }catch{
       throw Error(body.action==='speak'?'Lost the connection. Check Sound history before requesting another take.':

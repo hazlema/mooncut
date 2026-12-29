@@ -29,7 +29,7 @@ const MovieFrames=(()=>{
   function paint(screen,reel,f,exporting=false){
     const clip=reel.at(f),local=f-clip.from;
     function draw(canvas,shot){
-      const issue=Art.draw(canvas,shot.scene,f-shot.from,assets,false,exporting?1280:ShaderArt.playbackWidth,{clip:shot});
+      const issue=Art.draw(canvas,shot.scene,f-shot.from,assets,false,exporting?1280:ShaderArt.playbackWidth,{clip:shot,preview:!exporting});
       if(issue&&exporting)throw Error('Scene '+(shot.index+1)+': '+issue.message);
     }
     if(local>=clip.fadeIn){draw(screen,clip);return clip}

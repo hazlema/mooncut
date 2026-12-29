@@ -6,8 +6,6 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {chromium} from 'playwright-core';
 import Movie from '../src/movie.js';
-import Template from '../src/template.js';
-globalThis.Template=Template;
 
 const examples=[
   ['Pip and the Spotlight','Pip-and-the-Spotlight'],['Pip starter scene','Pip-starter'],
@@ -65,6 +63,31 @@ try{
     assert.equal(await page.evaluate(()=>{$('#playScene').click();pause();return frame}),0);
   }
   const starter=await open('Pip starter scene');
+  // Desktop playback can reuse a full-frame SVG. Check the backdrop
+  // against publishing and count how often the original gets rasterized.
+  assert.deepEqual(await page.evaluate(()=>{
+    const stage=scene.layers.find(l=>l.id==='stage'),img=assets.get(stage.asset);
+    const shot={...scene,layers:[scene.layers[0],stage]};
+    const screen=document.createElement('canvas');screen.width=1280;screen.height=720;
+    const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage;
+    let paints=0;
+    proto.drawImage=function(source,...rest){
+      if(source===img)paints++;
+      return draw.call(this,source,...rest);
+    };
+    function render(preview){
+      Art.draw(screen,shot,0,assets,false,1280,{preview});
+      return screen.toDataURL();
+    }
+    try{
+      window.mooncutDesktop=true;
+      const first=render(true),second=render(true),count=paints;
+      const exact=render(false);
+      delete window.mooncutDesktop;
+      render(true);
+      return [first===second,first===exact,count,paints];
+    }finally{proto.drawImage=draw;delete window.mooncutDesktop}
+  }),[true,true,1,3]);
   const box=page.locator('#chat textarea');
   await box.fill(await read('Pip-animation.json'));await box.press('Enter');
   await page.waitForFunction(()=>undoStack.length===1);

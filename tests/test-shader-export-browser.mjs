@@ -71,7 +71,20 @@ try{
   await q('.movieLayout p').filter({hasText:'every frame'}).waitFor();
   await q('#cancelMovie').click();
   assert.equal(await snapshot(),before);
+  // Lose the display canvas partway through a pass. The re-encoded movie
+  // must still contain the correct picture, timestamps and audio exactly once.
+  await page.evaluate(()=>{
+    const original=MovieFrames.paint;
+    window.exportTargets=[];
+    MovieFrames.paint=(screen,reel,f,exporting)=>{
+      if(exporting&&f===0)window.exportTargets.push(screen.isConnected);
+      if(exporting&&f===7&&screen.isConnected)screen.dispatchEvent(new Event('contextlost'));
+      return original(screen,reel,f,exporting);
+    };
+    window.restorePaint=()=>{MovieFrames.paint=original};
+  });
   const path=await movie();
+  assert.deepEqual(await page.evaluate(()=>{restorePaint();return exportTargets}),[true,false]);
   assert.deepEqual(downloads,['Untitled.webm']);
   assert.equal(await snapshot(),before);
   probe(path,98,true);
@@ -116,11 +129,18 @@ try{
   await page.evaluate(()=>Scenes.load(Movie.create(scene,frame)));
   probe(await movie(),31,false);
   // A browser without WebCodecs still has the existing live recorder.
-  await page.evaluate(()=>{window.VideoEncoder=undefined});
+  await page.evaluate(()=>{window.originalEncoder=window.VideoEncoder;window.VideoEncoder=undefined});
   await start();await q('.movieLayout p').filter({hasText:'real time'}).waitFor();
   await q('#cancelMovie').click();
   const fallback=await movie();
   assert.ok((await readFile(fallback)).length>500);
+  // A silent, plain project still publishes when only WebCodecs can write WebM.
+  await page.evaluate(()=>{
+    window.VideoEncoder=window.originalEncoder;
+    window.MediaRecorder={isTypeSupported:()=>false};
+    Scenes.load(Movie.create(Scene.blank(30)));
+  });
+  probe(await movie(),30,false);
   assert.deepEqual(errors,[]);
   console.log('Shader export passed. 98-frame movie, two cuts, seek, audio, still, silent movie, cancellation and fallback.',decoded);
 }finally{await browser.close()}

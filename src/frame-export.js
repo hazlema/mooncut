@@ -22,12 +22,38 @@ const FrameExport=(()=>{
     scheduleMusic(clip.music,clip.from,clip.from+frames,0,offline);
     return offline.startRendering();
   }
+  class LostCanvas extends Error {
+    constructor(){super('The graphics device stopped responding. Try exporting again.')}
+  }
   async function encode(screen,reel,sound,paint,signal){
+    try{return await encodePass(screen,reel,sound,paint,signal)}
+    catch(error){
+      if(!(error instanceof LostCanvas))throw error;
+      // A reset can invalidate frames already queued in the encoder. Discard
+      // that pass and retry once from frame zero on a detached surface.
+      const ctx=screen.getContext('2d'),deadline=performance.now()+3000;
+      while(ctx.isContextLost?.()){
+        signal.throwIfAborted();
+        if(performance.now()>=deadline)throw error;
+        await new Promise(resolve=>setTimeout(resolve,40));
+      }
+      signal.throwIfAborted();
+      Drawings.resetSky();
+      const fallback=screen.cloneNode(false);
+      fallback.getContext('2d',{willReadFrequently:true});
+      return encodePass(fallback,reel,sound,paint,signal);
+    }
+  }
+  async function encodePass(screen,reel,sound,paint,signal){
     const video=[],audio=[];
+    const ctx=screen.getContext('2d');
+    let lost=false;
+    const onLost=()=>{lost=true};
     let failure,opus,colorSpace,pictures,track;
     const error=e=>{failure=e};
     function check(){
       signal.throwIfAborted();
+      if(lost||ctx.isContextLost?.())throw new LostCanvas();
       if(failure)throw failure;
     }
     function output(packets){
@@ -41,6 +67,7 @@ const FrameExport=(()=>{
         packets.push({bytes,time:chunk.timestamp-origin,key:chunk.type==='key',duration:chunk.duration});
       };
     }
+    screen.addEventListener('contextlost',onLost);
     try{
       pictures=new VideoEncoder({output:output(video),error});
       pictures.configure(videoConfig);
@@ -57,7 +84,7 @@ const FrameExport=(()=>{
         for(let local=0;local<frames;local++){
           check();
           const f=clip.from+local,timestamp=micros(f);
-          paint(f);
+          paint(f,screen);
           const image=new VideoFrame(screen,{timestamp,duration:micros(f+1)-timestamp});
           try{pictures.encode(image,{keyFrame:!local||f%(2*fps)===0})}finally{image.close()}
           if(track){
@@ -82,6 +109,7 @@ const FrameExport=(()=>{
       if(video.length!==reel.length||sound&&!audio.length)throw Error('The browser returned an incomplete movie.');
       return WebM.file({video,audio,opus,colorSpace,width:screen.width,height:screen.height,rate:fps,frames:reel.length});
     }finally{
+      screen.removeEventListener('contextlost',onLost);
       if(pictures?.state==='configured')pictures.close();
       if(track?.state==='configured')track.close();
     }

@@ -201,7 +201,7 @@ function timecode(f) {
 }
 function draw(f=frame) {
   frame=clamp(Math.round(f),0,duration-1);
-  Art.draw(canvas,scene,frame,assets,false,playing?ShaderArt.playbackWidth:1280,{view:drag?.pos?Art.view(canvas):null});
+  Art.draw(canvas,scene,frame,assets,false,playing?ShaderArt.playbackWidth:1280,{preview:playing,view:drag?.pos?Art.view(canvas):null});
   CanvasTransform.update();
   const stamp=Workspace.advanced?timecode:f=>Math.floor(f/(fps*60))+':'+String(Math.floor(f/fps)%60).padStart(2,'0');
   $('#time').textContent=stamp(frame);

@@ -5,7 +5,7 @@ const SoundVoices=(()=>{
   async function request(body,signal){
     let response;
     try{
-      response=await fetch('/sound',{method:'POST',signal,redirect:'error',
+      response=await fetch('sound',{method:'POST',signal,redirect:'error',
         headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     }catch{
       throw Error(body.action==='speak'?'Lost the connection. Check Sound history before requesting another take.':

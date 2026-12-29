@@ -183,7 +183,7 @@ async function requestPlan(request,controller,status,engine=mode){
     const name=modelName;
     const timer=setTimeout(()=>controller.abort('timeout'),editLimit+RequestTime.graceMs);
     try{
-      const res=await fetch('/direct',{method:'POST',headers:{'Content-Type':'application/json'},
+      const res=await fetch('direct',{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify(request),signal:controller.signal});
       if(!res.ok){
         const issue=await res.json().catch(()=>({}));

@@ -50,7 +50,7 @@ const AssetGenerator=(()=>{
         throw error;
       }finally{model?.destroy()}
     }
-    const response=await fetch('/generate-asset',{method:'POST',headers:{'Content-Type':'application/json'},
+    const response=await fetch('generate-asset',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify(body),signal});
     const data=await response.json();
     if(!response.ok)throw Error(data.error||'Could not generate the asset. Please try again.');

@@ -2,7 +2,8 @@
 // change and its original together, and never send originals to /direct.
 const AssetStore=(()=>{
   const loopback=location.protocol==='http:'&&['127.0.0.1','localhost'].includes(location.hostname);
-  const config=loopback?fetch('/config',{signal:AbortSignal.timeout(4000)}).then(r=>r.json()).catch(()=>({})):Promise.resolve({});
+  // Resolve endpoints beside the editor, including its private desktop launch path.
+  const config=loopback?fetch('config',{signal:AbortSignal.timeout(4000)}).then(r=>r.json()).catch(()=>({})):Promise.resolve({});
   let opening;
   function database(){
     if(!opening)opening=new Promise((resolve,reject)=>{
@@ -53,7 +54,7 @@ const AssetStore=(()=>{
       throw Error('Restart the local Mooncut server and refresh this page to save shader backgrounds.');
     if(!storage.workspaceProjects&&['workspaces','projects','loadMovie','saveMovie','describe'].includes(request.action))
       throw Error('Restart the local Mooncut server and refresh this page to use workspace projects.');
-    const response=await fetch('/library',{method:'POST',headers:{'Content-Type':'application/json'},
+    const response=await fetch('library',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify(request)}).catch(()=>{throw Error('Could not reach the local Mooncut server.')});
     const data=await response.json();
     if(!response.ok)throw Error(data.error||'Could not access the asset library.');

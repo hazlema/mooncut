@@ -37,16 +37,17 @@ export async function draw(body,config,request=fetch,signal,timeout=AssetSpec.ti
   return AssetSpec.parse(await complete(AssetSpec.directions(references.length,kind),{prompt},config,request,signal,timeout,references),kind);
 }
 // An explicit compatible model opts into the previous HTTP provider.
-export function makeHandler({name=model||'Codex',library=makeLibrary(),sound=makeSound(),assetTimeoutMs=drawingLimit,editTimeoutMs=editLimit,
+export function makeHandler({name=model||'Codex',port=PORT,library=makeLibrary(),sound=makeSound(),assetTimeoutMs=drawingLimit,editTimeoutMs=editLimit,
   editor=new URL('../Mooncut.html',import.meta.url),voices=new URL('../Voices/',import.meta.url),
   run=model?(data,{signal,timeout})=>direct(data,{model,base,key},fetch,signal,timeout):directCodex,
   generate=model?(data,{signal,timeout})=>draw(data,{model,base,key},fetch,signal,timeout):drawCodex}={}) {
+  const suffix=Number(port)===80?'':':'+port;
   return async function handle(req,res) {
     function send(code,obj){
       res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(obj));
     }
     const host=req.headers.host;
-    if(!['127.0.0.1:'+PORT,'localhost:'+PORT].includes(host))return send(403,{});
+    if(!['127.0.0.1'+suffix,'localhost'+suffix].includes(host))return send(403,{});
     res.setHeader('X-Frame-Options','DENY');
     const chunk=/^\/Voices\/((?:kokoro|data-\d{1,3})\.js)$/.exec(req.url);
     if(req.method==='GET'&&chunk){
