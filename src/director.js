@@ -1,15 +1,6 @@
 let modelName='',mode='quick',busy=false,conversation=[],nativeState='unavailable';
 let editLimit=RequestTime.defaultMs;
-const promptBox=$('#chat textarea');
-function insertMention(name){
-  const {value,selectionStart:start,selectionEnd:end}=promptBox;
-  const before=value.slice(0,start);
-  const prefix=before.endsWith('@')?'':/[\p{L}\p{N}_]$/u.test(before)?' @':'@';
-  const space=/^[\s.,!?;:…)\]}"'’”]/.test(value.slice(end))?'':' ';
-  promptBox.focus();
-  promptBox.setRangeText(prefix+name+space,start,end,'end');
-  promptBox.oninput();
-}
+const promptBox=$('#chat textarea'),commandToggle=$('#quickCommands');
 const modelIO={expectedInputs:[{type:'text',languages:['en']}],expectedOutputs:[{type:'text',languages:['en']}]};
 function bubble(role,text) {
   const div=document.createElement('div');div.className=role;
@@ -28,6 +19,7 @@ function suggestions(){
   const l=Scene.get(scene,focusLayer);
   Workspace.context();
   addSuggestions(box,l);
+  box.append(commandToggle);
   if(Workspace.advanced&&l&&(l.type!=='background'||Scene.isShader(l))&&picked.size<=1){
     const label=removalLabel(l),folder=l.type==='folder';
     const remove=action(box,label,()=>removeLayer(l.id),folder?'':'danger');
@@ -118,14 +110,14 @@ function intro(){
   }
   $('#messages').scrollTop=0;
 }
-function snapshot(direction,project=scene,at=frame,requestedLength){
+function snapshot(direction,project=scene,at=frame,requestedLength,shot){
   const layers=project.layers.map(l=>{
     const {asset,source,svg,segmentAnchor,mount,speech,voice,lips,lipStyle,...rest}=l;
     // The director can time gestures to a line without its script, cast or
     // frame-by-frame mouth data. The default track name quotes the script.
     if(speech){
       rest.speaker=speech.actor;
-      rest.name=Scene.get(project,speech.actor).name+' · Dialogue';
+      rest.name=CommandTemplates.label(project,l);
     }
     if(Scene.isShader(l)){
       rest.shader=true;
@@ -149,13 +141,15 @@ function snapshot(direction,project=scene,at=frame,requestedLength){
     const available=lock?[]:Scene.fields(l).filter(k=>!(rest.shadertoy&&k==='accent')&&(!l.pin||!['x','y','pivot'].includes(k)));
     return {...rest,available,animated:lock||l.type==='audio'?{}:Rig.controls(l)};
   });
-  const selected=Scene.get(project,focusLayer);
+  const id=shot?shot.selected:focusLayer;
+  const selected=Scene.get(project,id);
   const selectedSegment=selected&&Scene.segmentAt(project,selected,at);
-  const region=Region.selected(project.length);
-  const soundtrackBeats=Beats.soundtrack(Scenes.timing(project));
-  const allowRetime=!region&&!requestedLength&&!layers.some(l=>l.locked)&&Commands.wholeVideo(direction);
-  return {direction,frame:at,region,selected:focusLayer,selectedSegment,staged:Workspace.staged,allowRetime,requestedLength,
-    scene:{name:Scenes.name,length:project.length,layers,...(soundtrackBeats?{soundtrackBeats}:{})},conversation:conversation.slice(-6)};
+  const region=shot?shot.region:Region.selected(project.length);
+  const soundtrackBeats=Beats.soundtrack(shot?shot.clip:Scenes.timing(project));
+  const allowRetime=!shot&&!region&&!requestedLength&&!layers.some(l=>l.locked)&&Commands.wholeVideo(direction);
+  return {direction,frame:at,region,selected:id,selectedSegment,staged:shot?false:Workspace.staged,allowRetime,requestedLength,
+    scene:{name:shot?project.name:Scenes.name,length:project.length,layers,...(soundtrackBeats?{soundtrackBeats}:{})},
+    conversation:(shot?shot.conversation:conversation).slice(-6)};
 }
 function parse(text){
   const result=JSON.parse(text.trim().replace(/^```(?:json)?\s*|\s*```$/gi,''));
@@ -175,6 +169,18 @@ async function agentPlan(request,thinking){
     const tick=()=>{canvasTime.textContent=chatTime.textContent=RequestTime.elapsed(start)};
     tick();
     const ticker=setInterval(tick,1000);
+    try{return await requestPlan(request,controller)}
+    finally{clearInterval(ticker);canvasTime.textContent=''}
+  }
+  return requestPlan(request,new AbortController(),text=>{
+    thinking.querySelector('p').textContent=text;Workspace.planning(text);
+  });
+}
+// Both the composer and batches use the same transport, timeout and parser.
+async function requestPlan(request,controller,status,engine=mode){
+  const {signal}=controller;
+  if(engine==='server'){
+    const name=modelName;
     const timer=setTimeout(()=>controller.abort('timeout'),editLimit+RequestTime.graceMs);
     try{
       const res=await fetch('/direct',{method:'POST',headers:{'Content-Type':'application/json'},
@@ -188,16 +194,16 @@ async function agentPlan(request,thinking){
       if(controller.signal.aborted)throw Error(controller.signal.reason==='timeout'?RequestTime.editTimeout(name,editLimit):'Edit cancelled.');
       if(err instanceof TypeError)throw Error('Couldn’t reach the Mooncut server. Check that it is still running.');
       throw err;
-    }finally{clearTimeout(timer);clearInterval(ticker);canvasTime.textContent=''}
+    }finally{clearTimeout(timer)}
   }
-  function status(text){thinking.querySelector('p').textContent=text;Workspace.planning(text)}
   status('Starting Browser AI…');
-  const session=await LanguageModel.create({...modelIO,monitor(m){
+  const session=await LanguageModel.create({...modelIO,signal,monitor(m){
     m.addEventListener('downloadprogress',e=>status('Loading browser model · '+Math.round(e.loaded*100)+'%'));
   }});
   try{
+    signal.throwIfAborted();
     status('Planning the edit…');
-    return parse(await session.prompt(contract+'\n'+JSON.stringify(request)));
+    return parse(await session.prompt(contract+'\n'+JSON.stringify(request),{signal}));
   }finally{session.destroy()}
 }
 function summarize(a,b,ops){
@@ -208,8 +214,10 @@ function summarize(a,b,ops){
     if(!prev){changes.push('Added '+l.name+'.');continue}
     const values=[];
     const pieces=ops.filter(op=>op.id===id&&op.segment);
-    for(const {segment:{action,frame,to,volume}} of pieces){
+    for(const {segment:{action,frame,to,volume,frames}} of pieces){
       values.push({cut:'cut at frame '+frame,move:'moved segment to frame '+to,
+        fadeIn:frames?'added a fade-in to the segment at frame '+frame:'removed the clip fade-in',
+        fadeOut:frames?'added a fade-out to the segment at frame '+frame:'removed the clip fade-out',
         volume:'segment at frame '+frame+' to '+Math.round(volume*100)+'% volume',
         delete:'deleted segment at frame '+frame,restore:'restored clip'}[action]);
     }
@@ -228,17 +236,36 @@ function summarize(a,b,ops){
     }
     if(!same(l.keys,prev.keys))values.push('updated animation');
     if(b.layers.indexOf(l)!==a.layers.indexOf(prev))values.push('changed stacking order');
-    if(values.length)changes.push(l.name+' · '+values.join(', '));
+    if(values.length)changes.push(CommandTemplates.label(b,l)+' · '+values.join(', '));
   }
   return changes.length>5?'Updated '+changes.length+' layers. Select any object to fine-tune it.':changes.join('\n');
 }
-function applyPlan(plan,base,text,request=null,working=base) {
+function macroTargets(template,project,selected){
+  if(CommandTemplates.usesSelection(template))return [selected,...Commands.match(project,template).ids];
+}
+function needsClarification(plan,request){
+  return !plan.edits.length&&(plan.length===undefined||!!request&&typeof plan.help==='string'&&!!plan.help.trim());
+}
+function planResult(plan,base,text,request,working,at,targets){
+  // The duration and all edits are one transaction. Never commit the working
+  // copy used for planning on a failed, stale or cancelled request.
+  if(plan.length!==undefined&&plan.length!==working.length){
+    if(request&&!request.allowRetime)throw Error('The director returned a different video length. Try specifying the total duration.');
+    working=Commands.prepare(base,at,plan.length).project;
+  }
+  const next=request?Commands.applyModel(working,text,plan.edits,targets):Scene.apply(working,plan.edits);
+  const lengthChanged=base.length!==next.length;
+  const timing=lengthChanged?'Video length changed to '+ +(next.length/fps).toFixed(2)+' seconds.':'';
+  const message=[timing,summarize(working,next,plan.edits)].filter(Boolean).join('\n');
+  return {next,timing,message};
+}
+function applyPlan(plan,base,text,request=null,working=base,targets) {
   if(base!==scene||recording||drag){
     if(busy&&!promptBox.value){promptBox.value=text;promptBox.oninput()}
     bubble('agent','The scene changed. Send the direction again to use this version.');Workspace.history(true);return
   }
   const note=typeof plan.help==='string'?plan.help.slice(0,500):'';
-  if(!plan.edits.length&&(plan.length===undefined||request&&note)) {
+  if(needsClarification(plan,request)) {
     // Keep a clarification and its original request together for the next turn.
     if(note&&busy)conversation.push({role:'user',text},{role:'assistant',text:note});
     const b=bubble('agent',note||'Nothing changed. Which layer and property should I edit?');
@@ -265,16 +292,7 @@ function applyPlan(plan,base,text,request=null,working=base) {
     }
     Workspace.history(true);scrollChat();return;
   }
-  // The duration and all edits are one transaction. Never commit the working
-  // copy used for planning on a failed, stale or cancelled request.
-  if(plan.length!==undefined&&plan.length!==working.length){
-    if(request&&!request.allowRetime)throw Error('The director returned a different video length. Try specifying the total duration.');
-    working=Commands.prepare(base,frame,plan.length).project;
-  }
-  const next=request?Commands.applyModel(working,text,plan.edits):Scene.apply(working,plan.edits);
-  const lengthChanged=base.length!==next.length;
-  const timing=lengthChanged?'Video length changed to '+ +(next.length/fps).toFixed(2)+' seconds.':'';
-  const message=[timing,summarize(working,next,plan.edits)].filter(Boolean).join('\n');
+  const {next,timing,message}=planResult(plan,base,text,request,working,frame,targets);
   if(same(base,next)){bubble('agent','Those settings are already in place.');Workspace.history(true);return}
   const changed=plan.edits.map(op=>Scene.get(next,op.id)).filter(Boolean);
   const target=changed.find(l=>!l.hidden&&l.type!=='audio'&&l.type!=='background')||changed[0];
@@ -317,37 +335,66 @@ function applyPlan(plan,base,text,request=null,working=base) {
   scrollChat();
   if(animate&&!Workspace.advanced&&!dialog.open&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)play(0);
 }
+function quickPlan(text,base,selected,at,timing,template=text){
+  // A macro identifies one exact layer, even with duplicate display names.
+  if(/%layer%/i.test(template)&&!/^\s*(?:please )?(?:add|create|write|put)\b/i.test(text)){
+    const l=Scene.get(base,selected);
+    if(l)text=text.replaceAll('@'+CommandTemplates.label(base,l),'it');
+  }
+  if(timing||Commands.allAssets(text)||Commands.wholeVideo(text)&&/\b(create|make|generate|animate)\b/i.test(text))
+    return {edits:[],needsDirector:true,help:'Quick edits can change individual layers and video length. For a full scene, choose an AI director or copy this direction to another chat. Your draft is still here.'};
+  return Commands.plan(text,base,selected,at);
+}
+function promptDirection(template){
+  return CommandTemplates.expand(template,{project:scene,index:Scenes.project().active,at:frame,
+    selected:focusLayer,region:Region.selected(duration)});
+}
+function segmentRegion({from,to}){
+  return {from,to,frameCount:to-from+1};
+}
+function chatRequest(direction,project,at,length,part){
+  const request=snapshot(direction,project,at,length);
+  if(part){request.region=segmentRegion(request.selectedSegment||part);request.allowRetime=false}
+  return request;
+}
 async function ask(text){
   if(!text||busy||recording)return;
-  pause();Workspace.history(false);promptBox.value='';promptBox.oninput();
+  const template=text;
   const pasted=/^(?:\{|```)/.test(text);
+  let part;
+  if(!pasted&&/%[a-z][a-z0-9_]*%/i.test(text)){
+    try{({direction:text,part}=promptDirection(text))}
+    catch(e){toast(e.message);return}
+  }
+  pause();Workspace.history(false);promptBox.value='';promptBox.oninput();
   const message=pasted?'Apply edit from another chat':text;
   bubble('user',message);
   if(/^(undo|redo)( that| last edit)?[.!]?$/i.test(text)){
     const button=$(text.toLowerCase().startsWith('undo')?'#undo':'#redo');
-    const enabled=!button.disabled;button.click();bubble('agent',enabled?'Restored the scene.':'No more edits in that direction.');return;
+    const enabled=!button.disabled,previous=undoStack.length;
+    button.click();
+    bubble('agent',!enabled?'No more edits in that direction.':previous===undoStack.length?
+      'Another scene has intervening edits.':'Restored the scene.');return;
   }
   const base=scene;let thinking;
   try {
-    const timing=Commands.timing(text);
+    const fade=part&&CommandTemplates.fade(template,focusLayer,frame);
+    const timing=fade?undefined:Commands.timing(text);
     const {project,at}=Commands.prepare(base,frame,timing?.length,focusLayer);
     let plan,request;
     if(pasted)plan=parse(text);
+    else if(fade)plan=fade;
     else if(timing?.only)plan={edits:[],length:timing.length};
-    else if(mode==='quick'){
-      if(timing||Commands.allAssets(text)||Commands.wholeVideo(text)&&/\b(create|make|generate|animate)\b/i.test(text)){
-        plan={edits:[],needsDirector:true,help:'Quick edits can change individual layers and video length. For a full scene, choose an AI director or copy this direction to another chat. Your draft is still here.'};
-      }else plan=Commands.plan(text,base,focusLayer,frame);
-    }
+    else if(mode==='quick')plan=quickPlan(text,base,focusLayer,frame,timing,template);
     else {
-      busy=true;$('#send').disabled=true;thinking=bubble('agent','Planning the edit…');
-      request=snapshot(text,project,at,timing?.length);
+      busy=true;$('#send').disabled=commandToggle.disabled=true;thinking=bubble('agent','Planning the edit…');
+      request=chatRequest(text,project,at,timing?.length,part);
       plan=await agentPlan(request,thinking);thinking.remove();
     }
-    applyPlan(plan,base,message,request,project);
+    applyPlan(plan,base,message,request,project,request&&macroTargets(template,project,request.selected));
   } catch(e){
     bubble('agent','Nothing changed. '+(e instanceof SyntaxError?'The response wasn’t a valid project edit.':e.message));
-    if(base===scene&&!promptBox.value)promptBox.value=text;
+    if(base===scene&&!promptBox.value)promptBox.value=template;
     Workspace.history(true);
   }
   finally{busy=false;thinking?.remove();Workspace.planning();promptBox.oninput()}
@@ -356,6 +403,7 @@ $('#chat').onsubmit=e=>{e.preventDefault();ask(promptBox.value.trim())};
 promptBox.oninput=()=>{
   promptBox.style.height='auto';promptBox.style.height=promptBox.scrollHeight+'px';
   $('#send').disabled=busy||!promptBox.value.trim();
+  commandToggle.disabled=busy;
   const timing=Commands.timing(promptBox.value);
   $('#lengthHint').hidden=!timing;
   if(timing)$('#lengthHint span').textContent=+(timing.length/fps).toFixed(2)+' s';
@@ -363,12 +411,12 @@ promptBox.oninput=()=>{
 };
 promptBox.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#chat').requestSubmit()}};
 function handoff() {
-  const direction=promptBox.value.trim()||'Suggest one creative change and return it as an edit.';
-  const timing=Commands.timing(direction);
   let contents;
   try{
+    const {direction,part}=promptDirection(promptBox.value.trim()||'Suggest one creative change and return it as an edit.');
+    const timing=Commands.timing(direction);
     const {project,at}=Commands.prepare(scene,frame,timing?.length,focusLayer);
-    contents=contract+'\n\n'+JSON.stringify(snapshot(direction,project,at,timing?.length));
+    contents=contract+'\n\n'+JSON.stringify(chatRequest(direction,project,at,timing?.length,part));
   }catch(e){toast(e.message);return}
   popup('Use another chat','<p>Copy this scene and direction into a chat with your agent. Paste its JSON reply into the Mooncut composer and press Enter. You can undo the edit.</p><p>This includes the layer names, settings and recent chat. Media files stay here.</p><textarea readonly aria-label="Scene prompt"></textarea>',[
     ['Close',()=>dialog.close()],

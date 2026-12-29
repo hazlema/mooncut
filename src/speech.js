@@ -68,6 +68,8 @@ function setupSpeech(S){
     const name=(root.name.slice(0,35)+' · '+(speech.text.trim().replace(/\s+/g,' ')||'Dialogue')).slice(0,80);
     const line=S.layer(prior?.id||S.uid(s,'line'),'audio',name,s.length,{asset,from,to,
       volume:prior?.volume??1,hidden:prior?.hidden??false,speech:{...speech,actor:who}});
+    if(prior&&to>from)for(const key of S.fadeKeys)if(prior[key])
+      line[key]={frames:Math.min(prior[key].frames,to-from),elapsed:0};
     if(prior)s.layers[s.layers.indexOf(prior)]=line;
     else s.layers.push(line);
     const {voice,speed,pitch}=speech;

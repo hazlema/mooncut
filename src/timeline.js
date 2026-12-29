@@ -59,10 +59,10 @@ const Region=(()=>{
   return {clear,render,preview(){if(end===null&&start!==null)render()},
     selected(length){return end===null?undefined:bounds(length)}};
 })();
-function remember(old,music) {
-  undoStack.push({scene:old,music});
-  if(undoStack.length>60)undoStack.shift();
-  redoStack.length=0;
+function remember(old,music,history={undoStack,redoStack},batch) {
+  history.undoStack.push({scene:old,music,batch});
+  if(history.undoStack.length>60)history.undoStack.shift();
+  history.redoStack.length=0;
 }
 function commit(next,at=frame) {
   cover=false;pause();
@@ -88,6 +88,7 @@ function commitSoundtrack(track,next=scene){
 function historyStep(from,to) {
   if(!from.length)return;
   pause();
+  if(from.at(-1).batch)return Scenes.stepBatch(from.at(-1).batch,from===redoStack);
   const undo=from.pop(),music=undo.music;
   if(music&&Scenes.soundtrack===music.expected){
     to.push({scene,music:{restore:music.expected,expected:music.restore}});
@@ -315,6 +316,11 @@ function rows(preview=false) {
         content=anchor+AudioPanel.wave(buffer,offset,length,108,volume);
         hint+=' · Volume '+Math.round(volume*100)+'%';
         if(!l.locked)hint+=' · Click to choose audio · Drag to move';
+      }
+      for(const key of Scene.fadeKeys)if(part[key]){
+        const {frames,elapsed}=part[key];
+        hint+=' · Fade '+(key==='fadeOut'?'out':'in')+' '+frames+' frames';
+        content+='<i class="clipFade '+key+'" style="width:'+Math.min(100,100*(frames-elapsed)/length)+'%"></i>';
       }
       const classes=(type==='folder'?' folderClip':'')+(type==='audio'?' wave':'')+(l.segments?' piece':'')+
         (canMove?' movable':'')+(canTrim?' resizable':'');

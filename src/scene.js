@@ -2,6 +2,7 @@
 // changing a property depends on the layer's display name.
 const Scene=(()=>{
   const fps=30,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+  const fadeKeys=['fadeIn','fadeOut'];
   const visual={x:[-2560,3840],y:[-1440,2160],scale:[0,20],rotation:[-7200,7200],opacity:[0,1]};
   const motion=['still','float','spin','bounce','slide left','slide right','zoom'];
   const shapes=['circle','rectangle','triangle','star','heart'];
@@ -76,11 +77,16 @@ const Scene=(()=>{
       if(l.recordingFrames!==undefined)check(l.type==='audio'&&validAudioIn(l.recordingFrames),'Check the recording length on '+l.name+'.');
       if(l.segmentAnchor!==undefined)check(l.follow&&l.segments&&Number.isInteger(l.segmentAnchor)&&
         l.segmentAnchor>=0&&l.segmentAnchor<s.length,'Check the segment cue on '+l.name+'.');
+      for(const key of fadeKeys)if(l[key]!==undefined){
+        check(!l.segments&&l.type!=='background','Choose a clip for the fade.');
+        validateFade(l[key]);
+      }
       if(l.segments!==undefined){
         check(Array.isArray(l.segments)&&l.segments.length<=s.length&&l.type!=='background','Invalid segments.');
         let end=-1,sourceEnd=-1;
         for(const part of l.segments){
-          only(part,l.type==='audio'?['from','to','source','audioIn','volume']:['from','to','source']);
+          only(part,l.type==='audio'?['from','to','source','audioIn','volume',...fadeKeys]:['from','to','source',...fadeKeys]);
+          for(const key of fadeKeys)if(part[key]!==undefined)validateFade(part[key]);
           if(part.audioIn!==undefined)check(validAudioIn(part.audioIn),'Check the audio start on '+l.name+'.');
           if(part.volume!==undefined)check(validVolume(part.volume),'Check the segment volume on '+l.name+'.');
           const {from,to,source}=part;
@@ -139,18 +145,48 @@ const Scene=(()=>{
   function anchor(s,l,depth=0){
     return l.follow?clamp(peakTime(s,l,depth)+l.follow.offset,0,s.length-1):l.from;
   }
+  // Each ramp is measured from its own edge. After a cut, elapsed is
+  // the distance to that original edge, even if the piece has moved.
+  function validateFade(fade){
+    only(fade,['frames','elapsed']);
+    check(Number.isInteger(fade.frames)&&fade.frames>0&&fade.frames<=60*fps&&
+      Number.isInteger(fade.elapsed)&&fade.elapsed>=0&&fade.elapsed<fade.frames,'Check the clip fade.');
+  }
+  function continueFade(part,key,delta){
+    if(!part[key]||!delta)return;
+    const {frames,elapsed}=part[key];
+    if(elapsed+delta>=frames)delete part[key];
+    else part[key]={frames,elapsed:elapsed+delta};
+  }
+  function fadeLevel(part,f,end=part?.to){
+    const up=part?.fadeIn,down=part?.fadeOut;
+    return clamp(Math.min(up?(f-part.from+up.elapsed)/up.frames:1,
+      down?(end-f+down.elapsed)/down.frames:1),0,1);
+  }
+  // The last picture is at "to". Sound plays through that frame and
+  // reaches silence at its end, without losing a frame of audio.
+  const audioFadeLevel=(part,f)=>fadeLevel(part,f,part.to+1);
   // A cut keeps the original source clock. Each piece stores inclusive
   // timeline bounds and the source frame to sample at its left edge.
   function segments(s,l,depth=0){
-    if(l.type==='folder')return rig.span(s,l);
-    const first=anchor(s,l,depth);
-    if(!l.segments)return [{from:first,to:Math.min(s.length-1,first+l.to-l.from),source:first}];
+    const first=l.type==='folder'?0:anchor(s,l,depth);
+    if(!l.segments){
+      const parts=l.type==='folder'?rig.span(s,l):[{from:first,to:Math.min(s.length-1,first+l.to-l.from),source:first}];
+      if(parts.length)for(const key of fadeKeys)if(l[key])parts[0][key]=l[key];
+      return parts;
+    }
     const shift=first-(l.segmentAnchor??l.from);
     if(!shift)return l.segments;
     return l.segments.map(p=>{
       const trim=Math.max(0,-p.from-shift);
-      return {...p,from:Math.max(0,p.from+shift),to:Math.min(s.length-1,p.to+shift),
+      const part={...p,from:Math.max(0,p.from+shift),to:Math.min(s.length-1,p.to+shift),
         source:p.source+trim,...(p.audioIn===undefined?{}:{audioIn:p.audioIn+trim})};
+      continueFade(part,'fadeIn',trim);
+      // Keep the fade-out at the visible end when a linked cue runs
+      // past the scene. A ramp split across pieces shares that same end.
+      if(part.fadeOut&&part.to+part.fadeOut.elapsed>=s.length)
+        part.fadeOut={...part.fadeOut,elapsed:s.length-1-part.to};
+      return part;
     }).filter(p=>p.from<=p.to);
   }
   const start=(s,l)=>segments(s,l)[0]?.from??anchor(s,l);
@@ -300,6 +336,7 @@ const Scene=(()=>{
     // its other pieces currently outside the scene.
     if(!l.segments){
       l.from=p.from;l.to=p.to;l.segments=[p];
+      for(const key of fadeKeys)delete l[key];
       if(sound)p.audioIn=original;
     }
     const q=l.segments.findLast(part=>part.source<=p.source);
@@ -329,6 +366,7 @@ const Scene=(()=>{
     // ordinary timing fields and the ability to replace a voice line.
     if(!l.follow&&l.segments.length===1&&q.source===l.from&&q.from===l.from&&q.to===l.to&&
       q.volume===undefined&&(!sound||q.audioIn===passageStart(l,{source:l.from},whole))){
+      for(const key of fadeKeys)if(q[key])l[key]=q[key];
       delete l.segments;
       if(!l.speech||!l.audioIn)delete l.recordingFrames;
     }
@@ -341,10 +379,11 @@ const Scene=(()=>{
     l.segmentAnchor=first;
   }
   function editSegment(s,l,op){
-    only(op,op?.action==='volume'?['action','frame','volume']:['action','frame','to']);
+    const fade=fadeKeys.includes(op?.action);
+    only(op,['action','frame',op?.action==='volume'?'volume':fade?'frames':'to']);
     check(l.type!=='background','The background fills the video.');
-    if(l.type==='folder')return rig.slide(s,l,op);
     const {action,frame,to}=op;
+    if(l.type==='folder'&&!fade)return rig.slide(s,l,op);
     if(action==='restore'){
       check(l.segments?.length===0,'Only empty layers need restoring.');
       delete l.segments;delete l.segmentAnchor;delete l.recordingFrames;return;
@@ -352,6 +391,14 @@ const Scene=(()=>{
     check(Number.isInteger(frame),'Choose a frame on a segment.');
     const p=segmentAt(s,l,frame);
     check(p,'Select a segment first.');
+    if(fade){
+      check(Number.isInteger(op.frames)&&op.frames>=0&&op.frames<=60*fps,'Use 0–1800 frames for a fade.');
+      check(p.from<p.to||!op.frames,'Use a segment at least two frames long.');
+      const target=l.segments?l.segments.findLast(q=>q.source<=p.source):l;
+      if(op.frames)target[action]={frames:Math.min(op.frames,p.to-p.from),elapsed:0};
+      else delete target[action];
+      return;
+    }
     if(action==='volume'){
       check(l.type==='audio'&&validVolume(op.volume),'Choose a sound volume between 0 and 1.');
       if(!l.segments){l.volume=op.volume;return}
@@ -383,13 +430,16 @@ const Scene=(()=>{
     if(!l.segments){
       l.from=p.from;l.to=p.to;
       l.segments=[p];
+      for(const key of fadeKeys)delete l[key];
     }else rebaseSegments(s,l);
     const index=l.segments.findIndex(part=>part.from===p.from),part=l.segments[index];
     if(action==='cut'){
       check(frame>part.from,'Cut inside the segment.');
-      const delta=frame-part.from,right={...part,from:frame,source:part.source+delta};
+      const delta=frame-part.from,left={...part,to:frame-1},right={...part,from:frame,source:part.source+delta};
+      continueFade(left,'fadeOut',part.to-left.to);
+      continueFade(right,'fadeIn',delta);
       if(part.audioIn!==undefined)right.audioIn=part.audioIn+delta;
-      l.segments.splice(index,1,{...part,to:frame-1},right);
+      l.segments.splice(index,1,left,right);
     }else if(action==='delete')l.segments.splice(index,1);
     else if(action==='move'){part.to+=to-part.from;part.from=to}
     else throw Error('Unknown segment action.');
@@ -411,6 +461,7 @@ const Scene=(()=>{
     p.age=age;
     for(const [k,track] of Object.entries(l.keys))p[k]=sample(track,source);
     if(l.fade)p.opacity*=clamp(Math.min(age+1,length-age)/l.fade,0,1);
+    if(l.type!=='audio'&&(l.fadeIn||l.fadeOut||l.segments))p.opacity*=fadeLevel(segmentAt(s,l,f),f);
     const t=age/Math.max(1,length-1);
     switch(l.motion){
       case 'bounce':p.y-=88*Math.abs(Math.sin(age*.12));break;
@@ -661,14 +712,33 @@ const Scene=(()=>{
     const end=dialogueEnd(scene);
     check(length>=end,'Dialogue ends at '+Number((end/fps).toFixed(2))+' s. Move or trim the last line before shortening the scene.');
     const s=copy(scene),ratio=(length-1)/(scene.length-1),time=f=>Math.round(f*ratio);
+    // Map both ends from the original source clock. Two pieces of the
+    // same ramp must agree on its duration even across rounded cuts.
+    function retimeFades(part,scale){
+      const cut=Number.isInteger(part.source);
+      for(const key of fadeKeys){
+        const fade=part[key];
+        if(!fade)continue;
+        const outgoing=key==='fadeOut';
+        const start=cut?part.source:part.from,end=cut?start+part.to-part.from+1:part.to;
+        const source=outgoing?end:start,sign=outgoing?-1:1;
+        const origin=source-sign*fade.elapsed;
+        const frames=Math.min(60*fps,Math.abs(scale(origin+sign*fade.frames)-scale(origin)));
+        const elapsed=Math.abs(scale(source)-scale(origin));
+        if(elapsed>=frames)delete part[key];
+        else part[key]={frames,elapsed};
+      }
+    }
     for(const l of s.layers){
       if(l.speech)continue;
+      retimeFades(l,time);
       if(l.segments){
         const edge=f=>Math.round(f*length/scene.length);
         l.from=Math.min(length-1,edge(l.from));l.to=Math.max(l.from,edge(l.to+1)-1);
         l.segments=l.segments.flatMap(p=>{
           const from=edge(p.from),source=edge(p.source);
           const size=Math.min(edge(p.to+1)-from,edge(p.source+p.to-p.from+1)-source);
+          retimeFades(p,edge);
           // A lone trimmed animation still occupies one frame even when
           // both its edges round to the same boundary during a retime.
           if(size<=0&&l.segments.length===1){
@@ -708,7 +778,7 @@ const Scene=(()=>{
     return validate(s);
   }
   const api={rig,basePose,fps,clamp,shapes,createTypes,motion,blank,layer,isShader,withShader,sample,validate,ranges,fields,apply,pose,start,finish,uid,get,idOK,resize,storyboard,members,translate,toggleLock,
-    segments,segmentAt,sourceFrame,timelineFrame,moveBounds,trimBounds,trim,audioFrames,audioRange,audioRoom,audioVolume,audible,withAudioIn,dialogueEnd,scaleAbout,rotateAbout};
+    segments,segmentAt,sourceFrame,timelineFrame,moveBounds,trimBounds,trim,audioFrames,audioRange,audioRoom,audioVolume,fadeKeys,fadeLevel,audioFadeLevel,audible,withAudioIn,dialogueEnd,scaleAbout,rotateAbout};
   const speech=(typeof module!=='undefined'?require('./speech.js'):setupSpeech)(api);
   return {...api,speech};
 })();

@@ -143,6 +143,34 @@ function scheduleClipSound(clip,local,t,engine,output=engine.destination){
   gain.connect(output);
   scheduleSound(scene,local,t,engine,gain);
 }
+// Playback, export and Full song use the same piecewise-linear envelope.
+// Include the current level when a seek or a cut starts inside either ramp.
+function scheduleClipGain(gain,part,volume,when,start,end,before=volume,after=volume){
+  const {fadeIn:up,fadeOut:down}=part;
+  if(!up&&!down&&before>=volume&&after>=volume){gain.value=volume;return}
+  const at=f=>when+(f-start)/fps,level=f=>volume*Scene.audioFadeLevel(part,f);
+  // The louder side of a cut meets its quieter neighbor over 4 ms.
+  const edge=Math.min(.004*fps,(end-start)/2);
+  const lead=before<level(start),tail=after<level(end);
+  const first=lead?start+edge:start,last=tail?end-edge:end;
+  gain.setValueAtTime(lead?before:level(start),when);
+  if(lead)gain.linearRampToValueAtTime(level(first),at(first));
+
+  let rise=up?part.from+up.frames-up.elapsed:-Infinity;
+  let fall=down?part.to+1-down.frames+down.elapsed:Infinity;
+  // On a short piece the two ramps can meet below full volume.
+  if(rise>fall)rise=fall=(rise*down.frames+fall*up.frames)/(up.frames+down.frames);
+  const peak=Math.min(last,rise);
+  if(peak>first)gain.linearRampToValueAtTime(level(peak),at(peak));
+  if(fall<last){
+    if(fall>first&&fall>peak)gain.setValueAtTime(level(fall),at(fall));
+    gain.linearRampToValueAtTime(level(last),at(last));
+  }
+  if(tail){
+    if(last>peak&&last<=fall)gain.setValueAtTime(level(last),at(last));
+    gain.linearRampToValueAtTime(after,at(end));
+  }
+}
 // A negative local frame schedules a later scene on the same audio clock.
 function scheduleSound(s,local,t,engine=context,output=engine.destination) {
   function schedule(l,buffer,parts,i) {
@@ -153,18 +181,11 @@ function scheduleSound(s,local,t,engine=context,output=engine.destination) {
     if(offset>=buffer.duration)return;
     const when=t+Math.max(0,(from-local)/fps),length=(to-Math.max(local,from))/fps;
     const gain=engine.createGain(),node=soundSource(engine,buffer,gain);
-    gain.gain.value=volume;gain.connect(output);
-    // Meet the quieter neighbor's level on the louder side of the cut.
-    // This avoids a click and keeps a muted piece completely silent.
-    const edge=.004,prev=parts[i-1],next=parts[i+1];
-    if(from>local&&prev?.to===from-1&&Scene.audioVolume(l,prev)<volume){
-      gain.gain.setValueAtTime(Scene.audioVolume(l,prev),when);
-      gain.gain.linearRampToValueAtTime(volume,when+edge);
-    }
-    if(next?.from===to&&Scene.audioVolume(l,next)<volume){
-      gain.gain.setValueAtTime(volume,when+length-edge);
-      gain.gain.linearRampToValueAtTime(Scene.audioVolume(l,next),when+length);
-    }
+    gain.connect(output);
+    const prev=parts[i-1],next=parts[i+1];
+    const before=from>local&&prev?.to===from-1?Scene.audioVolume(l,prev)*Scene.audioFadeLevel(prev,from):volume;
+    const after=next?.from===to?Scene.audioVolume(l,next)*Scene.audioFadeLevel(next,to):volume;
+    scheduleClipGain(gain.gain,part,volume,when,Math.max(from,local),to,before,after);
     node.start(when,offset,length);
   }
   for(const l of s.layers)if(l.type==='audio'&&!l.hidden){

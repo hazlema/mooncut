@@ -332,11 +332,25 @@ const AudioPanel=(()=>{
       audioInit();context.resume();
       const node=context.createBufferSource(),gain=context.createGain(),now=context.currentTime;
       const level=clamp(Number(volume.value),0,1);
-      node.buffer=buffer;node.connect(gain);gain.connect(context.destination);
+      node.buffer=buffer;gain.connect(context.destination);
       gain.gain.value=level;
       voice={node,gain};
       node.onended=()=>{if(voice?.node===node)stop()};
       node.loop=loop.getAttribute('aria-pressed')==='true';
+      // Keep the clip envelope independent of the live volume slider.
+      // Schedule the next pass ahead of the playhead for gapless loops.
+      let ramp,pass=0;
+      if(part.fadeIn||part.fadeOut){
+        const envelope=context.createGain();
+        node.connect(envelope);envelope.connect(gain);
+        ramp=elapsed=>{
+          while(pass<=(node.loop?Math.floor(elapsed/length)+1:0)){
+            const when=now+pass++*length;
+            scheduleClipGain(envelope.gain,part,1,when,part.from,part.from+length*fps);
+          }
+        };
+        ramp(0);
+      }else node.connect(gain);
       if(node.loop){
         node.loopStart=start();node.loopEnd=end();node.start(now,start());
       }else node.start(now,start(),length);
@@ -344,6 +358,7 @@ const AudioPanel=(()=>{
       function tick(){
         if(!dialog.open||!panel.isConnected)return stop();
         const elapsed=context.currentTime-now;
+        ramp?.(elapsed);
         cursor.style.left=100*(start()+(node.loop?elapsed%length:Math.min(length,elapsed)))/total+'%';
         raf=requestAnimationFrame(tick);
       }

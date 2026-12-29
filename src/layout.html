@@ -134,7 +134,9 @@
   <div class="composer">
     <div id="contextBar">
       <button id="status" aria-live="polite" title="Show conversation" hidden></button>
-      <div id="ideas"></div>
+      <div id="ideas">
+        <button id="quickCommands" aria-haspopup="dialog" aria-expanded="false" aria-controls="commandPanel" title="Quick commands"><i data-i="bolt"></i>Commands</button>
+      </div>
       <button id="examplePrompt" hidden>Use fireplace prompt<i data-i="arrow"></i></button>
       <button id="cancelPlan" hidden>Cancel <span id="planElapsed" class="planElapsed" aria-hidden="true"></span></button>
     </div>
@@ -155,6 +157,7 @@
   </div>
 </aside>
 </div>
+<section id="commandPanel" role="dialog" aria-labelledby="commandTitle" hidden></section>
 <div id="menu" hidden></div>
 <dialog id="dialog"></dialog>
 <template id="workspacesTemplate">

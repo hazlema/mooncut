@@ -1,4 +1,7 @@
 const shapes={
+  bolt:'M14 2 4 14h7l-1 8 10-12h-7Z',
+  fadeIn:'M3 18h18V6L3 18ZM4 9V5h4',
+  fadeOut:'M21 18H3V6l18 12ZM20 9V5h-4',
   prop:'M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5',
   talk:'M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 1 0-7 0v6A3.5 3.5 0 0 0 12 15ZM5 10v1.5a7 7 0 0 0 14 0V10M12 19v3M9 22h6',
   none:'M3 5h7v14H3zM14 5h7v14h-7z',

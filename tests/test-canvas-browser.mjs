@@ -267,6 +267,36 @@ try{
   await mention('Move','',' to the left.','Grandma',' @Grandma');
   await mention('Turn @','','slowly.','Rocking chair','Rocking chair ');
   await mention('Look at ','','','Fireplace','@Fireplace ');
+  // Completing a typed @ keeps focus in the prompt. Enter accepts the
+  // result without submitting a direction to the server.
+  await box.fill('Move the sign, then wave.');
+  await box.evaluate(el=>el.setSelectionRange(5,13));
+  await page.keyboard.type('@rock');
+  assert.deepEqual(await el('#menu [role=option]').allTextContents(),['Rocking chair']);
+  await box.press('q');
+  assert.ok(await el('#menu').isHidden());
+  await box.press('Backspace');
+  assert.deepEqual(await el('#menu:visible [role=option]').allTextContents(),['Rocking chair']);
+  await box.press('Enter');
+  assert.equal(await box.inputValue(),'Move @Rocking chair, then wave.');
+  assert.equal(await box.evaluate(el=>el.selectionStart),19);
+  assert.equal(await page.evaluate(()=>Scene.get(scene,focusLayer).name),'Rocking chair');
+  assert.equal(incoming.length,0);
+  await box.fill('Look toward ');
+  await page.keyboard.type('@');
+  const options=el('#menu [role=option]');
+  const second=await options.nth(1).textContent();
+  await box.press('ArrowDown');
+  assert.equal(await el('#menu [aria-selected=true]').textContent(),second);
+  await box.press('Tab');
+  assert.equal(await box.inputValue(),'Look toward @'+second+' ');
+  await page.keyboard.type('@gr');await options.getByText('Grandma',{exact:true}).click();
+  assert.equal(await box.inputValue(),'Look toward @'+second+' @Grandma ');
+  await page.keyboard.type('@');await box.press('Escape');
+  assert.equal(await el('#menu').isVisible(),false);
+  assert.equal(await box.evaluate(el=>el===document.activeElement),true);
+  await box.fill('contact');await page.keyboard.type('@');
+  assert.equal(await el('#menu').isVisible(),false);
   // Keep the actual browser request pending while advancing only the clock.
   // Test the default and an independent server override for animation edits.
   await page.clock.install();

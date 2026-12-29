@@ -1,4 +1,5 @@
 import './test-rig.mjs';
+import './test-command-templates.mjs';
 import './test-svg.mjs';
 import './test-movie.mjs';
 import './test-shader.mjs';

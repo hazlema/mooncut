@@ -39,7 +39,7 @@ const ShaderClock=(()=>{
         if(!volume)continue;
         const {from,to}=part,{offset}=S.audioRange(l,part,buffer);
         for(let f=from;f<=to;f++){
-          const v=(values[offset+f-from]||0)*volume;
+          const v=(values[offset+f-from]||0)*volume*S.audioFadeLevel(part,f);
           levels[f]+=v*v;
         }
       }

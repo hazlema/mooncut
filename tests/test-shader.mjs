@@ -69,6 +69,17 @@ test('The clock integrates changes in speed and is independent of seek order',()
   assert.ok(at(30).time>at(20).time&&at(30).time>1);
   assert.deepEqual(at(89),end);
 });
+test('Sound-reactive artwork follows a segment fade out through a cut',()=>{
+  const s=background(),samples=new Float32Array(9000).fill(.5);
+  const buffer={numberOfChannels:1,sampleRate:3000,length:samples.length,getChannelData:()=>samples};
+  s.layers.push(Scene.layer('song','audio','Song',90,{asset:'audio'}));
+  const clock=scene=>ShaderClock.build(scene,scene.layers[0],()=>buffer).levels;
+  const faded=Scene.apply(s,[{id:'song',segment:{action:'fadeOut',frame:70,frames:30}}]);
+  const cut=Scene.apply(faded,[{id:'song',segment:{action:'cut',frame:75}}]);
+  const levels=clock(faded);
+  assert.ok(levels[60]>.97&&levels[75]<.65&&levels[89]<.2);
+  assert.deepEqual(clock(cut),levels);
+});
 test('Audio response respects source selection, second channel, cuts, clip offsets, volume and mute',()=>{
   const s=background(),bg=s.layers[0],clip=Scene.layer('voice','audio','Voice',90,{asset:'audio',from:3,to:75});
   s.layers.push(clip);

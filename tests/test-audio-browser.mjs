@@ -211,6 +211,31 @@ try{
   await page.evaluate(()=>seek(105));await click('#cutSegment');
   const three=await state();
   assert.deepEqual(three.windows,[900,1710,1755]);
+  // Fade from the command flyout and listen in Full song. The preview
+  // should repeat the envelope at the beginning of every 1.5 s pass.
+  await edit(1);await close('Cancel');
+  await click('#quickCommands');await q('#commandPanel').getByText('Fade in segment').click();
+  await click('#runCommand');
+  assert.deepEqual((await state()).layer.segments.map(p=>p.fadeIn?.frames),[undefined,15,undefined]);
+  await click('#quickCommands');await q('#commandPanel').getByText('Fade out segment').click();
+  await click('#runCommand');
+  assert.deepEqual((await state()).layer.segments.map(p=>p.fadeOut?.frames),[undefined,15,undefined]);
+  await edit(1);await click('#audioLoop');
+  const passes=await page.evaluate(()=>{
+    const calls=[],create=context.createGain;
+    context.createGain=function(){
+      const node=create.call(this),param=node.gain;
+      for(const name of ['setValueAtTime','linearRampToValueAtTime']){
+        const original=param[name];
+        param[name]=function(value,time){calls.push([value,time]);return original.call(this,value,time)};
+      }
+      return node;
+    };
+    try{$('#audioPlay').click()}finally{context.createGain=create}
+    return calls.map(([v,t])=>[v,Math.round((t-calls[0][1])*1000)]);
+  });
+  assert.deepEqual(passes,[[0,0],[1,500],[1,1000],[0,1500],[0,1500],[1,2000],[1,2500],[0,3000]]);
+  await close('Escape');await click('#undo');await click('#undo');assert.deepEqual(await state(),three);
   const waves=()=>clip.locator('path').evaluateAll(paths=>paths.map(p=>p.getAttribute('d')));
   const loud=await waves();
   await edit(1);
@@ -283,6 +308,32 @@ try{
   });
   assert.ok(edges.silent&&edges.jump<.025&&edges.before>.59&&edges.after>.59,JSON.stringify(edges));
 
+  // Render the exact gain of the middle segment, including a seek and a
+  // second cut halfway through its fade. A constant input isolates gain.
+  const fade=await page.evaluate(async()=>{
+    const n=1600,rate=n*fps,buffer=new AudioBuffer({sampleRate:rate,length:rate*5});
+    buffer.getChannelData(0).fill(.8);assets.set('fadeTest',buffer);
+    const s=Scene.blank(),op=(action,frame,other)=>({id:'test',segment:{action,frame,...other}});
+    s.layers.push(Scene.layer('test','audio','Test',s.length,{asset:'fadeTest'}));
+    const mix=Scene.apply(s,[op('cut',30),op('cut',90),op('volume',30,{volume:.5}),
+      op('fadeIn',30,{frames:20}),op('fadeOut',70,{frames:20}),op('cut',40),op('cut',80)]);
+    const render=async (local,scene=mix)=>{
+      const engine=new OfflineAudioContext(1,rate*5,rate);
+      scheduleSound(scene,local,0,engine);
+      return (await engine.startRendering()).getChannelData(0);
+    };
+    try{
+      const data=await render(0),seeked=await render(35),ending=await render(77);
+      const overlap=await render(0,Scene.apply(s,[op('fadeIn',0,{frames:100}),op('fadeOut',0,{frames:100})]));
+      const sample=buffer=>f=>Math.round(100*buffer[f*n])/100;
+      return {levels:[29,30,35,40,45,50,70,75,80,85,89,90,91].map(sample(data)),
+        seek:[0,5,15].map(sample(seeked)),end:[0,3,8,12,13,14].map(sample(ending)),
+        overlap:[0,50,75,100,125].map(sample(overlap))};
+    }finally{assets.delete('fadeTest')}
+  });
+  assert.deepEqual(fade,{levels:[.8,0,.1,.2,.3,.4,.4,.3,.2,.1,.02,0,.8],seek:[.1,.2,.4],
+    end:[.26,.2,.1,.02,0,.8],overlap:[0,.4,.6,.4,.2]});
+
   // Seeking into a piece starts partway into the chosen passage.
   const schedule=await page.evaluate(()=>{
     scheduled.length=0;
@@ -291,6 +342,11 @@ try{
     return scheduled.map(s=>s.args.slice(1));
   });
   assert.deepEqual(schedule,[[57.5,1],[58.5,1.5]]);
+  // Keep the fade on the middle piece through save, reopen and WebM
+  // encoding. The next piece should immediately return to its own level.
+  await edit(1);await close('Cancel');
+  await click('#quickCommands');await q('#commandPanel').getByText('Fade out segment').click();
+  await q('#commandFade').fill('24');await click('#runCommand');
   const download=page.waitForEvent('download');await page.keyboard.press('Control+s');
   const path=await (await download).path();
   const doc=JSON.parse(await readFile(path,'utf8'));
@@ -301,6 +357,7 @@ try{
   await page.waitForFunction(()=>scene.layers.some(l=>l.type==='audio'));
   assert.deepEqual((await state()).windows,three.windows);
   assert.deepEqual((await state()).levels,ducked.levels);
+  assert.deepEqual((await state()).layer.segments.map(p=>p.fadeOut?.frames),[undefined,24,undefined]);
   await edit(1);await value('0:57.00','0:58.50');await close('Escape');
   const fixed=await page.evaluate(()=>FrameExport.supported(true));
   const movie=page.waitForEvent('download',{timeout:25000});
@@ -329,11 +386,14 @@ try{
       levels.push(Math.sqrt(energy/(rate*.25)));
       return crossings*4;
     });
-    return {tones,levels,duration:audio.duration};
+    const tail=samples.slice(Math.round(3.25*rate),Math.round(3.45*rate));
+    const ending=Math.sqrt(tail.reduce((sum,v)=>sum+v*v,0)/tail.length);
+    return {tones,levels,ending,duration:audio.duration};
   },bytes.toString('base64'));
   assert.ok(Math.abs(decoded.duration-5)<(fixed ? .002 : .25),JSON.stringify(decoded));
   assert.ok(decoded.tones.every((n,i)=>Math.abs(n-(i<2?440:880))<14),JSON.stringify(decoded));
   assert.ok(decoded.levels.every((v,i)=>i===2?v>.04&&v<.13:v>.18),JSON.stringify(decoded));
+  if(fixed)assert.ok(decoded.ending>.005&&decoded.ending<decoded.levels[2]*.45,JSON.stringify(decoded));
 
   // The library stays open and places the full recording immediately.
   // Closing it reveals the same source control as a file drop.

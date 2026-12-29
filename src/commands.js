@@ -53,7 +53,7 @@ const Commands=(()=>{
       ['bounce','float','slide left','slide right'].includes(op.set?.motion)))
       return l.name+' is pinned. Rotate it, move its parent or unpin it in Rig & pivots.';
   }
-  function applyModel(base,text,edits){
+  function applyModel(base,text,edits,targetsById){
     // Validate the whole transaction on a copy. A new ID can appear again
     // for animation, styling or placement without naming an existing layer.
     const next=Scene.apply(base,edits);
@@ -61,7 +61,9 @@ const Commands=(()=>{
       const hint=pinHint(Scene.get(next,op.id),op);
       if(hint)throw Error(hint);
     }
-    const {ids}=match(base,text);
+    // A whole-scene preset has no named target. Literal words in a stock
+    // direction (such as "sound") may happen to match an asset tag.
+    const ids=targetsById??match(base,text).ids;
     if(!ids.length)return next;
     const targets=new Set(ids.flatMap(id=>Scene.members(base,Scene.get(base,id)).map(l=>l.id)));
     if(allAssets(text))for(const l of base.layers){

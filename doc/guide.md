@@ -305,6 +305,42 @@ Both ends count. You can mark them in either order or click twice at the same fr
 
 The region tells the AI where to focus. Preview the result and use **Undo** if it changed more than you wanted. **Quick edits**, clip tools and playback work as usual.
 
+## Quick commands
+
+Click **Commands** just above the chat box. Pick a command to see the direction, where it will run and which director will handle it. Nothing runs until you click **Run command** or **Run on … scenes**.
+
+- **Smooth & enhance** asks your [AI director](#how-directions-work) to refine the motion between beats while keeping your staging and pauses. It starts on **All scenes**. Choose **This scene** to try one shot first. Mooncut checks that the response keeps the existing layers, cuts, audio and scene length.
+- **Fade in segment** brings the picture or sound up to its existing level at the start of the selected clip.
+- **Fade out segment** takes the picture to transparent or the sound to silence at the end of the clip.
+
+Click the piece you want on the timeline, then choose either fade. Both work offline and default to **15 frames** (half a second). You can use both on one clip. Change the frame count or set it to **0** to remove just that end’s fade. The timeline shows a diagonal line at each faded edge. Adjacent clips keep their own settings.
+
+### Save a direction
+
+Choose **Commands → New command**. If you have an unsent draft, it appears in the first step. Give it a name, choose the default scope and write a direction. Use **Add step** for a second direction that builds on the first. **Save command** opens a preview. Choose **Edit** there to change or delete a saved command. You can also start from a built-in with **Make a copy**.
+
+Type `@` in chat or a command step to see the layers in the current view. Keep typing to narrow the list. Click a name or use the arrow keys and press **Enter** or **Tab** to insert it. **Escape** closes the list. Use **Timeline → All parts** to pick a part inside a rig.
+
+An `@Grandma` mention keeps that name. For a reusable direction like `Fade in the segment %segment% over 12 frames`, click a macro below the direction or type it in chat. Mooncut fills it in when you run the command.
+
+| Macro | What it uses |
+| --- | --- |
+| `%segment%` | The selected layer and the bounds of the clip under the playhead, such as `@Grandma (frames 30–89)` |
+| `%layer%` | The selected layer, such as `@Grandma` |
+| `%region%` | The [marked range](#direct-one-moment) in **This scene** |
+| `%scene%` | The scene number, such as `Scene 2` |
+| `%frame%` | The playhead frame in that scene |
+
+Try adding a second step with `Fade out the segment %segment% over 15 frames` to save both fades as one command. These fade directions and simple duration changes run locally even with an AI director selected. Other directions use your selected director. Your commands live in this browser across workspaces and stay out of exported projects. Clearing site data removes them.
+
+### Run a batch
+
+Choose **All scenes** to run every step in the first scene, then every step in the next, in movie order. A two-step AI command across three scenes can send six requests. Each scene starts with its own settings and playhead. A marked region applies only to **This scene**.
+
+For `%layer%` and `%segment%`, Mooncut looks for the same layer name and type in each scene. If it cannot match them, the preview tells you where to look before you run anything. When macros produce different directions, use the **Preview** menu to check each scene without leaving your current one.
+
+You can **Cancel** while the director is working. Mooncut applies the batch together after every reply passes validation. A failure or cancellation leaves the movie as it was. Requests already sent may still count toward your provider's usage. Use **Undo** to reverse the batch in one step. If another scene has newer edits, Mooncut tells you which scene to undo first.
+
 ## Trim, cut, move and delete
 
 Open **Timeline**. Click a clip to select its layer and set the playhead. The outlined segment is the one the toolbar will edit. Scrub on the ruler or in a gap. Use the arrow keys to step one frame. Cutting, deleting and nudging clips with the keyboard only work while the timeline is visible.
@@ -441,7 +477,8 @@ For browser checks after building, use `playwright-core` and its Chromium browse
 - `node tests/test-shader-browser.mjs` checks the 15 backgrounds, generation with references, invalid shader handling, import, editing, keyframes, project portability and storage.
 - `node tests/test-shadertoy-browser.mjs` checks direct paste, preview, saving, folder refresh, invalid files, small screens and standalone import. Set `MOONCUT_TEST_SHADER` to try another self-contained Image pass.
 - `node tests/test-shader-export-browser.mjs` checks WebCodecs, frame timing, audio response, seeking across cuts, PNG, cancellation and real-time fallback. It also counts decoded frames with `ffprobe` when available.
-- `node tests/test-canvas-browser.mjs` checks the first video, SVG layout, director timing, cancellation, manual keyframe edits, view switching, reopening, PNG and WebM export.
+- `node tests/test-canvas-browser.mjs` checks the first video, SVG layout, typed layer mentions, director timing, cancellation, manual keyframe edits, view switching, reopening, PNG and WebM export.
+- `node tests/test-commands-browser.mjs` checks saved commands, macro expansion, clip fades, batch order, cancellation, rejected edits and undo across scenes with simulated director replies.
 - `node tests/test-resize-browser.mjs` checks corner handles, animated rigs, placement, touch, keyboard control, undo, cancellation and clean PNG exports.
 - `node tests/test-rotate-browser.mjs` checks whole-drawing rotation, pivots, angle snapping, grouped artwork, touch controls, cancellation, undo, audio preservation and project reopening.
 - `node tests/test-arrange-browser.mjs` checks edge snapping, temporary guides, background fill, layer ordering, locks, touch controls and keyboard access.

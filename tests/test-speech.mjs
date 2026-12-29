@@ -19,6 +19,19 @@ const take=(n=30)=>({voice:'am_puck',speed:1.2,pitch:-2,text:'A line.',zoom:1.8,
 const add=(s=stage(),at=8,n=30)=>speech.place(s,'actor',at,'spoken',take(n));
 const edit=(s,action,frame,to)=>S.apply(s,[{id:'line1',segment:{action,frame,to}}]);
 
+test('A dialogue fade stays on the voice clock through a retime or a shorter replacement take',()=>{
+  const {scene,line}=add();
+  const faded=S.apply(scene,[{id:line.id,segment:{action:'fadeIn',frame:8,frames:15}},
+    {id:line.id,segment:{action:'fadeOut',frame:8,frames:6}}]);
+  const longer=S.resize(faded,300);
+  assert.deepEqual(S.get(longer,line.id).fadeIn,{frames:15,elapsed:0});
+  assert.deepEqual(S.get(longer,line.id).fadeOut,{frames:6,elapsed:0});
+  const next=speech.place(longer,'actor',0,'newtake',take(10),line.id);
+  assert.deepEqual(next.line.fadeIn,{frames:9,elapsed:0});
+  assert.deepEqual(next.line.fadeOut,{frames:6,elapsed:0});
+  assert.deepEqual(next.line.speech.cues,take(10).cues);
+});
+
 test('Both voice handles keep lip cues on the recording through a trim, move, scene resize and extension',()=>{
   const {scene,line}=add(stage(180),20,90),file={duration:3},media=new Map([['spoken',file]]);
   const trim=(s,f,edge,target)=>S.trim(s,line.id,f,edge,target,file);

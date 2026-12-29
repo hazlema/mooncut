@@ -243,9 +243,6 @@ function addLayer(type) {
   };
   if(title)inputPopup('Add a title','Text','Your title',create);else create();
 }
-$('#mention').onclick=e=>dropdown(e.currentTarget,trackList().map(l=>[l.name,()=>{
-  selectLayer(l.id);insertMention(l.name);
-}]));
 $('#help').onclick=()=>popup('Direct a video',
   '<p><strong>Canvas</strong> opens ready for your artwork. Drop files, choose Import, or use + for text and shapes. Enter a direction like “Create a 15 second video. Make the lamp extend, pause, then switch on.” Choose the director beside the prompt for AI options.</p>'+
   '<p>Click the <strong>workspace name</strong> at the top left to open or create a folder. Save and switch keeps the current movie in the folder you’re leaving. To save without leaving, choose <strong>… → Save to workspace</strong>. Click the <strong>scene number</strong> to browse the movie.</p>'+
@@ -263,7 +260,8 @@ $('#help').onclick=()=>popup('Direct a video',
   '<p>Drag near a canvas edge to snap into place. A mint line marks the aligned edge. Hold Ctrl or Command while dragging to turn snapping off.</p>'+
   '<p>Right-click a drawing or select <strong>Arrange</strong> to raise or lower it. For a background, choose <strong>Fill canvas</strong> to cover the frame without stretching, then <strong>Send to back</strong> to put it behind the other drawings.</p>'+
   '<p>Choose a character in <strong>Assets → Actors</strong>, including the Unit 404 cast. Select the actor and choose <strong>Talk</strong>. Type a line, choose a voice and set the camera zoom. Preview, then add it at the playhead. Click the waveform to change volume or edit the line. For a plain rig, choose <strong>Rig → Set up actor</strong> and mark its mouth.</p>'+
-  '<p>Click an object and use Edit or refer to it with @. The conversation button shows prior directions, replies and replay controls.</p>'+
+  '<p>Click an object and use Edit, or type <strong>@</strong> to find a layer by name. Use the arrow keys and Enter to insert it. The conversation button shows prior directions, replies and replay controls.</p>'+
+  '<p>Open <strong>Commands</strong> above the prompt to fade a clip in or out, smooth every scene with an AI director or save your own steps. Use <strong>%segment%</strong> for the selected clip or <strong>%layer%</strong> for the whole layer. Check the preview and choose This scene or All scenes before running.</p>'+
   '<p>Find <strong>Rig</strong> beside the + under the prompt in either view. Drop a plain SVG to rig it. Select a piece, choose Pin, click the joint, then select the attached piece. Use Test turn and Set as start. Find part and Reset position recover lost pieces. Save rig stores the pins in the SVG.</p>'+
   '<p>Drop a saved SVG to add it to a scene. Alt-drag a pinned part to turn it at this frame. Shift-drag a limb to pose two joints. Use Rig → Group layers (Ctrl G) to group drawings.</p>'+
   '<p><strong>Timeline (T)</strong> opens or closes the timeline and full conversation. <strong>Scene</strong> shows whole drawings, groups and audio. Click a part on the canvas and choose <strong>All parts</strong> to find its track. Click a layer name for properties and keyframes. Drag the six dots to reorder, or click a padlock to protect a layer.</p>'+
@@ -543,7 +541,7 @@ document.addEventListener('keydown',e=>{
       else if(e.target===promptBox)promptBox.blur();
     }
   }
-  if(drag||e.key===' '&&e.target.closest('header button,.label button,#menu button,#trackModes button,#region,#segmentTools button,#songEdit,#soundtrackRow button,#welcome button,#chat button'))return;
+  if(drag||e.key===' '&&e.target.closest('header button,.label button,#menu button,#trackModes button,#region,#segmentTools button,#songEdit,#soundtrackRow button,#welcome button,#chat button,#quickCommands'))return;
   if(!dialog.open&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){
     e.preventDefault();save();return;
   }

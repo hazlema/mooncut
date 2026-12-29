@@ -13,6 +13,8 @@
 
 Unzip the download, open the folder, and double-click **Mooncut.html**. You can make the cartoon above entirely offline, with nothing to install and no account to set up.
 
+Use [**Commands**](doc/guide.md#quick-commands) above the chat box to save a favorite direction, fade a clip in or out, or ask your AI director to smooth every scene in a movie.
+
 ## Make the bear wait
 
 Choose **New → Wave goodbye · rig demo** and press **Play**. Watch the bear’s eyes as the spaceship goes by. The ship is the bear’s cue to wave. What happens if the ship is late?
