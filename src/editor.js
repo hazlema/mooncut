@@ -254,7 +254,7 @@ $('#help').onclick=()=>popup('Direct a video',
   '<p>Choose <strong>No transition</strong> under a scene to try a burst of static, a dissolve or a wipe into the next shot. Adjust the length, preview the change and click <strong>Apply</strong>.</p>'+
   '<p>Space plays the current scene. Use <strong>Scenes → Play movie</strong> to preview all the scenes with sound. Ctrl S downloads an editable copy of the project. <strong>Export → Video</strong> records the whole movie in grid order.</p>'+
   '<p><strong>Assets (A)</strong> opens your library. Filter by type or choose <strong>Recently used</strong> to find the last assets you added to a scene. Click thumbnails to add layers, then choose Done. Drop files inside Assets to save them for later. Choose an episode for its own files, or Shared for art you use across episodes.</p>'+
-  '<p>Open <strong>Assets → Backgrounds</strong>, paste a Shadertoy Image pass or Unit 404 shader and choose <strong>Save &amp; use</strong>. Choose <strong>Generate</strong> to create one from a description. Select the background in Advanced to adjust speed, opacity and which sound it reacts to.</p>'+
+  '<p>Open <strong>Assets → Backgrounds</strong>, paste a Shadertoy Image pass or Unit 404 shader and choose <strong>Save &amp; use</strong>. Choose <strong>Generate</strong> to create one from a description. Select the background in the timeline to adjust speed, opacity and which sound it reacts to.</p>'+
   '<p>Drop .glsl or .frag files directly on the canvas. With the local server, put files in the <strong>Backgrounds</strong> folder beside Mooncut.html and click the refresh arrow in Backgrounds to share them across workspaces.</p>'+
   '<p><strong>New asset → Generate asset</strong> draws an SVG from your description. Choose, drop or paste up to four reference images. Try “Use image 1 for the shape and image 2 for the colors.” Mention the pieces you want to move. Generation can take a few minutes. Preview the drawing, then choose Save to Assets or Rig drawing to place joints first.</p>'+
   '<p>Use <strong>New asset → Save selection</strong> to reuse a layer or group. Choose <strong>Save to Assets</strong> in the rig editor to keep the whole SVG with its pins and starting pose.</p>'+
@@ -266,7 +266,7 @@ $('#help').onclick=()=>popup('Direct a video',
   '<p>Click an object and use Edit or refer to it with @. The conversation button shows prior directions, replies and replay controls.</p>'+
   '<p>Find <strong>Rig</strong> beside the + under the prompt in either view. Drop a plain SVG to rig it. Select a piece, choose Pin, click the joint, then select the attached piece. Use Test turn and Set as start. Find part and Reset position recover lost pieces. Save rig stores the pins in the SVG.</p>'+
   '<p>Drop a saved SVG to add it to a scene. Alt-drag a pinned part to turn it at this frame. Shift-drag a limb to pose two joints. Use Rig → Group layers (Ctrl G) to group drawings.</p>'+
-  '<p><strong>Advanced (T)</strong> opens the timeline and full conversation. Select a part on the canvas first to reveal its track. Click a layer name for properties and keyframes. Drag the six dots to reorder, or click a padlock to protect a layer.</p>'+
+  '<p><strong>Timeline (T)</strong> opens or closes the timeline and full conversation. <strong>Scene</strong> shows whole drawings, groups and audio. Click a part on the canvas and choose <strong>All parts</strong> to find its track. Click a layer name for properties and keyframes. Drag the six dots to reorder, or click a padlock to protect a layer.</p>'+
   '<p>To direct one moment, click <strong>Start Region</strong> on its first frame. Scrub to see the frame count and duration in seconds, then click <strong>End Region</strong>. Each AI direction includes those frames until you click <strong>Clear Region</strong> or change scenes.</p>'+
   '<p>Import music at the playhead. In <strong>Full song</strong>, drag the mint highlight to slide the music under the scene. Drag its top or bottom handle to trim the start or end. Click <strong>Full song</strong> for exact timing, volume and a looping preview.</p>'+
   '<p>For music across scenes, choose <strong>Scenes → Soundtrack</strong> or <strong>Use as soundtrack</strong> in a music clip. Pick a passage, click a scene label to cue it with <strong>Start here</strong>, then adjust the volume and fades with <strong>Play mix</strong>.</p>'+
@@ -360,7 +360,7 @@ async function readFiles(list,slideshow,flat) {
       Workspace.imported(next,active);
       if(fills.length>1)AssetBrowser.remember(next,fills.slice(0,-1));
       bubble('agent','Added '+active.map(l=>l.name).join(', ')+'. '+(fills.length?
-        'Press Play to see the background move. Select it in Advanced to adjust speed, opacity and sound.':
+        'Press Play to see the background move. Select it in the timeline to adjust speed, opacity and sound.':
         active.at(-1).type==='audio'?'Drag the highlight in Full song to pick the music. Drag its handles to trim either end.':
         'Select a layer to edit it or refer to it by name.'));
     }
@@ -543,7 +543,7 @@ document.addEventListener('keydown',e=>{
       else if(e.target===promptBox)promptBox.blur();
     }
   }
-  if(drag||e.key===' '&&e.target.closest('header button,.label button,#menu button,#region,#segmentTools button,#songEdit,#soundtrackRow button,#welcome button,#chat button'))return;
+  if(drag||e.key===' '&&e.target.closest('header button,.label button,#menu button,#trackModes button,#region,#segmentTools button,#songEdit,#soundtrackRow button,#welcome button,#chat button'))return;
   if(!dialog.open&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){
     e.preventDefault();save();return;
   }

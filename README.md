@@ -20,7 +20,7 @@ Choose **New → Wave goodbye · rig demo** and press **Play**. Watch the bear�
 ![Mooncut with the purple spaceship selected and “Make the spaceship bigger” typed below the picture.](doc/media/wave-goodbye.png)
 
 1. **Make the ship bigger.** Pause while the ship is in view. With **Quick edits** selected below the picture, type “Make the spaceship bigger” and press **Enter**.
-2. **Delay the flyby.** Click **Advanced** and drag the [purple bar beside **Spaceship**](doc/media/timeline.png) a little to the right. Play from the start. The bear waits to wave, even though you only moved the ship. Click **Advanced** again to go back.
+2. **Delay the flyby.** Click **Timeline** and drag the [purple bar beside **Spaceship**](doc/media/timeline.png) a little to the right. Play from the start. The bear waits to wave, even though you only moved the ship. Click **Timeline** again to go back.
 3. **Give the ship a new paint job.** Type “Make the saucer gold” and press **Enter**. Try swapping “gold” for your favorite color.
 4. **Bring out the northern lights.** Type “Hide the night sky” and press **Enter** to clear the original sky. Choose **Assets → Backgrounds**, click **Aurora Lake**, then **Done**. Press **Play** to see the lights move across the water.
 

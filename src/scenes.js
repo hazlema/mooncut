@@ -36,6 +36,7 @@ const Scenes=(()=>{
     Region.clear();
     scene=entry.scene;
     folded=new Set(entry.folded);
+    trackView=saved?.trackView||newTrackView();
     picked=saved?.picked||new Set();
     focusLayer=saved?.focusLayer??null;
     layerTints=saved?.layerTints||new Map();
@@ -59,7 +60,7 @@ const Scenes=(()=>{
     if(previous===current()){if(movie.soundtrack)refresh();else header();return}
     // Keep live replay buttons and typed directions in memory. These and
     // the edit history are intentionally excluded from saved projects.
-    previous.session={picked,focusLayer,layerTints,undoStack,redoStack,cover,conversation,
+    previous.session={picked,focusLayer,layerTints,trackView,undoStack,redoStack,cover,conversation,
       draft:promptBox.value,messages:[...$('#messages').children],view:Workspace.viewState()};
     activate();
   }

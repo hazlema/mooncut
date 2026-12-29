@@ -1,6 +1,13 @@
 let undoStack=[],redoStack=[],folded=new Set(),picked=new Set();
 const Rig=Scene.rig;
 let focusLayer=null, drag=null;
+// Per-scene presentation only. Neither mode inherits a collapsed rig from
+// the other, or changes the fold list stored in an older project on open.
+let allParts=false,trackView=newTrackView();
+function newTrackView(){
+  return {scene:new Set(),parts:new Set(),detail:null};
+}
+const trackFolds=()=>allParts?trackView.parts:trackView.scene;
 const frameDuration=count=>(count/fps).toFixed(2)+'s';
 // A region belongs to the active scene, outside the movie and its undo history.
 // Store positions relative to the last frame so a retime (or undo) follows the keys.
@@ -99,19 +106,59 @@ function tintFor(s,l){
   if(!layerTints.has(l.id))layerTints.set(l.id,colors[s.layers.indexOf(l)%colors.length]);
   return layerTints.get(l.id);
 }
-function trackList(){return Rig.tree(scene,folded).sort((a,b)=>Number(a.type==='audio')-Number(b.type==='audio'))}
+function trackList(){
+  if(Workspace.timelineVisible)return Rig.tracks(scene,allParts,trackFolds()).map(row=>row.layer);
+  return Rig.tree(scene,folded).sort((a,b)=>Number(a.type==='audio')-Number(b.type==='audio'));
+}
+function switchTracks(parts){
+  if(drag||recording||!Workspace.timelineVisible||parts===allParts)return;
+  menu.hidden=true;
+  allParts=parts;
+  $('#sceneTracks').setAttribute('aria-pressed',!parts);
+  $('#partTracks').setAttribute('aria-pressed',parts);
+  syncTrackSelection();
+  rows();updateSegmentTools();suggestions();CanvasTransform.update();
+  revealSelection();
+}
+$('#sceneTracks').onclick=()=>switchTracks(false);
+$('#partTracks').onclick=()=>switchTracks(true);
+$('#trackModes').onkeydown=e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey||e.shiftKey||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+  e.preventDefault();e.stopPropagation();
+  const button=$(e.key==='ArrowLeft'||e.key==='Home'?'#sceneTracks':'#partTracks');
+  button.click();button.focus({preventScroll:true});
+};
 function selectLayer(id){
   picked.clear();
+  trackView.detail=null;
   focusLayer=id;
-  if(Workspace.timelineVisible&&unfoldSelection()){rows();revealSelection()}
-  for(const r of document.querySelectorAll('#rows .row'))r.classList.toggle('selected',r.dataset.id===id);
+  if(Workspace.timelineVisible&&syncTrackSelection()){rows();revealSelection()}
+  for(const r of document.querySelectorAll('#rows .row'))r.classList.toggle('selected',r.dataset.id===focusLayer);
   updateSegmentTools();suggestions();CanvasTransform.update();
   if(Workspace.timelineVisible&&Scene.get(scene,id)?.type==='audio')revealSelection();
 }
-function unfoldSelection(){
-  const l=Scene.get(scene,focusLayer);
+function syncTrackSelection(){
+  let l=Scene.get(scene,focusLayer);
+  if(!l){trackView.detail=null;return false}
+  // A click on a hand selects its actor in Scene. Keep the exact hit for
+  // All parts and Canvas until the artist chooses something else.
+  if(allParts||!Workspace.timelineVisible){
+    const detail=Scene.get(scene,trackView.detail);
+    if(detail&&Rig.sceneTrack(scene,detail)===l)l=detail;
+    trackView.detail=null;
+  }else{
+    const owner=Rig.sceneTrack(scene,l);
+    if(l!==owner){trackView.detail=l.id;l=owner}
+    // Don't carry a hidden multi-selection into a group or layer action.
+    for(const id of picked){
+      const part=Scene.get(scene,id);
+      if(Rig.sceneTrack(scene,part)!==part){picked.clear();break}
+    }
+  }
+  focusLayer=l.id;
+  if(!Workspace.timelineVisible)return false;
   let changed=false;
-  if(l)for(const parent of Rig.ancestors(scene,l))if(folded.delete(parent.id))changed=true;
+  for(const parent of Rig.ancestors(scene,l))if(trackFolds().delete(parent.id))changed=true;
   return changed;
 }
 function revealSelection(){
@@ -183,20 +230,36 @@ function toggleLayerLock(id){
   $('#toast').textContent='';
   if(focused)$('[data-lock="'+id+'"]').focus({preventScroll:true});
 }
-function layerLabel(l,title,thumb,movable){
+function layerLabel({layer:l,depth,expandable},title,movable){
   const {id,hidden}=l,locked=!!Rig.locked(scene,l),inherited=Rig.ancestors(scene,l).some(p=>p.locked);
-  const nested=Rig.ancestors(scene,l).length;
-  const expandable=l.type==='folder'||Rig.children(scene,l).length;
-  const fold=expandable?'<button class="mini fold" data-fold="'+id+'" aria-expanded="'+!folded.has(id)+'" title="'+(folded.has(id)?'Expand ':'Collapse ')+title+'">'+icon('down',14)+'</button>':'';
+  let thumb;
+  if(l.type==='folder'){
+    const actor=Scene.speech.actor(scene,l)===l;
+    thumb=expandable&&!allParts&&!actor?'':'<i class="folderIcon">'+icon(actor?'talk':'folder',16)+'</i>';
+  }else if(l.type==='audio')thumb='<i class="thumb audio">'+icon(l.speech?'talk':'music',15)+'</i>';
+  else thumb='<canvas width="60" height="60" class="thumb" data-thumb="'+id+'"></canvas>';
+  const closed=trackFolds().has(id);
+  const branch=!allParts&&depth?'<i class="trackBranch" aria-hidden="true"></i>':'';
+  const fold=expandable?'<button class="mini fold" data-fold="'+id+'" aria-expanded="'+!closed+'" title="'+(closed?'Expand ':'Collapse ')+title+'">'+icon('down',14)+'</button>':'';
   const lockTitle=inherited?'Locked by parent':(locked?'Unlock ':'Lock ')+title;
   const fixed=l.type==='background'&&!Scene.isShader(l);
   const moveTitle=locked?'Unlock for layer options':fixed?'Fixed position':
     'Layer options for '+title+(movable?' · Drag or use ↑ ↓ to reorder':'');
-  return '<div class="label" style="--depth:'+Math.min(nested,5)+'">'+
-    '<button class="mini grip'+(movable?'':' menuOnly')+'" data-grip="'+id+'" title="'+moveTitle+'" aria-label="Layer options for '+title+'" aria-haspopup="true"'+(fixed||locked?' disabled':'')+'>'+icon('grip',16)+'</button>'+fold+
+  return '<div class="label" style="--depth:'+Math.min(depth,5)+'">'+
+    '<button class="mini grip'+(movable?'':' menuOnly')+'" data-grip="'+id+'" title="'+moveTitle+'" aria-label="Layer options for '+title+'" aria-haspopup="true"'+(fixed||locked?' disabled':'')+'>'+icon('grip',16)+'</button>'+branch+fold+
     '<button data-edit="'+id+'" title="'+(locked?'Locked · ':'Edit ')+title+'">'+thumb+'<span>'+title+'</span></button>'+
     '<button class="mini" data-lock="'+id+'" '+(inherited?'disabled ':'')+'title="'+lockTitle+'" aria-label="'+lockTitle+'" aria-pressed="'+!!locked+'">'+icon(locked?'lock':'unlock',16)+'</button>'+
     '<button class="mini" data-toggle="'+id+'" title="'+(hidden?'Show ':'Hide ')+title+'"'+(locked?' disabled':'')+'>'+icon(hidden?'closed':'eye',16)+'</button></div>';
+}
+function clipLabel(l,keys){
+  if(l.type==='text')return l.text;
+  if(l.type==='folder'){
+    if(!allParts)return l.name;
+    const count=Rig.branch(scene,l).length-1;
+    return count+(count===1?' part':' parts');
+  }
+  const caption=keys.map(([k])=>k).join(' · ')||(l.motion!=='still'&&l.motion)||(l.type==='art'?(l.tags?.at(-1)||l.name):l.type);
+  return caption[0].toUpperCase()+caption.slice(1);
 }
 function clipEdges(l,part,buffer){
   return ['from','to'].map(edge=>{
@@ -211,10 +274,11 @@ function clipEdges(l,part,buffer){
 function rows(preview=false) {
   if(!Workspace.timelineVisible)return;
   Soundtrack.row();
-  const list=trackList(),body=$('#rows'),scroll=$('#scroll');
+  const list=Rig.tracks(scene,allParts,trackFolds()),body=$('#rows'),scroll=$('#scroll');
+  body.classList.toggle('sceneTracks',!allParts);
   const thumbs=preview?new Map([...body.querySelectorAll('[data-thumb]')].map(el=>[el.dataset.thumb,el])):null;
-  const sounds=list.filter(l=>l.type==='audio').length;
-  const visuals=list.filter(l=>l.type!=='audio'&&l.type!=='background').length;
+  const sounds=list.filter(r=>r.layer.type==='audio').length;
+  const visuals=list.filter(r=>Rig.visual(r.layer)).length;
   const protectedParents=new Set(scene.layers.filter(l=>l.locked).flatMap(l=>Rig.ancestors(scene,l)));
   // At the top, show new front layers. Further down, keep the first visible
   // layer at the same offset when rows above it are added or undone.
@@ -223,16 +287,13 @@ function rows(preview=false) {
   if(top>0 && body.firstElementChild && body.childElementCount!==list.length){
     const height=body.firstElementChild.getBoundingClientRect().height;
     const index=Math.floor(top/height),firstId=body.children[index]?.dataset.id;
-    const next=list.findIndex(l=>l.id===firstId);
+    const next=list.findIndex(r=>r.layer.id===firstId);
     if(next>=0)shift=Math.round(next*height)-Math.round(index*height);
   }
-  body.innerHTML=list.map(l=>{
+  body.innerHTML=list.map(row=>{
+    const l=row.layer;
     const {id,type}=l, title=esc(l.name);
-    const thumb=type==='folder'?'<i class="folderIcon">'+icon(Scene.speech.actor(scene,l)===l?'talk':'folder',16)+'</i>':type==='audio'?'<i class="thumb audio">'+icon(l.speech?'talk':'music',15)+'</i>':'<canvas width="60" height="60" class="thumb" data-thumb="'+id+'"></canvas>';
-    const keys=Object.entries(l.keys);
-    const count=type==='folder'?Rig.branch(scene,l).length-1:0;
-    const caption=type==='folder'?count+(count===1?' part':' parts'):keys.map(([k])=>k).join(' · ')||(l.motion!=='still'&&l.motion)||(l.type==='art'?(l.tags?.at(-1)||l.name):type);
-    const clip=esc(l.type==='text'?l.text:caption[0].toUpperCase()+caption.slice(1));
+    const keys=Object.entries(l.keys),clip=esc(clipLabel(l,keys));
     const markers=[...new Set(keys.flatMap(([,points])=>points.map(p=>p[0])))].sort((a,b)=>a-b);
     const keyframes=markers.map(t=>{
       const at=Scene.timelineFrame(scene,l,t);
@@ -273,7 +334,7 @@ function rows(preview=false) {
       cue='<button class="reactionBar'+(pending?' pending':'')+'" data-reaction="'+id+'" title="'+label+'" aria-label="Edit reaction on '+title+'" style="left:'+100*left/duration+'%;width:'+100*width/duration+'%">'+(pending?'Waiting':ticks)+'</button>';
     }
     return '<div class="row '+(type==='folder'?'folder ':'')+(l.hidden||Rig.ancestors(scene,l).some(p=>p.hidden)?'hidden ':'')+(Rig.locked(scene,l)?'locked ':'')+(id===focusLayer||picked.has(id)?'selected':'')+'" data-id="'+id+'" style="--tint:'+tintFor(scene,l)+'">'+
-      layerLabel(l,title,thumb,movable)+
+      layerLabel(row,title,movable)+
       '<div class="track">'+clips+keyframes+cue+'</div></div>';
   }).join('');
   if(shift)scroll.scrollTop=top+shift;
@@ -301,6 +362,7 @@ function refresh(f=frame) {
   Region.render();
   if(!Scene.get(scene,focusLayer))focusLayer=null;
   for(const id of picked)if(!Scene.get(scene,id))picked.delete(id);
+  syncTrackSelection();
   Scenes.header();
   $('#undo').disabled=!undoStack.length;$('#redo').disabled=!redoStack.length;
   Workspace.refresh();
@@ -629,10 +691,10 @@ $('#tracks').onclick=e=>{
   }
   if(button?.dataset.lock)toggleLayerLock(button.dataset.lock);
   if(button?.dataset.fold){
-    const id=button.dataset.fold;
-    if(folded.has(id))folded.delete(id);
+    const id=button.dataset.fold,closed=trackFolds();
+    if(closed.has(id)){closed.delete(id);folded.delete(id)}
     else{
-      folded.add(id);
+      closed.add(id);folded.add(id);
       const active=Scene.get(scene,focusLayer);
       if(active&&Rig.ancestors(scene,active).some(l=>l.id===id))selectLayer(id);
     }
@@ -642,6 +704,7 @@ $('#tracks').onclick=e=>{
   if(button?.dataset.edit){
     const id=button.dataset.edit;
     if(e.ctrlKey||e.metaKey||e.shiftKey){
+      trackView.detail=null;
       if(!picked.size&&focusLayer)picked.add(focusLayer);
       if(picked.has(id))picked.delete(id);else picked.add(id);
       focusLayer=[...picked].at(-1)??null;

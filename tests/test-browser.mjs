@@ -360,10 +360,12 @@ async function checkRig(page,html,paste,send){
   await send('Make the bear wave after the orb passes',[{id:hand,reaction:{source:'orb',target:bear.id,event:'pass',delay:4,keys:{rotation:[[0,0],[6,40],[12,0]]}}}]);
   if(!await page.evaluate(hand=>Rig.start(scene,Scene.get(scene,hand).reaction)===44&&Scene.pose(scene,Scene.get(scene,hand),50).rotation===40,hand))
     throw Error('Agent-linked wave failed');
+  await page.locator('#partTracks').click();
   await page.locator('[data-reaction="'+hand+'"]').click();
   await page.locator('#rxDelay').fill('9');
   await page.locator('dialog .accent').click();
   if(!await page.evaluate(hand=>Rig.start(scene,Scene.get(scene,hand).reaction)===49,hand))throw Error('Reaction delay edit failed');
+  await page.locator('#sceneTracks').click();
 
   await page.locator('#newProject').click();await page.locator('#menu').getByText('Wave goodbye').click();
   await page.waitForFunction(()=>scene.name==='Wave goodbye',null,{timeout:5000});

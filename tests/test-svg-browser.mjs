@@ -401,6 +401,7 @@ try{
   await el('#undo').click();assert.deepEqual((await workspace()).scene,rest.scene);
   await el('#redo').click();assert.deepEqual((await workspace()).scene,turned.scene);
   await el('#advanced').click();
+  await el('#partTracks').click();
   await el('[data-edit="'+lower.id+'"]').click();
   assert.match(await el('dialog').textContent(),/Pinned to Base/);
   assert.equal(await el('dialog [name=x],dialog [name=y]').count(),0);
@@ -535,6 +536,8 @@ try{
   const loaded=await bulbPose();
   near(loaded.x,initial.x,1e-7);near(loaded.y,initial.y,1e-7);assert.equal(loaded.rotation,33);
   await el('#advanced').click();
+  assert.equal(await el('[data-edit="'+loaded.id+'"]').count(),0);
+  await el('#partTracks').click();
   await el('[data-edit="'+loaded.id+'"]').click();await el('#editRig').click();
   await el('#rigCanvas').waitFor();
   await field('#svgStartAngle',-8);await button('Apply to scene').click();

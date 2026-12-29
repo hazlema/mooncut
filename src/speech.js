@@ -16,7 +16,7 @@ function setupSpeech(S){
   function drawing(s,l){
     if(bear(l))return l;
     if(!l?.svg)return;
-    return rig.ancestors(s,l).filter(p=>p.svg?.asset===l.svg.asset).at(-1)||l;
+    return rig.svgRoot(s,l);
   }
   function mouths(s,root){
     if(bear(root))return [root];

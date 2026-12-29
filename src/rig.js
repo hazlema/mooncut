@@ -39,6 +39,31 @@ function setupRig({get,check,clamp,object,only,basePose,segmentAt,segments,range
     for(const l of list)if(!l.parent)visit(l);
     return out;
   }
+  // A new drawing keeps its own track even when it rides on another
+  // drawing's joint. Folders inside the same SVG are part of its rig.
+  const svgRoot=(s,l)=>ancestors(s,l).findLast(p=>p.svg?.asset===l.svg.asset)||l;
+  function sceneTrack(s,l){
+    if(!l?.parent)return l;
+    if(l.svg)return svgRoot(s,l);
+    if(['folder','art','image','text'].includes(l.type))return l;
+    return sceneTrack(s,get(s,l.parent));
+  }
+  function tracks(s,allParts,collapsed){
+    const rows=[],owners=new Map();
+    for(const layer of tree(s)){
+      const parent=owners.get(layer.parent);
+      if(!allParts&&sceneTrack(s,layer)!==layer){
+        owners.set(layer.id,parent);
+        continue;
+      }
+      if(parent)parent.expandable=true;
+      const row={layer,depth:parent?parent.depth+1:0,expandable:false,
+        hidden:!!parent&&(parent.hidden||collapsed.has(parent.layer.id))};
+      owners.set(layer.id,row);
+      if(!row.hidden)rows.push(row);
+    }
+    return rows.sort((a,b)=>Number(a.layer.type==='audio')-Number(b.layer.type==='audio'));
+  }
   // A similarity transform is [x, y, degrees, uniform scale].
   const identity=[0,0,0,1];
   function vector([,,r,k],x,y){
@@ -322,7 +347,7 @@ function setupRig({get,check,clamp,object,only,basePose,segmentAt,segments,range
     }
     return {name:actor.name,length:s.length,layers};
   }
-  return {aim,turn,turnDelta,extract,visual,controls,children,ancestors,root,branch,locked,tree,vector,point,inverse,matrix,local,events,trigger,start,end,
+  return {aim,turn,turnDelta,extract,visual,controls,children,ancestors,root,branch,locked,tree,svgRoot,sceneTrack,tracks,vector,point,inverse,matrix,local,events,trigger,start,end,
     pose,inherited,attach,visible,validate,span,slideBounds,slide,clear:s=>cache.delete(s)};
 }
 if(typeof module!=='undefined')module.exports=setupRig;

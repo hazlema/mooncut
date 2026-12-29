@@ -42,19 +42,19 @@ const Workspace=(()=>{
     if(!full)(on?$('#timeline'):$('main')).append($('#songSource'));
     $('#advanced').setAttribute('aria-pressed',on);
     $('#advanced').setAttribute('aria-expanded',on);
-    $('#advanced').title=on?'Hide timeline and return to Canvas (T)':'Show timeline and full controls (T)';
+    $('#advanced').title=on?'Hide timeline and return to Canvas (T)':'Show timeline (T)';
     $('#full').title=expanded()?'Exit expanded preview (F)':'Expand preview (F)';
     $('#full').setAttribute('aria-label',$('#full').title);
     if(!expanded()){
       if(frame||playing)app.classList.remove('arranging');
-      suggestions();promptBox.oninput();
+      const unfolded=syncTrackSelection();
       if(on){
-        const unfolded=unfoldSelection();
         rows();ruler();
         $('#scroll').scrollTop=scrollTop;$('#scroll').scrollLeft=scrollLeft;
         if(unfolded||lastSelection!==focusLayer)revealSelection();
         scrollChat();
       }
+      suggestions();promptBox.oninput();
     }
     draw();
     if(lastFrame!==frame)revealPlayhead();

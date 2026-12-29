@@ -111,8 +111,12 @@ try{
     await page.setViewportSize({width,height:820});
     assert.ok(await page.evaluate(()=>{
       const bar=$('.toolbar'),readout=$('#regionRange').getBoundingClientRect();
+      const clear=selector=>{
+        const b=$(selector).getBoundingClientRect();
+        return b.right<=readout.left||b.left>=readout.right||b.bottom<=readout.top||b.top>=readout.bottom;
+      };
       return bar.scrollWidth<=bar.clientWidth&&readout.width>0&&readout.bottom<=bar.getBoundingClientRect().bottom&&
-        readout.left>=$('#add').getBoundingClientRect().right&&readout.right<=$('#cutSegment').getBoundingClientRect().left;
+        ['#add','#cutSegment','#trackModes','#zoomIn'].every(clear);
     }),'Toolbar at '+width+'px');
   }
   assert.match(await q('#regionTools').ariaSnapshot(),/0–1799 · 1800 frames · 60\.00s/);

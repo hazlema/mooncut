@@ -350,7 +350,7 @@ const SvgRig=(()=>{
       if(mode==='demo'){
         const {project,actor}=insert({name:'Wave goodbye',length:150,layers:[Template.demo().layers[0]]},drawing,drawing.draft);
         fresh(flybyScene(project,actor),57);folded.add('ship');folded.add(actor.id);refresh();selectLayer(actor.id);
-        const msg=bubble('agent','The bear waves after the spaceship passes. Drag the spaceship clip later, then replay to see the timing follow. Expand the bear to edit its joints and green reaction strips.');
+        const msg=bubble('agent','The bear waves after the spaceship passes. Drag the spaceship clip later, then replay to see the timing follow. Choose All parts in the timeline to edit the bear’s joints and green reaction strips.');
         action(msg,'Replay',()=>play(0));action(msg,'Edit wave',()=>reactionDialog(scene.layers.find(l=>l.role==='Right hand')?.id));
         scrollChat();return;
       }

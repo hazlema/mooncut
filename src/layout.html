@@ -23,7 +23,7 @@
   <i class="sep"></i>
   <button id="openAssets" title="Browse assets (A)" aria-label="Assets" aria-haspopup="dialog" aria-keyshortcuts="A"><i data-i="assets"></i><span>Assets</span></button>
   <button id="openScenes" title="Browse scenes" aria-label="Scenes" aria-haspopup="dialog"><i data-i="scenes"></i><span>Scenes</span></button>
-  <button id="advanced" title="Show timeline and full controls (T)" aria-controls="timeline" aria-expanded="false" aria-pressed="false" aria-keyshortcuts="T"><i data-i="timeline"></i><span>Advanced</span></button>
+  <button id="advanced" title="Show timeline (T)" aria-controls="timeline" aria-expanded="false" aria-pressed="false" aria-keyshortcuts="T"><i data-i="timeline"></i><span>Timeline</span></button>
   <button id="newProject" class="outline" title="New video" aria-label="New"><i data-i="plus"></i><span>New</span></button>
   <button id="import" class="outline" title="Import images, SVGs or audio" aria-label="Import"><i data-i="import"></i><span>Import</span></button>
   <button id="export" class="accent" aria-label="Export" title="Export"><i data-i="export"></i><span>Export</span></button>
@@ -80,7 +80,11 @@
   </div>
   <section id="timeline" aria-label="Timeline" hidden>
     <div class="toolbar">
-      <strong>Timeline</strong><button class="mini" id="add" title="Add a layer" data-i="plus"></button>
+      <div id="trackModes" role="group" aria-label="Timeline layers">
+        <button id="sceneTracks" aria-controls="rows" aria-pressed="true" title="Show whole drawings, groups and standalone layers">Scene</button>
+        <button id="partTracks" aria-controls="rows" aria-pressed="false" title="Show every layer and rig part">All parts</button>
+      </div>
+      <button class="mini" id="add" title="Add a layer" data-i="plus"></button>
       <i class="sep"></i>
       <div id="regionTools">
         <button id="region" title="Mark the first frame for the scene agent" aria-describedby="regionRange"><i data-i="region"></i><span>Start Region</span></button>
@@ -135,7 +139,7 @@
       <button id="cancelPlan" hidden>Cancel <span id="planElapsed" class="planElapsed" aria-hidden="true"></span></button>
     </div>
     <form id="chat">
-      <div id="regionHint" hidden title="Included with AI directions. Use Clear Region in Advanced to remove it."><i data-i="region"></i><span></span></div>
+      <div id="regionHint" hidden title="Included with AI directions. Use Clear Region in the timeline to remove it."><i data-i="region"></i><span></span></div>
       <textarea aria-label="Describe your video or an edit" aria-describedby="regionHint" placeholder="Describe your video…" maxlength="100000" rows="2"></textarea>
       <div class="group">
         <button type="button" id="engine" title="Choose a director"><i class="lav" data-i="spark"></i><span>Quick edits</span><i data-i="down"></i></button>

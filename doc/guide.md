@@ -1,6 +1,12 @@
 # Mooncut
 
-The top left shows **default / Scene 1** on first launch. Drop in your art or choose a drawing from **Assets**, describe the shot under the picture, then preview it. Click **Scene 1** or **Scenes** to see the movie in order. The **Rig** menu is beside the **+** under the prompt. Select **Advanced** or press **T** outside a text field for the timeline, layers, keyframes, clip tools and full conversation. Use the same button to return to Canvas.
+The top left shows **default / Scene 1** on first launch. Drop in your art or choose a drawing from **Assets**, describe the shot under the picture, then preview it. Click **Scene 1** or **Scenes** to see the movie in order. The **Rig** menu is beside the **+** under the prompt. Click **Timeline** or press **T** outside a text field to open the timeline and full conversation. Click it again to return to Canvas.
+
+## Choose which layers to see
+
+**Scene** is the default. It shows whole drawings, groups, standalone layers and audio. If Grandma rides in a rocking chair, her row sits under the chair. Animate the chair to move them together or select Grandma to move her on her own. Use the arrow beside the chair to fold them into one row.
+
+Choose **All parts** for individual joints, shapes and mouth poses. To find a particular piece, click it on the canvas and choose **All parts**. Mooncut opens the folders leading to that piece. Each view remembers which groups you folded while you work. Switching views keeps your playhead, zoom, region and undo history.
 
 ## Switch workspaces
 
@@ -51,7 +57,7 @@ Click the effect name to adjust it or choose **No transition** to remove it. Whe
 
 ## Move, resize and rotate artwork
 
-Click a drawing in **Canvas** or **Advanced** to see its four corner handles. Drag the artwork to move it. Drag any corner to resize it proportionally while the opposite corner stays put. The size appears in video pixels as you drag. Press **Escape** to cancel or **Ctrl Z** to undo the whole drag. For finer control, focus a handle and use the arrow keys. Hold **Shift** for larger steps.
+Click a drawing in **Canvas** or **Timeline** to see its four corner handles. Drag the artwork to move it. Drag any corner to resize it proportionally while the opposite corner stays put. The size appears in video pixels as you drag. Press **Escape** to cancel or **Ctrl Z** to undo the whole drag. For finer control, focus a handle and use the arrow keys. Hold **Shift** for larger steps.
 
 Drag the **round arrow** to rotate the selection. A dot marks the pivot and the angle appears beside the handle. Hold **Shift** to snap to 15° increments. With the round handle focused, use the left and right arrows for 1° adjustments or **Shift + arrows** for 15° steps. The handle moves to another edge when space is tight.
 
@@ -69,7 +75,7 @@ Open **Assets** in the header or press **A** outside a text field. Mooncut start
 
 Choose **Done** or press Escape to return to the canvas. Each drawing or sound gets its own layer and undo step. A rig comes in as one expandable layer with its pins, starting pose and editable parts. Animated backgrounds share the fixed layer behind your artwork.
 
-New actors appear at the playhead for **30 frames** (one second), or until the scene ends if less time remains. In **Advanced**, drag the actor’s bar to move it or either edge to change how long the actor stays on screen. Voice clips keep their own timing, so extend the actor’s bar to cover longer lines.
+New actors appear at the playhead for **30 frames** (one second), or until the scene ends if less time remains. In the timeline, drag the actor’s bar to move it or either edge to change how long the actor stays on screen. Voice clips keep their own timing, so extend the actor’s bar to cover longer lines.
 
 Use the tabs above the thumbnails to filter the current folder. Your search stays in place as you switch tabs. With a tab focused, use the left and right arrow keys to switch, or Home and End to jump to the first or last tab.
 
@@ -95,7 +101,7 @@ Use the **…** beside a name to rename the entry, edit an SVG rig or remove the
 Open **Assets → Backgrounds** or **+ → Backgrounds**. Hover over a tile or focus it with the keyboard to see it move. Try **Context Window** or **Aurora Lake** from the 15 Unit 404 examples. Click to fill the scene, choose **Done** and press **Space**. Choosing a different background replaces the previous one in one undo step, keeping your actors, background settings and keyframes in place.
 
 - Drop a Shadertoy or Unit 404 `.glsl` or `.frag` file on the canvas to use it immediately. Drop it inside Assets to save it for later. The library’s **… → Download .glsl** gives you the source. Each saved movie embeds a copy of every background it uses.
-- Choose **Edit background** when the background is selected, or open its row in **Advanced**. Play or scrub the scene to check your artwork against it. Set **Speed** from 0× to 4× and **Opacity** to blend it with the base color. Some backgrounds set their own palette. Under **Animation**, set a speed or opacity keyframe at the preview frame. **Remove background** restores the solid fill.
+- Choose **Edit background** when the background is selected, or open its row in the timeline. Play or scrub the scene to check your artwork against it. Set **Speed** from 0× to 4× and **Opacity** to blend it with the base color. Some backgrounds set their own palette. Under **Animation**, set a speed or opacity keyframe at the preview frame. **Remove background** restores the solid fill.
 - **React to** follows all audio by default, including the movie soundtrack. Pick **Movie soundtrack**, a particular sound layer or **Nothing** to narrow the response. The response follows the selected passage, timing, cuts, volume and mutes. Muting preview sound leaves the animation and exported audio intact. Sound affects playback speed for Shadertoy backgrounds. Unit 404 backgrounds can also react directly to loudness, even at zero speed.
 - The lighter preview setting reduces shader resolution during playback. Paused frames, PNGs and movie exports use full resolution. Animated backgrounds need WebGL. If unavailable, the project opens with a solid fill so you can edit it or remove the background.
 
@@ -147,7 +153,7 @@ Opening **Mooncut.html** directly uses this browser’s local storage. This libr
 1. On a blank canvas, open **Assets**, click **Fireplace**, **Rocking chair** and **Grandma**, then click **Done**. You can also choose **Try example files** or drop the three saved SVGs from **Examples/Fireplace** together. Each drawing appears separately with its name. The names are editor controls and stay out of exports. After you position or animate the drawings, later imports leave your placements alone.
 2. With Codex connected, choose **Use fireplace prompt**. The **15 s** beside Animate is the requested running time. Edit the direction as you like, then choose **Animate**.
 3. Preview the result. Type a revision like “Slow down the rocking and hold the sign higher.” Open the conversation button beside **@** for past directions, replies and replay controls.
-4. To change just the sign, click it on the canvas and turn on **Advanced**. Mooncut opens the folders leading to the selected part. Scrub to a frame, click the layer name, open **Animation** and set a keyframe. Return to Canvas to keep directing. The same scene, draft, playhead, selection, zoom and undo history carry across views.
+4. To change just the sign, click it on the canvas and choose **Timeline → All parts**. Mooncut selects **Hands and sign** under Grandma. Scrub to a frame, click the layer name, open **Animation** and set a keyframe. Return to Canvas to keep directing. The same scene, draft, playhead, selection, zoom and undo history carry across views.
 5. Choose **Export → Editable project** to keep the art and animation together, or **Export → Video** for a WebM.
 
 For the finished example offline, open **Mooncut.html** and choose **New → Fireside break · 15 s demo**. Press Space to play. The editable project is also in **Examples/Fireside-break.mooncut**. The standalone file supports manual editing, SVG rigging, Quick edits and export. To direct a new animation with Codex, use the local server below.
@@ -176,14 +182,14 @@ For longer requests, start the server with `MOONCUT_EDIT_TIMEOUT_SECONDS=900 npm
 
 ## Try a sight gag
 
-Choose **New → Wave goodbye · rig demo** and press Space. The bear follows a passing spaceship with its eyes, turns its head, raises an arm and waves. Turn on **Advanced** and drag the purple Spaceship clip one second (30 frames) to the right. Replay to see the reaction move with it. The same setup works with other actors and moving objects.
+Choose **New → Wave goodbye · rig demo** and press Space. The bear follows a passing spaceship with its eyes, turns its head, raises an arm and waves. Open **Timeline** and drag the purple Spaceship clip one second (30 frames) to the right. Replay to see the reaction move with it. The same setup works with other actors and moving objects.
 
-Expand Bear and Right arm. Click the thin green strip on Right hand to change the wave’s delay or the rotation at each beat. With Codex selected, try “Have the bear wave twice as fast after the spaceship passes. Keep the ship on its current path.”
+Choose **All parts** and find **Right hand** under **Bear → Right arm**. Click its thin green strip to change the wave’s delay or the rotation at each beat. With Codex selected, try “Have the bear wave twice as fast after the spaceship passes. Keep the ship on its current path.”
 
 ## Make a video
 
 1. Choose **New → Photo slideshow** and select up to 20 photos. Each gets three seconds, a gentle push in and a fade. The order follows the browser’s file list.
-2. Choose **+ → Add text**, enter a line of text and drag it into place. Double-click an object to edit it or use **Advanced** and click a layer name for color, timing and motion. Click the total time or choose **Scene length** in the project menu to retime the current scene.
+2. Choose **+ → Add text**, enter a line of text and drag it into place. Double-click an object to edit it or use **Timeline** and click a layer name for color, timing and motion. Click the total time or choose **Scene length** in the project menu to retime the current scene.
 3. Scrub to a cue, then import a sound. Pictures start at frame zero. Sound starts at the playhead.
 4. Click **Export → Video**. For movies with sound, transitions or animated backgrounds, Mooncut renders every frame at 1280 × 720 and mixes the audio offline when your browser supports WebCodecs VP8 and, for movies with sound, Opus. A complex shader may take longer than the movie to render. If Mooncut reports real-time recording, keep the tab visible and expect that slow effects can skip frames. To mute an exported track, hide the sound layer.
 5. Choose **Export → Editable project** to keep working later. Exporting a PNG saves a single frame.
@@ -210,7 +216,7 @@ If an older take cuts a word in two, open the line in **Talk**. When Mooncut fin
 
 For other editable lines, **Regenerate** previews a new take with the same text and settings if the original voice is installed. A new reading can vary slightly in timing. Reopening a project or adjusting the zoom keeps the saved audio.
 
-In **Advanced**, each take has a microphone icon and an audio waveform. Click the waveform for volume, passage selection and **Edit line**. Cuts, moves and changes to the chosen passage keep the sound and lips together. After cutting a line or linking it to a cue, you can still adjust the camera. Add a fresh line to change the words. Removing the actor leaves the recording as ordinary audio.
+In the timeline, each take has a microphone icon and an audio waveform. Click the waveform for volume, passage selection and **Edit line**. Cuts, moves and changes to the chosen passage keep the sound and lips together. After cutting a line or linking it to a cue, you can still adjust the camera. Add a fresh line to change the words. Removing the actor leaves the recording as ordinary audio.
 
 ### Save a voice preset
 
@@ -222,7 +228,7 @@ Presets are shared across projects and workspaces in this browser at the same Mo
 
 ### Pose a Unit 404 actor
 
-Add two or three portraits to a blank scene to stage them side by side. In **Advanced**, expand an actor and rotate **Head** to tilt it around the neck. Eyes, brows and accessories move with the head. You can animate those parts separately with keyframes.
+Add two or three portraits to a blank scene to stage them side by side. In **Timeline → All parts**, rotate **Head** to tilt it around the neck. Eyes, brows and accessories move with the head. You can animate those parts separately with keyframes.
 
 **Talk** switches among seven mouth drawings for most of the cast. Channel Zero stretches a single mouth. Choose a voice in Mooncut or use a recording. The drawings come without Unit 404 voice profiles, automatic expressions or scripted gestures.
 
@@ -262,7 +268,7 @@ For music over just the first two shots of [Three Scenes](../Examples/Three-Scen
 
 Already added a song to one scene? Open its **Full song** controls and choose **Use as soundtrack**. The selected segment supplies the starting point in the recording, its place in the movie and its volume. The music can continue past the end of that segment. **Apply** mutes the original layer so it plays only once. Its cuts and individual levels stay editable. **Undo** restores both changes together.
 
-Click the mint soundtrack row in **Scenes** or **Advanced** to edit, replace or remove it. Its speaker button mutes the music in playback and export. Save the editable project or save to your workspace to keep the soundtrack with the movie.
+Click the mint soundtrack row in **Scenes** or **Timeline** to edit, replace or remove it. Its speaker button mutes the music in playback and export. Save the editable project or save to your workspace to keep the soundtrack with the movie.
 
 ## Choose part of a song
 
@@ -272,12 +278,12 @@ The **Full song** strip shows the entire recording whenever the music is selecte
 
 - **Slide the music.** Click the full waveform to choose a start or drag the middle of the window to hear short samples. The clip stays in place. With the waveform focused, use **← / →** for one frame, **Shift + ← / →** for one second, and **Home / End** for the earliest or latest start.
 - **Trim either end.** Drag the upper handle for the start or the lower handle for the end. The clip changes length at the same scene position. You can extend it again within the available space. Press **Escape** during a drag to cancel or undo it afterward in one step.
-- **Set precise times.** Click **Full song** or a green audio clip in **Advanced**. Enter **32.5** or **0:32.50** in **Start**, then adjust **Duration (s)**. **Preview** plays the selection. Turn on the loop button to repeat it while adjusting. Click **Apply** to keep your changes.
+- **Set precise times.** Click **Full song** or a green audio clip in the timeline. Enter **32.5** or **0:32.50** in **Start**, then adjust **Duration (s)**. **Preview** plays the selection. Turn on the loop button to repeat it while adjusting. Click **Apply** to keep your changes.
 - **Move the clip.** Drag it on the timeline. After a cut, each piece has its own selection and volume. Move the playhead onto a piece to see it in **Full song**. The editable movie and the library keep the original recording.
 
 ### Lower music under dialogue
 
-For music on a scene layer, select **Advanced** and cut the music just before the actor starts speaking and again just after the line ends. Click the waveform between those cuts. Lower **Segment volume** with the slider or type a value such as **0.25** for 25%. Click **Apply**. The music on either side keeps its original level. The waveform gets smaller on the quieter piece. The movie soundtrack has one volume across scenes.
+For music on a scene layer, select **Timeline** and cut the music just before the actor starts speaking and again just after the line ends. Click the waveform between those cuts. Lower **Segment volume** with the slider or type a value such as **0.25** for 25%. Click **Apply**. The music on either side keeps its original level. The waveform gets smaller on the quieter piece. The movie soundtrack has one volume across scenes.
 
 To set one level across the row, check **Apply to all segments** before applying. This replaces any individual levels. The box starts unchecked each time you open the editor. The side panel’s **Mute** button silences the entire layer and keeps your mix for when you unmute it.
 
@@ -289,7 +295,7 @@ Hits closer than a fifth of a second count as one. A drone, soft ambience or sil
 
 ## Direct one moment
 
-Want the bear to wave for just one second? Open **Advanced** and use the button beside **Timeline**.
+Want the bear to wave for just one second? Open **Timeline** and mark a region.
 
 1. Scrub the ruler to frame 30 and click **Start Region**.
 2. Scrub to frame 59. The mint highlight follows the playhead, and the readout shows **30–59 · 30 frames · 1.00s**. Click **End Region** to keep the selection.
@@ -301,7 +307,7 @@ The region tells the AI where to focus. Preview the result and use **Undo** if i
 
 ## Trim, cut, move and delete
 
-Turn on **Advanced**. Click a clip to select its layer and set the playhead. The outlined segment is the one the toolbar will edit. Scrub on the ruler or in a gap. Use the arrow keys to step one frame. Cutting, deleting and nudging clips with the keyboard only work while the timeline is visible.
+Open **Timeline**. Click a clip to select its layer and set the playhead. The outlined segment is the one the toolbar will edit. Scrub on the ruler or in a gap. Use the arrow keys to step one frame. Cutting, deleting and nudging clips with the keyboard only work while the timeline is visible.
 
 - **Drag either end** of a layer bar to trim it. The playhead previews the edge and a label shows the first and last frames, frame count and duration. Drag back to reveal more. Each piece can shrink to one frame and stops at the next piece or the end of its source. On very short bars the start grip is at the top and the end grip is at the bottom.
 - **For a precise trim**, Tab to a grip. Use `←` or `→` for one frame, or hold Shift for one second. Home and End take that edge to its limits. Escape cancels a drag.
@@ -313,13 +319,13 @@ Turn on **Advanced**. Click a clip to select its layer and set the playhead. The
 
 Trimming the start of a recording skips the same amount of sound and lip movement. Trimming the end keeps the current starting point. To pick a different passage at the same length, slide the selection in **Full song**. Audio segments can each have their own passage and volume. A cut through a quiet piece gives both halves the same level.
 
-Trim a folder to control when all its parts appear together. Expand it to edit the original clips inside. An actor’s voice stays on its own row. Locked layers and the fixed background have no grips. Use the soundtrack editor for music that spans scenes.
+Trim a folder to control when all its parts appear together. Choose **All parts** to edit the original clips inside. An actor’s voice stays on its own row. Locked layers and the fixed background have no grips. Use the soundtrack editor for music that spans scenes.
 
 Each gesture takes one undo step. The editable project saves the trims, cuts, gaps and positions. You can also select a segment and ask the director to cut or move it.
 
 ## Stack and lock layers
 
-Right-click a drawing or select **Arrange** next to **Edit**. **Raise layer** and **Lower layer** move it one step. **Bring to front** and **Send to back** move it all the way. The drawing stays selected even if another layer covers it. On the canvas these commands move a whole rig together. To reorder individual parts, use the timeline in **Advanced**.
+Right-click a drawing or select **Arrange** next to **Edit**. **Raise layer** and **Lower layer** move it one step. **Bring to front** and **Send to back** move it all the way. The drawing stays selected even if another layer covers it. On the canvas these commands move a whole rig together. To reorder individual parts, choose **Timeline → All parts**.
 
 The top visual row draws in front. Drag its six-dot handle and release at the purple line. Hold near the top or bottom to scroll, or press Escape to cancel. Click the handle for move commands. With the handle focused, use ↑ or ↓ for one step, or Home and End for the top and bottom. Audio rows move within the audio section. A solid background stays at the back.
 
@@ -329,7 +335,7 @@ A locked part stops a group drag. Alt-drag an unlocked part to move it or turn i
 
 ## Group and pose parts
 
-- Open **Rig → Group layers** or press **Ctrl+G**. Name a folder and check the layers to include. You can also Ctrl-click layer names first. A folder can contain other folders. Click its arrow to expand or collapse it.
+- Open **Rig → Group layers** or press **Ctrl+G**. Name a folder and check the layers to include. You can also Ctrl-click layer names first. A folder can contain other folders. Use the arrow beside a parent to expand or collapse its visible children. Choose **All parts** to see the pieces inside a drawing.
 - Drag a row’s six-dot handle onto the center of a folder to drop it inside. Drop beside a row outside the group or choose **Move out one level** on the handle. A folder moves and draws as one unit. Its clip spans its contents. Moving it shifts the child clips and keys together. A locked parent protects its descendants.
 - Click a folder name to animate the group’s position, size, rotation or opacity. Ordinary canvas dragging moves the whole actor. Alt-drag moves a free part and its children. On a pinned SVG part, **Alt-drag** keys a turn at the playhead. Older **Drag group** labels still work for independent parts.
 - For ordinary scene layers, **Rig → Rig & pivots** lets you choose a part, its parent, its role and optional joint limits. Click in the picture to place the hinge. The slider tests rotation. Select another part to continue, then apply the whole rig in one undoable edit. Reparenting preserves placement at the current frame. Ungrouping removes the controller and its animation, so keep the folder if you want to retain its motion.
@@ -356,7 +362,7 @@ In **Starting pose**, X and Y are offsets from the original SVG artwork, measure
 
 Enter an **Angle** in degrees, or use **Test turn** and click **Set as start**. Each part turns around its own pivot, or its center if it has no pivot. Test turns, rotation keys and joint limits are relative to the new starting angle. **Save rig** stores the starting pose in the SVG.
 
-If a piece went missing only in one scene, click its name in the timeline. Under **Saved SVG**, use **Reset position** or **Reset angle**. This restores the selected part to the saved rig in that copy. A manual move carries its existing animation path back with it. If only keyframes changed, the reset sets the saved value at the playhead and leaves other keys in place. A pinned part takes its position from the pin, which you can adjust in **Rig & pivots**.
+If a piece went missing only in one scene, choose **Timeline → All parts** and click its name. Under **Saved SVG**, use **Reset position** or **Reset angle**. This restores the selected part to the saved rig in that copy. A manual move carries its existing animation path back with it. If only keyframes changed, the reset sets the saved value at the playhead and leaves other keys in place. A pinned part takes its position from the pin, which you can adjust in **Rig & pivots**.
 
 In the scene, **Alt-drag** the lower arm to turn it, or **Shift-drag** the shade to pose both arms. A pin takes precedence over local position animation. Existing position keys remain available if you release the pin.
 
@@ -376,7 +382,7 @@ The first matching event controls the gesture. **Passes** means the centers cros
 
 ## How directions work
 
-The director button under the prompt shows the active engine. In Canvas, a new AI animation starts playing unless you prefer reduced motion. Advanced keeps the playhead in place. When a reply includes **Show frame**, click it to jump to a useful preview. New visual layers appear above existing ones.
+The director button under the prompt shows the active engine. In Canvas, a new AI animation starts playing unless you prefer reduced motion. With the timeline open, the playhead stays in place. When a reply includes **Show frame**, click it to jump to a useful preview. New visual layers appear above existing ones.
 
 To let the director choose the running time, add “Choose the length and pacing of this scene.” A direction about individual actions keeps the current scene length. A locked layer prevents whole-scene retiming.
 
@@ -439,6 +445,7 @@ For browser checks after building, use `playwright-core` and its Chromium browse
 - `node tests/test-resize-browser.mjs` checks corner handles, animated rigs, placement, touch, keyboard control, undo, cancellation and clean PNG exports.
 - `node tests/test-rotate-browser.mjs` checks whole-drawing rotation, pivots, angle snapping, grouped artwork, touch controls, cancellation, undo, audio preservation and project reopening.
 - `node tests/test-arrange-browser.mjs` checks edge snapping, temporary guides, background fill, layer ordering, locks, touch controls and keyboard access.
+- `node tests/test-timeline-views-browser.mjs` checks nested drawings, selection, audio and switching between **Scene** and **All parts**.
 - `node tests/test-svg-browser.mjs` rigs the lamp offline, downloads the SVG, drops it into another scene and verifies independent copies.
 - `node tests/test-browser.mjs` checks the full timeline, playback, posing, reactions, rig reuse and project reopening.
 - `node tests/test-region-browser.mjs` checks region selection, zoom, retiming, small screens and which frames reach each AI director.

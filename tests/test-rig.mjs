@@ -2,6 +2,36 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import S from '../src/scene.js';
 const rig=S.rig,pose=(s,id,f)=>S.pose(s,S.get(s,id),f);
+test('Scene tracks keep whole drawings nested across joints and skip the internal parts',()=>{
+  const s=S.blank();
+  const add=(id,type,parent,asset)=>{
+    const l=S.layer(id,type,id,150,{parent});
+    if(asset)l.svg={asset,part:id};
+    if(type==='image')l.asset='image'+id;
+    s.layers.push(l);
+  };
+  add('chair','folder',null,'chairSvg');
+  add('seat','folder','chair','chairSvg');
+  add('cushion','image','seat','chairSvg');
+  add('grandma','folder','seat','grandmaSvg');
+  add('head','folder','grandma','grandmaSvg');
+  add('mouth','image','head','grandmaSvg');
+  add('bag','folder','head');
+  add('buckle','circle','bag');
+  add('title','text');
+  s.layers.push(S.layer('line','audio','Line',150,{asset:'line1'}));
+  S.validate(s);
+  const rows=(parts,folds=[])=>rig.tracks(s,parts,new Set(folds)).map(r=>[r.layer.id,r.depth,r.expandable]);
+  assert.deepEqual(rows(false),[
+    ['title',0,false],['chair',0,true],['grandma',1,true],['bag',2,false],['canvas',0,false],['line',0,false]
+  ]);
+  assert.deepEqual(rows(false,['chair']).map(r=>r[0]),['title','chair','canvas','line']);
+  assert.equal(rows(true).length,s.layers.length);
+  assert.ok(rows(true).some(([id,depth])=>id==='mouth'&&depth===4));
+  assert.equal(rig.sceneTrack(s,S.get(s,'mouth')).id,'grandma');
+  assert.equal(rig.sceneTrack(s,S.get(s,'buckle')).id,'bag');
+  assert.equal(S.get(s,'grandma').parent,'seat');
+});
 function sampleScene(){
   return S.apply(S.blank(),[
     {id:'actor',add:'folder',set:{x:400,y:400,baseType:'Humanoid'}},

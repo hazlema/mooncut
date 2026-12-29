@@ -217,6 +217,9 @@ try{
   assert.equal((await state()).focusLayer,point.id);
   const beforeReveal=await state();
   await el('#advanced').click();
+  assert.equal(await el('#rows .selected [data-edit] span').textContent(),'Grandma');
+  assert.equal(await el('#rows .row').count(),4);
+  await el('#partTracks').click();
   assert.ok(await page.evaluate(id=>{
     const r=$('#rows .selected').getBoundingClientRect(),scroll=$('#scroll');
     return $('#rows .selected').dataset.id===id&&r.top>=$('#ruler').getBoundingClientRect().bottom-1&&
