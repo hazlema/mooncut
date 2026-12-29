@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="236 277 322 322">
+  <defs>
+    <linearGradient id="moon" x1="30%" y1="0%" x2="65%" y2="100%">
+      <stop stop-color="#d6bfff"/>
+      <stop offset="1" stop-color="#9175fc"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#moon)" fill-rule="evenodd" d="
+    M403 278C367 300 348 333 348 371Q348 400 363 423L262 522
+    C247 497 240 470 240 443C240 356 314 284 403 278Z
+    M268 531L370 432C415 491 514 484 551 412
+    C570 511 489 598 396 598C345 598 299 573 268 531Z
+    M358 496Q358 482 373 486L421 513C428 517 428 527 421 531L374 557
+    C366 561 358 557 358 548Z"/>
+  <path fill="#fff2b2" d="M463 294Q470 353 529 360Q470 367 463 425Q456 367 397 360Q456 353 463 294Z"/>
+</svg>

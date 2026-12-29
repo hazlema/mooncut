@@ -22,8 +22,6 @@
 #ideas #arrange svg{color:var(--lav)}
 #timeline[hidden],#contextBar [hidden],#lengthHint[hidden],#ideas:empty{display:none}
 #app header{background:#1c1c23}
-.brand{font-size:20px;letter-spacing:-.9px}
-.brand svg{width:29px}
 #openScenes,#advanced{background:transparent;border:1px solid transparent;padding:0 9px;gap:7px;font-size:13px;color:#d3d1de;height:34px;font-weight:500}
 #openScenes:hover,#advanced:hover,#historyToggle[aria-expanded=true]{background:#33303e;color:#e1d8ff}
 #advanced[aria-pressed=true]{background:#3a314e;color:#e0d3ff;border-color:#65528b}
@@ -269,7 +267,7 @@
   #lengthHint svg{display:none}
 }
 @media(max-width:465px){
-  header #advanced i,.brand{display:none}
+  header #advanced i{display:none}
   #advanced{border-color:#494654}
   #app:not(.advanced) #chat #send{padding:0 8px;gap:3px}
   #app:not(.advanced) #engine i:first-child{display:none}
