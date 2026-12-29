@@ -139,7 +139,7 @@ async function stage(executable,triple){
 }
 
 const triple=cargoTarget();
-const args=['build','--locked','--release'];
+const args=['--locked','--release'];
 if(triple)args.push('--target',triple);
 const env={...process.env};
 if(release){
@@ -148,6 +148,8 @@ if(release){
   const flags=env.CARGO_ENCODED_RUSTFLAGS?.split('\x1f')??env.RUSTFLAGS?.split(/\s+/)??[];
   const cargo=resolve(desktop,env.CARGO_HOME||join(homedir(),'.cargo'));
   flags.push('--remap-path-prefix='+cargo+'=/cargo','--remap-path-prefix='+resolve(root)+'=/mooncut');
+  // The portable Windows zip has no installer to add the VC++ redistributable.
+  if(triple==='x86_64-pc-windows-msvc')flags.push('-Ctarget-feature=+crt-static');
   env.CARGO_ENCODED_RUSTFLAGS=flags.filter(Boolean).join('\x1f');
 }
 if(mac)env.MACOSX_DEPLOYMENT_TARGET=macMinimum;
@@ -155,7 +157,10 @@ if(triple.endsWith('windows-gnu')){
   // Also allow a locally extracted MinGW distribution without a system install.
   env.PATH+=delimiter+join(dist,'.tools','mingw','bin');
 }
-run('cargo',args,{cwd:desktop,env});
+run('cargo',['build',...args],{cwd:desktop,env});
+// Reuse the release target and compiler flags so tests exercise the same
+// configuration without rebuilding Tauri. Cross-builds cannot run here.
+if(release&&os===host&&process.arch==='x64')run('cargo',['test',...args],{cwd:desktop,env});
 const buildDir=resolve(desktop,process.env.CARGO_TARGET_DIR||'target');
 const executable=join(buildDir,triple,'release',win?'mooncut.exe':'mooncut');
 if(mode)await stage(executable,triple);

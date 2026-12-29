@@ -45,10 +45,8 @@ jobs:
       - name: Test the editor
         if: runner.os == 'Linux'
         run: npm test
-      - name: Build the portable archive
+      - name: Build the portable archive and run native tests
         run: npm run release -- ${{ matrix.target }}
-      - name: Test native download handling
-        run: cargo test --locked --release --manifest-path src-tauri/Cargo.toml
       - name: Check the archive and run its bundled server
         run: npm run test:release -- ${{ matrix.target }}
       - name: Open the Windows editor

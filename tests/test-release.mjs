@@ -47,9 +47,17 @@ try{
   const binaries=mac?join(folder,'Contents','MacOS'):folder;
   const resources=mac?join(folder,'Contents','Resources'):join(folder,'resources');
   const node=join(mac?binaries:resources,win?'node.exe':'node');
-  await checkBinary(join(binaries,win?'Mooncut.exe':'Mooncut'),true);
+  const app=join(binaries,win?'Mooncut.exe':'Mooncut');
+  await checkBinary(app,true);
   await checkBinary(node);
-  if(win&&host==='linux')await checkBinary(join(folder,'WebView2Loader.dll'));
+  if(win){
+    // A build runner already has the Visual C++ runtime installed. Check the
+    // DLL names in the portable executable as well as launching it on the runner.
+    const binary=(await readFile(app)).toString('latin1');
+    const runtime=binary.match(/(?:vcruntime|msvcp)14\d(?:_\d+)?\.dll(?=\0)/i);
+    assert.ok(!runtime,'Unexpected Visual C++ dependency in Mooncut.exe: '+runtime?.[0]);
+    if(/WebView2Loader\.dll\0/i.test(binary))await checkBinary(join(folder,'WebView2Loader.dll'));
+  }
   if(mac){
     run('plutil',['-lint',join(folder,'Contents','Info.plist')]);
     run('codesign',['--verify','--deep','--strict',folder]);

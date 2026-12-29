@@ -67,6 +67,8 @@ npm run test:release -- macos-x64
 
 The build writes a versioned archive and its `.sha256` checksum to `dist/releases/`. It leaves your expanded development app and workspaces alone. The first build downloads the target’s official Node.js distribution. [The runtime manifest](../tools/release-runtime.mjs) pins each file to its [published SHA-256 digest](https://nodejs.org/dist/v24.24.0/SHASUMS256.txt). Subsequent builds verify the cached copy in `dist/.node/`.
 
+On a matching x64 host the build also runs the Rust tests with the release compiler settings. The Windows build links the Visual C++ runtime into the executable so the ZIP needs no separate Visual C++ installer.
+
 The release test extracts the archive into a temporary folder and checks the checksum, executable architecture, editor, runtime license and absence of private project files. On the target OS it also runs the bundled server, saves each example twice and reopens the projects after a restart. On Apple silicon, running the Intel binaries requires Rosetta.
 
 ### Build Windows on Ubuntu or Pop!_OS
