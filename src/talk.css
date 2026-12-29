@@ -35,6 +35,44 @@ dialog:has(.talkLayout)::backdrop{background:#090910bf}
 .talkControls label:not([for=talkVoice]){margin-bottom:3px}
 .talkControls{display:flex;flex-direction:column;border-left:1px solid #363640}
 .talkControls select{width:100%;height:37px;padding-left:10px}
+.talkVoices{display:grid;position:relative;gap:14px;grid-template-columns:minmax(0,1fr)}
+.presetField{position:relative}
+.presetHeading,#talkPreset,.presetActions,.presetRow{display:flex;align-items:center}
+.presetHeading{height:20px;margin-bottom:7px;justify-content:space-between;color:#e8e6f0;font-weight:550}
+#saveVoicePreset{height:26px;gap:3px;margin-right:-5px;padding:0 5px;color:var(--lav);font-size:12px}
+#saveVoicePreset svg{width:14px}
+#talkPreset{
+  width:100%;height:37px;justify-content:space-between;border-radius:6px;padding:0 7px 0 12px;
+  color:var(--text);background:#19191f;border:1px solid #484852
+}
+#talkPreset[aria-expanded=true],#talkPreset:enabled:hover{border-color:#ad90dd}
+#presetCurrent,.presetRow strong,.presetRow small{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.presetPopup{
+  position:absolute;z-index:4;left:0;right:0;top:calc(100% + 5px);overflow:auto;overscroll-behavior:contain;
+  border-radius:9px;background:#292931;border:1px solid #535263;box-shadow:0 6px 24px #0008;scrollbar-width:thin
+}
+.presetPopup.above{top:auto;bottom:calc(100% + 5px)}
+#presetMenu{padding:4px;display:flex;flex-direction:column}
+#presetList{position:relative;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#presetList button:focus-visible{outline-offset:-2px}
+.presetRow{gap:2px;border-radius:6px}
+.presetRow:has([aria-pressed=true]){background:#3a314e}
+.presetRow button:first-child{display:grid;justify-content:stretch;gap:1px;padding:6px 8px;text-align:left;min-width:0;flex:1;height:auto}
+.presetRow button[aria-pressed=true] strong{color:#d6c5ff}
+.presetRow strong{color:var(--text);font-weight:550}
+.presetRow small{color:#bdb9cb;font-size:11px;font-variant-numeric:tabular-nums}
+.presetRow button:last-child{width:32px;height:34px}
+.presetRow button:last-child:hover{color:#ffadc0;background:#4a2e3b}
+#presetList>div:not(.presetRow){font-size:12px;color:#cdcbd8;padding:8px}
+.presetFiles{flex:none;border-top:1px solid #464450;padding-top:4px;margin-top:4px}
+.presetFiles button,.undoPreset{width:100%;justify-content:flex-start;font-size:12px;height:33px}
+.presetFiles svg,.undoPreset{color:#d2c0fd}
+#presetForm{padding:12px}
+#presetForm input{width:100%;margin-top:4px;padding:7px 9px}
+#presetSummary,#presetNotice{font-size:12px;line-height:1.5;margin-top:7px;overflow-wrap:anywhere}
+#presetSummary,#presetNotice:not(.danger){color:#c8c4d9}
+.presetActions{gap:6px;margin-top:10px;justify-content:end}
+.presetActions button{font-size:12px;padding:0 9px}
 #talkText{
   display:block;resize:vertical;width:100%;border:1px solid #44434f;outline:none;border-radius:8px;
   background:#24242e;font-size:15px;line-height:1.5;min-height:75px;max-height:150px;padding:10px 12px
@@ -72,7 +110,11 @@ dialog:has(.talkLayout)::backdrop{background:#090910bf}
   .talkHeading select{width:42%;font-size:11px;padding-left:4px}
   .talkBody{display:block}
   .talkControls{border-left:0;border-top:1px solid #393943}
-  .talkControls select{height:32px}
+  .talkControls select,#talkPreset{height:32px}
+  .talkVoices{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}
+  .presetField{position:static}
+  .presetRow button:last-child{width:40px;height:40px}
+  #presetForm input{font-size:16px}
   #talkDelivery{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
   #talkDelivery label{margin-top:12px;grid-row:1}
   .talkCamera,.talkAudio{margin-top:10px;padding-top:10px}
@@ -109,6 +151,7 @@ dialog:has(.talkLayout)::backdrop{background:#090910bf}
   .talkCamera,.talkAudio{padding-top:9px;margin-top:8px}
   .talkCamera{padding-bottom:0}
   #talkDelivery label{margin-top:8px}
+  .talkVoices{gap:8px}
   .talkTransport{padding:6px 0}
   #talkText{height:67px;min-height:56px}
 }

@@ -210,6 +210,14 @@ For other editable lines, **Regenerate** previews a new take with the same text 
 
 In **Advanced**, each take has a microphone icon and an audio waveform. Click the waveform for volume, passage selection and **Edit line**. Cuts, moves and changes to the chosen passage keep the sound and lips together. After cutting a line or linking it to a cue, you can still adjust the camera. Add a fresh line to change the words. Removing the actor leaves the recording as ordinary audio.
 
+### Save a voice preset
+
+Open **Talk**, choose a **Voice**, then set **Pace** and **Pitch**. Click **+ Save** beside **Preset**, give the voice a name and choose **Save preset**. You can do this before typing a line. To update an existing preset, enter its name and choose **Replace preset**.
+
+Choose a name from the **Preset** dropdown to use it with any actor. You can adjust the settings before you preview. The dialogue, recording and camera zoom stay with the line. Click **×** beside a preset to remove it. **Undo removal** brings it back while the list is open. Existing lines keep their voices.
+
+Presets are shared across projects and workspaces in this browser at the same Mooncut address. To take one elsewhere, select it, open **Preset** again and choose **Save voice file**. You can also save the current custom settings directly. Choose **Load voice file…** in another copy of Mooncut to add the `.voice.json` file to its list. The file contains just the name, voice ID, pace and pitch. The matching voice needs to be installed to generate speech.
+
 ### Pose a Unit 404 actor
 
 Add two or three portraits to a blank scene to stage them side by side. In **Advanced**, expand an actor and rotate **Head** to tilt it around the neck. Eyes, brows and accessories move with the head. You can animate those parts separately with keyframes.
@@ -289,16 +297,22 @@ Both ends count. You can mark them in either order or click twice at the same fr
 
 The region tells the AI where to focus. Preview the result and use **Undo** if it changed more than you wanted. **Quick edits**, clip tools and playback work as usual.
 
-## Cut, move and delete
+## Trim, cut, move and delete
 
 Turn on **Advanced**. Click a clip to select its layer and set the playhead. The outlined segment is the one the toolbar will edit. Scrub on the ruler or in a gap. Use the arrow keys to step one frame. Cutting, deleting and nudging clips with the keyboard only work while the timeline is visible.
 
+- **Drag either end** of a layer bar to trim it. The playhead previews the edge and a label shows the first and last frames, frame count and duration. Drag back to reveal more. Each piece can shrink to one frame and stops at the next piece or the end of its source. On very short bars the start grip is at the top and the end grip is at the bottom.
+- **For a precise trim**, Tab to a grip. Use `←` or `→` for one frame, or hold Shift for one second. Home and End take that edge to its limits. Escape cancels a drag.
 - **Cut** (`S` or `Ctrl+B`) splits the segment at the playhead on the same row. The current frame starts the right piece. A cut keeps the animation, fades and sound continuous.
 - **Delete segment** (`Delete` or `Backspace`) leaves a gap. To remove a pause, cut at both ends, click the waveform between the cuts and choose **Delete segment** in the audio editor. Drag the next piece left to close the gap. If the row is empty, **Restore** brings back the original clip.
 - **Drag the body** of a clip left or right to move it with its keyframes. Drag a diamond to retime that keyframe. Hold near the edge to scroll while zoomed, or press Escape to cancel a move. `Alt+←` and `Alt+→` nudge one frame. A piece stops at the next piece or the video edge. Make space first if a clip fills the row.
 - **Delete layer** (`Shift+Delete`) removes the row and every segment on it. Open the six-dot menu beside the layer name or select the row and choose **Delete layer** in the side panel. Folders offer **Ungroup** instead. The solid background stays in place.
 
-Each gesture takes one undo step. The editable project saves the cuts, gaps and positions. Audio segments can each have their own passage and volume. A cut through a quiet piece gives both halves the same level. You can also select a segment and ask the director to cut or move it.
+Trimming the start of a recording skips the same amount of sound and lip movement. Trimming the end keeps the current starting point. To pick a different passage at the same length, slide the selection in **Full song**. Audio segments can each have their own passage and volume. A cut through a quiet piece gives both halves the same level.
+
+Trim a folder to control when all its parts appear together. Expand it to edit the original clips inside. An actor’s voice stays on its own row. Locked layers and the fixed background have no grips. Use the soundtrack editor for music that spans scenes.
+
+Each gesture takes one undo step. The editable project saves the trims, cuts, gaps and positions. You can also select a segment and ask the director to cut or move it.
 
 ## Stack and lock layers
 
@@ -410,6 +424,7 @@ For browser checks after building, use `playwright-core` and its Chromium browse
 - `node tests/test-audio-browser.mjs` checks waveform selection, audition, cuts, short recordings, touch, project reopening, the beats sent to the director and the audio in the exported WebM.
 - `node tests/test-soundtrack-browser.mjs` checks the movie clock, scene jumps, overlapping transitions, fades, looping, workspace saves, reusing a scene recording and the decoded WebM audio.
 - `node tests/test-talk-browser.mjs` checks speaker setup, voice settings, imported timings, independent actors, offline reopening and the mouth and sound in a decoded WebM. Use `MOONCUT_TEST_VOICES=1 node tests/test-talk-browser.mjs` to test the installed Kokoro pack.
+- `node tests/test-voice-presets-browser.mjs` checks reusable voice settings, portable preset files, removal, touch and keyboard controls, and unavailable voices.
 - `node tests/test-actors-browser.mjs` checks all nine Unit 404 rigs, rendered lip movement, neck pivots and staging in the offline editor.
 - `node tests/test-assets-browser.mjs` checks category tabs, recent usage, workspace and episode folders, search, ordering, independent layers, SVG editing, project reopening and narrow layouts in both storage modes.
 - `node tests/test-workspaces-browser.mjs` checks the header, workspace previews, switching, cancellation, failed saves, corrupt media and reopening movies in both storage modes.

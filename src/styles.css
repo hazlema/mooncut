@@ -86,8 +86,8 @@ main{min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) 55px
 .track{border-top:1px solid #24242b;background:#17171c linear-gradient(90deg,#ffffff0b 1px,transparent 1px);background-size:10% 100%}
 .clip{position:absolute;top:3px;bottom:3px;background:color-mix(in srgb,var(--tint) 28%,#16161b);outline:1px solid color-mix(in srgb,var(--tint) 55%,#17171c);outline-offset:-1px;min-width:1px;border-radius:5px;color:var(--tint);cursor:pointer;font-size:12px;font-weight:500;display:flex;align-items:center;white-space:nowrap;overflow:hidden;gap:7px;user-select:none}
 .clip span{display:flex;align-items:center;gap:7px;padding:0 10px}.clip:hover{outline-color:var(--tint)}.clip svg{flex-shrink:0}.wave svg{width:100%;height:87%}
-.key{position:absolute;top:50%;transform:translate(-50%,-50%);width:21px;min-width:21px;cursor:ew-resize;z-index:1}
-.key:before{content:"";position:absolute;transform:rotate(45deg);width:8px;height:8px;border:1px solid #24212780;border-radius:2px;background:var(--tint)}.key:hover:before{background:white}
+.key{position:absolute;top:0;transform:translateX(-50%);width:18px;min-width:18px;height:100%;padding:0;cursor:ew-resize}
+.key:before{content:"";position:absolute;top:2px;transform:rotate(45deg);width:8px;height:8px;border:1px solid #242127;border-radius:2px;background:var(--tint)}.key:hover:before{background:white}
 #cursorArea{position:absolute;inset:0 var(--gutter) 0 calc(var(--label) + var(--gutter));pointer-events:none;z-index:2;clip-path:inset(0 -10px 0 -10px)}
 #cursor{background:var(--pink);position:absolute;width:2px;top:3px;bottom:0;transform:translateX(-1px);box-shadow:0 0 4px #09091155}
 #ruler:after{content:"";background:var(--pink);position:absolute;top:3px;bottom:0;left:var(--playhead);transform:translateX(-50%);width:14px;clip-path:polygon(0 0,100% 0,100% 10px,8px 16px,8px 100%,6px 100%,6px 16px,0 10px);border-radius:3px 3px 0 0}
@@ -143,6 +143,40 @@ dialog textarea{border:1px solid #4c4a5c;background:#18181e;border-radius:6px;pa
 .clip.movable{cursor:grab}
 .clip.current{outline:2px solid var(--tint);outline-offset:-2px}
 .clip.piece{box-shadow:inset 3px 0 #17171c,inset -3px 0 #17171c}
+.clipBody{display:flex;align-items:center;gap:7px;overflow:hidden;border-radius:inherit;width:100%;height:100%}
+.clip.resizable{container:clip / inline-size;overflow:visible}
+.resizable .clipBody{margin:0 14px;width:calc(100% - 28px);border-radius:0}
+.resizable .clipBody span{padding:0 3px}
+.wave.resizable .clipBody{width:100%;margin:0;border-radius:inherit}
+.clipEdge{position:absolute;display:grid;place-items:center;top:0;bottom:0;width:14px;z-index:1;cursor:ew-resize;touch-action:none;color:var(--tint);opacity:.65}
+.clipEdge[data-edge="from"]{left:0;border-radius:5px 0 0 5px}
+.clipEdge[data-edge="to"]{right:0;border-radius:0 5px 5px 0}
+.clipEdge:before{content:"";height:46%;min-height:7px;width:3px;border-radius:2px;background:currentColor;box-shadow:0 0 0 1px #15141b55}
+/* A diamond on the boundary stays draggable above the grip. */
+@container clip (width > 42px){
+  .track:has(.key) .clipEdge{top:9px}
+}
+.wave .clipEdge{background:#131a1abd}
+.current .clipEdge,.clip:hover .clipEdge,.clip:focus-within .clipEdge{opacity:1}
+.clipEdge:focus-visible{outline:2px solid white;outline-offset:-2px}
+.clipEdge:hover,.clipEdge:focus-visible,
+#tracks[data-trimming="from"] .current [data-edge="from"],
+#tracks[data-trimming="to"] .current [data-edge="to"]{color:#211f2b;background:var(--tint)}
+#tracks[data-trimming],#tracks[data-trimming] *{cursor:ew-resize}
+/* Keep a clear strip across the middle for moving even one-frame clips. */
+@container clip (max-width:42px){
+  .clipEdge{height:42%;width:13px;background:#1e1e27;opacity:1;z-index:3}
+  .clipEdge[data-edge="from"]{left:-4px;top:-2px;bottom:auto;border-radius:4px}
+  .clipEdge[data-edge="to"]{right:-4px;bottom:-2px;top:auto;border-radius:4px}
+}
+@container clip (max-width:14px){
+  .clipEdge[data-edge="from"]{left:-10px}
+  .clipEdge[data-edge="to"]{right:-10px}
+}
+@media (pointer:coarse){
+  @container clip (width > 50px){.clipEdge{width:20px}.resizable .clipBody span{padding-left:9px}}
+}
+#trimHint{position:fixed;transform:translate(-50%,-100%);border:1px solid var(--tint);background:#22222c;box-shadow:0 2px 9px #0006;color:var(--text);padding:3px 9px;border-radius:6px;z-index:10;pointer-events:none;white-space:pre;font-size:12px;font-variant-numeric:tabular-nums}
 #tracks.sliding,#tracks.sliding *{cursor:grabbing}
 #tracks.sliding .current{filter:brightness(1.27)}
 @container (max-width:1020px){.toolbar .fps,#segmentRange{display:none}}

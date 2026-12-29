@@ -3,6 +3,7 @@ import './test-svg.mjs';
 import './test-movie.mjs';
 import './test-shader.mjs';
 import './test-audio.mjs';
+import './test-trim.mjs';
 import './test-speech.mjs';
 import './test-beats.mjs';
 import assert from 'node:assert/strict';
@@ -79,6 +80,13 @@ test('a split preserves interpolation, fades and motion on one layer',()=>{
   assert.equal(S.sourceFrame(moved,l,89),109);
   assert.deepEqual(S.validate(JSON.parse(JSON.stringify(moved))),moved);
   assert.doesNotThrow(()=>S.resize(moved,300));
+});
+test('Trimming built-in art preserves its original drawing age even without any keys',()=>{
+  const s=S.blank();
+  s.layers.push(S.layer('moon','art','Moon',s.length,{source:'moon',glow:1,from:5}));
+  const a=S.trim(s,'moon',10,'from',17);
+  assert.equal(S.basePose(a,S.get(a,'moon'),19).age,14);
+  assert.deepEqual(S.trim(a,'moon',18,'from',5),s);
 });
 test('moving intact clips carries keys and linked cues, and split audio retains its offset',()=>{
   const s=Template.demo(),m=segment(s,'moon','move',55,20);

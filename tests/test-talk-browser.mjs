@@ -74,6 +74,12 @@ try{
   await q('#talkVoice').selectOption('am_puck');
   await q('#talkPitch').fill('2');await q('#talkSpeed').fill('110');
   await q('#talkZoom').fill('185');
+  if(real){
+    // Run the installed synthesizer with settings restored from a preset.
+    await click('#saveVoicePreset');await q('#presetName').fill('Test host');await click('#storePreset');
+    await q('#talkPitch').fill('-4');await q('#talkSpeed').fill('80');
+    await click('#talkPreset');await q('.presetRow').getByText('Test host',{exact:true}).click();
+  }
   const before=await state();
   await click('#previewTalk');
   await page.waitForFunction(()=>!$('#previewTalk').disabled,null,{timeout:90000});

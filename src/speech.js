@@ -28,10 +28,10 @@ function setupSpeech(S){
     if(root&&mouths(s,root).length)return root;
   }
   const defaults={voice:'af_heart',speed:1,pitch:0};
+  const validSettings=v=>v&&typeof v.voice==='string'&&/^(?:[ab][fm]_[a-z]{1,24}|recording)$/.test(v.voice)&&
+    Number.isFinite(v.speed)&&v.speed>=.6&&v.speed<=1.5&&Number.isFinite(v.pitch)&&Math.abs(v.pitch)<=8;
   function validate(s,l){
-    const settings=v=>v&&typeof v.voice==='string'&&/^(?:[ab][fm]_[a-z]{1,24}|recording)$/.test(v.voice)&&
-      Number.isFinite(v.speed)&&v.speed>=.6&&v.speed<=1.5&&Number.isFinite(v.pitch)&&Math.abs(v.pitch)<=8;
-    if(l.voice!==undefined&&(!(l.svg||bear(l))||!settings(l.voice)))throw Error('Check the actor’s voice settings.');
+    if(l.voice!==undefined&&(!(l.svg||bear(l))||!validSettings(l.voice)))throw Error('Check the actor’s voice settings.');
     if(l.lipStyle!==undefined&&(!Array.isArray(l.lips)||l.lipStyle!=='original'))throw Error('Invalid mouth style on '+l.name+'.');
     if(l.lips!==undefined){
       const a=l.lips;
@@ -41,7 +41,7 @@ function setupSpeech(S){
     }
     if(l.speech===undefined)return;
     const line=l.speech,who=get(s,line?.actor);
-    if(l.type!=='audio'||!who||actor(s,who)!==who||!settings(line)||typeof line.text!=='string'||line.text.length>2000||
+    if(l.type!=='audio'||!who||actor(s,who)!==who||!validSettings(line)||typeof line.text!=='string'||line.text.length>2000||
        !Number.isFinite(line.zoom)||line.zoom<1||line.zoom>3||!Array.isArray(line.cues)||!line.cues.length||line.cues.length>60*fps||
        line.cues.some(c=>!Array.isArray(c)||c.length!==2||!shapes.includes(c[0])||!Number.isInteger(c[1])||c[1]<0||c[1]>100))
       throw Error('Check the dialogue on '+l.name+'.');
@@ -280,6 +280,6 @@ function setupSpeech(S){
     }
     return {samples,sampleRate,cues:updated};
   }
-  return {actor,drawing,mouths,shape,defaults,validate,place,sample,cues,recording,wav,repairPauses};
+  return {actor,drawing,mouths,shape,defaults,validSettings,validate,place,sample,cues,recording,wav,repairPauses};
 }
 if(typeof module!=='undefined')module.exports=setupSpeech;

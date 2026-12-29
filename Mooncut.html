@@ -93,8 +93,8 @@ main{min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) 55px
 .track{border-top:1px solid #24242b;background:#17171c linear-gradient(90deg,#ffffff0b 1px,transparent 1px);background-size:10% 100%}
 .clip{position:absolute;top:3px;bottom:3px;background:color-mix(in srgb,var(--tint) 28%,#16161b);outline:1px solid color-mix(in srgb,var(--tint) 55%,#17171c);outline-offset:-1px;min-width:1px;border-radius:5px;color:var(--tint);cursor:pointer;font-size:12px;font-weight:500;display:flex;align-items:center;white-space:nowrap;overflow:hidden;gap:7px;user-select:none}
 .clip span{display:flex;align-items:center;gap:7px;padding:0 10px}.clip:hover{outline-color:var(--tint)}.clip svg{flex-shrink:0}.wave svg{width:100%;height:87%}
-.key{position:absolute;top:50%;transform:translate(-50%,-50%);width:21px;min-width:21px;cursor:ew-resize;z-index:1}
-.key:before{content:"";position:absolute;transform:rotate(45deg);width:8px;height:8px;border:1px solid #24212780;border-radius:2px;background:var(--tint)}.key:hover:before{background:white}
+.key{position:absolute;top:0;transform:translateX(-50%);width:18px;min-width:18px;height:100%;padding:0;cursor:ew-resize}
+.key:before{content:"";position:absolute;top:2px;transform:rotate(45deg);width:8px;height:8px;border:1px solid #242127;border-radius:2px;background:var(--tint)}.key:hover:before{background:white}
 #cursorArea{position:absolute;inset:0 var(--gutter) 0 calc(var(--label) + var(--gutter));pointer-events:none;z-index:2;clip-path:inset(0 -10px 0 -10px)}
 #cursor{background:var(--pink);position:absolute;width:2px;top:3px;bottom:0;transform:translateX(-1px);box-shadow:0 0 4px #09091155}
 #ruler:after{content:"";background:var(--pink);position:absolute;top:3px;bottom:0;left:var(--playhead);transform:translateX(-50%);width:14px;clip-path:polygon(0 0,100% 0,100% 10px,8px 16px,8px 100%,6px 100%,6px 16px,0 10px);border-radius:3px 3px 0 0}
@@ -150,6 +150,40 @@ dialog textarea{border:1px solid #4c4a5c;background:#18181e;border-radius:6px;pa
 .clip.movable{cursor:grab}
 .clip.current{outline:2px solid var(--tint);outline-offset:-2px}
 .clip.piece{box-shadow:inset 3px 0 #17171c,inset -3px 0 #17171c}
+.clipBody{display:flex;align-items:center;gap:7px;overflow:hidden;border-radius:inherit;width:100%;height:100%}
+.clip.resizable{container:clip / inline-size;overflow:visible}
+.resizable .clipBody{margin:0 14px;width:calc(100% - 28px);border-radius:0}
+.resizable .clipBody span{padding:0 3px}
+.wave.resizable .clipBody{width:100%;margin:0;border-radius:inherit}
+.clipEdge{position:absolute;display:grid;place-items:center;top:0;bottom:0;width:14px;z-index:1;cursor:ew-resize;touch-action:none;color:var(--tint);opacity:.65}
+.clipEdge[data-edge="from"]{left:0;border-radius:5px 0 0 5px}
+.clipEdge[data-edge="to"]{right:0;border-radius:0 5px 5px 0}
+.clipEdge:before{content:"";height:46%;min-height:7px;width:3px;border-radius:2px;background:currentColor;box-shadow:0 0 0 1px #15141b55}
+/* A diamond on the boundary stays draggable above the grip. */
+@container clip (width > 42px){
+  .track:has(.key) .clipEdge{top:9px}
+}
+.wave .clipEdge{background:#131a1abd}
+.current .clipEdge,.clip:hover .clipEdge,.clip:focus-within .clipEdge{opacity:1}
+.clipEdge:focus-visible{outline:2px solid white;outline-offset:-2px}
+.clipEdge:hover,.clipEdge:focus-visible,
+#tracks[data-trimming="from"] .current [data-edge="from"],
+#tracks[data-trimming="to"] .current [data-edge="to"]{color:#211f2b;background:var(--tint)}
+#tracks[data-trimming],#tracks[data-trimming] *{cursor:ew-resize}
+/* Keep a clear strip across the middle for moving even one-frame clips. */
+@container clip (max-width:42px){
+  .clipEdge{height:42%;width:13px;background:#1e1e27;opacity:1;z-index:3}
+  .clipEdge[data-edge="from"]{left:-4px;top:-2px;bottom:auto;border-radius:4px}
+  .clipEdge[data-edge="to"]{right:-4px;bottom:-2px;top:auto;border-radius:4px}
+}
+@container clip (max-width:14px){
+  .clipEdge[data-edge="from"]{left:-10px}
+  .clipEdge[data-edge="to"]{right:-10px}
+}
+@media (pointer:coarse){
+  @container clip (width > 50px){.clipEdge{width:20px}.resizable .clipBody span{padding-left:9px}}
+}
+#trimHint{position:fixed;transform:translate(-50%,-100%);border:1px solid var(--tint);background:#22222c;box-shadow:0 2px 9px #0006;color:var(--text);padding:3px 9px;border-radius:6px;z-index:10;pointer-events:none;white-space:pre;font-size:12px;font-variant-numeric:tabular-nums}
 #tracks.sliding,#tracks.sliding *{cursor:grabbing}
 #tracks.sliding .current{filter:brightness(1.27)}
 @container (max-width:1020px){.toolbar .fps,#segmentRange{display:none}}
@@ -1704,6 +1738,44 @@ dialog:has(.talkLayout)::backdrop{background:#090910bf}
 .talkControls label:not([for=talkVoice]){margin-bottom:3px}
 .talkControls{display:flex;flex-direction:column;border-left:1px solid #363640}
 .talkControls select{width:100%;height:37px;padding-left:10px}
+.talkVoices{display:grid;position:relative;gap:14px;grid-template-columns:minmax(0,1fr)}
+.presetField{position:relative}
+.presetHeading,#talkPreset,.presetActions,.presetRow{display:flex;align-items:center}
+.presetHeading{height:20px;margin-bottom:7px;justify-content:space-between;color:#e8e6f0;font-weight:550}
+#saveVoicePreset{height:26px;gap:3px;margin-right:-5px;padding:0 5px;color:var(--lav);font-size:12px}
+#saveVoicePreset svg{width:14px}
+#talkPreset{
+  width:100%;height:37px;justify-content:space-between;border-radius:6px;padding:0 7px 0 12px;
+  color:var(--text);background:#19191f;border:1px solid #484852
+}
+#talkPreset[aria-expanded=true],#talkPreset:enabled:hover{border-color:#ad90dd}
+#presetCurrent,.presetRow strong,.presetRow small{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.presetPopup{
+  position:absolute;z-index:4;left:0;right:0;top:calc(100% + 5px);overflow:auto;overscroll-behavior:contain;
+  border-radius:9px;background:#292931;border:1px solid #535263;box-shadow:0 6px 24px #0008;scrollbar-width:thin
+}
+.presetPopup.above{top:auto;bottom:calc(100% + 5px)}
+#presetMenu{padding:4px;display:flex;flex-direction:column}
+#presetList{position:relative;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#presetList button:focus-visible{outline-offset:-2px}
+.presetRow{gap:2px;border-radius:6px}
+.presetRow:has([aria-pressed=true]){background:#3a314e}
+.presetRow button:first-child{display:grid;justify-content:stretch;gap:1px;padding:6px 8px;text-align:left;min-width:0;flex:1;height:auto}
+.presetRow button[aria-pressed=true] strong{color:#d6c5ff}
+.presetRow strong{color:var(--text);font-weight:550}
+.presetRow small{color:#bdb9cb;font-size:11px;font-variant-numeric:tabular-nums}
+.presetRow button:last-child{width:32px;height:34px}
+.presetRow button:last-child:hover{color:#ffadc0;background:#4a2e3b}
+#presetList>div:not(.presetRow){font-size:12px;color:#cdcbd8;padding:8px}
+.presetFiles{flex:none;border-top:1px solid #464450;padding-top:4px;margin-top:4px}
+.presetFiles button,.undoPreset{width:100%;justify-content:flex-start;font-size:12px;height:33px}
+.presetFiles svg,.undoPreset{color:#d2c0fd}
+#presetForm{padding:12px}
+#presetForm input{width:100%;margin-top:4px;padding:7px 9px}
+#presetSummary,#presetNotice{font-size:12px;line-height:1.5;margin-top:7px;overflow-wrap:anywhere}
+#presetSummary,#presetNotice:not(.danger){color:#c8c4d9}
+.presetActions{gap:6px;margin-top:10px;justify-content:end}
+.presetActions button{font-size:12px;padding:0 9px}
 #talkText{
   display:block;resize:vertical;width:100%;border:1px solid #44434f;outline:none;border-radius:8px;
   background:#24242e;font-size:15px;line-height:1.5;min-height:75px;max-height:150px;padding:10px 12px
@@ -1741,7 +1813,11 @@ dialog:has(.talkLayout)::backdrop{background:#090910bf}
   .talkHeading select{width:42%;font-size:11px;padding-left:4px}
   .talkBody{display:block}
   .talkControls{border-left:0;border-top:1px solid #393943}
-  .talkControls select{height:32px}
+  .talkControls select,#talkPreset{height:32px}
+  .talkVoices{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}
+  .presetField{position:static}
+  .presetRow button:last-child{width:40px;height:40px}
+  #presetForm input{font-size:16px}
   #talkDelivery{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
   #talkDelivery label{margin-top:12px;grid-row:1}
   .talkCamera,.talkAudio{margin-top:10px;padding-top:10px}
@@ -1778,6 +1854,7 @@ dialog:has(.talkLayout)::backdrop{background:#090910bf}
   .talkCamera,.talkAudio{padding-top:9px;margin-top:8px}
   .talkCamera{padding-bottom:0}
   #talkDelivery label{margin-top:8px}
+  .talkVoices{gap:8px}
   .talkTransport{padding:6px 0}
   #talkText{height:67px;min-height:56px}
 }
@@ -2092,8 +2169,39 @@ dialog:has(#workspaceBrowse[hidden]){width:470px}
         </div>
       </div>
       <div class="talkControls">
-        <label for="talkVoice">Voice</label>
-        <select id="talkVoice" disabled><option>Checking voices…</option></select>
+        <div class="talkVoices">
+          <div class="presetField">
+            <div class="presetHeading">
+              <span id="presetLabel">Preset</span>
+              <button id="saveVoicePreset" aria-label="Save voice preset" aria-controls="presetForm" aria-expanded="false" disabled><i data-i="plus"></i>Save</button>
+            </div>
+            <button id="talkPreset" aria-labelledby="presetLabel presetCurrent" aria-controls="presetMenu" aria-expanded="false">
+              <span id="presetCurrent">Custom</span><i data-i="down"></i>
+            </button>
+            <div id="presetMenu" class="presetPopup" role="group" aria-label="Voice presets" hidden>
+              <div id="presetList"></div>
+              <div class="presetFiles">
+                <button id="exportVoicePreset" title="Download the current voice, pace and pitch as a .voice.json file"><i data-i="import"></i>Save voice file</button>
+                <button id="importVoicePreset" title="Add a .voice.json preset and use it here"><i data-i="folder"></i>Load voice file…</button>
+                <input id="voicePresetFile" type="file" accept=".json,application/json" hidden>
+              </div>
+            </div>
+            <form id="presetForm" class="presetPopup" hidden>
+              <label for="presetName">Preset name</label>
+              <input type="text" id="presetName" maxlength="48" autocomplete="off" placeholder="e.g. Night announcer" required>
+              <div id="presetSummary"></div>
+              <div class="presetActions">
+                <button type="button" id="cancelPreset">Cancel</button>
+                <button class="accent" id="storePreset">Save preset</button>
+              </div>
+            </form>
+          </div>
+          <div class="voiceField">
+            <label for="talkVoice">Voice</label>
+            <select id="talkVoice" disabled><option>Checking voices…</option></select>
+          </div>
+        </div>
+        <div id="presetNotice" role="status" hidden></div>
         <div id="talkDelivery">
           <label for="talkSpeed">Pace <output id="talkSpeedValue" for="talkSpeed"></output></label>
           <input id="talkSpeed" type="range" min="60" max="150" step="5" value="100">
@@ -2414,6 +2522,7 @@ dialog:has(#workspaceBrowse[hidden]){width:470px}
     <input id="assetDrawing" type="file" accept="image/svg+xml,.svg" hidden>
   </div>
 </template>
+<div id="trimHint" hidden></div>
 <div id="toast" role="status"></div>
 <input id="file" type="file" accept="image/*,audio/*,.svg,.mp3,.wav,.ogg,.m4a,.glsl,.frag" multiple hidden>
 <input id="photos" type="file" accept="image/*,.svg" multiple hidden>
@@ -2585,7 +2694,7 @@ function setupRig({get,check,clamp,object,only,basePose,segmentAt,segments,range
   }
   function visible(s,l,f){
     return !l.hidden&&!!segmentAt(s,l,f)&&
-      ancestors(s,l).every(p=>!p.hidden&&(p.type==='folder'||!!segmentAt(s,p,f)));
+      ancestors(s,l).every(p=>!p.hidden&&(p.type==='folder'&&!p.trim||!!segmentAt(s,p,f)));
   }
   function validate(s,l){
     if(l.placementAngle!==undefined)check(visual(l)&&Number.isFinite(l.placementAngle)&&Math.abs(l.placementAngle)<=360,
@@ -2608,6 +2717,8 @@ function setupRig({get,check,clamp,object,only,basePose,segmentAt,segments,range
       only(l.pin,['at','keepAngle']);
     }
     if(l.type==='folder')check(!l.segments&&!l.follow,'Folders use the timing of their contents.');
+    if(l.trim!==undefined)check(l.type==='folder'&&Array.isArray(l.trim)&&l.trim.length===2&&
+      l.trim.every(Number.isInteger)&&l.trim[0]>=0&&l.trim[0]<=l.trim[1]&&l.trim[1]<s.length,'Check the folder trim on '+l.name+'.');
     if(l.crop!=null)check(l.type==='image'&&Array.isArray(l.crop)&&l.crop.length===4&&l.crop.every(n=>Number.isFinite(n)&&n>=0)&&l.crop[2]>0&&l.crop[3]>0,'Invalid image bounds.');
     const rx=l.reaction;
     if(rx==null)return;
@@ -2631,17 +2742,38 @@ function setupRig({get,check,clamp,object,only,basePose,segmentAt,segments,range
       }
     }
   }
-  function span(s,l){
+  // A folder trim is a visibility window. Retain even the child clips and
+  // keys entirely outside it so reopening an edge recovers the whole pose.
+  function span(s,l,untrimmed=false){
+    if(l.trim&&!untrimmed)return [{from:l.trim[0],to:l.trim[1],source:l.trim[0]}];
+    return extent(s,branch(s,l),l);
+  }
+  function extent(s,parts,ignore){
     const ticks=[];
-    for(const part of branch(s,l)){
-      if(part.type!=='folder')for(const p of segments(s,part))ticks.push(p.from,p.to);
+    for(const part of parts){
+      if(part.type==='folder'){
+        if(part!==ignore&&part.trim)ticks.push(...part.trim);
+      }else for(const p of segments(s,part))ticks.push(p.from,p.to);
       for(const [,points] of Object.entries(part.keys))for(const [f] of points){
-        const t=timelineFrame(s,part,f);if(t!=null)ticks.push(t);
+        const t=part.type==='folder'?f:timelineFrame(s,part,f);if(t!=null)ticks.push(t);
       }
     }
     if(!ticks.length)return [];
     const from=Math.min(...ticks);
     return [{from,to:Math.max(...ticks),source:from}];
+  }
+  // An imported rig often has dozens of still drawings filling the whole
+  // scene. The folder already controls their visibility. There is no local
+  // animation to shift, and sliding these would pin the folder in place.
+  function movingParts(s,l){
+    const parts=branch(s,l);
+    if(!l.trim||parts.some(p=>p.type==='folder'&&(p.fade||p.motion!=='still')))return parts;
+    return parts.filter(p=>p.type==='folder'||p.type==='art'||p.segments||p.follow||
+      p.from||p.to!==s.length-1||p.fade||p.motion!=='still'||Object.keys(p.keys).length);
+  }
+  function slideBounds(s,l,parts=movingParts(s,l)){
+    const p=extent(s,parts)[0];
+    return [l.trim[0]-p.from,l.trim[0]+s.length-1-p.to];
   }
   function slide(s,l,op){
     const p=span(s,l)[0];
@@ -2649,8 +2781,13 @@ function setupRig({get,check,clamp,object,only,basePose,segmentAt,segments,range
       'Move the folder within the timeline. Cut individual clips inside it.');
     const delta=op.to-p.from;
     if(!delta)return;
-    const parts=branch(s,l),ids=new Set(parts.map(x=>x.id));
+    const parts=movingParts(s,l),ids=new Set(parts.map(x=>x.id));
+    if(l.trim){
+      const [min,max]=slideBounds(s,l,parts);
+      check(op.to>=min&&op.to<=max,'Keep the folder’s contents inside the scene.');
+    }
     for(const part of parts){
+      if(part.trim)part.trim=part.trim.map(t=>t+delta);
       if(part.follow&&ids.has(part.follow.id))continue;
       if(part.segments){
         if(part.follow){
@@ -2721,7 +2858,7 @@ function setupRig({get,check,clamp,object,only,basePose,segmentAt,segments,range
     return {name:actor.name,length:s.length,layers};
   }
   return {aim,turn,turnDelta,extract,visual,controls,children,ancestors,root,branch,locked,tree,vector,point,inverse,matrix,local,events,trigger,start,end,
-    pose,inherited,attach,visible,validate,span,slide,clear:s=>cache.delete(s)};
+    pose,inherited,attach,visible,validate,span,slideBounds,slide,clear:s=>cache.delete(s)};
 }
 if(typeof module!=='undefined')module.exports=setupRig;
 
@@ -2783,10 +2920,10 @@ function setupSpeech(S){
     if(root&&mouths(s,root).length)return root;
   }
   const defaults={voice:'af_heart',speed:1,pitch:0};
+  const validSettings=v=>v&&typeof v.voice==='string'&&/^(?:[ab][fm]_[a-z]{1,24}|recording)$/.test(v.voice)&&
+    Number.isFinite(v.speed)&&v.speed>=.6&&v.speed<=1.5&&Number.isFinite(v.pitch)&&Math.abs(v.pitch)<=8;
   function validate(s,l){
-    const settings=v=>v&&typeof v.voice==='string'&&/^(?:[ab][fm]_[a-z]{1,24}|recording)$/.test(v.voice)&&
-      Number.isFinite(v.speed)&&v.speed>=.6&&v.speed<=1.5&&Number.isFinite(v.pitch)&&Math.abs(v.pitch)<=8;
-    if(l.voice!==undefined&&(!(l.svg||bear(l))||!settings(l.voice)))throw Error('Check the actor’s voice settings.');
+    if(l.voice!==undefined&&(!(l.svg||bear(l))||!validSettings(l.voice)))throw Error('Check the actor’s voice settings.');
     if(l.lipStyle!==undefined&&(!Array.isArray(l.lips)||l.lipStyle!=='original'))throw Error('Invalid mouth style on '+l.name+'.');
     if(l.lips!==undefined){
       const a=l.lips;
@@ -2796,7 +2933,7 @@ function setupSpeech(S){
     }
     if(l.speech===undefined)return;
     const line=l.speech,who=get(s,line?.actor);
-    if(l.type!=='audio'||!who||actor(s,who)!==who||!settings(line)||typeof line.text!=='string'||line.text.length>2000||
+    if(l.type!=='audio'||!who||actor(s,who)!==who||!validSettings(line)||typeof line.text!=='string'||line.text.length>2000||
        !Number.isFinite(line.zoom)||line.zoom<1||line.zoom>3||!Array.isArray(line.cues)||!line.cues.length||line.cues.length>60*fps||
        line.cues.some(c=>!Array.isArray(c)||c.length!==2||!shapes.includes(c[0])||!Number.isInteger(c[1])||c[1]<0||c[1]>100))
       throw Error('Check the dialogue on '+l.name+'.');
@@ -3035,7 +3172,7 @@ function setupSpeech(S){
     }
     return {samples,sampleRate,cues:updated};
   }
-  return {actor,drawing,mouths,shape,defaults,validate,place,sample,cues,recording,wav,repairPauses};
+  return {actor,drawing,mouths,shape,defaults,validSettings,validate,place,sample,cues,recording,wav,repairPauses};
 }
 if(typeof module!=='undefined')module.exports=setupSpeech;
 
@@ -3266,6 +3403,7 @@ const Scene=(()=>{
     return p?p.source+f-p.from:null;
   }
   function timelineFrame(s,l,f,depth=0){
+    if(l.trim&&(f<l.trim[0]||f>l.trim[1]))return null;
     if(!l.segments)return f;
     const p=segments(s,l,depth).find(p=>f>=p.source&&f<=p.source+p.to-p.from);
     return p?p.from+f-p.source:null;
@@ -3274,7 +3412,105 @@ const Scene=(()=>{
     const parts=segments(s,l),index=parts.findIndex(p=>p.from<=f&&f<=p.to);
     check(index>=0,'Select a segment first.');
     const p=parts[index];
+    if(l.trim)return rig.slideBounds(s,l);
     return [(parts[index-1]?.to??-1)+1,(parts[index+1]?.from??s.length)-1-(p.to-p.from)];
+  }
+  // Both edges are inclusive. A split piece has to fit in two places:
+  // its gap on the timeline and the unused part of its original source.
+  function trimBounds(s,l,p,edge,buffer){
+    check(p&&(edge==='from'||edge==='to'),'Choose a clip edge.');
+    check(l.type!=='background','The background fills the video.');
+    let first=0,last=s.length-1;
+    if(l.type==='folder'){
+      const all=l.trim?rig.span(s,l,true)[0]??p:p;
+      first=Math.min(all.from,p.from);last=Math.max(all.to,p.to);
+    }
+    if(l.segments){
+      const i=l.segments.findLastIndex(q=>q.source<=p.source);
+      const prev=l.segments[i-1],next=l.segments[i+1];
+      const shift=anchor(s,l)-(l.segmentAnchor??l.from),offset=p.from-p.source;
+      first=Math.max(first,shift+(prev?prev.to+1:0),offset+(prev?prev.source+prev.to-prev.from+1:0));
+      last=Math.min(last,shift+(next?.from??s.length)-1,offset+(next?.source??s.length)-1);
+    }
+    if(l.type==='audio'){
+      check(buffer,'Missing recording.');
+      const {offset,total}=audioRange(l,p,buffer);
+      // A cut in the silent tail of an older project can be beyond the
+      // decoded recording. Its true distance back to the start still matters.
+      const start=l.segments?passageStart(l,p,wholeFrames(buffer)):offset;
+      first=Math.max(first,p.from-start);
+      // A legacy clip can already include silent frames after the file.
+      last=Math.min(last,Math.max(p.to,p.from+total-offset-1));
+    }
+    return edge==='from'?[first,p.to]:[p.from,last];
+  }
+  function trim(scene,id,frame,edge,value,buffer){
+    const s=copy(scene),l=get(s,id);
+    check(l&&Number.isInteger(frame),'Select a clip first.');
+    for(const item of [...rig.ancestors(s,l),...rig.branch(s,l)])requireUnlocked(item);
+    const p=segmentAt(s,l,frame);
+    const [min,max]=trimBounds(s,l,p,edge,buffer);
+    check(Number.isInteger(value)&&value>=min&&value<=max,'Keep the edge inside the available clip range.');
+    if(value===p[edge])return scene;
+    const from=edge==='from'?value:p.from,to=edge==='to'?value:p.to;
+    if(l.type==='folder'){
+      const all=rig.span(s,l,true)[0];
+      if(from===all?.from&&to===all?.to)delete l.trim;
+      else l.trim=[from,to];
+      return validateChange(scene,s);
+    }
+    const sound=l.type==='audio',whole=sound?wholeFrames(buffer):0;
+    const original=sound?audioRange(l,p,buffer).offset:0,offset=original+from-p.from;
+    // Keep simple layers editable with their existing first/last fields.
+    // A partial last frame, like a cut, needs the precise recording clock.
+    const simple=sound?offset===0||offset+to-from+1<=whole:
+      l.type!=='art'&&!l.fade&&l.motion==='still'&&!Object.keys(l.keys).length;
+    if(!l.segments&&!l.follow&&simple){
+      l.from=from;l.to=to;
+      if(sound){
+        if(offset)l.audioIn=offset;else delete l.audioIn;
+        if(l.speech&&offset)l.recordingFrames=whole;else delete l.recordingFrames;
+      }
+      return validateChange(scene,s);
+    }
+    // As with a cut, keep animation, fade and speech timing on the source
+    // clock. Work on the stored piece so a clipped follow cue keeps even
+    // its other pieces currently outside the scene.
+    if(!l.segments){
+      l.from=p.from;l.to=p.to;l.segments=[p];
+      if(sound)p.audioIn=original;
+    }
+    const q=l.segments.findLast(part=>part.source<=p.source);
+    // Like a selection in Full song, a trimmed piece keeps its recording
+    // position even if the user later changes the scene length.
+    if(sound){
+      q.audioIn=passageStart(l,q,whole);
+      l.recordingFrames=whole;
+    }
+    const shift=anchor(s,l)-(l.segmentAnchor??l.from);
+    const delta=value-shift-q[edge];
+    const source=q.source+(edge==='from'?delta:0);
+    const end=q.source+q.to-q.from+(edge==='to'?delta:0);
+    // Growing past the initial layer bounds changes the default offset
+    // inherited by cuts. Pin their actual recording positions first.
+    if(source<l.from||end>l.to){
+      if(sound)for(const part of l.segments)part.audioIn=passageStart(l,part,whole);
+      if(l.follow)l.segmentAnchor??=l.from;
+      l.from=Math.min(l.from,source);l.to=Math.max(l.to,end);
+    }
+    q[edge]+=delta;
+    if(edge==='from'){
+      q.source=source;
+      if(q.audioIn!==undefined)q.audioIn+=delta;
+    }
+    // Reopening a single unmoved take all the way also restores its
+    // ordinary timing fields and the ability to replace a voice line.
+    if(!l.follow&&l.segments.length===1&&q.source===l.from&&q.from===l.from&&q.to===l.to&&
+      q.volume===undefined&&(!sound||q.audioIn===passageStart(l,{source:l.from},whole))){
+      delete l.segments;
+      if(!l.speech||!l.audioIn)delete l.recordingFrames;
+    }
+    return validateChange(scene,s);
   }
   function rebaseSegments(s,l){
     const first=anchor(s,l);
@@ -3347,9 +3583,9 @@ const Scene=(()=>{
   }
   function basePose(s,l,f){
     const source=sourceFrame(s,l,f)??f;
-    const animatedFolder=l.type==='folder'&&(l.fade||l.motion!=='still');
-    const p={...l},age=source-(animatedFolder?start(s,l):l.segments?l.from:anchor(s,l));
-    const length=!l.fade&&l.motion==='still'?1:l.segments?l.to-l.from+1:finish(s,l)-start(s,l)+1;
+    const folder=l.type==='folder'&&(l.fade||l.motion!=='still')?rig.span(s,l,true)[0]:null;
+    const p={...l},age=source-(folder?folder.from:l.segments?l.from:anchor(s,l));
+    const length=!l.fade&&l.motion==='still'?1:folder?folder.to-folder.from+1:l.segments?l.to-l.from+1:finish(s,l)-start(s,l)+1;
     p.age=age;
     for(const [k,track] of Object.entries(l.keys))p[k]=sample(track,source);
     if(l.fade)p.opacity*=clamp(Math.min(age+1,length-age)/l.fade,0,1);
@@ -3472,6 +3708,9 @@ const Scene=(()=>{
     for(const l of s.layers)if(l.speech&&speech.actor(s,get(s,l.speech.actor))?.id!==l.speech.actor){
       requireUnlocked(l);delete l.speech;
     }
+    return validateChange(scene,s);
+  }
+  function validateChange(scene,s){
     rig.clear(s);validate(s);
     // Editing the source of a linked cue can retime a different layer.
     for(const l of s.layers){
@@ -3608,12 +3847,19 @@ const Scene=(()=>{
         l.segments=l.segments.flatMap(p=>{
           const from=edge(p.from),source=edge(p.source);
           const size=Math.min(edge(p.to+1)-from,edge(p.source+p.to-p.from+1)-source);
+          // A lone trimmed animation still occupies one frame even when
+          // both its edges round to the same boundary during a retime.
+          if(size<=0&&l.segments.length===1){
+            const at=time(p.from);
+            return [{...p,from:at,to:at,source:clamp(time(p.source),l.from,l.to)}];
+          }
           if(size<=0)return [];
           if(p.audioIn!==undefined&&l.recordingFrames!==undefined&&size>p.to-p.from+1)
             p.audioIn=Math.min(p.audioIn,Math.max(0,l.recordingFrames-size));
           return [{...p,from,to:from+size-1,source}];
         });
       }else {l.from=time(l.from);l.to=time(l.to)}
+      if(l.trim)l.trim=l.trim.map(time);
       if(l.reaction){
         l.reaction.delay=clamp(time(l.reaction.delay),-1800,1800);
         for(const [k,points] of Object.entries(l.reaction.keys))
@@ -3640,7 +3886,7 @@ const Scene=(()=>{
     return validate(s);
   }
   const api={rig,basePose,fps,clamp,shapes,createTypes,motion,blank,layer,isShader,withShader,sample,validate,ranges,fields,apply,pose,start,finish,uid,get,idOK,resize,storyboard,members,translate,toggleLock,
-    segments,segmentAt,sourceFrame,timelineFrame,moveBounds,audioFrames,audioRange,audioRoom,audioVolume,audible,withAudioIn,dialogueEnd,scaleAbout,rotateAbout};
+    segments,segmentAt,sourceFrame,timelineFrame,moveBounds,trimBounds,trim,audioFrames,audioRange,audioRoom,audioVolume,audible,withAudioIn,dialogueEnd,scaleAbout,rotateAbout};
   const speech=(typeof module!=='undefined'?require('./speech.js'):setupSpeech)(api);
   return {...api,speech};
 })();
@@ -6147,7 +6393,7 @@ const AudioPanel=(()=>{
       if(current!==target)return;
       paintSource(offset,length);
       if(clip)clip.style.width=100*length/duration+'%';
-      const art=clip?.querySelector(':scope > svg');
+      const art=clip?.querySelector('.clipBody > svg');
       if(art)art.outerHTML=wave(buffer,offset,length,108,volume);
     }
     return {buffer,range,room,offset:range.offset,level:layer.hidden?0:volume,preview,finish(offset,length){
@@ -6557,6 +6803,16 @@ function layerLabel(l,title,thumb,movable){
     '<button class="mini" data-lock="'+id+'" '+(inherited?'disabled ':'')+'title="'+lockTitle+'" aria-label="'+lockTitle+'" aria-pressed="'+!!locked+'">'+icon(locked?'lock':'unlock',16)+'</button>'+
     '<button class="mini" data-toggle="'+id+'" title="'+(hidden?'Show ':'Hide ')+title+'"'+(locked?' disabled':'')+'>'+icon(hidden?'closed':'eye',16)+'</button></div>';
 }
+function clipEdges(l,part,buffer){
+  return ['from','to'].map(edge=>{
+    const [min,max]=Scene.trimBounds(scene,l,part,edge,buffer);
+    const name='Trim '+(edge==='from'?'start':'end');
+    return '<div class="clipEdge" data-edge="'+edge+'" role="slider" tabindex="0"'+
+      ' aria-label="'+name+' of '+esc(l.name)+'" aria-valuemin="'+min+'" aria-valuemax="'+max+'"'+
+      ' aria-valuenow="'+part[edge]+'" aria-valuetext="Frame '+part[edge]+'"'+
+      ' title="'+name+' · Drag or use ← → · Shift for one second"></div>';
+  }).join('');
+}
 function rows(preview=false) {
   if(!Workspace.timelineVisible)return;
   Soundtrack.row();
@@ -6564,6 +6820,7 @@ function rows(preview=false) {
   const thumbs=preview?new Map([...body.querySelectorAll('[data-thumb]')].map(el=>[el.dataset.thumb,el])):null;
   const sounds=list.filter(l=>l.type==='audio').length;
   const visuals=list.filter(l=>l.type!=='audio'&&l.type!=='background').length;
+  const protectedParents=new Set(scene.layers.filter(l=>l.locked).flatMap(l=>Rig.ancestors(scene,l)));
   // At the top, show new front layers. Further down, keep the first visible
   // layer at the same offset when rows above it are added or undone.
   const top=scroll.scrollTop;
@@ -6590,18 +6847,23 @@ function rows(preview=false) {
     }).join('');
     const anchor=l.follow?'<i title="Follows '+esc(Scene.get(scene,l.follow.id).name)+'">'+icon('link',14)+'</i>':'';
     const pin=l.pin?'<i title="Pinned to '+esc(Scene.get(scene,l.parent).name)+' · Alt-drag in the picture to turn">'+icon('thumbtack',14)+'</i>':'';
+    const canMove=!Rig.locked(scene,l)&&!protectedParents.has(l)&&type!=='background';
+    const buffer=type==='audio'?soundBuffer(l):null;
+    const canTrim=canMove&&(type!=='audio'||buffer);
     const clips=Scene.segments(scene,l).map(part=>{
       const {from,to}=part,length=to-from+1;
       let content='<span>'+anchor+pin+clip+'</span>',hint=title+' · '+from+'–'+to;
       if(type==='audio'){
-        const buffer=soundBuffer(l),offset=buffer?Scene.audioRange(l,part,buffer).offset:0;
+        const offset=buffer?Scene.audioRange(l,part,buffer).offset:0;
         const volume=Scene.audioVolume(l,part);
         content=anchor+AudioPanel.wave(buffer,offset,length,108,volume);
         hint+=' · Volume '+Math.round(volume*100)+'%';
         if(!l.locked)hint+=' · Click to choose audio · Drag to move';
       }
-      const classes=(type==='folder'?' folderClip':'')+(type==='audio'?' wave':'')+(l.segments?' piece':'')+(!Rig.locked(scene,l)&&type!=='background'?' movable':'');
-      return '<div class="clip'+classes+'" data-clip="'+id+'" data-from="'+from+'" style="left:'+100*from/duration+'%;width:'+100*length/duration+'%;" title="'+hint+'">'+content+'</div>';
+      const classes=(type==='folder'?' folderClip':'')+(type==='audio'?' wave':'')+(l.segments?' piece':'')+
+        (canMove?' movable':'')+(canTrim?' resizable':'');
+      return '<div class="clip'+classes+'" data-clip="'+id+'" data-from="'+from+'" style="left:'+100*from/duration+'%;width:'+100*length/duration+'%;" title="'+hint+'">'+
+        '<div class="clipBody">'+content+'</div>'+(canTrim?clipEdges(l,part,buffer):'')+'</div>';
     }).join('');
     const movable=type==='audio'?sounds>1:type!=='background'&&(visuals>1||!!l.parent);
     const rx=l.reaction;
@@ -6773,7 +7035,26 @@ function endOrder(drop){
     else moveLayer(d,d.to);
   }
 }
-// Preview each slide from the initial scene. Reversing direction never
+function showTrim(d){
+  const clip=$('#rows .clip.current');
+  if(!clip)return;
+  const hint=$('#trimHint'),box=clip.getBoundingClientRect();
+  const from=d.edge==='from'?d.to:d.part.from,to=d.edge==='to'?d.to:d.part.to;
+  const length=to-from+1;
+  hint.textContent=from+'–'+to+'  ·  '+length+'f  ·  '+(length/fps).toFixed(2)+'s';
+  hint.style.setProperty('--tint',tintFor(scene,Scene.get(scene,d.id)));
+  hint.hidden=false;
+  const x=d.edge==='from'?box.left:box.right,half=hint.offsetWidth/2;
+  hint.style.left=clamp(x,$('#frames').getBoundingClientRect().right+half,$('#scroll').getBoundingClientRect().right-half-4)+'px';
+  hint.style.top=(box.top-6)+'px';
+}
+function clearSlide(d){
+  cancelAnimationFrame(d.raf);
+  $('#tracks').classList.remove('sliding');
+  delete $('#tracks').dataset.trimming;
+  $('#trimHint').hidden=true;
+}
+// Preview each slide or trim from the initial scene. Reversing direction never
 // accumulates rounding errors and releasing the mouse makes one undo step.
 function slideSegment(){
   const d=drag;
@@ -6781,25 +7062,28 @@ function slideSegment(){
   const scroll=$('#scroll'),left=$('#frames').getBoundingClientRect().right;
   const right=scroll.getBoundingClientRect().left+scroll.clientWidth;
   const before=scroll.scrollLeft;
-  if(d.x<left+12)scroll.scrollLeft-=10;
-  if(d.x>right-12)scroll.scrollLeft+=10;
+  if(d.x<left+12&&d.to>d.bounds[0])scroll.scrollLeft-=10;
+  if(d.x>right-12&&d.to<d.bounds[1])scroll.scrollLeft+=10;
   if(before!==scroll.scrollLeft)d.raf=requestAnimationFrame(slideSegment);
   const dx=d.x-d.start+scroll.scrollLeft-d.scroll;
   const delta=Math.round(dx*duration/$('#ruler').getBoundingClientRect().width);
-  const to=clamp(d.part.from+delta,...d.bounds);
-  if(to===d.to)return;
-  d.to=to;
+  const to=clamp(d.part[d.edge??'from']+delta,...d.bounds);
+  if(to===d.to){
+    if(d.edge&&before!==scroll.scrollLeft)showTrim(d);
+    return;
+  }
   try{
-    scene=Scene.apply(d.base,[{id:d.id,segment:{action:'move',frame:d.at,to}}]);
-    rows(true);draw(d.at+to-d.part.from);
+    scene=d.edge?Scene.trim(d.base,d.id,d.at,d.edge,to,d.buffer):
+      Scene.apply(d.base,[{id:d.id,segment:{action:'move',frame:d.at,to}}]);
+    d.to=to;
+    rows(true);draw(d.edge?to:d.at+to-d.part.from);
+    if(d.edge)showTrim(d);
   }catch(error){toast(error.message)}
 }
 function cancelSlide(){
   const d=drag;
-  cancelAnimationFrame(d.raf);
-  drag=null;
-  $('#tracks').classList.remove('sliding');
-  scene=d.base;$('#scroll').scrollLeft=d.scroll;refresh(d.at);
+  clearSlide(d);drag=null;
+  scene=d.base;$('#scroll').scrollLeft=d.scroll;refresh(d.edge?d.before:d.at);
 }
 let audioClick;
 $('#tracks').onpointerdown=e=>{
@@ -6817,33 +7101,42 @@ $('#tracks').onpointerdown=e=>{
     grip.setPointerCapture(e.pointerId);
     return;
   }
-  if(e.target.closest('[data-reaction]')||!e.target.closest('.track,#ruler'))return;
+  // Touch browsers can snap a tap on a tiny waveform to a nearby slider.
+  // Resolve the exact hit before selecting a layer can change the layout.
+  const target=e.pointerType==='touch'&&e.target.closest('.track')?
+    document.elementFromPoint(e.clientX,e.clientY)??e.target:e.target;
+  if(target.closest('[data-reaction]')||!target.closest('.track,#ruler'))return;
   cover=false;e.preventDefault();pause();
   document.activeElement?.blur();
-  const key=e.target.closest('[data-key]')?.dataset.key;
-  const id=e.target.closest('[data-id]')?.dataset.id;
+  const key=target.closest('[data-key]')?.dataset.key;
+  const id=target.closest('[data-id]')?.dataset.id;
   if(id)selectLayer(id);
   drag={id,key:Rig.locked(scene,Scene.get(scene,id))?undefined:key,base:scene};$('#tracks').setPointerCapture(e.pointerId);
-  const clip=e.target.closest('.movable');
+  const clip=target.closest('.movable');
   if(clip){
     const l=Scene.get(scene,id),part=Scene.segmentAt(scene,l,+clip.dataset.from);
-    const at=clamp(atFrame(e),part.from,part.to);
-    Object.assign(drag,{part,at,start:e.clientX,scroll:$('#scroll').scrollLeft,
-      bounds:Scene.moveBounds(scene,l,at),to:part.from,pointer:e.pointerId});
-    draw(at);return;
+    const edge=target.closest('[data-edge]')?.dataset.edge;
+    const at=edge?part[edge]:clamp(atFrame(e),part.from,part.to);
+    const buffer=edge&&l.type==='audio'?soundBuffer(l):null;
+    const bounds=edge?Scene.trimBounds(scene,l,part,edge,buffer):Scene.moveBounds(scene,l,at);
+    Object.assign(drag,{part,at,edge,buffer,bounds,to:edge?at:part.from,before:frame,
+      start:e.clientX,scroll:$('#scroll').scrollLeft,pointer:e.pointerId});
+    draw(at);
+    if(edge){$('#tracks').dataset.trimming=edge;showTrim(drag)}
+    return;
   }
   draw(key==null?atFrame(e):+key);
 };
 $('#tracks').onpointermove=e=>{
   if(!drag||drag.pos)return;
   if(drag.part){
-    if(e.pointerId!==drag.pointer||(!drag.sliding&&Math.abs(e.clientX-drag.start)<4))return;
-    if(drag.bounds[0]===drag.bounds[1]){
-      if(!drag.sliding)toast(Scene.get(scene,drag.id).type==='folder'?'Make space on the child tracks before moving this folder.':'No room to move. Cut and delete a segment to make a gap.');
+    if(e.pointerId!==drag.pointer||(!drag.sliding&&Math.abs(e.clientX-drag.start)<(drag.edge?1:4)))return;
+    if(!drag.edge&&drag.bounds[0]===drag.bounds[1]){
+      if(!drag.sliding)toast(Scene.get(scene,drag.id).type==='folder'?'Make space on the child tracks before moving this folder.':'No room to move. Drag an end to shorten the clip first.');
       drag.sliding=true;return;
     }
     drag.sliding=true;drag.x=e.clientX;
-    $('#tracks').classList.add('sliding');
+    if(!drag.edge)$('#tracks').classList.add('sliding');
     cancelAnimationFrame(drag.raf);slideSegment();return;
   }
   if(drag.grip){
@@ -6867,7 +7160,7 @@ $('#tracks').onpointermove=e=>{
 function endDrag() {
   if(!drag)return;
   if(drag.grip){endOrder(false);return}
-  if(drag.part){cancelAnimationFrame(drag.raf);$('#tracks').classList.remove('sliding')}
+  if(drag.part)clearSlide(drag);
   const {base,pos}=drag;drag=null;
   if(pos)canvas.style.cursor='';
   if(!same(scene,base)){remember(base);refresh()}
@@ -6876,7 +7169,7 @@ function endDrag() {
 $('#tracks').onpointerup=e=>{
   if(!drag||e.pointerId!==drag.pointer)return;
   if(drag.grip){endOrder(true);return}
-  if(drag.part&&!drag.sliding&&scene===drag.base&&Scene.get(scene,drag.id).type==='audio'){
+  if(drag.part&&!drag.edge&&!drag.sliding&&scene===drag.base&&Scene.get(scene,drag.id).type==='audio'){
     // Pointer capture moves the click target to the tracks. Wait for the
     // actual click so a tap can't also hit a button in the new dialog.
     audioClick=drag.id;endDrag();
@@ -6885,11 +7178,31 @@ $('#tracks').onpointerup=e=>{
 $('#tracks').onpointercancel=()=>{if(drag?.part)cancelSlide()};
 document.addEventListener('keydown',e=>{
   if(drag?.grip&&e.key==='Escape'){drag.grip.suppressClick=true;endOrder(false)}
-  if(drag?.part&&e.key==='Escape')cancelSlide();
+  if(drag?.part&&e.key==='Escape'){e.stopImmediatePropagation();cancelSlide()}
   if(drag?.pos&&e.key==='Escape'){e.stopImmediatePropagation();cancelCanvasDrag()}
 });
 $('#tracks').onlostpointercapture=endDrag;
 $('#tracks').onkeydown=e=>{
+  const edge=e.target.dataset.edge;
+  if(edge&&!e.altKey&&!e.metaKey&&!e.ctrlKey){
+    const step=e.shiftKey?fps:1;
+    const delta={ArrowLeft:-step,ArrowDown:-step,ArrowRight:step,ArrowUp:step,
+      Home:-Infinity,End:Infinity,PageUp:fps,PageDown:-fps}[e.key];
+    if(delta===undefined)return;
+    e.stopPropagation();e.preventDefault();
+    if(drag)return;
+    const clip=e.target.closest('[data-clip]'),id=clip.dataset.clip,l=Scene.get(scene,id);
+    const part=Scene.segmentAt(scene,l,+clip.dataset.from),buffer=l.type==='audio'?soundBuffer(l):null;
+    const value=clamp(part[edge]+delta,...Scene.trimBounds(scene,l,part,edge,buffer));
+    if(value===part[edge])return;
+    try{
+      const next=Scene.trim(scene,id,part.from,edge,value,buffer);
+      selectLayer(id);commit(next,value);revealPlayhead();
+      const from=edge==='from'?value:part.from;
+      $('[data-clip="'+id+'"][data-from="'+from+'"] [data-edge="'+edge+'"]')?.focus({preventScroll:true});
+    }catch(error){toast(error.message)}
+    return;
+  }
   const grip=e.target.dataset.grip;
   if(grip&&['ArrowUp','ArrowDown','Home','End'].includes(e.key)){
     e.stopPropagation();e.preventDefault();
@@ -6943,7 +7256,11 @@ $('#tracks').onclick=e=>{
     perform([{id,set:{hidden:!Scene.get(scene,id).hidden}}]);
   }
 };
-$('#tracks').ondblclick=e=>{const id=e.target.closest('[data-clip]')?.dataset.clip;if(id)inspector(id)};
+$('#tracks').ondblclick=e=>{
+  if(e.target.closest('[data-edge]'))return;
+  const id=e.target.closest('[data-clip]')?.dataset.clip;
+  if(id)inspector(id);
+};
 function point(e) {
   const r=canvas.getBoundingClientRect(),{x,y,z}=Art.view(canvas);
   return [((e.clientX-r.x)*1280/r.width-x)/z,((e.clientY-r.y)*720/r.height-y)/z];
@@ -12197,6 +12514,212 @@ async function presentMovie(film,exporting=false){
   }
 }
 
+// Presets are local recipes for Talk. Never store a line, an actor, a
+// recording, a camera setting or the contents of the voice pack here.
+const VoicePresets=(()=>{
+  const key='mooncut.voicePresets.v1',format='mooncut-voice-preset';
+  const valid=p=>Scene.speech.validSettings(p)&&p.voice!=='recording'&&
+    Number.isInteger(p.speed*20)&&Number.isInteger(p.pitch);
+  const validName=name=>typeof name==='string'&&name.trim()&&name.length<=48&&!/[\x00-\x1f]/.test(name);
+  const sameVoice=(a,b)=>a.voice===b.voice&&a.speed===b.speed&&a.pitch===b.pitch;
+  const sameName=(a,b)=>a.name.toLowerCase()===b.toLowerCase();
+  function preset(name,settings){
+    if(!validName(name)||!valid(settings))throw Error('Choose a voice preset saved by Mooncut.');
+    const {voice,speed,pitch}=settings;
+    return {name:name.trim(),voice,speed,pitch};
+  }
+  // If browser storage is blocked, keep working in this tab and let the
+  // artist keep a portable copy through Save voice file.
+  let saved=[],temporary=false;
+  function read(){
+    if(temporary)return;
+    try{
+      const data=JSON.parse(localStorage.getItem(key)||'[]');
+      saved=data.map(p=>preset(p.name,p));
+    }catch{temporary=true}
+  }
+  function write(list){
+    saved=list;
+    if(!temporary)try{localStorage.setItem(key,JSON.stringify(saved))}catch{temporary=true}
+  }
+  function attach(panel,{settings,label,names,apply,signal}){
+    const field=$('.presetField'),picker=$('#talkPreset'),save=$('#saveVoicePreset');
+    const menu=$('#presetMenu'),list=$('#presetList'),form=$('#presetForm'),name=$('#presetName');
+    const file=$('#voicePresetFile'),load=$('#importVoicePreset'),exportFile=$('#exportVoicePreset');
+    const notice=$('#presetNotice'),current=$('#presetCurrent'),store=$('#storePreset');
+    let selected,removed;
+    read();
+    const summary=p=>label(p.voice)+' · '+p.speed.toFixed(2)+'× · '+(p.pitch>0?'+':'')+p.pitch+' st';
+    function note(message='',error=false){
+      notice.textContent=message;
+      notice.classList.toggle('danger',error);notice.hidden=!message;
+    }
+    function storageNote(){
+      note(temporary?'Browser storage is unavailable. Use Save voice file to keep a copy before reloading.':'',temporary);
+    }
+    function sync(){
+      const value=settings();
+      selected=saved.find(p=>p.name===selected?.name&&sameVoice(p,value))||saved.find(p=>sameVoice(p,value));
+      current.textContent=selected?.name||'Custom';
+      picker.title=selected?summary(selected):'Choose a voice preset';
+    }
+    function update(busy,locked,ready){
+      sync();
+      picker.disabled=busy||locked||!ready;
+      save.disabled=exportFile.disabled=picker.disabled||!valid(settings());
+      save.title=save.disabled?'Choose an editable voice to save its settings':'Save the current voice, pace and pitch';
+      if(busy)close();
+    }
+    function close(focus){
+      menu.hidden=form.hidden=true;
+      picker.setAttribute('aria-expanded','false');save.setAttribute('aria-expanded','false');
+      focus?.focus({preventScroll:true});
+    }
+    function position(popup){
+      const top=dialog.getBoundingClientRect().top+10,bottom=$('.talkFoot').getBoundingClientRect().top-10;
+      const initial=field.getBoundingClientRect();
+      if(initial.bottom>bottom)dialog.scrollTop+=initial.bottom-bottom;
+      else if(initial.top<top)dialog.scrollTop-=top-initial.top;
+      const box=field.getBoundingClientRect(),above=box.top-top,below=bottom-box.bottom;
+      const up=below<310&&above>below;
+      popup.classList.toggle('above',up);
+      popup.style.maxHeight=clamp(up?above:below,142,310)+'px';
+    }
+    function use(p){
+      close(picker);storageNote();
+      const matches=sameVoice(settings(),p);
+      if(!matches&&!names.includes(p.voice)){
+        note('Install '+label(p.voice)+' in your voice pack to use “'+p.name+'”.',true);
+        return;
+      }
+      selected=p;
+      if(matches)sync();else apply(p);
+    }
+    function put(p){
+      write([p,...saved.filter(old=>!sameName(old,p.name))]);
+      use(p);
+    }
+    function rows(){
+      list.replaceChildren();
+      for(const p of saved){
+        const row=document.createElement('div'),item=document.createElement('button'),remove=document.createElement('button');
+        row.className='presetRow';
+        item.disabled=!names.includes(p.voice);
+        item.setAttribute('aria-pressed',String(p===selected));
+        item.title=item.disabled?'Voice unavailable':p.name;
+        const title=document.createElement('strong'),details=document.createElement('small');
+        title.textContent=p.name;
+        details.textContent=item.disabled?label(p.voice)+' · Not installed':summary(p);
+        item.append(title,details);item.onclick=()=>use(p);
+        remove.title='Remove '+p.name;remove.setAttribute('aria-label',remove.title);
+        remove.innerHTML=icon('close',15);
+        remove.onclick=()=>{
+          removed=p;write(saved.filter(item=>item!==p));
+          sync();rows();list.querySelector('.undoPreset').focus();storageNote();
+        };
+        row.append(item,remove);list.append(row);
+      }
+      if(removed){
+        const undo=document.createElement('button');
+        undo.className='undoPreset';undo.textContent='Undo removal';undo.title='Restore '+removed.name;
+        undo.onclick=()=>{
+          write([removed,...saved]);removed=null;sync();rows();storageNote();
+          list.querySelector('button:enabled')?.focus();
+        };
+        list.prepend(undo);
+      }else if(!saved.length){
+        const empty=document.createElement('div');
+        empty.textContent='Choose a voice, adjust pace and pitch, then click Save to name your preset.';
+        list.append(empty);
+      }
+      position(menu);
+    }
+    function openList(){
+      close();read();sync();removed=null;storageNote();
+      picker.setAttribute('aria-expanded','true');menu.hidden=false;
+      rows();
+      const focus=list.querySelector('[aria-pressed=true]:enabled')||list.querySelector('[aria-pressed]:enabled')||load;
+      focus.focus({preventScroll:true});
+      list.scrollTop=focus===load?0:focus.parentElement.offsetTop-4;
+    }
+    picker.onclick=()=>menu.hidden?openList():close(picker);
+    save.onclick=()=>{
+      if(!form.hidden){close(save);return}
+      close();read();sync();name.value='';storageNote();
+      $('#presetSummary').textContent=summary(settings());
+      form.hidden=false;save.setAttribute('aria-expanded','true');
+      name.oninput();position(form);name.focus({preventScroll:true});
+    };
+    name.oninput=()=>{
+      const value=name.value.trim();
+      store.disabled=!validName(name.value);
+      store.textContent=saved.some(p=>sameName(p,value))?'Replace preset':'Save preset';
+    };
+    $('#cancelPreset').onclick=()=>close(save);
+    form.onsubmit=e=>{
+      e.preventDefault();
+      if(!store.disabled)put(preset(name.value,settings()));
+    };
+    exportFile.onclick=()=>{
+      const p=preset(selected?.name||label(settings().voice),settings());
+      const json=JSON.stringify({format,version:1,...p},null,2);
+      download(new Blob([json],{type:'application/json'}),p.name.replace(/[\\/:*?"<>|]/g,'-')+'.voice.json');
+      close(picker);
+    };
+    load.onclick=()=>file.click();
+    file.onchange=async()=>{
+      const source=file.files[0];file.value='';
+      if(!source)return;
+      try{
+        if(source.size>4096)throw Error();
+        const data=JSON.parse(await source.text());
+        if(data.format!==format||data.version!==1)throw Error();
+        const p=preset(data.name,data);
+        if(!panel.isConnected||!dialog.open||menu.hidden)return;
+        // Loading someone else's preset must never overwrite a local one.
+        for(let i=2;;i++){
+          const existing=saved.find(old=>sameName(old,p.name));
+          if(!existing)break;
+          if(sameVoice(existing,p)){use(existing);return}
+          const suffix=' ('+i+')';
+          p.name=data.name.trim().slice(0,48-suffix.length)+suffix;
+        }
+        put(p);
+      }catch{
+        if(!panel.isConnected||!dialog.open)return;
+        close(picker);note('Choose a .voice.json file saved by Mooncut.',true);
+      }
+    };
+    function outside(e){if(!field.contains(e.target))close()}
+    panel.addEventListener('pointerdown',outside);
+    panel.addEventListener('focusin',outside);
+    window.addEventListener('resize',()=>{
+      if(!menu.hidden)position(menu);
+      if(!form.hidden)position(form);
+    },{signal});
+    window.addEventListener('storage',e=>{
+      if(e.key!==key&&e.key!==null)return;
+      read();sync();removed=null;
+      if(!menu.hidden)rows();
+      if(!form.hidden)name.oninput();
+    },{signal});
+    field.onkeydown=e=>{
+      if(e.key==='Escape'&&(!menu.hidden||!form.hidden)){
+        e.stopPropagation();e.preventDefault();close(menu.hidden?save:picker);
+      }else if(e.target===picker&&e.key==='ArrowDown'){
+        e.preventDefault();openList();
+      }else if(!menu.hidden&&['ArrowDown','ArrowUp','Home','End'].includes(e.key)){
+        e.preventDefault();
+        const options=[...menu.querySelectorAll('button[aria-pressed]:enabled,.presetFiles button:enabled')];
+        const i=options.indexOf(e.target);
+        options[clamp(({Home:0,End:options.length-1,ArrowDown:i+1,ArrowUp:i-1})[e.key],0,options.length-1)].focus();
+      }else if(e.key==='Enter'&&(!menu.hidden||!form.hidden))e.stopPropagation();
+    };
+    return {update};
+  }
+  return {attach};
+})();
+
 const Talk=(()=>{
   const speech=Scene.speech;
   function show(id,title){
@@ -12234,6 +12757,11 @@ const Talk=(()=>{
     let editing,original,imported,repair,take,node,raf,start=at,busy=false,ready=false;
     const settings=()=>({voice:voice.value,speed:+speed.value/100,pitch:+pitch.value});
     const label=id=>id==='recording'?'Imported recording':id.slice(3,4).toUpperCase()+id.slice(4);
+    const presets=VoicePresets.attach(panel,{settings,label,names,signal:controller.signal,apply(preset){
+      voice.value=preset.voice;
+      speed.value=Math.round(preset.speed*100);pitch.value=preset.pitch;
+      changed();
+    }});
     function message(note,error=false){
       status.textContent=note;status.classList.toggle('danger',error);
     }
@@ -12246,6 +12774,7 @@ const Talk=(()=>{
       tips.hidden=recorded||locked||!installed;
       for(const b of tips.children)b.disabled=busy;
       voice.disabled=busy||locked||!ready||!names.length;
+      presets.update(busy,locked,ready);
       choose.disabled=busy;file.disabled=busy||locked;
       zoom.disabled=!!editing?.locked;
       const canMake=installed&&!!text.value.trim();
@@ -12667,8 +13196,8 @@ function inspector(id) {
   else if(!shader)html+=Object.keys(props).filter(k=>['volume','fontSize','scale','opacity'].includes(k)).map(row).join('');
   if(l.type!=='background'){
     html+='<details><summary>Timing & placement</summary>';
-    if(l.type==='folder')html+='<p>Drag the folder clip to move its contents together.</p>';
-    else if(l.segments)html+='<p>Drag segments in the timeline to change their timing.</p>';
+    if(l.type==='folder')html+='<p>Drag the folder bar to move its contents together. Drag the ends to set when the group appears and disappears.</p>';
+    else if(l.segments)html+='<p>Drag either end of a segment to trim it, or drag the middle to move it.</p>';
     else if(l.follow)html+=num('offset','Offset from '+Scene.get(scene,l.follow.id).name,1-duration,duration-1,1,l.follow.offset);
     else html+=num('from','First frame',0,duration-1,1)+num('to','Last frame',0,duration-1,1);
     if(fields.includes('fade'))html+=num('fade','Fade frames',0,duration,1);
@@ -12832,7 +13361,8 @@ $('#help').onclick=()=>popup('Direct a video',
   '<p>Import music at the playhead. In <strong>Full song</strong>, drag the mint highlight to slide the music under the scene. Drag its top or bottom handle to trim the start or end. Click <strong>Full song</strong> for exact timing, volume and a looping preview.</p>'+
   '<p>For music across scenes, choose <strong>Scenes → Soundtrack</strong> or <strong>Use as soundtrack</strong> in a music clip. Pick a passage, click a scene label to cue it with <strong>Start here</strong>, then adjust the volume and fades with <strong>Play mix</strong>.</p>'+
   '<p>To lower music under speech, cut the music on either side of the line. Click the middle piece, lower <strong>Segment volume</strong> and choose <strong>Apply</strong>. Check <strong>Apply to all segments</strong> only to change the whole row.</p>'+
-  '<p>Scrub on the ruler. Drag clips or keyframe diamonds to retime. S cuts at the playhead. Delete removes just that segment and leaves a gap. Use the six-dot menu, side panel or Shift + Delete to remove the whole layer. Alt + arrows nudges a segment. Green strips open reactions.</p>'+
+  '<p>Scrub on the ruler. Drag either end of a bar to trim it or drag the middle to move it. Drag a diamond to retime a keyframe. Escape cancels a trim or move. Tab to a trim handle and use the arrows for one frame, or Shift + arrows for one second.</p>'+
+  '<p>S cuts at the playhead. Delete removes just that segment and leaves a gap. Use the six-dot menu, side panel or Shift + Delete to remove the whole layer. Alt + arrows nudges a segment. Green strips open reactions.</p>'+
   '<p>Space plays or pauses. Arrows step one frame. F expands the preview. Esc leaves the prompt or preview. Ctrl Z undoes an edit.</p>',
   [['Got it',()=>dialog.close()]]);
 const fileData=file=>new Promise((resolve,reject)=>{

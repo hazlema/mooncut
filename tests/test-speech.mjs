@@ -19,6 +19,22 @@ const take=(n=30)=>({voice:'am_puck',speed:1.2,pitch:-2,text:'A line.',zoom:1.8,
 const add=(s=stage(),at=8,n=30)=>speech.place(s,'actor',at,'spoken',take(n));
 const edit=(s,action,frame,to)=>S.apply(s,[{id:'line1',segment:{action,frame,to}}]);
 
+test('Both voice handles keep lip cues on the recording through a trim, move, scene resize and extension',()=>{
+  const {scene,line}=add(stage(180),20,90),file={duration:3},media=new Map([['spoken',file]]);
+  const trim=(s,f,edge,target)=>S.trim(s,line.id,f,edge,target,file);
+  const cue=(s,f)=>speech.sample(s,S.get(s,line.id),f,media);
+  const shorter=trim(trim(scene,50,'from',42),50,'to',76);
+  assert.equal(cue(shorter,41),undefined);
+  assert.equal(cue(shorter,77),undefined);
+  const moved=edit(shorter,'move',50,70);
+  const resized=S.resize(moved,120);
+  for(let i=0;i<35;i++)assert.deepEqual(cue(resized,70+i),cue(scene,42+i));
+  assert.equal(S.dialogueEnd(resized),105);
+  const back=trim(trim(edit(resized,'move',75,42),55,'from',20),60,'to',109);
+  for(let f=0;f<120;f++)assert.deepEqual(cue(back,f),cue(scene,f));
+  assert.throws(()=>trim(back,50,'to',110));
+});
+
 test('An actor needs a marked face or a mouth drawing. Selection can be a child of a grouped actor',()=>{
   const s=stage(),actor=S.get(s,'actor'),face=S.get(s,'face');
   assert.equal(speech.actor(s,actor),actor);assert.equal(speech.actor(s,face),actor);

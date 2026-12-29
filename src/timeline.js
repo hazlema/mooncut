@@ -186,6 +186,16 @@ function layerLabel(l,title,thumb,movable){
     '<button class="mini" data-lock="'+id+'" '+(inherited?'disabled ':'')+'title="'+lockTitle+'" aria-label="'+lockTitle+'" aria-pressed="'+!!locked+'">'+icon(locked?'lock':'unlock',16)+'</button>'+
     '<button class="mini" data-toggle="'+id+'" title="'+(hidden?'Show ':'Hide ')+title+'"'+(locked?' disabled':'')+'>'+icon(hidden?'closed':'eye',16)+'</button></div>';
 }
+function clipEdges(l,part,buffer){
+  return ['from','to'].map(edge=>{
+    const [min,max]=Scene.trimBounds(scene,l,part,edge,buffer);
+    const name='Trim '+(edge==='from'?'start':'end');
+    return '<div class="clipEdge" data-edge="'+edge+'" role="slider" tabindex="0"'+
+      ' aria-label="'+name+' of '+esc(l.name)+'" aria-valuemin="'+min+'" aria-valuemax="'+max+'"'+
+      ' aria-valuenow="'+part[edge]+'" aria-valuetext="Frame '+part[edge]+'"'+
+      ' title="'+name+' · Drag or use ← → · Shift for one second"></div>';
+  }).join('');
+}
 function rows(preview=false) {
   if(!Workspace.timelineVisible)return;
   Soundtrack.row();
@@ -193,6 +203,7 @@ function rows(preview=false) {
   const thumbs=preview?new Map([...body.querySelectorAll('[data-thumb]')].map(el=>[el.dataset.thumb,el])):null;
   const sounds=list.filter(l=>l.type==='audio').length;
   const visuals=list.filter(l=>l.type!=='audio'&&l.type!=='background').length;
+  const protectedParents=new Set(scene.layers.filter(l=>l.locked).flatMap(l=>Rig.ancestors(scene,l)));
   // At the top, show new front layers. Further down, keep the first visible
   // layer at the same offset when rows above it are added or undone.
   const top=scroll.scrollTop;
@@ -219,18 +230,23 @@ function rows(preview=false) {
     }).join('');
     const anchor=l.follow?'<i title="Follows '+esc(Scene.get(scene,l.follow.id).name)+'">'+icon('link',14)+'</i>':'';
     const pin=l.pin?'<i title="Pinned to '+esc(Scene.get(scene,l.parent).name)+' · Alt-drag in the picture to turn">'+icon('thumbtack',14)+'</i>':'';
+    const canMove=!Rig.locked(scene,l)&&!protectedParents.has(l)&&type!=='background';
+    const buffer=type==='audio'?soundBuffer(l):null;
+    const canTrim=canMove&&(type!=='audio'||buffer);
     const clips=Scene.segments(scene,l).map(part=>{
       const {from,to}=part,length=to-from+1;
       let content='<span>'+anchor+pin+clip+'</span>',hint=title+' · '+from+'–'+to;
       if(type==='audio'){
-        const buffer=soundBuffer(l),offset=buffer?Scene.audioRange(l,part,buffer).offset:0;
+        const offset=buffer?Scene.audioRange(l,part,buffer).offset:0;
         const volume=Scene.audioVolume(l,part);
         content=anchor+AudioPanel.wave(buffer,offset,length,108,volume);
         hint+=' · Volume '+Math.round(volume*100)+'%';
         if(!l.locked)hint+=' · Click to choose audio · Drag to move';
       }
-      const classes=(type==='folder'?' folderClip':'')+(type==='audio'?' wave':'')+(l.segments?' piece':'')+(!Rig.locked(scene,l)&&type!=='background'?' movable':'');
-      return '<div class="clip'+classes+'" data-clip="'+id+'" data-from="'+from+'" style="left:'+100*from/duration+'%;width:'+100*length/duration+'%;" title="'+hint+'">'+content+'</div>';
+      const classes=(type==='folder'?' folderClip':'')+(type==='audio'?' wave':'')+(l.segments?' piece':'')+
+        (canMove?' movable':'')+(canTrim?' resizable':'');
+      return '<div class="clip'+classes+'" data-clip="'+id+'" data-from="'+from+'" style="left:'+100*from/duration+'%;width:'+100*length/duration+'%;" title="'+hint+'">'+
+        '<div class="clipBody">'+content+'</div>'+(canTrim?clipEdges(l,part,buffer):'')+'</div>';
     }).join('');
     const movable=type==='audio'?sounds>1:type!=='background'&&(visuals>1||!!l.parent);
     const rx=l.reaction;
@@ -402,7 +418,26 @@ function endOrder(drop){
     else moveLayer(d,d.to);
   }
 }
-// Preview each slide from the initial scene. Reversing direction never
+function showTrim(d){
+  const clip=$('#rows .clip.current');
+  if(!clip)return;
+  const hint=$('#trimHint'),box=clip.getBoundingClientRect();
+  const from=d.edge==='from'?d.to:d.part.from,to=d.edge==='to'?d.to:d.part.to;
+  const length=to-from+1;
+  hint.textContent=from+'–'+to+'  ·  '+length+'f  ·  '+(length/fps).toFixed(2)+'s';
+  hint.style.setProperty('--tint',tintFor(scene,Scene.get(scene,d.id)));
+  hint.hidden=false;
+  const x=d.edge==='from'?box.left:box.right,half=hint.offsetWidth/2;
+  hint.style.left=clamp(x,$('#frames').getBoundingClientRect().right+half,$('#scroll').getBoundingClientRect().right-half-4)+'px';
+  hint.style.top=(box.top-6)+'px';
+}
+function clearSlide(d){
+  cancelAnimationFrame(d.raf);
+  $('#tracks').classList.remove('sliding');
+  delete $('#tracks').dataset.trimming;
+  $('#trimHint').hidden=true;
+}
+// Preview each slide or trim from the initial scene. Reversing direction never
 // accumulates rounding errors and releasing the mouse makes one undo step.
 function slideSegment(){
   const d=drag;
@@ -410,25 +445,28 @@ function slideSegment(){
   const scroll=$('#scroll'),left=$('#frames').getBoundingClientRect().right;
   const right=scroll.getBoundingClientRect().left+scroll.clientWidth;
   const before=scroll.scrollLeft;
-  if(d.x<left+12)scroll.scrollLeft-=10;
-  if(d.x>right-12)scroll.scrollLeft+=10;
+  if(d.x<left+12&&d.to>d.bounds[0])scroll.scrollLeft-=10;
+  if(d.x>right-12&&d.to<d.bounds[1])scroll.scrollLeft+=10;
   if(before!==scroll.scrollLeft)d.raf=requestAnimationFrame(slideSegment);
   const dx=d.x-d.start+scroll.scrollLeft-d.scroll;
   const delta=Math.round(dx*duration/$('#ruler').getBoundingClientRect().width);
-  const to=clamp(d.part.from+delta,...d.bounds);
-  if(to===d.to)return;
-  d.to=to;
+  const to=clamp(d.part[d.edge??'from']+delta,...d.bounds);
+  if(to===d.to){
+    if(d.edge&&before!==scroll.scrollLeft)showTrim(d);
+    return;
+  }
   try{
-    scene=Scene.apply(d.base,[{id:d.id,segment:{action:'move',frame:d.at,to}}]);
-    rows(true);draw(d.at+to-d.part.from);
+    scene=d.edge?Scene.trim(d.base,d.id,d.at,d.edge,to,d.buffer):
+      Scene.apply(d.base,[{id:d.id,segment:{action:'move',frame:d.at,to}}]);
+    d.to=to;
+    rows(true);draw(d.edge?to:d.at+to-d.part.from);
+    if(d.edge)showTrim(d);
   }catch(error){toast(error.message)}
 }
 function cancelSlide(){
   const d=drag;
-  cancelAnimationFrame(d.raf);
-  drag=null;
-  $('#tracks').classList.remove('sliding');
-  scene=d.base;$('#scroll').scrollLeft=d.scroll;refresh(d.at);
+  clearSlide(d);drag=null;
+  scene=d.base;$('#scroll').scrollLeft=d.scroll;refresh(d.edge?d.before:d.at);
 }
 let audioClick;
 $('#tracks').onpointerdown=e=>{
@@ -446,33 +484,42 @@ $('#tracks').onpointerdown=e=>{
     grip.setPointerCapture(e.pointerId);
     return;
   }
-  if(e.target.closest('[data-reaction]')||!e.target.closest('.track,#ruler'))return;
+  // Touch browsers can snap a tap on a tiny waveform to a nearby slider.
+  // Resolve the exact hit before selecting a layer can change the layout.
+  const target=e.pointerType==='touch'&&e.target.closest('.track')?
+    document.elementFromPoint(e.clientX,e.clientY)??e.target:e.target;
+  if(target.closest('[data-reaction]')||!target.closest('.track,#ruler'))return;
   cover=false;e.preventDefault();pause();
   document.activeElement?.blur();
-  const key=e.target.closest('[data-key]')?.dataset.key;
-  const id=e.target.closest('[data-id]')?.dataset.id;
+  const key=target.closest('[data-key]')?.dataset.key;
+  const id=target.closest('[data-id]')?.dataset.id;
   if(id)selectLayer(id);
   drag={id,key:Rig.locked(scene,Scene.get(scene,id))?undefined:key,base:scene};$('#tracks').setPointerCapture(e.pointerId);
-  const clip=e.target.closest('.movable');
+  const clip=target.closest('.movable');
   if(clip){
     const l=Scene.get(scene,id),part=Scene.segmentAt(scene,l,+clip.dataset.from);
-    const at=clamp(atFrame(e),part.from,part.to);
-    Object.assign(drag,{part,at,start:e.clientX,scroll:$('#scroll').scrollLeft,
-      bounds:Scene.moveBounds(scene,l,at),to:part.from,pointer:e.pointerId});
-    draw(at);return;
+    const edge=target.closest('[data-edge]')?.dataset.edge;
+    const at=edge?part[edge]:clamp(atFrame(e),part.from,part.to);
+    const buffer=edge&&l.type==='audio'?soundBuffer(l):null;
+    const bounds=edge?Scene.trimBounds(scene,l,part,edge,buffer):Scene.moveBounds(scene,l,at);
+    Object.assign(drag,{part,at,edge,buffer,bounds,to:edge?at:part.from,before:frame,
+      start:e.clientX,scroll:$('#scroll').scrollLeft,pointer:e.pointerId});
+    draw(at);
+    if(edge){$('#tracks').dataset.trimming=edge;showTrim(drag)}
+    return;
   }
   draw(key==null?atFrame(e):+key);
 };
 $('#tracks').onpointermove=e=>{
   if(!drag||drag.pos)return;
   if(drag.part){
-    if(e.pointerId!==drag.pointer||(!drag.sliding&&Math.abs(e.clientX-drag.start)<4))return;
-    if(drag.bounds[0]===drag.bounds[1]){
-      if(!drag.sliding)toast(Scene.get(scene,drag.id).type==='folder'?'Make space on the child tracks before moving this folder.':'No room to move. Cut and delete a segment to make a gap.');
+    if(e.pointerId!==drag.pointer||(!drag.sliding&&Math.abs(e.clientX-drag.start)<(drag.edge?1:4)))return;
+    if(!drag.edge&&drag.bounds[0]===drag.bounds[1]){
+      if(!drag.sliding)toast(Scene.get(scene,drag.id).type==='folder'?'Make space on the child tracks before moving this folder.':'No room to move. Drag an end to shorten the clip first.');
       drag.sliding=true;return;
     }
     drag.sliding=true;drag.x=e.clientX;
-    $('#tracks').classList.add('sliding');
+    if(!drag.edge)$('#tracks').classList.add('sliding');
     cancelAnimationFrame(drag.raf);slideSegment();return;
   }
   if(drag.grip){
@@ -496,7 +543,7 @@ $('#tracks').onpointermove=e=>{
 function endDrag() {
   if(!drag)return;
   if(drag.grip){endOrder(false);return}
-  if(drag.part){cancelAnimationFrame(drag.raf);$('#tracks').classList.remove('sliding')}
+  if(drag.part)clearSlide(drag);
   const {base,pos}=drag;drag=null;
   if(pos)canvas.style.cursor='';
   if(!same(scene,base)){remember(base);refresh()}
@@ -505,7 +552,7 @@ function endDrag() {
 $('#tracks').onpointerup=e=>{
   if(!drag||e.pointerId!==drag.pointer)return;
   if(drag.grip){endOrder(true);return}
-  if(drag.part&&!drag.sliding&&scene===drag.base&&Scene.get(scene,drag.id).type==='audio'){
+  if(drag.part&&!drag.edge&&!drag.sliding&&scene===drag.base&&Scene.get(scene,drag.id).type==='audio'){
     // Pointer capture moves the click target to the tracks. Wait for the
     // actual click so a tap can't also hit a button in the new dialog.
     audioClick=drag.id;endDrag();
@@ -514,11 +561,31 @@ $('#tracks').onpointerup=e=>{
 $('#tracks').onpointercancel=()=>{if(drag?.part)cancelSlide()};
 document.addEventListener('keydown',e=>{
   if(drag?.grip&&e.key==='Escape'){drag.grip.suppressClick=true;endOrder(false)}
-  if(drag?.part&&e.key==='Escape')cancelSlide();
+  if(drag?.part&&e.key==='Escape'){e.stopImmediatePropagation();cancelSlide()}
   if(drag?.pos&&e.key==='Escape'){e.stopImmediatePropagation();cancelCanvasDrag()}
 });
 $('#tracks').onlostpointercapture=endDrag;
 $('#tracks').onkeydown=e=>{
+  const edge=e.target.dataset.edge;
+  if(edge&&!e.altKey&&!e.metaKey&&!e.ctrlKey){
+    const step=e.shiftKey?fps:1;
+    const delta={ArrowLeft:-step,ArrowDown:-step,ArrowRight:step,ArrowUp:step,
+      Home:-Infinity,End:Infinity,PageUp:fps,PageDown:-fps}[e.key];
+    if(delta===undefined)return;
+    e.stopPropagation();e.preventDefault();
+    if(drag)return;
+    const clip=e.target.closest('[data-clip]'),id=clip.dataset.clip,l=Scene.get(scene,id);
+    const part=Scene.segmentAt(scene,l,+clip.dataset.from),buffer=l.type==='audio'?soundBuffer(l):null;
+    const value=clamp(part[edge]+delta,...Scene.trimBounds(scene,l,part,edge,buffer));
+    if(value===part[edge])return;
+    try{
+      const next=Scene.trim(scene,id,part.from,edge,value,buffer);
+      selectLayer(id);commit(next,value);revealPlayhead();
+      const from=edge==='from'?value:part.from;
+      $('[data-clip="'+id+'"][data-from="'+from+'"] [data-edge="'+edge+'"]')?.focus({preventScroll:true});
+    }catch(error){toast(error.message)}
+    return;
+  }
   const grip=e.target.dataset.grip;
   if(grip&&['ArrowUp','ArrowDown','Home','End'].includes(e.key)){
     e.stopPropagation();e.preventDefault();
@@ -572,7 +639,11 @@ $('#tracks').onclick=e=>{
     perform([{id,set:{hidden:!Scene.get(scene,id).hidden}}]);
   }
 };
-$('#tracks').ondblclick=e=>{const id=e.target.closest('[data-clip]')?.dataset.clip;if(id)inspector(id)};
+$('#tracks').ondblclick=e=>{
+  if(e.target.closest('[data-edge]'))return;
+  const id=e.target.closest('[data-clip]')?.dataset.clip;
+  if(id)inspector(id);
+};
 function point(e) {
   const r=canvas.getBoundingClientRect(),{x,y,z}=Art.view(canvas);
   return [((e.clientX-r.x)*1280/r.width-x)/z,((e.clientY-r.y)*720/r.height-y)/z];

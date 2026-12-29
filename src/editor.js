@@ -106,8 +106,8 @@ function inspector(id) {
   else if(!shader)html+=Object.keys(props).filter(k=>['volume','fontSize','scale','opacity'].includes(k)).map(row).join('');
   if(l.type!=='background'){
     html+='<details><summary>Timing & placement</summary>';
-    if(l.type==='folder')html+='<p>Drag the folder clip to move its contents together.</p>';
-    else if(l.segments)html+='<p>Drag segments in the timeline to change their timing.</p>';
+    if(l.type==='folder')html+='<p>Drag the folder bar to move its contents together. Drag the ends to set when the group appears and disappears.</p>';
+    else if(l.segments)html+='<p>Drag either end of a segment to trim it, or drag the middle to move it.</p>';
     else if(l.follow)html+=num('offset','Offset from '+Scene.get(scene,l.follow.id).name,1-duration,duration-1,1,l.follow.offset);
     else html+=num('from','First frame',0,duration-1,1)+num('to','Last frame',0,duration-1,1);
     if(fields.includes('fade'))html+=num('fade','Fade frames',0,duration,1);
@@ -271,7 +271,8 @@ $('#help').onclick=()=>popup('Direct a video',
   '<p>Import music at the playhead. In <strong>Full song</strong>, drag the mint highlight to slide the music under the scene. Drag its top or bottom handle to trim the start or end. Click <strong>Full song</strong> for exact timing, volume and a looping preview.</p>'+
   '<p>For music across scenes, choose <strong>Scenes → Soundtrack</strong> or <strong>Use as soundtrack</strong> in a music clip. Pick a passage, click a scene label to cue it with <strong>Start here</strong>, then adjust the volume and fades with <strong>Play mix</strong>.</p>'+
   '<p>To lower music under speech, cut the music on either side of the line. Click the middle piece, lower <strong>Segment volume</strong> and choose <strong>Apply</strong>. Check <strong>Apply to all segments</strong> only to change the whole row.</p>'+
-  '<p>Scrub on the ruler. Drag clips or keyframe diamonds to retime. S cuts at the playhead. Delete removes just that segment and leaves a gap. Use the six-dot menu, side panel or Shift + Delete to remove the whole layer. Alt + arrows nudges a segment. Green strips open reactions.</p>'+
+  '<p>Scrub on the ruler. Drag either end of a bar to trim it or drag the middle to move it. Drag a diamond to retime a keyframe. Escape cancels a trim or move. Tab to a trim handle and use the arrows for one frame, or Shift + arrows for one second.</p>'+
+  '<p>S cuts at the playhead. Delete removes just that segment and leaves a gap. Use the six-dot menu, side panel or Shift + Delete to remove the whole layer. Alt + arrows nudges a segment. Green strips open reactions.</p>'+
   '<p>Space plays or pauses. Arrows step one frame. F expands the preview. Esc leaves the prompt or preview. Ctrl Z undoes an edit.</p>',
   [['Got it',()=>dialog.close()]]);
 const fileData=file=>new Promise((resolve,reject)=>{

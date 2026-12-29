@@ -159,7 +159,7 @@ function setupRig({get,check,clamp,object,only,basePose,segmentAt,segments,range
   }
   function visible(s,l,f){
     return !l.hidden&&!!segmentAt(s,l,f)&&
-      ancestors(s,l).every(p=>!p.hidden&&(p.type==='folder'||!!segmentAt(s,p,f)));
+      ancestors(s,l).every(p=>!p.hidden&&(p.type==='folder'&&!p.trim||!!segmentAt(s,p,f)));
   }
   function validate(s,l){
     if(l.placementAngle!==undefined)check(visual(l)&&Number.isFinite(l.placementAngle)&&Math.abs(l.placementAngle)<=360,
@@ -182,6 +182,8 @@ function setupRig({get,check,clamp,object,only,basePose,segmentAt,segments,range
       only(l.pin,['at','keepAngle']);
     }
     if(l.type==='folder')check(!l.segments&&!l.follow,'Folders use the timing of their contents.');
+    if(l.trim!==undefined)check(l.type==='folder'&&Array.isArray(l.trim)&&l.trim.length===2&&
+      l.trim.every(Number.isInteger)&&l.trim[0]>=0&&l.trim[0]<=l.trim[1]&&l.trim[1]<s.length,'Check the folder trim on '+l.name+'.');
     if(l.crop!=null)check(l.type==='image'&&Array.isArray(l.crop)&&l.crop.length===4&&l.crop.every(n=>Number.isFinite(n)&&n>=0)&&l.crop[2]>0&&l.crop[3]>0,'Invalid image bounds.');
     const rx=l.reaction;
     if(rx==null)return;
@@ -205,17 +207,38 @@ function setupRig({get,check,clamp,object,only,basePose,segmentAt,segments,range
       }
     }
   }
-  function span(s,l){
+  // A folder trim is a visibility window. Retain even the child clips and
+  // keys entirely outside it so reopening an edge recovers the whole pose.
+  function span(s,l,untrimmed=false){
+    if(l.trim&&!untrimmed)return [{from:l.trim[0],to:l.trim[1],source:l.trim[0]}];
+    return extent(s,branch(s,l),l);
+  }
+  function extent(s,parts,ignore){
     const ticks=[];
-    for(const part of branch(s,l)){
-      if(part.type!=='folder')for(const p of segments(s,part))ticks.push(p.from,p.to);
+    for(const part of parts){
+      if(part.type==='folder'){
+        if(part!==ignore&&part.trim)ticks.push(...part.trim);
+      }else for(const p of segments(s,part))ticks.push(p.from,p.to);
       for(const [,points] of Object.entries(part.keys))for(const [f] of points){
-        const t=timelineFrame(s,part,f);if(t!=null)ticks.push(t);
+        const t=part.type==='folder'?f:timelineFrame(s,part,f);if(t!=null)ticks.push(t);
       }
     }
     if(!ticks.length)return [];
     const from=Math.min(...ticks);
     return [{from,to:Math.max(...ticks),source:from}];
+  }
+  // An imported rig often has dozens of still drawings filling the whole
+  // scene. The folder already controls their visibility. There is no local
+  // animation to shift, and sliding these would pin the folder in place.
+  function movingParts(s,l){
+    const parts=branch(s,l);
+    if(!l.trim||parts.some(p=>p.type==='folder'&&(p.fade||p.motion!=='still')))return parts;
+    return parts.filter(p=>p.type==='folder'||p.type==='art'||p.segments||p.follow||
+      p.from||p.to!==s.length-1||p.fade||p.motion!=='still'||Object.keys(p.keys).length);
+  }
+  function slideBounds(s,l,parts=movingParts(s,l)){
+    const p=extent(s,parts)[0];
+    return [l.trim[0]-p.from,l.trim[0]+s.length-1-p.to];
   }
   function slide(s,l,op){
     const p=span(s,l)[0];
@@ -223,8 +246,13 @@ function setupRig({get,check,clamp,object,only,basePose,segmentAt,segments,range
       'Move the folder within the timeline. Cut individual clips inside it.');
     const delta=op.to-p.from;
     if(!delta)return;
-    const parts=branch(s,l),ids=new Set(parts.map(x=>x.id));
+    const parts=movingParts(s,l),ids=new Set(parts.map(x=>x.id));
+    if(l.trim){
+      const [min,max]=slideBounds(s,l,parts);
+      check(op.to>=min&&op.to<=max,'Keep the folder’s contents inside the scene.');
+    }
     for(const part of parts){
+      if(part.trim)part.trim=part.trim.map(t=>t+delta);
       if(part.follow&&ids.has(part.follow.id))continue;
       if(part.segments){
         if(part.follow){
@@ -295,6 +323,6 @@ function setupRig({get,check,clamp,object,only,basePose,segmentAt,segments,range
     return {name:actor.name,length:s.length,layers};
   }
   return {aim,turn,turnDelta,extract,visual,controls,children,ancestors,root,branch,locked,tree,vector,point,inverse,matrix,local,events,trigger,start,end,
-    pose,inherited,attach,visible,validate,span,slide,clear:s=>cache.delete(s)};
+    pose,inherited,attach,visible,validate,span,slideBounds,slide,clear:s=>cache.delete(s)};
 }
 if(typeof module!=='undefined')module.exports=setupRig;

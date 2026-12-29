@@ -35,6 +35,11 @@ const Talk=(()=>{
     let editing,original,imported,repair,take,node,raf,start=at,busy=false,ready=false;
     const settings=()=>({voice:voice.value,speed:+speed.value/100,pitch:+pitch.value});
     const label=id=>id==='recording'?'Imported recording':id.slice(3,4).toUpperCase()+id.slice(4);
+    const presets=VoicePresets.attach(panel,{settings,label,names,signal:controller.signal,apply(preset){
+      voice.value=preset.voice;
+      speed.value=Math.round(preset.speed*100);pitch.value=preset.pitch;
+      changed();
+    }});
     function message(note,error=false){
       status.textContent=note;status.classList.toggle('danger',error);
     }
@@ -47,6 +52,7 @@ const Talk=(()=>{
       tips.hidden=recorded||locked||!installed;
       for(const b of tips.children)b.disabled=busy;
       voice.disabled=busy||locked||!ready||!names.length;
+      presets.update(busy,locked,ready);
       choose.disabled=busy;file.disabled=busy||locked;
       zoom.disabled=!!editing?.locked;
       const canMake=installed&&!!text.value.trim();

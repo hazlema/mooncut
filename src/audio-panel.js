@@ -227,7 +227,7 @@ const AudioPanel=(()=>{
       if(current!==target)return;
       paintSource(offset,length);
       if(clip)clip.style.width=100*length/duration+'%';
-      const art=clip?.querySelector(':scope > svg');
+      const art=clip?.querySelector('.clipBody > svg');
       if(art)art.outerHTML=wave(buffer,offset,length,108,volume);
     }
     return {buffer,range,room,offset:range.offset,level:layer.hidden?0:volume,preview,finish(offset,length){

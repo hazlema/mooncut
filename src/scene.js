@@ -225,6 +225,7 @@ const Scene=(()=>{
     return p?p.source+f-p.from:null;
   }
   function timelineFrame(s,l,f,depth=0){
+    if(l.trim&&(f<l.trim[0]||f>l.trim[1]))return null;
     if(!l.segments)return f;
     const p=segments(s,l,depth).find(p=>f>=p.source&&f<=p.source+p.to-p.from);
     return p?p.from+f-p.source:null;
@@ -233,7 +234,105 @@ const Scene=(()=>{
     const parts=segments(s,l),index=parts.findIndex(p=>p.from<=f&&f<=p.to);
     check(index>=0,'Select a segment first.');
     const p=parts[index];
+    if(l.trim)return rig.slideBounds(s,l);
     return [(parts[index-1]?.to??-1)+1,(parts[index+1]?.from??s.length)-1-(p.to-p.from)];
+  }
+  // Both edges are inclusive. A split piece has to fit in two places:
+  // its gap on the timeline and the unused part of its original source.
+  function trimBounds(s,l,p,edge,buffer){
+    check(p&&(edge==='from'||edge==='to'),'Choose a clip edge.');
+    check(l.type!=='background','The background fills the video.');
+    let first=0,last=s.length-1;
+    if(l.type==='folder'){
+      const all=l.trim?rig.span(s,l,true)[0]??p:p;
+      first=Math.min(all.from,p.from);last=Math.max(all.to,p.to);
+    }
+    if(l.segments){
+      const i=l.segments.findLastIndex(q=>q.source<=p.source);
+      const prev=l.segments[i-1],next=l.segments[i+1];
+      const shift=anchor(s,l)-(l.segmentAnchor??l.from),offset=p.from-p.source;
+      first=Math.max(first,shift+(prev?prev.to+1:0),offset+(prev?prev.source+prev.to-prev.from+1:0));
+      last=Math.min(last,shift+(next?.from??s.length)-1,offset+(next?.source??s.length)-1);
+    }
+    if(l.type==='audio'){
+      check(buffer,'Missing recording.');
+      const {offset,total}=audioRange(l,p,buffer);
+      // A cut in the silent tail of an older project can be beyond the
+      // decoded recording. Its true distance back to the start still matters.
+      const start=l.segments?passageStart(l,p,wholeFrames(buffer)):offset;
+      first=Math.max(first,p.from-start);
+      // A legacy clip can already include silent frames after the file.
+      last=Math.min(last,Math.max(p.to,p.from+total-offset-1));
+    }
+    return edge==='from'?[first,p.to]:[p.from,last];
+  }
+  function trim(scene,id,frame,edge,value,buffer){
+    const s=copy(scene),l=get(s,id);
+    check(l&&Number.isInteger(frame),'Select a clip first.');
+    for(const item of [...rig.ancestors(s,l),...rig.branch(s,l)])requireUnlocked(item);
+    const p=segmentAt(s,l,frame);
+    const [min,max]=trimBounds(s,l,p,edge,buffer);
+    check(Number.isInteger(value)&&value>=min&&value<=max,'Keep the edge inside the available clip range.');
+    if(value===p[edge])return scene;
+    const from=edge==='from'?value:p.from,to=edge==='to'?value:p.to;
+    if(l.type==='folder'){
+      const all=rig.span(s,l,true)[0];
+      if(from===all?.from&&to===all?.to)delete l.trim;
+      else l.trim=[from,to];
+      return validateChange(scene,s);
+    }
+    const sound=l.type==='audio',whole=sound?wholeFrames(buffer):0;
+    const original=sound?audioRange(l,p,buffer).offset:0,offset=original+from-p.from;
+    // Keep simple layers editable with their existing first/last fields.
+    // A partial last frame, like a cut, needs the precise recording clock.
+    const simple=sound?offset===0||offset+to-from+1<=whole:
+      l.type!=='art'&&!l.fade&&l.motion==='still'&&!Object.keys(l.keys).length;
+    if(!l.segments&&!l.follow&&simple){
+      l.from=from;l.to=to;
+      if(sound){
+        if(offset)l.audioIn=offset;else delete l.audioIn;
+        if(l.speech&&offset)l.recordingFrames=whole;else delete l.recordingFrames;
+      }
+      return validateChange(scene,s);
+    }
+    // As with a cut, keep animation, fade and speech timing on the source
+    // clock. Work on the stored piece so a clipped follow cue keeps even
+    // its other pieces currently outside the scene.
+    if(!l.segments){
+      l.from=p.from;l.to=p.to;l.segments=[p];
+      if(sound)p.audioIn=original;
+    }
+    const q=l.segments.findLast(part=>part.source<=p.source);
+    // Like a selection in Full song, a trimmed piece keeps its recording
+    // position even if the user later changes the scene length.
+    if(sound){
+      q.audioIn=passageStart(l,q,whole);
+      l.recordingFrames=whole;
+    }
+    const shift=anchor(s,l)-(l.segmentAnchor??l.from);
+    const delta=value-shift-q[edge];
+    const source=q.source+(edge==='from'?delta:0);
+    const end=q.source+q.to-q.from+(edge==='to'?delta:0);
+    // Growing past the initial layer bounds changes the default offset
+    // inherited by cuts. Pin their actual recording positions first.
+    if(source<l.from||end>l.to){
+      if(sound)for(const part of l.segments)part.audioIn=passageStart(l,part,whole);
+      if(l.follow)l.segmentAnchor??=l.from;
+      l.from=Math.min(l.from,source);l.to=Math.max(l.to,end);
+    }
+    q[edge]+=delta;
+    if(edge==='from'){
+      q.source=source;
+      if(q.audioIn!==undefined)q.audioIn+=delta;
+    }
+    // Reopening a single unmoved take all the way also restores its
+    // ordinary timing fields and the ability to replace a voice line.
+    if(!l.follow&&l.segments.length===1&&q.source===l.from&&q.from===l.from&&q.to===l.to&&
+      q.volume===undefined&&(!sound||q.audioIn===passageStart(l,{source:l.from},whole))){
+      delete l.segments;
+      if(!l.speech||!l.audioIn)delete l.recordingFrames;
+    }
+    return validateChange(scene,s);
   }
   function rebaseSegments(s,l){
     const first=anchor(s,l);
@@ -306,9 +405,9 @@ const Scene=(()=>{
   }
   function basePose(s,l,f){
     const source=sourceFrame(s,l,f)??f;
-    const animatedFolder=l.type==='folder'&&(l.fade||l.motion!=='still');
-    const p={...l},age=source-(animatedFolder?start(s,l):l.segments?l.from:anchor(s,l));
-    const length=!l.fade&&l.motion==='still'?1:l.segments?l.to-l.from+1:finish(s,l)-start(s,l)+1;
+    const folder=l.type==='folder'&&(l.fade||l.motion!=='still')?rig.span(s,l,true)[0]:null;
+    const p={...l},age=source-(folder?folder.from:l.segments?l.from:anchor(s,l));
+    const length=!l.fade&&l.motion==='still'?1:folder?folder.to-folder.from+1:l.segments?l.to-l.from+1:finish(s,l)-start(s,l)+1;
     p.age=age;
     for(const [k,track] of Object.entries(l.keys))p[k]=sample(track,source);
     if(l.fade)p.opacity*=clamp(Math.min(age+1,length-age)/l.fade,0,1);
@@ -431,6 +530,9 @@ const Scene=(()=>{
     for(const l of s.layers)if(l.speech&&speech.actor(s,get(s,l.speech.actor))?.id!==l.speech.actor){
       requireUnlocked(l);delete l.speech;
     }
+    return validateChange(scene,s);
+  }
+  function validateChange(scene,s){
     rig.clear(s);validate(s);
     // Editing the source of a linked cue can retime a different layer.
     for(const l of s.layers){
@@ -567,12 +669,19 @@ const Scene=(()=>{
         l.segments=l.segments.flatMap(p=>{
           const from=edge(p.from),source=edge(p.source);
           const size=Math.min(edge(p.to+1)-from,edge(p.source+p.to-p.from+1)-source);
+          // A lone trimmed animation still occupies one frame even when
+          // both its edges round to the same boundary during a retime.
+          if(size<=0&&l.segments.length===1){
+            const at=time(p.from);
+            return [{...p,from:at,to:at,source:clamp(time(p.source),l.from,l.to)}];
+          }
           if(size<=0)return [];
           if(p.audioIn!==undefined&&l.recordingFrames!==undefined&&size>p.to-p.from+1)
             p.audioIn=Math.min(p.audioIn,Math.max(0,l.recordingFrames-size));
           return [{...p,from,to:from+size-1,source}];
         });
       }else {l.from=time(l.from);l.to=time(l.to)}
+      if(l.trim)l.trim=l.trim.map(time);
       if(l.reaction){
         l.reaction.delay=clamp(time(l.reaction.delay),-1800,1800);
         for(const [k,points] of Object.entries(l.reaction.keys))
@@ -599,7 +708,7 @@ const Scene=(()=>{
     return validate(s);
   }
   const api={rig,basePose,fps,clamp,shapes,createTypes,motion,blank,layer,isShader,withShader,sample,validate,ranges,fields,apply,pose,start,finish,uid,get,idOK,resize,storyboard,members,translate,toggleLock,
-    segments,segmentAt,sourceFrame,timelineFrame,moveBounds,audioFrames,audioRange,audioRoom,audioVolume,audible,withAudioIn,dialogueEnd,scaleAbout,rotateAbout};
+    segments,segmentAt,sourceFrame,timelineFrame,moveBounds,trimBounds,trim,audioFrames,audioRange,audioRoom,audioVolume,audible,withAudioIn,dialogueEnd,scaleAbout,rotateAbout};
   const speech=(typeof module!=='undefined'?require('./speech.js'):setupSpeech)(api);
   return {...api,speech};
 })();
