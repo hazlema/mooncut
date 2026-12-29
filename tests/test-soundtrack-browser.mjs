@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {chromium} from 'playwright-core';
+import {exportProject} from './project-export.mjs';
 import {signal} from './audio-fixture.mjs';
 
 const browser=await chromium.launch(),errors=[];
@@ -71,7 +72,7 @@ try{
     await action();
     return (await event).path();
   };
-  const save=()=>download(()=>page.keyboard.press('Control+s'));
+  const save=()=>download(()=>exportProject(page));
   await page.evaluate(()=>{
     const film=Movie.create(Scene.blank(60));
     for(let i=1;i<3;i++){Movie.add(film);film.scenes[i].scene=Scene.blank(60)}
@@ -260,12 +261,15 @@ try{
   assert.deepEqual(await track(),adopted);
   // A different scene can change the music. Undoing the adoption in
   // the old scene must not overwrite the newer movie-wide edit.
-  await click('#openScenes');await tiles.last().click();await click('#soundtrack');
-  await set('Volume',37);await close('Apply');await tiles.nth(1).click();await click('#doneScenes');
+  await click('#openScenes');await tiles.last().click();await click('#openScenes');await click('#soundtrack');
+  await set('Volume',37);await close('Apply');await tiles.nth(1).click();
   await click('#undo');assert.equal((await track()).volume,.37);assert.deepEqual(await local(),original);
   await click('#redo');assert.equal((await track()).volume,.37);assert.ok((await local()).hidden);
 
   await page.evaluate(()=>WorkspacePicker.save());
+  await q('#projectName').fill('Soundtrack test');
+  await q('#projectName').press('Enter');
+  await page.waitForFunction(()=>!dialog.open);
   assert.match(await q('#toast').textContent(),/Saved to default/);
   await page.reload();
   await page.waitForFunction(()=>Scenes.count===3&&Scenes.soundtrack?.volume===.37);

@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright-core';
+import {exportProject} from './project-export.mjs';
 
 const html=new URL('../Mooncut.html',import.meta.url).href;
 const browser=await chromium.launch(),errors=[];
@@ -105,7 +106,7 @@ try{
   await page.evaluate(()=>seek(0));near((await pose()).angle,25);
   await page.evaluate(()=>seek(60));
   const save=page.waitForEvent('download');
-  await page.keyboard.press('Control+s');const project=await (await save).path();
+  await exportProject(page);const project=await (await save).path();
   const saved=JSON.parse(await readFile(project,'utf8'));
   assert.deepEqual(saved.scene,after.scene);
   const rendered=await page.evaluate(()=>canvas.toDataURL());

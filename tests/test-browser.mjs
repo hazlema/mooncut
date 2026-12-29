@@ -1,5 +1,6 @@
 // Optional layout regression. Use the local build and never send a paid request.
 import {chromium} from 'playwright-core';
+import {exportProject} from './project-export.mjs';
 import {fileURLToPath} from 'node:url';
 
 const browser=await chromium.launch();
@@ -245,8 +246,8 @@ async function checkSegments(page,paste,send){
   });
   const before=await page.evaluate(()=>({scene,frame}));
   const waiting=page.waitForEvent('download');
-  await page.locator('#project').click();
-  await page.locator('#menu').getByText('Download project').click();
+  await page.locator('#export').click();
+  await page.locator('#menu').getByText('Project Export').click();
   const file=await (await waiting).path();
   await page.reload();
   await page.locator('#advanced').click();
@@ -327,9 +328,13 @@ async function checkRig(page,html,paste,send){
   await page.locator('#menu').getByText('Blank video').click();
   // The orb passes on frame 40. Insert Bear in time for both wave timings.
   await page.evaluate(()=>seek(32));
-  await page.locator('#import').click();
-  await page.locator('#menu').getByText('SVG rig').click();
-  await page.locator('#svgRig').setInputFiles(html.replace(/Mooncut\.html$/,'Examples/Bear.svg'));
+  const importFromPlus=async(button,label,file)=>{
+    await page.locator(button).click();
+    const picker=page.waitForEvent('filechooser');
+    await page.locator('#menu').getByText(label,{exact:true}).click();
+    await (await picker).setFiles(file);
+  };
+  await importFromPlus('#attach','Import SVG rig…',html.replace(/Mooncut\.html$/,'Examples/Bear.svg'));
   await page.waitForFunction(()=>scene.layers.some(l=>l.baseType==='Humanoid'),null,{timeout:5000});
   const hand=await page.evaluate(()=>{
     const bear=Scene.get(scene,focusLayer);
@@ -383,7 +388,7 @@ async function checkRig(page,html,paste,send){
   },{original,delta});
   await verify(30);await page.locator('#undo').click();await verify(0);
   await page.locator('#redo').click();await verify(30);
-  const save=page.waitForEvent('download');await page.keyboard.press('Control+s');
+  const save=page.waitForEvent('download');await exportProject(page);
   const file=await (await save).path();
   await page.reload();await page.locator('#advanced').click();await page.locator('#load').setInputFiles(file);
   await page.waitForFunction(()=>scene.name==='Wave goodbye',null,{timeout:5000});
@@ -398,7 +403,7 @@ async function checkRig(page,html,paste,send){
   if(!exported.suggestedFilename().endsWith('.svg'))throw Error('Expected the reusable SVG');
   const rigFile=await exported.path();
   const count=await page.evaluate(()=>scene.layers.length);
-  await page.locator('#savedRig').setInputFiles(rigFile);
+  await importFromPlus('#add','Import saved rig…',rigFile);
   await page.waitForFunction(n=>scene.layers.length>n,count,{timeout:5000});
   const point=await page.evaluate(parts=>{
     const actor=Scene.get(scene,focusLayer),nodes=Rig.branch(scene,actor);

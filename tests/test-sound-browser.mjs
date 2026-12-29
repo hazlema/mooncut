@@ -6,6 +6,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {chromium} from 'playwright-core';
+import {exportProject} from './project-export.mjs';
 import S from '../src/scene.js';
 
 const dir=await mkdtemp(join(tmpdir(),'mooncut-sound-ui-')),file=join(dir,'Mooncut.html');
@@ -119,7 +120,7 @@ try{
   assert.equal(speech.cues.length,45);assert.notEqual(speech.cues[4][0],'rest');assert.equal(speech.cues[40][0],'rest');
   assert.ok(!result.source.includes(text));
   for(const secret of [text,direction,voice,'data:audio/'])assert.ok(!result.director.includes(secret));
-  const project=await download(()=>page.keyboard.press('Control+s'));
+  const project=await download(()=>exportProject(page));
   assert.ok(project.includes('data:audio/wav;base64,'));
   const requests=events.length;
   await click('#talk');await click('#previewTalk');await idle();

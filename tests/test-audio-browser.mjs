@@ -5,6 +5,7 @@ import {spawnSync} from 'node:child_process';
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {chromium} from 'playwright-core';
+import {exportProject} from './project-export.mjs';
 import {signal} from './audio-fixture.mjs';
 
 const browser=await chromium.launch(),errors=[];
@@ -347,7 +348,7 @@ try{
   await edit(1);await close('Cancel');
   await click('#quickCommands');await q('#commandPanel').getByText('Fade out segment').click();
   await q('#commandFade').fill('24');await click('#runCommand');
-  const download=page.waitForEvent('download');await page.keyboard.press('Control+s');
+  const download=page.waitForEvent('download');await exportProject(page);
   const path=await (await download).path();
   const doc=JSON.parse(await readFile(path,'utf8'));
   assert.equal(Object.keys(doc.media).length,1);

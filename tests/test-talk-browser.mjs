@@ -6,6 +6,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {chromium} from 'playwright-core';
+import {exportProject} from './project-export.mjs';
 import S from '../src/scene.js';
 
 const html=new URL('../Mooncut.html',import.meta.url),real=process.env.MOONCUT_TEST_VOICES==='1';
@@ -20,7 +21,7 @@ try{
   const closed=()=>q('#dialog').waitFor({state:'hidden'});
   const project=async()=>{
     const saving=page.waitForEvent('download');
-    await page.keyboard.press('Control+s');
+    await exportProject(page);
     return readFile(await (await saving).path());
   };
   const load=async buffer=>{

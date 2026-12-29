@@ -51,8 +51,8 @@ const AssetStore=(()=>{
       throw Error('Restart the local Mooncut server and refresh this page to save Shadertoy backgrounds.');
     if(!storage.shaderBackgrounds&&request.kind==='shader')
       throw Error('Restart the local Mooncut server and refresh this page to save shader backgrounds.');
-    if(!storage.workspaceMovies&&['workspaces','loadMovie','saveMovie','describe'].includes(request.action))
-      throw Error('Restart the local Mooncut server and refresh this page to use Workspaces.');
+    if(!storage.workspaceProjects&&['workspaces','projects','loadMovie','saveMovie','describe'].includes(request.action))
+      throw Error('Restart the local Mooncut server and refresh this page to use workspace projects.');
     const response=await fetch('/library',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify(request)}).catch(()=>{throw Error('Could not reach the local Mooncut server.')});
     const data=await response.json();

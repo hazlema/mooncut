@@ -9,7 +9,7 @@ function popup(title,body,actions=[]) {
   });
   dialog.showModal();
 }
-function dropdown(target,items,{heading,at}={}) {
+function dropdown(target,items,{heading,at,focus=false}={}) {
   if(!at&&!menu.hidden&&menu.anchor===target){menu.hidden=true;return}
   menu.anchor=at?null:target;
   menu.replaceChildren();
@@ -17,8 +17,18 @@ function dropdown(target,items,{heading,at}={}) {
     const title=document.createElement('div');
     title.className='menuHeading';title.textContent=heading;title.title=heading;menu.append(title);
   }
-  for(const [label,fn,glyph] of items) {
+  for(const item of items) {
+    if(typeof item==='string'){
+      const section=document.createElement('div');
+      section.className='menuSection';section.textContent=item;menu.append(section);
+      continue;
+    }
+    const [label,fn,glyph,shortcut]=item;
     const b=document.createElement('button');b.textContent=label;
+    if(shortcut){
+      b.dataset.shortcut='Ctrl+'+shortcut;
+      b.setAttribute('aria-keyshortcuts','Control+'+shortcut+' Meta+'+shortcut);
+    }
     if(glyph)b.insertAdjacentHTML('afterbegin',icon(glyph,16));
     if(glyph==='trash')b.className='danger';
     if(fn)b.onclick=()=>{menu.hidden=true;fn()};
@@ -29,7 +39,7 @@ function dropdown(target,items,{heading,at}={}) {
   const r=at?{left:at.clientX,top:at.clientY,bottom:at.clientY}:target.getBoundingClientRect();
   menu.style.left=Math.max(6,Math.min(r.left,innerWidth-menu.offsetWidth-10))+'px';
   menu.style.top=Math.max(6,r.bottom+menu.offsetHeight+12>innerHeight?r.top-menu.offsetHeight-6:r.bottom+6)+'px';
-  if(heading)menu.querySelector('button:enabled')?.focus({preventScroll:true});
+  if(heading||focus)menu.querySelector('button:enabled')?.focus({preventScroll:true});
 }
 function menuArrows(e){
   const buttons=[...e.currentTarget.querySelectorAll('button:enabled')],i=buttons.indexOf(e.target);
@@ -243,36 +253,7 @@ function addLayer(type) {
   };
   if(title)inputPopup('Add a title','Text','Your title',create);else create();
 }
-$('#help').onclick=()=>popup('Direct a video',
-  '<p><strong>Canvas</strong> opens ready for your artwork. Drop files, choose Import, or use + for text and shapes. Enter a direction like “Create a 15 second video. Make the lamp extend, pause, then switch on.” Choose the director beside the prompt for AI options.</p>'+
-  '<p>Click the <strong>workspace name</strong> at the top left to open or create a folder. Save and switch keeps the current movie in the folder you’re leaving. To save without leaving, choose <strong>… → Save to workspace</strong>. Click the <strong>scene number</strong> to browse the movie.</p>'+
-  '<p><strong>Scenes</strong> shows your movie in order. Choose New scene to add a blank shot. Click a thumbnail to edit that scene, then choose Done. Drag the six dots to reorder scenes or focus a thumbnail and press Alt + ← or →.</p>'+
-  '<p>Open <strong>…</strong> under a thumbnail. <strong>Save scene</strong> downloads that shot as an editable .mooncut file. <strong>Duplicate scene</strong> puts a copy after the original. <strong>Delete scene</strong> asks for confirmation.</p>'+
-  '<p>Choose <strong>No transition</strong> under a scene to try a burst of static, a dissolve or a wipe into the next shot. Adjust the length, preview the change and click <strong>Apply</strong>.</p>'+
-  '<p>Space plays the current scene. Use <strong>Scenes → Play movie</strong> to preview all the scenes with sound. Ctrl S downloads an editable copy of the project. <strong>Export → Video</strong> records the whole movie in grid order.</p>'+
-  '<p><strong>Assets (A)</strong> opens your library. Filter by type or choose <strong>Recently used</strong> to find the last assets you added to a scene. Click thumbnails to add layers, then choose Done. Drop files inside Assets to save them for later. Choose an episode for its own files, or Shared for art you use across episodes.</p>'+
-  '<p>Open <strong>Assets → Backgrounds</strong>, paste a Shadertoy Image pass or Unit 404 shader and choose <strong>Save &amp; use</strong>. Choose <strong>Generate</strong> to create one from a description. Select the background in the timeline to adjust speed, opacity and which sound it reacts to.</p>'+
-  '<p>Drop .glsl or .frag files directly on the canvas. With the local server, put files in the <strong>Backgrounds</strong> folder beside Mooncut.html and click the refresh arrow in Backgrounds to share them across workspaces.</p>'+
-  '<p><strong>New asset → Generate asset</strong> draws an SVG from your description. Choose, drop or paste up to four reference images. Try “Use image 1 for the shape and image 2 for the colors.” Mention the pieces you want to move. Generation can take a few minutes. Preview the drawing, then choose Save to Assets or Rig drawing to place joints first.</p>'+
-  '<p>Use <strong>New asset → Save selection</strong> to reuse a layer or group. Choose <strong>Save to Assets</strong> in the rig editor to keep the whole SVG with its pins and starting pose.</p>'+
-  '<p><strong>Move and resize</strong> in either view. Drag the artwork to move it. Click it and drag a corner to resize the whole drawing, keeping its proportions and the opposite corner fixed. Press Escape during a drag to cancel or Ctrl Z afterward to undo.</p>'+
-  '<p>Drag the <strong>round arrow</strong> to rotate the whole drawing around its pivot. Hold Shift to snap to 15° steps, or focus the handle and use the arrow keys for 1° adjustments. Alt-drag a pinned part to turn just that joint.</p>'+
-  '<p>Drag near a canvas edge to snap into place. A mint line marks the aligned edge. Hold Ctrl or Command while dragging to turn snapping off.</p>'+
-  '<p>Right-click a drawing or select <strong>Arrange</strong> to raise or lower it. For a background, choose <strong>Fill canvas</strong> to cover the frame without stretching, then <strong>Send to back</strong> to put it behind the other drawings.</p>'+
-  '<p>Choose a character in <strong>Assets → Actors</strong>, including the Unit 404 cast. Select the actor and choose <strong>Talk</strong>. Type a line, choose a voice and set the camera zoom. Preview, then add it at the playhead. Click the waveform to change volume or edit the line. For a plain rig, choose <strong>Rig → Set up actor</strong> and mark its mouth.</p>'+
-  '<p>Click an object and use Edit, or type <strong>@</strong> to find a layer by name. Use the arrow keys and Enter to insert it. The conversation button shows prior directions, replies and replay controls.</p>'+
-  '<p>Open <strong>Commands</strong> above the prompt to fade a clip in or out, smooth every scene with an AI director or save your own steps. Use <strong>%segment%</strong> for the selected clip or <strong>%layer%</strong> for the whole layer. Check the preview and choose This scene or All scenes before running.</p>'+
-  '<p>Find <strong>Rig</strong> beside the + under the prompt in either view. Drop a plain SVG to rig it. Select a piece, choose Pin, click the joint, then select the attached piece. Use Test turn and Set as start. Find part and Reset position recover lost pieces. Save rig stores the pins in the SVG.</p>'+
-  '<p>Drop a saved SVG to add it to a scene. Alt-drag a pinned part to turn it at this frame. Shift-drag a limb to pose two joints. Use Rig → Group layers (Ctrl G) to group drawings.</p>'+
-  '<p><strong>Timeline (T)</strong> opens or closes the timeline and full conversation. <strong>Scene</strong> shows whole drawings, groups and audio. Click a part on the canvas and choose <strong>All parts</strong> to find its track. Click a layer name for properties and keyframes. Drag the six dots to reorder, or click a padlock to protect a layer.</p>'+
-  '<p>To direct one moment, click <strong>Start Region</strong> on its first frame. Scrub to see the frame count and duration in seconds, then click <strong>End Region</strong>. Each AI direction includes those frames until you click <strong>Clear Region</strong> or change scenes.</p>'+
-  '<p>Import music at the playhead. In <strong>Full song</strong>, drag the mint highlight to slide the music under the scene. Drag its top or bottom handle to trim the start or end. Click <strong>Full song</strong> for exact timing, volume and a looping preview.</p>'+
-  '<p>For music across scenes, choose <strong>Scenes → Soundtrack</strong> or <strong>Use as soundtrack</strong> in a music clip. Pick a passage, click a scene label to cue it with <strong>Start here</strong>, then adjust the volume and fades with <strong>Play mix</strong>.</p>'+
-  '<p>To lower music under speech, cut the music on either side of the line. Click the middle piece, lower <strong>Segment volume</strong> and choose <strong>Apply</strong>. Check <strong>Apply to all segments</strong> only to change the whole row.</p>'+
-  '<p>Scrub on the ruler. Drag either end of a bar to trim it or drag the middle to move it. Drag a diamond to retime a keyframe. Escape cancels a trim or move. Tab to a trim handle and use the arrows for one frame, or Shift + arrows for one second.</p>'+
-  '<p>S cuts at the playhead. Delete removes just that segment and leaves a gap. Use the six-dot menu, side panel or Shift + Delete to remove the whole layer. Alt + arrows nudges a segment. Green strips open reactions.</p>'+
-  '<p>Open a folder’s six-dot menu and choose <strong>Ungroup</strong> to keep its layers or <strong>Delete group</strong> to remove the folder and everything inside it.</p>'+
-  '<p>Space plays or pauses. Arrows step one frame. F expands the preview. Esc leaves the prompt or preview. Ctrl Z undoes an edit.</p>',
+$('#help').onclick=()=>popup('Commands & shortcuts',$('#helpTemplate').innerHTML,
   [['Got it',()=>dialog.close()]]);
 const fileData=file=>new Promise((resolve,reject)=>{
   const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);
@@ -366,17 +347,26 @@ async function readFiles(list,slideshow,flat) {
   if(failed.length)toast('Couldn’t read '+failed.join(', '));
 }
 $('#newProject').onclick=e=>dropdown(e.currentTarget,[
-  ['Blank video',()=>fresh(Scene.blank())],['Photo slideshow…',()=>$('#photos').click()],
-  ['Open project…',()=>$('#load').click()],['Fireside break · 15 s demo',openFireside],
-  ['Bear & Moon demo',()=>fresh(Template.demo(),90)],['Wave goodbye · rig demo',openFlyby],
+  ['Blank video',()=>fresh(Scene.blank()),'plus'],
+  ['Photo slideshow…',()=>$('#photos').click(),'imagePlus'],
+  ['Open project…',()=>$('#load').click(),'folder'],
+  'Examples',
+  ['Pip and the Spotlight',()=>openExample('Pip-and-the-Spotlight'),'spotlight'],
+  ['Pip starter scene',()=>openExample('Pip-starter'),'pencil'],
+  ['Northern Lights',()=>openExample('Northern-Lights'),'landscape'],
+  ['Three Scenes',()=>openExample('Three-Scenes'),'scenes'],
+  ['Postcard',()=>openExample('Postcard'),'image'],
+  ['Shooting Star',()=>openExample('Shooting-Star'),'spark'],
+  ['Fireside break · 15 s demo',openFireside,'flame'],
+  ['Bear & Moon demo',()=>fresh(Template.demo(),90),'moon'],
+  ['Wave goodbye · rig demo',openFlyby,'rig'],
   ['Talking Bear · voice demo',openTalkDemo,'talk']
-]);
-$('#import').onclick=e=>dropdown(e.currentTarget,[
-  ['Images, sound or backgrounds…',()=>$('#file').click()],['SVG rig…',()=>$('#svgRig').click()],['SVG as image…',()=>$('#svgImage').click()],['Saved rig…',()=>$('#savedRig').click()]
-]);
+],{focus:true});
 $('#add').onclick=$('#attach').onclick=e=>dropdown(e.currentTarget,[
-  ['Import images or sound…',()=>$('#file').click()],['Actors…',()=>AssetBrowser.actors(),'talk'],['Backgrounds…',()=>AssetBrowser.backgrounds(),'landscape'],
-  ['Import SVG rig…',()=>$('#svgRig').click()],['Add text',()=>addLayer('text')],
+  ['Import images, sound or backgrounds…',()=>$('#file').click(),'import'],
+  ['Actors…',()=>AssetBrowser.actors(),'talk'],['Backgrounds…',()=>AssetBrowser.backgrounds(),'landscape'],
+  ['Import SVG rig…',()=>$('#svgRig').click()],['Import SVG as image…',()=>$('#svgImage').click()],
+  ['Import saved rig…',()=>$('#savedRig').click()],['Add text',()=>addLayer('text')],
   ...Scene.shapes.map(type=>['Add '+type,()=>addLayer(type)])]);
 for(const el of [$('#file'),$('#photos'),$('#svgImage')])el.onchange=()=>{importFiles([...el.files],el.id==='photos',el.id==='svgImage');el.value=''};
 for(const el of [$('#svgRig'),$('#editSvg')])el.onchange=()=>{SvgRig.open(el.files[0],el.id==='editSvg'?'edit':'auto');el.value=''};
@@ -400,7 +390,7 @@ function saveScene(film,index){
   const data=Movie.encode({name,scenes:[shot]},files);
   downloadProject(data,film.name+' - Scene '+(index+1));
 }
-function save(rigOnly=false) {
+function exportProject(rigOnly=false) {
   const rig=rigOnly,selected=Scene.get(scene,focusLayer);
   if(rig&&!Rig.visual(selected)){toast('Select a character or part first.');return}
   if(rig&&selected.svg){
@@ -433,13 +423,20 @@ function insertRig(project,name){
   commit(merged);selectLayer(actor.id);$('#scroll').scrollTop=0;
   return actor;
 }
-function openFireside(){
-  return openProject(new File([JSON.stringify(firesideExample)],'Fireside-break.mooncut'));
+async function openExample(name){
+  const project=exampleProjects[name],media={};
+  for(const [id,index] of Object.entries(project.media))media[id]=exampleMedia[index];
+  const file=new File([JSON.stringify({...project,media})],name+'.mooncut');
+  if(!await openProject(file))return;
+  // Show the saved pose but play the example from its first frame.
+  cover=true;
+  if(name==='Pip-starter')Workspace.report('Pip is ready. What should the spotlight do?');
+  if(name==='Three-Scenes')Workspace.report('Press F6 to play all three scenes.');
+  return true;
 }
+function openFireside(){return openExample('Fireside-break')}
 async function openTalkDemo(){
-  const previous=scene;
-  await openProject(new File([JSON.stringify(talkingBearExample)],'Talking-Bear.mooncut'));
-  if(scene===previous)return;
+  if(!await openExample('Talking-Bear'))return;
   const l=scene.layers.find(l=>l.speech);
   if(!l)return;
   seek(l.from);cover=true;selectLayer(l.speech.actor);
@@ -475,6 +472,15 @@ function openProject(file,append=false){
 // Prepare the entire movie before replacing any live scene or media. Both
 // file imports and workspace switches can fail on a later scene's artwork.
 async function prepareMovie(doc){
+  if(doc.version===1){
+    const next=Template.demo(doc.scene);
+    doc.media={};
+    for(const m of doc.scene.media){
+      const {data,id,type,name,to,...rest}=m;doc.media[id]=data;
+      next.layers.push(Scene.layer(id,type,name,next.length,{...rest,asset:id,scale:m.size,to:to-1,hidden:doc.scene.hidden.includes(id)}));
+    }
+    doc.version=2;doc.scene=next;
+  }
   const movie=Movie.read(doc),incoming=new Map(),decoded=new Map();
   const layers=movie.scenes.flatMap(entry=>entry.scene.layers);
   if(movie.soundtrack)layers.push(movie.soundtrack);
@@ -496,15 +502,6 @@ async function readProject(file,append){
     if(append&&text.trimStart().startsWith('<'))return SvgRig.open(file);
     const doc=JSON.parse(text);
     if(append&&(doc.version!==2||doc.rig!==true))throw Error('Choose a rigged SVG or a .rig.mooncut file.');
-    if(doc.version===1){
-      const next=Template.demo(doc.scene);
-      doc.media={};
-      for(const m of doc.scene.media){
-        const {data,id,type,name,to,...rest}=m;doc.media[id]=data;
-        next.layers.push(Scene.layer(id,type,name,next.length,{...rest,asset:id,scale:m.size,to:to-1,hidden:doc.scene.hidden.includes(id)}));
-      }
-      doc.version=2;doc.scene=next;
-    }
     const prepared=await prepareMovie(doc),{movie}=prepared;
     if(scene!==base||recording||drag)throw Error('Scene changed during import. Try again.');
     publishMedia(prepared);
@@ -514,12 +511,14 @@ async function readProject(file,append){
     }
     Scenes.load(movie);
     if(doc.library)await AssetBrowser.restore(doc.library);
+    return true;
   }catch(e){toast(append&&e.message?e.message:'Couldn’t open this Mooncut project.')}
 }
 $('#project').onclick=e=>dropdown(e.currentTarget,[
   ['Rename project',()=>inputPopup('Rename project','Name',Scenes.name,Scenes.rename)],
-  ['Scene length',()=>$('#duration').click()],['Save to workspace',WorkspacePicker.save],
-  ['Download project',()=>save()],['Open project…',()=>$('#load').click()],
+  ['Scene length',()=>$('#duration').click()],['Workspace projects…',WorkspacePicker.browse],
+  ['Save to workspace',WorkspacePicker.save,null,'S'],['Save as…',WorkspacePicker.saveAs],
+  ['Open project…',()=>$('#load').click()],
   ['Commands & shortcuts',()=>$('#help').click()]
 ],{heading:Scenes.name});
 $('#export').onclick=e=>dropdown(e.currentTarget,[
@@ -530,8 +529,39 @@ $('#export').onclick=e=>dropdown(e.currentTarget,[
     if(issue){toast('Couldn’t export this frame. '+issue.message);return}
     canvas.toBlob(blob=>download(blob,Scenes.name+'-'+frame+'.png'));
   }],
-  ['Editable project',()=>save()],['Selected rig',()=>save(true)]
-]);
+  ['Project Export',()=>exportProject()],['Selected rig',()=>exportProject(true)]
+],{focus:e.detail===0});
+function projectShortcut(e){
+  if(e.altKey||e.shiftKey)return;
+  const key=e.key.toLowerCase();
+  if(e.ctrlKey||e.metaKey)return key==='s'?'save':key==='p'?'export':undefined;
+  if(key==='f5')return 'playScene';
+  if(key==='f6')return 'playAll';
+}
+function runProjectShortcut(action,grid){
+  Mentions.close();menu.hidden=true;
+  if(action==='save')return WorkspacePicker.save(grid);
+  const button=$('#'+action);
+  if(button.disabled)return;
+  if(grid){
+    if(action==='playAll')return $('#previewMovie').click();
+    dialog.close();
+  }
+  if(action==='export'&&$('#app').classList.contains('big'))Workspace.expand();
+  button.click();
+}
+// Reserve these browser keys even while a modal or drag blocks the action.
+// Scenes and the SVG editor handle their own keys inside the dialog.
+document.addEventListener('keydown',e=>{
+  const action=projectShortcut(e);
+  if(!action)return;
+  e.preventDefault();
+  // Focus can linger inside a closed dialog until the next paint.
+  if($('dialog[open]')||e.target.closest?.('#commandPanel:not([hidden])'))return;
+  e.stopPropagation();
+  if(e.repeat||e.isComposing||drag||recording)return;
+  runProjectShortcut(action);
+},true);
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
     menu.hidden=true;
@@ -542,9 +572,6 @@ document.addEventListener('keydown',e=>{
     }
   }
   if(drag||e.key===' '&&e.target.closest('header button,.label button,#menu button,#trackModes button,#region,#segmentTools button,#songEdit,#soundtrackRow button,#welcome button,#chat button,#quickCommands'))return;
-  if(!dialog.open&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){
-    e.preventDefault();save();return;
-  }
   if(dialog.open||e.target.matches('input:not([type=range]),textarea,select'))return;
   const key=e.key.toLowerCase();
   if(key==='a'&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.repeat&&!$('#app').classList.contains('big')){

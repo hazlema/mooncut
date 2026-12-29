@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright-core';
+import {exportProject} from './project-export.mjs';
 
 const html=new URL('../Mooncut.html',import.meta.url).href;
 const wav=Buffer.alloc(44+8000);
@@ -25,7 +26,7 @@ try{
   };
   const project=async()=>{
     const saving=page.waitForEvent('download');
-    await page.keyboard.press('Control+s');
+    await exportProject(page);
     return JSON.parse(await readFile(await (await saving).path(),'utf8'));
   };
   const load=doc=>q('#load').setInputFiles({name:'Three.mooncut',mimeType:'application/json',
@@ -45,7 +46,7 @@ try{
   await page.waitForFunction(()=>scene.layers.some(l=>l.type==='audio'));
   const middle=await state();
   await shot('#2233ee');await page.evaluate(()=>seek(21));
-  await open();await tiles.nth(0).click();await done();
+  await open();await tiles.nth(0).click();
   const doc=await project();
   assert.ok(Object.values(doc.media).some(m=>m.includes('data-mooncut-rig')));
   assert.ok(Object.values(doc.media).some(m=>m.startsWith('data:audio/wav')));
@@ -56,11 +57,11 @@ try{
   await page.waitForFunction(()=>$('#toast').textContent.includes('Couldn’t open'));
   assert.deepEqual(await state(),before);
   await page.reload();await load(doc);await page.waitForFunction(()=>scene.length===30);
-  await open();await tiles.nth(1).click();await done();
+  await open();await tiles.nth(1).click();
   const reopened=await state();
   assert.equal(reopened.frame,6);assert.deepEqual(reopened.folded,middle.folded);
   assert.ok(reopened.pixels===middle.pixels,'the inactive rig should open in the same pose');
-  await open();await tiles.nth(2).click();await done();
+  await open();await tiles.nth(2).click();
   assert.equal((await state()).frame,21);
   await q('#chat textarea').fill('{"edits":[{"id":"canvas","set":{"color":"#ffc511"}}]}');
   await q('#chat textarea').press('Enter');
@@ -82,10 +83,60 @@ try{
   await q('#moviePlay').click();await page.keyboard.press('Escape');
   assert.ok(await q('#sceneGrid').isVisible());
   assert.deepEqual(await state(),editing);
-  await tiles.nth(2).click();await done();await page.evaluate(()=>seek(13));
+  await tiles.nth(2).click();await page.evaluate(()=>seek(13));
   const third=await state();
   assert.equal(await q('#currentScene').textContent(),'Scene 3');
   assert.equal(third.scene.layers[0].color,'#ee2233');
+  // Function keys work from the grid and from the prompt. Holding F5
+  // doesn't toggle repeatedly, and F6 always starts with the first shot.
+  await open();await page.keyboard.press('F6');
+  await q('#backScenes').click();
+  assert.ok(await q('#sceneGrid').isVisible());
+  await page.keyboard.press('F5');
+  assert.ok(await q('#dialog').isHidden());
+  assert.ok(await page.evaluate(()=>playing&&Scenes.project().active===2));
+  await page.keyboard.press('F5');assert.ok(!await page.evaluate(()=>playing));
+  await q('#chat textarea').focus();
+  await page.keyboard.down('F5');await page.keyboard.down('F5');await page.keyboard.up('F5');
+  assert.ok(await page.evaluate(()=>playing&&Scenes.project().active===2));
+  await page.keyboard.press('F6');
+  assert.equal(await q('#movieCounter').textContent(),'Scene 1 of 3');
+  assert.equal(await q('#backScenes').count(),0);
+  assert.ok(!await page.evaluate(()=>playing));
+  await page.keyboard.press('Escape');await page.evaluate(()=>seek(13));
+  assert.deepEqual(await state(),third);
+  // The two scene controls share playback. All has its own clock, one
+  // click away even while the editor is playing the last shot.
+  await q('#playScene').click();
+  await page.waitForFunction(()=>playing&&frame!==13);
+  assert.equal(await q('#play').getAttribute('aria-label'),'Pause');
+  assert.equal(await q('#playScene').getAttribute('aria-label'),'Pause current scene');
+  assert.ok(await q('#dialog').isHidden());
+  await q('#play').click();
+  assert.equal(await q('#playScene').getAttribute('aria-label'),'Play current scene');
+  await q('#play').click();await q('#playScene').click();
+  assert.ok(!await page.evaluate(()=>playing));
+  await q('#playScene').click();await q('#playAll').click();
+  await q('#movieCanvas').waitFor();
+  await page.waitForFunction(()=>+$('#movieScrub').value>0);
+  assert.ok(!await page.evaluate(()=>playing));
+  assert.equal(await q('#movieScrub').getAttribute('max'),'89');
+  assert.equal(await q('#backScenes').count(),0);
+  const paused=await state();
+  await q('#movieScrub').fill('31');
+  assert.equal(await q('#movieCounter').textContent(),'Scene 2 of 3');
+  await q('#closeMovie').click();
+  assert.ok(await q('#dialog').isHidden());
+  assert.deepEqual(await state(),paused);
+  await page.evaluate(()=>seek(13));
+  const fromStart=await page.evaluate(()=>{
+    $('#playAll').click();
+    return [$('#movieCounter').textContent,$('#movieScrub').value];
+  });
+  assert.deepEqual(fromStart,['Scene 1 of 3','0']);
+  await page.keyboard.press('Escape');
+  assert.ok(await q('#dialog').isHidden());
+  assert.deepEqual(await state(),third);
   await video();await q('#cancelMovie').click();
   assert.deepEqual(await state(),third);
   await q('#mute').click(); // muting a preview must not silence the file

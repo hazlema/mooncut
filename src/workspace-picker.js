@@ -1,11 +1,17 @@
-// A workspace owns one editable movie and its asset folders. Browsing another
-// folder in Assets does not change the destination of a movie save.
+// Files belong to a workspace, independently of the folder open in Assets.
+// Only a movie opened or saved here can update that particular file. Blank
+// movies, demos and imports get new objects, even if they share its title.
 const WorkspacePicker=(()=>{
   const count=(n,word)=>n+' '+word+(n===1?'':'s');
-  const summaries=async()=>{
+  const saved=new WeakMap();
+  function binding(movie,workspace){
+    const record=saved.get(movie);
+    if(record?.workspace===workspace&&record.name===movie.name)return record;
+  }
+  async function directory(workspace){
     await AssetBrowser.ready();
-    return AssetStore.send({action:'workspaces'});
-  };
+    return AssetStore.send(workspace?{action:'projects',workspace}:{action:'workspaces'});
+  }
   function coverFor(movie){
     const current=movie.scenes[movie.active],entry=emptyScene(current)?movie.scenes.find(e=>!emptyScene(e)):current;
     if(!entry)return '';
@@ -15,45 +21,48 @@ const WorkspacePicker=(()=>{
     sceneStill(still,entry,clip);
     return AssetMedia.thumbnail(still);
   }
-  async function persist(row){
-    const where=AssetBrowser.location(),movie=Scenes.project();
-    if(row?.name!==where.workspace)throw Error('Reopen Workspaces to refresh the current folder.');
-    const source=JSON.stringify(Movie.encode(movie,files,where));
-    row.revision=await AssetStore.send({action:'saveMovie',workspace:where.workspace,source,
-      preview:coverFor(movie),revision:row.revision});
+  async function persist(asName){
+    const where=AssetBrowser.location(),{workspace}=where,movie=Scenes.project();
+    const current=asName===undefined?binding(movie,workspace):null,title=movie.name;
+    const name=current?.name??AssetCatalog.projectName(asName??title);
+    const file=current?.file??name+'.mooncut',preview=coverFor(movie);
+    const source=JSON.stringify(Movie.encode({...movie,name},files,where));
+    await AssetBrowser.ready();
+    const revision=await AssetStore.send({action:'saveMovie',workspace,source,file,preview,revision:current?.revision??null});
+    saved.set(movie,{workspace,name,file,revision});
+    if(movie===Scenes.project()&&movie.name===title&&name!==title)Scenes.rename(name);
   }
-  function confirmReplace(row){
-    return new Promise(resolve=>{
-      let replace=false;
-      popup('Replace the saved movie?',
-        '<p>Saving “'+esc(Scenes.name)+'” in “'+esc(row.name)+'” will replace “'+esc(row.project)+'”.</p>',[
-          ['Cancel',()=>dialog.close()],
-          ['Replace movie',()=>{replace=true;dialog.close()}]
-        ]);
-      dialog.addEventListener('close',()=>resolve(replace),{once:true});
-    });
+  function available(grid){
+    return (!dialog.open||grid?.parentElement===dialog&&!grid.hidden)&&!drag&&!recording&&!$('#openWorkspaces').disabled;
   }
-  async function save(){
-    if($('#openWorkspaces').disabled||recording||drag)return;
-    const current=Scenes.project(),name=AssetBrowser.location().workspace;
-    await Workspace.reading(async()=>{
-      try{
-        const row=(await summaries()).find(row=>row.name===name);
-        if(current!==Scenes.project()||dialog.open)throw Error('The editor changed. Try saving again.');
-        if(row?.project&&row.project!==current.name&&!await confirmReplace(row))return;
-        await persist(row);
-        toast('Saved to '+name+'.');
-      }catch(e){toast('Couldn’t save the movie. '+e.message)}
-    });
+  async function save(grid){
+    if(!available(grid))return;
+    const movie=Scenes.project(),workspace=AssetBrowser.location().workspace;
+    const first=!binding(movie,workspace);
+    if(first&&movie.name==='Untitled')return open('save','',grid);
+    try{
+      await Workspace.reading(()=>persist());
+      toast('Saved to '+workspace+'.');
+    }catch(e){
+      if(first&&movie===Scenes.project()&&available(grid))open('save',e.message,grid);
+      else toast('Couldn’t save the project. '+e.message);
+    }
   }
-  async function retrieve(workspace){
-    const source=await AssetStore.send({action:'loadMovie',workspace});
-    if(source===null)return null;
+  async function retrieve(workspace,record,episodes){
+    const {file,revision}=record;
+    const source=await AssetStore.send({action:'loadMovie',workspace,file,revision});
     try{
       const doc=JSON.parse(source);
-      if(doc.rig||doc.library?.workspace!==workspace)throw Error();
-      return {...await prepareMovie(doc),episode:doc.library.episode};
-    }catch{throw Error('Couldn’t open the saved movie in “'+workspace+'”. Check the project and its media.')}
+      if(doc.rig)throw Error();
+      const prepared=await prepareMovie(doc);
+      // A portable file may have been copied from a different workspace
+      // or have no library information at all. Its containing folder wins.
+      const episode=doc.library?.workspace===workspace?doc.library.episode:null;
+      prepared.episode=episode===''||episodes.includes(episode)?episode:null;
+      if(record.external)prepared.movie.name=record.name.slice(0,80);
+      saved.set(prepared.movie,{workspace,file,revision,name:prepared.movie.name});
+      return prepared;
+    }catch{throw Error('Couldn’t open the saved movie “'+file+'”. Check the project and its media.')}
   }
   function install(workspace,prepared){
     files.clear();assets.clear();
@@ -65,36 +74,43 @@ const WorkspacePicker=(()=>{
     const base=scene;
     return Workspace.reading(async()=>{
       try{
-        const prepared=await retrieve('default');
+        const {projects,episodes}=await directory('default'),last=projects[0];
+        if(!last||last.external)return;
+        const prepared=await retrieve('default',last,episodes);
         // The editor can be used while a large saved movie is decoding.
-        if(!prepared||scene!==base||Scenes.name!==base.name||dialog.open||drag||recording||busy||promptBox.value)return;
+        if(scene!==base||Scenes.name!==base.name||dialog.open||drag||recording||busy||promptBox.value)return;
         install('default',prepared);
       }catch(e){toast(e.message)}
     });
   }
 
-  function open(){
-    if(dialog.open||drag||recording||$('#openWorkspaces').disabled)return;
+  function open(start='workspaces',problem='',grid){
+    if(!available(grid))return;
     pause();Workspace.history(false);menu.hidden=true;
-    dialog.replaceChildren($('#workspacesTemplate').content.cloneNode(true));
+    // A first save can ask for a name without replacing the scene grid,
+    // losing its scroll position or rebuilding all its thumbnails.
+    const host=grid?document.body.appendChild(document.createElement('dialog')):dialog;
+    host.replaceChildren($('#workspacesTemplate').content.cloneNode(true));
     const root=$('.workspaceLayout'),list=$('#workspaceList'),issue=$('#workspaceIssue');
     const browse=$('#workspaceBrowse'),details=$('#workspaceDetails'),confirm=$('#workspaceConfirm');
     const folder=$('#workspaceFolder'),description=$('#workspaceDescription'),create=$('#createWorkspace');
-    const home=AssetBrowser.location().workspace;
-    const warning=$('#workspaceWarning'),defaultWarning=warning.textContent;
-    let rows=[],editing,returnTo,locked=false;
+    const createProject=$('#createProject'),up=$('#workspaceBack'),saveHere=$('#saveHere');
+    const saveForm=$('#workspaceSave'),input=$('#projectName'),switchName=$('#switchName');
+    const home=AssetBrowser.location().workspace,movie=Scenes.project(),current=binding(movie,home);
+    let rows=[],editing,returnTo,locked=false,workspace,projects=[],episodes=[];
     renderIcons(root);
     function message(text=''){
       issue.textContent=text;issue.hidden=!text;
     }
     function show(panel,focus){
       message();
-      for(const el of [browse,details,confirm])el.hidden=el!==panel;
-      dialog.setAttribute('aria-labelledby',panel.querySelector('h2').id);
+      for(const el of [browse,details,confirm,saveForm])el.hidden=el!==panel;
+      host.setAttribute('aria-labelledby',panel.querySelector('h2:not([hidden])').id);
       focus?.focus();
     }
     function back(){
-      show(browse,returnTo?.isConnected?returnTo:create);
+      if(start==='save'||start==='copy')return host.close();
+      show(browse,returnTo?.isConnected?returnTo:workspace?createProject:create);
     }
     async function run(button,task){
       if(locked)return;
@@ -108,32 +124,56 @@ const WorkspacePicker=(()=>{
       finally{
         locked=false;root.removeAttribute('aria-busy');button.textContent=label;
         for(const el of root.querySelectorAll('button,input,textarea'))el.disabled=false;
-        if(dialog.open&&root.isConnected)(issue.hidden?returnTo:button)?.focus();
+        if(host.open&&root.isConnected)(issue.hidden?returnTo:button)?.focus();
       }
     }
-    function ask(target,isNew=false){
-      const name=target.name,from=rows.find(row=>row.name===home);
-      $('#workspaceSwitchText').textContent='Save “'+Scenes.name+'” in “'+home+'” before opening “'+name+'”?';
-      warning.textContent=from?.project&&from.project!==Scenes.name?
-        'Saving replaces “'+from.project+'”. If you don’t save, you’ll lose unsaved changes to this movie.':defaultWarning;
+    function ask(name,record,newFolder){
+      const destination=record?'opening “'+record.name+'” in “'+name+'”':'starting a new project in “'+name+'”';
+      $('#workspaceSwitchText').textContent='Save “'+movie.name+'” in “'+home+'” before '+destination+'?';
+      $('#switchNameLabel').hidden=!!current;
+      switchName.value=movie.name;
       $('#cancelWorkspaceSwitch').onclick=back;
       function change(button,saveFirst){
         return run(button,async()=>{
           // Decode every scene before discarding anything. An invalid destination
           // or a failed write leaves the current movie and undo history intact.
           await Workspace.reading(async()=>{
-            const next=isNew?null:await retrieve(name);
-            if(saveFirst)await persist(from);
-            if(isNew)await AssetStore.send({action:'workspace',name,description:target.description});
+            const next=record?await retrieve(name,record,episodes):null;
+            if(saveFirst)await persist(current?undefined:switchName.value);
+            if(newFolder)await AssetStore.send({action:'workspace',name,description:newFolder.description});
             install(name,next);
           });
-          dialog.close();
+          host.close();
         });
       }
       $('#skipWorkspaceSave').onclick=e=>change(e.currentTarget,false);
       $('#saveWorkspaceSwitch').onclick=e=>change(e.currentTarget,true);
       show(confirm,$('#saveWorkspaceSwitch'));
     }
+    function nameProject(copy=false){
+      returnTo=saveHere;
+      $('#projectSaveTitle').textContent=copy?'Save as':'Save to workspace';
+      const taken=workspace===home?projects.map(p=>p.name):[];
+      if(copy&&current)taken.push(movie.name);
+      input.value=AssetCatalog.unique(taken,movie.name);
+      input.oninput=()=>{
+        const stem=input.value.trim().replace(/\.mooncut$/i,'').trim();
+        $('#projectPath').textContent=home+' / '+(stem||'…')+'.mooncut';
+      };
+      input.oninput();show(saveForm,input);input.select();
+    }
+    function submit(button,name){
+      return run(button,async()=>{
+        await Workspace.reading(()=>persist(name));
+        host.close();toast('Saved to '+home+'.');
+      });
+    }
+    saveForm.onsubmit=e=>{
+      e.preventDefault();submit($('#submitProjectSave'),input.value);
+    };
+    $('#cancelProjectSave').onclick=back;
+    saveHere.onclick=()=>current?submit(saveHere):nameProject();
+    createProject.onclick=()=>{returnTo=createProject;ask(workspace)};
     function edit(button,row){
       returnTo=button;editing=row;
       $('#workspaceFormTitle').textContent=row?'Edit description':'New workspace';
@@ -143,40 +183,83 @@ const WorkspacePicker=(()=>{
       show(details,row?description:folder);
     }
     function render(){
-      rows.sort((a,b)=>Number(b.name===home)-Number(a.name===home)||b.modified-a.modified||a.name.localeCompare(b.name));
-      $('#workspaceCount').textContent=count(rows.length,'workspace');
-      const movie=Scenes.project(),live=coverFor(movie);
-      list.replaceChildren(...rows.map(row=>{
-        const active=row.name===home,preview=(active&&live)||row.preview;
+      const cards=workspace?projects:rows,live=coverFor(movie);
+      if(!workspace)rows.sort((a,b)=>Number(b.name===home)-Number(a.name===home)||b.modified-a.modified||a.name.localeCompare(b.name));
+      $('#workspaceCount').textContent=count(cards.length,workspace?'project':'workspace');
+      list.replaceChildren(...cards.map(row=>{
+        const active=workspace?workspace===home&&current?.file===row.file&&current.revision===row.revision:row.name===home;
+        const preview=(active&&live)||row.preview;
         const el=document.createElement('div');
-        el.className='workspaceRow';el.setAttribute('role','listitem');
-        const n=active?movie.scenes.length:row.scenes;
-        const stats=[count(row.assets,'asset'),n?count(n,'scene'):''].filter(Boolean).join(' · ');
+        el.className='workspaceRow'+(workspace?' projectRow':'');el.setAttribute('role','listitem');
+        const scenes=active?movie.scenes.length:row.scenes;
+        const stats=workspace?(scenes?count(scenes,'scene'):''):[count(row.projects,'project'),count(row.assets,'asset')].join(' · ');
+        const note=workspace?(row.file!==row.name+'.mooncut'||row.external?row.file:''):row.description;
         const date=row.modified?new Date(row.modified):null;
         const modified=date?date.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}):'';
-        el.innerHTML='<button class="workspaceSelect" aria-current="'+active+'">'+
-          '<span class="workspaceCover">'+icon('folder',28)+'</span>'+
+        el.innerHTML='<button class="workspaceSelect'+(workspace?' projectSelect':'')+'" aria-current="'+active+'">'+
+          '<span class="workspaceCover">'+icon(workspace?'scenes':'folder',28)+'</span>'+
           '<span class="workspaceInfo"><span class="workspaceHeading"><strong>'+esc(row.name)+'</strong>'+
           (active?'<span class="workspaceCurrent">'+icon('check',14)+'Current</span>':'')+'</span>'+
-          (row.description?'<span class="workspaceNote">'+esc(row.description)+'</span>':'')+
-          '<span class="workspaceStats">'+esc(stats)+'</span></span>'+
+          (note?'<span class="workspaceNote">'+esc(note)+'</span>':'')+
+          (stats?'<span class="workspaceStats">'+esc(stats)+'</span>':'')+'</span>'+
           '<span class="workspaceDate">'+(date?'Modified<span>'+esc(modified)+'</span>':'No changes yet')+'</span></button>'+
-          '<button class="workspaceEdit">'+icon('pencil',16)+'</button>';
+          (workspace?'':'<button class="workspaceEdit">'+icon('pencil',16)+'</button>');
         if(preview){
           const img=new Image();img.alt='';img.src=preview;
           el.querySelector('.workspaceCover').replaceChildren(img);
         }
         if(date)el.querySelector('.workspaceDate').title=date.toLocaleString();
-        const select=el.querySelector('.workspaceSelect'),pencil=el.querySelector('.workspaceEdit');
-        select.title=[row.name,active?Scenes.name:row.project].filter(Boolean).join(' · ');
-        select.onclick=()=>{
-          if(active)return dialog.close();
-          returnTo=select;ask(row);
-        };
-        pencil.title='Edit description of '+row.name;pencil.setAttribute('aria-label',pencil.title);
-        pencil.onclick=()=>edit(pencil,row);
+        const select=el.querySelector('.workspaceSelect');
+        if(workspace){
+          select.title=row.file;
+          select.onclick=()=>{
+            if(active)return host.close();
+            returnTo=select;ask(workspace,row);
+          };
+        }else{
+          select.title='Browse projects in '+row.name;
+          select.onclick=()=>browseFolder(row.name);
+          const pencil=el.querySelector('.workspaceEdit');
+          pencil.title='Edit description of '+row.name;pencil.setAttribute('aria-label',pencil.title);
+          pencil.onclick=()=>edit(pencil,row);
+        }
         return el;
       }));
+      if(workspace&&!cards.length){
+        const prompt=document.createElement('div');
+        prompt.className='workspaceEmpty';
+        prompt.innerHTML=icon('scenes',32)+'<strong>No saved projects yet</strong><span>'+
+          (workspace===home?'Save your current movie here or start a new project.':'Start a new project to use this workspace’s assets.')+'</span>';
+        list.append(prompt);
+      }
+    }
+    async function browseFolder(name){
+      const previous=workspace;
+      workspace=name;
+      const inside=!!name;
+      up.hidden=createProject.hidden=$('#projectsTitle').hidden=!inside;
+      create.hidden=$('#workspacesTitle').hidden=inside;
+      $('#projectsFolder').textContent=$('#projectsFolder').title=name||'';
+      saveHere.hidden=name!==home;
+      const add=inside?createProject:create;
+      add.disabled=saveHere.disabled=true;
+      $('#workspaceCount').textContent='';
+      list.textContent=inside?'Loading projects…':'Loading workspaces…';
+      list.setAttribute('aria-label',inside?'Projects in '+name:'Workspace folders');
+      show(browse);
+      try{
+        const data=await directory(name);
+        if(!root.isConnected||!host.open||workspace!==name)return;
+        if(inside)({projects,episodes}=data);
+        else rows=data;
+        render();
+        add.disabled=saveHere.disabled=false;
+        const index=previous&&!inside?rows.findIndex(row=>row.name===previous):-1;
+        (list.children[index]?.querySelector('button')||list.querySelector('button')||add).focus();
+      }catch(e){
+        if(!root.isConnected||workspace!==name)return;
+        list.replaceChildren();message(e.message);
+      }
     }
     details.onsubmit=e=>{
       e.preventDefault();
@@ -186,7 +269,7 @@ const WorkspacePicker=(()=>{
         try{
           const name=AssetCatalog.folder(folder.value);
           if(rows.some(row=>row.name.toLowerCase()===name.toLowerCase()))throw Error('That workspace already exists.');
-          ask({name,description:text},true);
+          ask(name,null,{description:text});
         }catch(e){message(e.message);folder.focus()}
         return;
       }
@@ -199,27 +282,37 @@ const WorkspacePicker=(()=>{
       });
     };
     create.onclick=()=>edit(create);
+    up.onclick=()=>browseFolder();
     $('#cancelWorkspaceDetails').onclick=back;
-    $('#closeWorkspaces').onclick=()=>dialog.close();
+    $('#closeWorkspaces').onclick=()=>host.close();
     function escape(e){
-      if(locked||browse.hidden)e.preventDefault();
-      if(!locked&&browse.hidden)back();
+      if(locked||browse.hidden||workspace&&start==='workspaces')e.preventDefault();
+      if(locked)return;
+      if(browse.hidden)back();
+      else if(workspace&&start==='workspaces')browseFolder();
     }
-    dialog.addEventListener('cancel',escape);
-    dialog.addEventListener('close',()=>{
-      dialog.removeEventListener('cancel',escape);
-      if(!root.isConnected||dialog.open)return;
-      dialog.removeAttribute('aria-labelledby');dialog.replaceChildren();
-    },{once:true});
-    create.disabled=true;list.textContent='Loading workspaces…';
-    show(browse);dialog.showModal();
-    summaries().then(async data=>{
-      const config=await AssetStore.config;
-      if(!root.isConnected||!dialog.open)return;
-      $('#workspaceStorage').textContent=config.assetLibrary==='disk'?'Workspaces folder':'This browser';
-      rows=data;render();create.disabled=false;
-    }).catch(e=>{list.textContent='';message(e.message)});
+    host.addEventListener('cancel',escape);
+    host.addEventListener('close',function closed(){
+      if(root.isConnected&&host.open)return;
+      host.removeEventListener('close',closed);
+      host.removeEventListener('cancel',escape);
+      if(grid)return host.remove();
+      if(!root.isConnected||host.open)return;
+      host.removeAttribute('aria-labelledby');host.replaceChildren();
+    });
+    host.showModal();
+    if(start==='save'||start==='copy'){
+      nameProject(start==='copy');
+      message(problem);
+    }else{
+      browseFolder(start==='projects'?home:undefined);
+      AssetStore.config.then(config=>{
+        root.querySelector('#workspaceStorage').textContent=config.assetLibrary==='disk'?'Workspaces folder':'This browser';
+      });
+    }
   }
-  $('#openWorkspaces').onclick=open;
-  return {resume,save};
+  const browse=()=>open('projects');
+  $('#openWorkspaces').onclick=()=>open();
+  $('#openProjects').onclick=browse;
+  return {resume,save,saveAs:()=>open('copy'),browse};
 })();

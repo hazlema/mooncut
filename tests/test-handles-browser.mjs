@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright-core';
+import {exportProject} from './project-export.mjs';
 import {signal} from './audio-fixture.mjs';
 
 const html=new URL('../Mooncut.html',import.meta.url).href;
@@ -137,7 +138,7 @@ try{
   assert.equal(await q('#audioStart').inputValue(),'0:56.00');
   await page.keyboard.press('Escape');
   await shot(page,'audio');
-  const saved=page.waitForEvent('download');await page.keyboard.press('Control+s');
+  const saved=page.waitForEvent('download');await exportProject(page);
   const path=await (await saved).path();
   await page.reload();await q('#advanced').click();
   await q('#load').setInputFiles(path);await clip(id).waitFor();

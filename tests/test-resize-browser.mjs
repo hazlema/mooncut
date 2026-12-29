@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright-core';
+import {exportProject} from './project-export.mjs';
 
 const html=new URL('../Mooncut.html',import.meta.url).href;
 const browser=await chromium.launch(),errors=[];
@@ -105,7 +106,7 @@ try{
   assert.deepEqual(await readFile(await (await png).path()),Buffer.from(withoutSelection,'base64'),
     'the downloaded frame with a selection must match the unselected frame');
   const saved=await state(),download=page.waitForEvent('download');
-  await page.keyboard.press('Control+s');
+  await exportProject(page);
   const project=await (await download).path();
   assert.deepEqual(JSON.parse(await readFile(project,'utf8')).scene,saved.scene);
   await page.evaluate(()=>fresh(Scene.blank()));

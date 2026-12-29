@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright-core';
+import {exportProject} from './project-export.mjs';
 
 const url=new URL('../Mooncut.html',import.meta.url).href;
 const lamp={name:'Lamp.svg',mimeType:'image/svg+xml',buffer:await readFile(new URL('../Examples/Lamp.svg',import.meta.url))};
@@ -171,7 +172,7 @@ try{
   assert.equal(name(applied,'Lamp').x,300);
   await el('#undo').click();assert.deepEqual(await page.evaluate(()=>scene),animated);
   await el('#redo').click();
-  const project=await download(()=>page.keyboard.press('Control+s'));
+  const project=await download(()=>exportProject(page));
   await page.reload();await el('#load').setInputFiles({...project,mimeType:'application/json'});
   await page.waitForFunction(()=>scene.length===270);
   await page.evaluate(()=>selectLayer(scene.layers.find(l=>l.joint==='Hinge').id));
@@ -373,7 +374,7 @@ try{
     return maxGap;
   });
   assert.ok(await verifyPins()<1e-7);
-  const pinnedProject=await download(()=>page.keyboard.press('Control+s'));
+  const pinnedProject=await download(()=>exportProject(page));
   await page.reload();await el('#load').setInputFiles({...pinnedProject,mimeType:'application/json'});
   await page.waitForFunction(()=>scene.layers.some(l=>l.pin));
   assert.ok(await verifyPins()<1e-7);
@@ -530,7 +531,7 @@ try{
   await el('dialog').waitFor({state:'hidden'});
   assert.equal((await bulbPose()).rotation,33);
   assert.deepEqual(name((await workspace()).scene,'Bulb').keys.rotation,[[0,0],[60,0],[149,5]]);
-  const savedPose=await download(()=>page.keyboard.press('Control+s'));
+  const savedPose=await download(()=>exportProject(page));
   await page.reload();await el('#load').setInputFiles({...savedPose,mimeType:'application/json'});
   await page.waitForFunction(()=>scene.layers.some(l=>l.startAngle===17));
   const loaded=await bulbPose();

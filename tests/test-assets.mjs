@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdir,mkdtemp,readFile,readdir,rm,symlink,writeFile} from 'node:fs/promises';
+import {link,mkdir,mkdtemp,readFile,readdir,rm,symlink,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import Catalog from '../src/catalog.js';
@@ -145,7 +145,7 @@ test('workspace cards summarize legacy folders, shared assets and episodes witho
   assert.throws(()=>send({action:'describe',workspace:'Missing',description:''}),/folder/);
 });
 
-test('workspace saves reopen all scenes after a restart and replace only their own managed file',async t=>{
+test('workspace projects share assets but keep independent filenames, revisions and scenes after restart',async t=>{
   const {root,send}=await library(t),workspace='Shorts';
   await send({action:'workspace',name:workspace});
   await send({action:'episode',workspace,name:'Pilot'});
@@ -167,16 +167,37 @@ test('workspace saves reopen all scenes after a restart and replace only their o
   const {items,workspaces}=await fresh({...list,workspace});
   assert.deepEqual(workspaces[1],{name:workspace,episodes:['Pilot']});
   const dir=join(root,workspace);
-  const original=(await readdir(dir)).find(name=>name.endsWith('.mooncut'));
+  const original='Pip & Lamp.mooncut';
   assert.equal(await readFile(join(dir,original),'utf8'),save.source);
   await writeFile(join(dir,'Personal copy.mooncut'),'my other movie');
   movie.name='Take two';Movie.remove(movie,0);
-  const next=await fresh({...save,source:encode(),revision:id,preview:''});
+  const second=encode();
+  const next=await fresh({...save,source:second,preview:''});
   assert.notEqual(next,id);
   assert.equal(await fresh(load),encode());
   assert.equal((await fresh(cards))[1].scenes,1);
   assert.equal((await fresh(cards))[1].preview,add.preview);
-  assert.ok(!(await readdir(dir)).includes(original));
+  const projects={action:'projects',workspace};
+  const rows=(await fresh(projects)).projects;
+  assert.deepEqual(rows.map(p=>p.file),['Take two.mooncut',original,'Personal copy.mooncut']);
+  assert.deepEqual(rows.map(p=>p.external),[false,false,true]);
+  assert.equal((await fresh(cards))[1].projects,3);
+  assert.equal(await fresh({...load,file:original,revision:id}),save.source);
+  assert.equal(await readFile(join(dir,original),'utf8'),save.source);
+  await assert.rejects(fresh({...save,revision:next}),/newer copy/);
+  await assert.rejects(fresh(save),/already exists/);
+  movie.name='PIP & lamp';
+  await assert.rejects(fresh({...save,source:encode()}),/already exists/);
+  movie.name='Pip & Lamp';
+  const edited=encode();
+  const revision=await fresh({...save,file:original,revision:id,source:edited});
+  assert.notEqual(revision,id);
+  assert.equal(await readFile(join(dir,original),'utf8'),edited);
+  assert.equal(await readFile(join(dir,'Take two.mooncut'),'utf8'),second);
+  assert.equal(await makeLibrary(root)(load),edited);
+  assert.equal(await fresh({...load,file:'Take two.mooncut'}),second);
+  await assert.rejects(fresh({...load,file:original,revision:id}),/changed or moved/);
+  await assert.rejects(fresh({...load,file:'Missing.mooncut'}),/changed or moved/);
   assert.equal(await readFile(join(dir,'Personal copy.mooncut'),'utf8'),'my other movie');
   assert.equal(await fresh(reference(items[0])),lamp);
   await assert.rejects(fresh({...save,revision:id}),/newer copy/);
@@ -187,7 +208,8 @@ test('workspace saves reopen all scenes after a restart and replace only their o
   const damaged=JSON.parse(save.source);
   damaged.scenes[1].scene.length=0;
   await assert.rejects(fresh({...save,source:JSON.stringify(damaged),revision:next}),/seconds/);
-  assert.equal(await fresh(load),encode());
+  assert.equal(await fresh(load),edited);
+  assert.deepEqual((await readdir(dir)).sort(),['Assets','Episodes','Personal copy.mooncut',original,'Take two.mooncut']);
 });
 
 test('a failed workspace write keeps the previous movie and any untracked files intact',async t=>{
@@ -195,12 +217,86 @@ test('a failed workspace write keeps the previous movie and any untracked files 
   const source=JSON.stringify(Movie.encode(Movie.create(),new Map(),{workspace}));
   const save={action:'saveMovie',workspace,source,preview:'',revision:null};
   const revision=await send(save);
-  const file=join(root,workspace,'2-Untitled.mooncut');
+  const file=join(root,'.mooncut-library.json.'+process.pid+'.tmp');
   await writeFile(file,'a file outside the catalog');
-  await assert.rejects(send({...save,revision}),{code:'EEXIST'});
+  const changed=JSON.parse(source);changed.frame=30;
+  await assert.rejects(send({...save,source:JSON.stringify(changed),revision}),{code:'EEXIST'});
   assert.equal(await readFile(file,'utf8'),'a file outside the catalog');
   assert.equal(await send({action:'loadMovie',workspace}),source);
   assert.equal((await send({action:'workspaces'}))[0].revision,revision);
+  assert.deepEqual((await readdir(join(root,workspace))).sort(),['Assets','Untitled.mooncut']);
+});
+
+test('legacy projects and loose files open beside new projects without eager migration or cross-workspace writes',async t=>{
+  const {root,send}=await library(t),workspace='default';
+  await send(add);
+  const dir=join(root,workspace),index=join(root,'.mooncut-library.json');
+  const catalog=JSON.parse(await readFile(index,'utf8')),movie=Movie.create();
+  const legacy='2-Untitled.mooncut',source=JSON.stringify(Movie.encode(movie,new Map(),{workspace}));
+  catalog.workspaces[0].project={kind:'project',workspace,id:catalog.nextId++,file:legacy,name:'Untitled',scenes:1,preview:''};
+  const before=JSON.stringify(catalog);
+  await writeFile(index,before);
+  await writeFile(join(dir,legacy),source);
+  const copied=JSON.stringify(Movie.encode(movie,new Map()));
+  await writeFile(join(dir,'Voices.mooncut'),copied);
+  const projects={action:'projects',workspace},read={action:'loadMovie',workspace};
+  const [first,loose]=(await send(projects)).projects;
+  assert.equal(first.name,'Untitled');assert.equal(first.file,legacy);
+  assert.equal(loose.name,'Voices');assert.equal(loose.external,true);
+  assert.equal(await send(read),source);
+  assert.equal(await send({...read,file:loose.file}),copied);
+  assert.equal(await readFile(index,'utf8'),before,'listing and opening must not rewrite older libraries');
+  const save={action:'saveMovie',workspace,preview:'',revision:null};
+  movie.name='Second episode';
+  const encode=()=>JSON.stringify(Movie.encode(movie,new Map(),{workspace}));
+  await send({...save,source:encode()});
+  assert.equal(await readFile(join(dir,legacy),'utf8'),source);
+  assert.equal(await readFile(join(dir,'Voices.mooncut'),'utf8'),copied);
+  assert.equal((await send(projects)).projects.length,3);
+  movie.name='Voices';
+  await assert.rejects(send({...save,source:encode()}),/already exists/);
+  const changed=encode();
+  const revision=await send({...save,source:changed,file:loose.file,revision:loose.revision});
+  assert.equal(await readFile(join(dir,loose.file),'utf8'),changed);
+  await send({...save,source,file:legacy,revision:first.revision});
+  assert.equal((await send(projects)).projects.length,3);
+  await writeFile(join(dir,loose.file),copied);
+  await assert.rejects(send({...save,file:loose.file,revision,source:changed}),/newer copy/);
+  assert.equal(await readFile(join(dir,loose.file),'utf8'),copied);
+  await send({action:'workspace',name:'Other'});
+  await send({...save,source:JSON.stringify(Movie.encode(movie,new Map(),{workspace:'Other'})),workspace:'Other'});
+  assert.equal((await send({...projects,workspace:'Other'})).projects.length,1);
+  assert.equal((await send({...list,workspace:'Other'})).items.length,0);
+  assert.equal((await send(list)).items.length,1);
+});
+
+test('project paths are confined to plain .mooncut files at the workspace root',async t=>{
+  const {temp,root,send}=await library(t),workspace='default',movie=Movie.create();
+  await send(list);
+  const target=join(temp,'outside.mooncut'),dir=join(root,workspace);
+  await writeFile(target,'outside');
+  await symlink(target,join(dir,'pointer.mooncut'));
+  await link(target,join(dir,'alias.mooncut'));
+  await mkdir(join(dir,'folder.mooncut'));
+  for(const file of ['actor.rig.mooncut','Assets/layer.mooncut','.hidden.mooncut'])await writeFile(join(dir,file),'ignored');
+  assert.deepEqual((await send({action:'projects'})).projects,[]);
+  const save={action:'saveMovie',workspace,revision:null,preview:''};
+  const encode=()=>JSON.stringify(Movie.encode(movie,new Map(),{workspace}));
+  for(const file of ['../outside.mooncut','pointer.mooncut','alias.mooncut','Assets/layer.mooncut','actor.rig.mooncut']){
+    await assert.rejects(send({action:'loadMovie',workspace,file}),/changed or moved/);
+    await assert.rejects(send({...save,file,source:encode()}),/Invalid project filename/);
+  }
+  for(const name of ['../x','a/b','.hidden','NUL','actor.rig','name?']){
+    movie.name=name;
+    await assert.rejects(send({...save,source:encode()}),/project name/);
+  }
+  movie.name='pointer';
+  await assert.rejects(send({...save,source:encode()}),{code:'EEXIST'});
+  assert.equal(await readFile(target,'utf8'),'outside');
+  movie.name='Étoile 1.2';
+  await send({...save,source:encode()});
+  assert.equal(await readFile(join(dir,'Étoile 1.2.mooncut'),'utf8'),encode());
+  assert.equal(Catalog.projectName(' Étoile 1.2.mooncut '),movie.name);
 });
 
 test('asset catalog separates shared art, episode art, workspaces and searches',()=>{

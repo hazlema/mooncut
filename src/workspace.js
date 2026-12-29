@@ -179,8 +179,8 @@ const Workspace=(()=>{
     }));
   }
   function navigation(){
-    $('#openWorkspaces').disabled=$('#currentScene').disabled=$('#openScenes').disabled=!!(progress||reads);
-    $('#export').disabled=!!reads;
+    $('#openWorkspaces').disabled=$('#openProjects').disabled=$('#currentScene').disabled=$('#openScenes').disabled=$('#playAll').disabled=!!(progress||reads);
+    $('#playScene').disabled=$('#export').disabled=!!reads;
   }
   function planning(text='',cancel=null){
     progress=text;navigation();$('#cancelPlan').onclick=cancel;context();

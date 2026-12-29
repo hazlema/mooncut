@@ -1,12 +1,14 @@
 // Local files are never served as web pages. The editor reads a single
 // original by catalog ID over the loopback bridge when it needs a copy.
-import {constants} from 'node:fs';
-import {lstat,mkdir,open,readdir,rename,unlink,writeFile} from 'node:fs/promises';
-import {join,resolve} from 'node:path';
+import {constants,existsSync} from 'node:fs';
+import {link,lstat,mkdir,open,readdir,rename,unlink,writeFile} from 'node:fs/promises';
+import {dirname,join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import Catalog from '../src/catalog.js';
 import ShaderSpec from '../src/shader-spec.js';
-const workspaceRoot=fileURLToPath(new URL('../Workspaces/',import.meta.url));
+// Keep an installed library in place on case-sensitive filesystems.
+const originalRoot=fileURLToPath(new URL('../Workspaces/',import.meta.url));
+const workspaceRoot=existsSync(originalRoot)?originalRoot:fileURLToPath(new URL('../workspaces/',import.meta.url));
 const sharedBackgrounds=fileURLToPath(new URL('../Backgrounds',import.meta.url));
 
 async function directory(path){
@@ -22,6 +24,12 @@ async function read(path,limit=Infinity){
     if(stat.size>limit)throw Error('Use a background shader up to 32 KB.');
     return await handle.readFile();
   }finally{await handle.close()}
+}
+const projectFile=file=>typeof file==='string'&&!/^[.]|[\\/\x00-\x1f]|\.rig\.mooncut$/i.test(file)&&/\.mooncut$/i.test(file);
+const stamp=stat=>[stat.ino,stat.size,stat.mtimeNs].join('-');
+async function projectStat(path){
+  const stat=await lstat(path,{bigint:true});
+  return stat.isFile()&&stat.nlink===1n?stat:null;
 }
 // This folder belongs to the artist. Only enumerate plain shader files at
 // its top level. No catalog writes, renames or deletes target these files.
@@ -52,20 +60,91 @@ async function listBackgrounds(path){
 export function makeLibrary(root=workspaceRoot,backgrounds=root===workspaceRoot?sharedBackgrounds:null){
   root=resolve(root);
   const index=join(root,'.mooncut-library.json');
+  const workspaceDir=name=>directory(join(root,Catalog.folder(name)));
   async function folder({workspace,episode}){
-    let path=await directory(join(root,Catalog.folder(workspace)));
+    let path=await workspaceDir(workspace);
     if(episode){
       path=await directory(join(path,'Episodes'));
       path=await directory(join(path,Catalog.folder(episode)));
     }
     return directory(join(path,'Assets'));
   }
+  // Discover dropped-in projects without parsing their embedded audio and
+  // artwork. A changed file gets a fresh revision even outside the editor.
+  async function scanProjects(group){
+    const workspace=group.name,base=await workspaceDir(workspace);
+    const known=Catalog.projects(group),saved=new Map(known.map(p=>[p.file,p]));
+    const found=new Map(),extra=[];
+    for(const entry of await readdir(base,{withFileTypes:true})){
+      const file=entry.name;
+      if(!entry.isFile()||!projectFile(file))continue;
+      const stat=await projectStat(join(base,file)).catch(e=>{if(e.code!=='ENOENT')throw e});
+      if(!stat)continue;
+      const version=stamp(stat),old=saved.get(file);
+      if(old&&(!old.stamp||old.stamp===version)){
+        found.set(file,{...old,workspace,kind:'project',stamp:version,id:old.stamp?old.id:'disk-'+version});
+      }else{
+        extra.push({file,workspace,kind:'project',name:file.slice(0,-8),modified:Number(stat.mtimeMs),
+          external:true,stamp:version,id:'disk-'+version});
+      }
+    }
+    // The catalog is in last-save order. Manually copied projects should
+    // be easy to find, but must never silently take over on startup.
+    group.projects=known.map(p=>found.get(p.file)).filter(Boolean).concat(
+      extra.sort((a,b)=>b.modified-a.modified||a.file.localeCompare(b.file)));
+  }
   async function location(item){
+    if(item.kind==='project'){
+      if(!projectFile(item.file))throw Error('Invalid project filename.');
+      return join(await workspaceDir(item.workspace),item.file);
+    }
     if(!Number.isSafeInteger(item.id)||!item.file.startsWith(item.id+'-')||
        !/^\d+-[ \p{L}\p{N}_-]+\.(?:rig\.mooncut|[a-z0-9]+)$/u.test(item.file))
       throw Error('Invalid asset filename.');
-    const base=item.kind==='project'?await directory(join(root,Catalog.folder(item.workspace))):await folder(item);
-    return join(base,item.file);
+    return join(await folder(item),item.file);
+  }
+  async function commit(catalog){
+    const temp=index+'.'+process.pid+'.tmp';
+    try{
+      await writeFile(temp,JSON.stringify(catalog),{flag:'wx',mode:0o600});
+      await rename(temp,index);
+    }catch(e){
+      if(e.code!=='EEXIST')await unlink(temp).catch(()=>{});
+      throw e;
+    }
+  }
+  async function saveProject(catalog,{write,remove},source){
+    const file=await location(write),temp=join(dirname(file),'.mooncut-project.'+process.pid+'.tmp'),backup=temp+'.previous';
+    // Creation is exclusive, including when an untracked file appeared
+    // after the scan. Updates stage a complete replacement beside the old file.
+    const target=remove?temp:file;
+    const handle=await open(target,'wx',0o600);
+    let backedUp=false,replaced=false;
+    try{
+      try{
+        await handle.writeFile(source);
+        write.stamp=stamp(await handle.stat({bigint:true}));
+      }finally{await handle.close()}
+      if(remove){
+        const old=await projectStat(file);
+        if(!old||stamp(old)!==remove.stamp)throw Error('This project changed. Reopen it or use Save as.');
+        // Keep the old inode (including its revision) until the catalog
+        // commits. No second copy of a potentially large soundtrack is needed.
+        await link(file,backup);
+        backedUp=true;
+        await rename(temp,file);
+        replaced=true;
+      }
+      await commit(catalog);
+    }catch(e){
+      if(replaced)await rename(backup,file);
+      else{
+        await unlink(target).catch(()=>{});
+        if(backedUp)await unlink(backup).catch(()=>{});
+      }
+      throw e;
+    }
+    if(backedUp)await unlink(backup).catch(()=>{});
   }
   const binary=item=>item.kind==='image'||item.kind==='audio';
   async function execute(request){
@@ -79,12 +158,22 @@ export function makeLibrary(root=workspaceRoot,backgrounds=root===workspaceRoot?
       await folder({workspace:'default'});
     }
     if(catalog?.version!==1)throw Error('Unsupported asset catalog version.');
+    if(request.action==='workspaces'){
+      for(const group of catalog.workspaces)await scanProjects(group);
+    }else if(['projects','loadMovie','saveMovie'].includes(request.action)){
+      const group=catalog.workspaces.find(w=>w.name===(request.workspace??'default'));
+      if(group)await scanProjects(group);
+    }
     const op=Catalog.apply(catalog,request);
     if(op.read){
       const data=await read(await location(op.read));
       return binary(op.read)?'data:'+op.read.mime+';base64,'+data.toString('base64'):data.toString('utf8');
     }
     if(Catalog.readonly(request.action))return op.result;
+    if(op.write?.kind==='project'){
+      await saveProject(catalog,op,request.source);
+      return op.result;
+    }
     if(op.folder)await folder(op.folder);
     const removed=op.remove&&await location(op.remove);
     let created;
@@ -104,13 +193,10 @@ export function makeLibrary(root=workspaceRoot,backgrounds=root===workspaceRoot?
       }
       if(op.existing&&!request.used)return op.result;
     }
-    const temp=index+'.'+process.pid+'.tmp';
     try{
-      await writeFile(temp,JSON.stringify(catalog),{flag:'wx',mode:0o600});
-      await rename(temp,index);
+      await commit(catalog);
     }catch(e){
       if(created)await unlink(created).catch(()=>{});
-      if(e.code!=='EEXIST')await unlink(temp).catch(()=>{});
       throw e;
     }
     if(removed)await unlink(removed).catch(e=>{

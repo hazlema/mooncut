@@ -4,15 +4,21 @@ function exportVideo(){
   presentMovie(Scenes.project(),true);
 }
 
+$('#playAll').onclick=()=>{
+  if(dialog.open||recording||drag)return;
+  Workspace.history(false);
+  presentMovie(Scenes.project());
+};
+
 async function presentMovie(film,exporting=false){
   if(recording||drag)return;
   pause();menu.hidden=true;
-  const reel=Movie.sequence(film,assets),grid=exporting?null:$('.scenesLayout');
+  const reel=Movie.sequence(film,assets),grid=dialog.open&&!exporting?$('.scenesLayout'):null;
   const panel=document.createElement('div');
   panel.className='movieLayout';
   panel.innerHTML='<div class="movieTop">'+
-    (exporting?'<h2 id="movieTitle">Exporting movie</h2>':
-      '<button id="backScenes">'+icon('back')+'Scenes</button><h2 id="movieTitle">'+esc(film.name)+'</h2>')+
+    (grid?'<button id="backScenes">'+icon('back')+'Scenes</button>':'')+
+    '<h2 id="movieTitle">'+(exporting?'Exporting movie':esc(film.name))+'</h2>'+
     '<span id="movieCounter"></span>'+(exporting?'':'<button id="closeMovie" title="Close preview" data-i="close"></button>')+
     '</div><canvas id="movieCanvas" width="1280" height="720" aria-label="Movie preview"></canvas>'+
     '<div class="movieControls">'+(exporting?
@@ -87,7 +93,7 @@ async function presentMovie(film,exporting=false){
     closed=true;complete=success;stop();
     document.removeEventListener('visibilitychange',visibility);
     dialog.removeEventListener('cancel',cancel);
-    dialog.removeEventListener('close',close);
+    dialog.removeEventListener('close',dialogClosed);
     if(exporting){
       controller.abort();
       if(recorder&&recorder.state!=='inactive')recorder.stop();
@@ -104,7 +110,11 @@ async function presentMovie(film,exporting=false){
     }
   }
   function cancel(e){e.preventDefault();finish()}
-  function close(){finish()}
+  function dialogClosed(){
+    // A previous view's close event can arrive after F6 has already
+    // reopened this same dialog for the movie.
+    if(!dialog.open)finish();
+  }
   function visibility(){
     if(!document.hidden||offline)return;
     if(exporting){finish();toast('Export cancelled when the tab was hidden.')}
@@ -112,14 +122,14 @@ async function presentMovie(film,exporting=false){
   }
   document.addEventListener('visibilitychange',visibility);
   dialog.addEventListener('cancel',cancel);
-  dialog.addEventListener('close',close);
+  dialog.addEventListener('close',dialogClosed);
+  if(!grid)dialog.showModal();
   if(exporting){
     recording=panel;
-    $('#cancelMovie').onclick=close;
-    dialog.showModal();
+    $('#cancelMovie').onclick=()=>finish();
   }else{
-    $('#closeMovie').onclick=()=>{finish();dialog.close()};
-    $('#backScenes').onclick=close;
+    $('#closeMovie').onclick=()=>{finish();if(dialog.open)dialog.close()};
+    if(grid)$('#backScenes').onclick=()=>finish();
     toggle.onclick=()=>running?stop():resume();
     $('#movieMute').onclick=()=>{quiet=!quiet;sound();controls()};
     scrub.oninput=()=>{stop();paint(+scrub.value)};

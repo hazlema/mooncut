@@ -13,14 +13,24 @@ dialog:has(#workspaceBrowse[hidden]){width:470px}
   display:flex;align-items:center;gap:10px
 }
 .workspaceTop{padding:17px 14px 17px var(--pad);border-bottom:1px solid #393842}
-.workspaceTop h2{flex:1;font-size:19px}
+.workspaceTop h2{flex:1;min-width:0;font-size:19px}
 .workspaceTop h2 svg{color:var(--lav);width:22px;height:22px}
+#projectsTitle span:first-child{flex:none}
+#projectsFolder{
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:15px;font-weight:500;color:var(--lav)
+}
+#projectsFolder::before{content:'/';color:#878399;margin-right:10px}
 .workspaceBottom{
   padding:13px var(--pad);border-top:1px solid #393842;color:#aaa9ba;font-size:12px;gap:8px
 }
 .workspaceBottom svg{width:16px}
 #workspaceCount{margin-left:auto}
+#saveHere{margin-left:6px;padding:0 12px}
 #workspaceList{min-height:0;overflow:auto;scrollbar-width:thin;padding:9px;background:#19191f;color:var(--muted)}
+.workspaceEmpty{display:grid;justify-items:center;gap:5px;text-align:center;padding:44px 14px}
+.workspaceEmpty svg{color:var(--lav);margin-bottom:8px}
+.workspaceEmpty strong{font-size:15px;color:var(--text)}
 .workspaceRow{position:relative;border-radius:10px}
 .workspaceRow+.workspaceRow{margin-top:4px}
 .workspaceLayout .workspaceSelect{
@@ -28,6 +38,7 @@ dialog:has(#workspaceBrowse[hidden]){width:470px}
   gap:16px;padding:12px 52px 12px 12px;text-align:left;white-space:normal;
   border-radius:10px;line-height:1.4;scroll-margin-block:6px
 }
+.workspaceLayout .projectSelect{padding-right:18px}
 .workspaceSelect[aria-current=true]{border-color:#5c507b;background:#2b273a}
 .workspaceSelect:hover:not(:disabled),.workspaceRow:has(.workspaceEdit:hover) .workspaceSelect{background:#302d3d;border-color:#62567f}
 .workspaceCover{
@@ -37,7 +48,10 @@ dialog:has(#workspaceBrowse[hidden]){width:470px}
 }
 .workspaceCover img{display:block;width:100%;height:100%;min-height:0;object-fit:contain;position:absolute;inset:0}
 .workspaceInfo,.workspaceNote,.workspaceStats{display:block;min-width:0}
-.workspaceHeading strong{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#f5f3fa}
+.workspaceHeading strong{
+  font-size:15px;overflow:hidden;color:#f5f3fa;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical
+}
 .workspaceCurrent{gap:4px;color:#ccb9ff;font-weight:500;font-size:12px}
 .workspaceNote{
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
@@ -49,16 +63,19 @@ dialog:has(#workspaceBrowse[hidden]){width:470px}
 .workspaceDate span{display:block;margin-top:2px;color:#e1deec;font-variant-numeric:tabular-nums}
 .workspaceEdit{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#aaa7bc}
 .workspaceEdit:hover:not(:disabled){background:#ffffff14;color:white}
-#workspaceDetails,#workspaceConfirm{padding:var(--pad)}
-#workspaceDetails label{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:16px 0 0}
+#workspaceDetails,#workspaceConfirm,#workspaceSave{padding:var(--pad)}
+.workspaceLayout label:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin:16px 0 0}
 #workspaceDetails small{font-size:12px;color:var(--muted)}
-#workspaceDetails input,#workspaceDetails textarea{display:block;width:100%;font-size:14px;padding:8px 10px}
+.workspaceLayout input[type=text],.workspaceLayout textarea{display:block;width:100%;font-size:14px;padding:8px 10px}
+.projectPath{display:flex;align-items:flex-start;gap:7px;overflow-wrap:anywhere;color:#bdbbca;margin:10px 0 0}
+.projectPath i{color:var(--lav)}
+#switchNameLabel{margin-bottom:14px}
 #workspaceDetails textarea{height:80px;resize:vertical}
 #workspaceDetails textarea:focus-visible{outline:2px solid var(--lav);outline-offset:1px}
 #workspaceDetails input:read-only{color:var(--muted)}
 #workspaceSwitchText{color:#f2f1fa;font-size:15px;overflow-wrap:anywhere;margin:12px 0 8px}
 #workspaceWarning{font-size:13px;line-height:1.5;margin:0;color:#bdbbca;overflow-wrap:anywhere}
-#workspaceConfirm .foot,#workspaceDetails .foot{margin-top:22px}
+.workspaceLayout .foot{margin-top:22px}
 #cancelWorkspaceSwitch{margin-right:auto}
 #workspaceIssue{padding:12px var(--pad);color:#ffb4c2;background:#36232f;overflow-wrap:anywhere}
 .workspaceLayout[aria-busy]{cursor:progress}
@@ -67,6 +84,7 @@ dialog:has(#workspaceBrowse[hidden]){width:470px}
   .workspaceLayout .workspaceSelect{
     grid-template-columns:min(26vw,114px) minmax(0,1fr);gap:3px 12px;padding:10px 38px 10px 10px
   }
+  .workspaceLayout .projectSelect{padding-right:10px}
   .workspaceCover{grid-row:span 2}
   .workspaceDate{grid-column:2;font-size:11px}
   .workspaceDate span{display:inline;margin-left:4px;color:inherit}
@@ -81,8 +99,12 @@ dialog:has(#workspaceBrowse[hidden]){width:470px}
 @media(max-width:445px){
   dialog:has(.workspaceLayout){max-width:calc(100vw - 18px);border-radius:12px}
   .workspaceTop .accent svg{width:14px}
+  #projectsTitle span:first-child,#projectsFolder::before,.workspaceBottom:has(#saveHere:not([hidden])) i{display:none}
+  #projectsFolder{font-size:16px;font-weight:600;color:var(--text)}
+  #saveHere{margin-left:0;padding:0 7px;font-size:12px}
   #workspaceList{padding:6px}
   .workspaceLayout .workspaceSelect{grid-template-columns:23vw minmax(0,1fr);gap:3px 9px;padding-left:8px}
+  .workspaceLayout .projectSelect{padding-right:6px}
   .workspaceHeading strong{font-size:14px}
   .workspaceCurrent{font-size:0;gap:0}
   .workspaceNote{font-size:12px}

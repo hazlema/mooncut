@@ -12,21 +12,27 @@
 <header>
   <div class="brand"><svg viewBox="0 0 34 34" width="33" height="33" aria-hidden="true"><path d="M17 2A15 15 0 1 0 32 20A13 13 0 0 1 17 2" fill="#bca3ff"/><path d="M24 2Q25 9 32 10Q25 11 24 18Q23 11 16 10Q23 9 24 2" fill="#fce2a1"/><path d="M12 13 L12 25 L21 19Z" fill="#282037"/></svg>Mooncut</div>
   <i class="sep"></i>
-  <nav id="location" aria-label="Workspace and scene">
+  <nav id="location" aria-label="Workspace, project and scene">
     <button id="openWorkspaces" aria-haspopup="dialog" title="Switch workspace"><i data-i="folder"></i><span id="workspaceName">default</span></button>
+    <span class="projectSlash" aria-hidden="true">/</span>
+    <button id="openProjects" aria-haspopup="dialog" title="Workspace projects"><span id="name">Untitled</span></button>
     <span aria-hidden="true">/</span>
     <button id="currentScene" aria-haspopup="dialog" title="Browse scenes">Scene 1</button>
-    <button id="project" title="Project menu"><span class="projectLabel">Project menu for <span id="name"></span></span><i data-i="more"></i></button>
+    <button id="project" title="Project menu" aria-label="Project menu"><i data-i="more"></i></button>
   </nav>
   <div class="flex"></div>
   <div class="group history"><button id="undo" title="Undo (Ctrl Z)" data-i="undo"></button><button id="redo" title="Redo (Ctrl Shift Z)" data-i="redo"></button></div>
   <i class="sep"></i>
+  <button id="newProject" class="outline" title="New video, open a project or try an example" aria-label="New" aria-controls="menu"><i data-i="plus"></i><span>New</span></button>
   <button id="openAssets" title="Browse assets (A)" aria-label="Assets" aria-haspopup="dialog" aria-keyshortcuts="A"><i data-i="assets"></i><span>Assets</span></button>
   <button id="openScenes" title="Browse scenes" aria-label="Scenes" aria-haspopup="dialog"><i data-i="scenes"></i><span>Scenes</span></button>
   <button id="advanced" title="Show timeline (T)" aria-controls="timeline" aria-expanded="false" aria-pressed="false" aria-keyshortcuts="T"><i data-i="timeline"></i><span>Timeline</span></button>
-  <button id="newProject" class="outline" title="New video" aria-label="New"><i data-i="plus"></i><span>New</span></button>
-  <button id="import" class="outline" title="Import images, SVGs or audio" aria-label="Import"><i data-i="import"></i><span>Import</span></button>
-  <button id="export" class="accent" aria-label="Export" title="Export"><i data-i="export"></i><span>Export</span></button>
+  <i class="sep playDivider" aria-hidden="true"></i>
+  <div class="playSplit" role="group" aria-label="Playback">
+    <button id="playScene" aria-keyshortcuts="F5 Space"></button>
+    <button id="playAll" aria-label="Play all scenes" title="Play all scenes from the beginning (F6)" aria-keyshortcuts="F6" aria-haspopup="dialog">All</button>
+  </div>
+  <button id="export" class="accent" aria-label="Publish" title="Publish (Ctrl+P)" aria-keyshortcuts="Control+P Meta+P" aria-controls="menu"><i data-i="export"></i><span>Publish</span></button>
 </header>
 <main>
   <div id="stage">
@@ -160,18 +166,89 @@
 <section id="commandPanel" role="dialog" aria-labelledby="commandTitle" hidden></section>
 <div id="menu" hidden></div>
 <dialog id="dialog"></dialog>
+<template id="helpTemplate">
+  <p><strong>Use your imagination and ask for the impossible.</strong></p>
+  <p><strong>F5</strong> plays or pauses this scene. <strong>F6</strong> plays all scenes from the start.</p>
+  <p><strong>Ctrl+S</strong> saves the project in its workspace. <strong>Ctrl+P</strong> opens Publish. Choose <strong>Project Export</strong> for an editable copy or <strong>Video · WebM</strong> for the finished movie.</p>
+
+  <details>
+    <summary>Quick access and keyboard shortcuts</summary>
+    <p>Press <strong>A</strong> for Assets or <strong>T</strong> for Timeline. Click an object to see its controls above the prompt. Type <strong>@</strong> to find a layer. Pick with ↑ or ↓, then press Enter or Tab. The conversation button beside @ shows earlier directions and replies.</p>
+    <p>Click outside the text field. <strong>Space</strong> plays or pauses. <strong>← / →</strong> step one frame. <strong>Home / End</strong> jump to the start or end. <strong>F</strong> expands the preview. <strong>Esc</strong> returns to editing or cancels a drag.</p>
+    <p><strong>Ctrl+Z</strong> undoes an edit. <strong>Ctrl+Shift+Z</strong> redoes it. Use Command on a Mac. In the SVG editor, <strong>Ctrl+S</strong> saves the rig.</p>
+  </details>
+  <details>
+    <summary>Direct a scene and try a prompt</summary>
+    <p>Drop artwork on the canvas or use <strong>+</strong> to add media, text or shapes. With <strong>Quick edits</strong>, try “Make it bigger” on the selected drawing. Press Enter to send or Shift+Enter for a new line.</p>
+    <p>For a whole performance, choose an AI director under the prompt. Open <strong>New → Wave goodbye · rig demo</strong> and try “As @Spaceship passes, have @Bear lift a paw, hesitate, then wave twice as fast to catch up. Keep the ship on its path.”</p>
+    <p>Choose <strong>New → Pip starter scene</strong>. Try “Have @Spotlight chase @Pip. He escapes twice. The third time it catches him, he freezes for half a second, then starts dancing.” To see one version offline, choose <strong>New → Pip and the Spotlight</strong> and press <strong>F5</strong>.</p>
+    <p>To revise one moment, open Timeline, choose <strong>Start Region</strong> at the first frame and <strong>End Region</strong> at the last. Check the frame count and seconds. Each AI direction includes that range until you choose <strong>Clear Region</strong> or change scenes.</p>
+  </details>
+  <details>
+    <summary>Commands, fades and batches</summary>
+    <p>Select a clip and open <strong>Commands</strong> above the prompt. Choose <strong>Fade in segment</strong> or <strong>Fade out segment</strong> for a picture or sound. Set the fade to 0 frames to remove it.</p>
+    <p>Choose <strong>New command</strong> to save a direction. Try “Fade in the segment %segment% over 9 frames” and add a second step to fade it out. Use %layer% for a whole layer, %region% for a marked range, %scene% for the scene number or %frame% for the playhead.</p>
+    <p><strong>Smooth &amp; enhance</strong> asks your AI director to polish motion. It starts on <strong>All scenes</strong>. Choose <strong>This scene</strong> for one shot or a marked region. Review the preview and request count before running. A batch runs the steps in order for each shot. One undo reverses the batch.</p>
+  </details>
+  <details>
+    <summary>Actors, voices and dialogue</summary>
+    <p>In <strong>Assets → Actors</strong>, choose a speaker and click Done. Extend the actor’s one-second bar to cover the line. Pause at the start of the line, click the actor and choose <strong>Talk</strong>.</p>
+    <p>With the Codex server and Sound plugin, choose <strong>OpenAI Sound</strong>. Use <strong>Sample</strong> to audition voices. Put “It was like that when I got here” in <strong>Dialogue</strong> and “Sound completely innocent, then panic on the last word” in <strong>Acting direction</strong>.</p>
+    <p><strong>Generate</strong> and <strong>New take</strong> use your Sound account. <strong>Preview</strong> replays the take. You can also use the local <strong>Kokoro</strong> pack or choose <strong>Use recording</strong>. Click <strong>+ Save</strong> beside Preset to keep your voice settings.</p>
+    <p>Set <strong>Camera zoom</strong> and click <strong>Add line</strong>. Drag the microphone clip to retime the words, lips and close-up together. Click the waveform to change volume or edit the line. For a plain drawing, use <strong>Rig → Set up actor</strong> to mark its mouth.</p>
+  </details>
+  <details>
+    <summary>Music and scene transitions</summary>
+    <p>For one scene, import music at the playhead. In <strong>Full song</strong>, drag the mint window to pick a passage. Drag the top or bottom handle to trim either end. Click <strong>Full song</strong> for precise timing, volume and a looping preview.</p>
+    <p>To dip the music under speech, cut the music on either side of the line. Click the middle piece, lower <strong>Segment volume</strong> and apply. Check <strong>Apply to all segments</strong> only to change the whole row.</p>
+    <p>For continuous music, choose <strong>Scenes → Soundtrack</strong> or <strong>Use as soundtrack</strong> in a music clip. Choose a passage, click a scene label and choose <strong>Start here</strong>. Use <strong>Play mix</strong> to set the volume and fades.</p>
+    <p>Under the outgoing scene, click <strong>No transition</strong>. Try a <strong>Dissolve</strong>, a directional <strong>Wipe</strong> or a burst of <strong>Static</strong>. Set <strong>Static volume</strong> to 0% for silent snow. Transitions overlap the shots and shorten the movie. Apply, then check the cut with F6.</p>
+  </details>
+  <details>
+    <summary>Workspaces, projects and scenes</summary>
+    <p>Click the workspace name to choose a folder, the project name to browse movies or the scene number to browse shots. Projects in one workspace share assets. Use <strong>… → Save to workspace</strong> to save or <strong>Save as…</strong> for a separate version.</p>
+    <p>In <strong>Scenes</strong>, choose <strong>New scene</strong> to add a blank shot. Click a thumbnail to open it and close the grid. Drag the six dots to reorder shots or focus a thumbnail and press Alt+← or →.</p>
+    <p>Use <strong>…</strong> under a thumbnail to save that scene as an editable file, duplicate it or delete it. A duplicate appears after the original. Deleting a scene asks for confirmation.</p>
+  </details>
+  <details>
+    <summary>Timeline, trimming and layers</summary>
+    <p>Press <strong>T</strong> to show or hide the timeline. <strong>Scene</strong> shows whole drawings, groups and audio. Click a part on the canvas and choose <strong>All parts</strong> to find its track. Click a layer name for properties and keyframes. Drag the six dots to reorder layers or click a padlock to protect one.</p>
+    <p>Drag either end of a bar to trim it or the middle to move it. Tab to a trim handle and use the arrows for one frame or Shift+arrows for one second. Drag a diamond to retime a keyframe. Green strips open reactions.</p>
+    <p><strong>S</strong> or <strong>Ctrl+B</strong> cuts at the playhead. <strong>Alt+← / →</strong> nudges the selected segment. <strong>Delete</strong> removes that segment. <strong>Shift+Delete</strong> removes the whole layer.</p>
+    <p>Open a folder’s six-dot menu. <strong>Ungroup</strong> keeps its layers. <strong>Delete group</strong> removes the folder and everything nested inside.</p>
+  </details>
+  <details>
+    <summary>Move, resize and rig a drawing</summary>
+    <p>Drag a drawing to move it or a corner to resize it. Edges snap near the video frame. Hold Ctrl or Command to turn snapping off. Drag the round arrow to rotate, or hold Shift to snap to 15° steps. Focus a handle and use the arrow keys for small adjustments.</p>
+    <p>Right-click a drawing or choose <strong>Arrange</strong> to raise or lower it. For a background, choose <strong>Fill canvas</strong>, then <strong>Send to back</strong>.</p>
+    <p>Find <strong>Rig</strong> beside + under the prompt. <strong>Ctrl+G</strong> groups layers. Drop a plain SVG, choose a part, click Pin, click the joint and select the attached piece. Use Test turn and Set as start. Find part and Reset position recover lost pieces. Save rig stores the pins in the SVG.</p>
+    <p>Alt-drag a pinned part to turn it at this frame. Shift-drag a hand or foot to pose two linked joints.</p>
+  </details>
+  <details>
+    <summary>Assets and animated backgrounds</summary>
+    <p>In <strong>Assets</strong>, filter by type or choose <strong>Recently used</strong>. Click thumbnails to add layers, then choose Done. Drop files inside Assets to save them for later. Use an episode folder for its own files or Shared for the whole workspace.</p>
+    <p><strong>New asset → Generate asset</strong> draws an SVG from your description. Attach up to four reference images. Try “Use image 1 for the shape and image 2 for the colors.” Mention the pieces you want to move. Preview, then choose Save to Assets or Rig drawing.</p>
+    <p><strong>New asset → Save selection</strong> saves a layer or group. Use <strong>Save to Assets</strong> in the rig editor to keep an SVG with its pins and starting pose.</p>
+    <p>Open <strong>Backgrounds</strong> to paste a Shadertoy Image pass or Unit 404 shader and choose <strong>Save &amp; use</strong>. Choose Generate to create one from a description. Use the timeline to set speed, opacity and which sound it reacts to.</p>
+    <p>Drop .glsl or .frag files on the canvas. With the server, put them in the <strong>Backgrounds</strong> folder beside Mooncut.html and click the refresh arrow in Backgrounds to share them across workspaces.</p>
+  </details>
+</template>
 <template id="workspacesTemplate">
   <div class="workspaceLayout">
     <div id="workspaceBrowse">
       <div class="workspaceTop">
+        <button id="workspaceBack" title="Back to workspaces" data-i="back" hidden></button>
         <h2 id="workspacesTitle"><i data-i="folder"></i>Workspaces</h2>
+        <h2 id="projectsTitle" hidden><span>Projects</span><span id="projectsFolder"></span></h2>
         <button class="accent" id="createWorkspace"><i data-i="plus"></i>New workspace</button>
+        <button class="accent" id="createProject" hidden><i data-i="plus"></i>New project</button>
         <button id="closeWorkspaces" title="Close workspaces" data-i="close"></button>
       </div>
       <div id="workspaceList" role="list" aria-label="Workspace folders"></div>
       <div class="workspaceBottom">
         <i data-i="storage"></i><span id="workspaceStorage"></span>
         <span id="workspaceCount"></span>
+        <button id="saveHere" class="outline" hidden>Save project</button>
       </div>
     </div>
     <form id="workspaceDetails" hidden>
@@ -184,9 +261,19 @@
         <button type="submit" class="accent" id="submitWorkspaceDetails">Continue</button>
       </div>
     </form>
+    <form id="workspaceSave" hidden>
+      <h2 id="projectSaveTitle">Save to workspace</h2>
+      <label>Project name<input id="projectName" type="text" required maxlength="80" autocomplete="off" spellcheck="false"></label>
+      <p class="projectPath"><i data-i="folder"></i><span id="projectPath"></span></p>
+      <div class="foot">
+        <button type="button" class="outline" id="cancelProjectSave">Cancel</button>
+        <button type="submit" class="accent" id="submitProjectSave">Save project</button>
+      </div>
+    </form>
     <div id="workspaceConfirm" hidden>
       <h2 id="workspaceQuestion">Save before switching?</h2>
       <p id="workspaceSwitchText"></p>
+      <label id="switchNameLabel" hidden>Project name<input id="switchName" type="text" maxlength="80" autocomplete="off" spellcheck="false"></label>
       <p id="workspaceWarning">If you don’t save, you’ll lose unsaved changes to this movie. Your assets will stay in the folder.</p>
       <div class="foot">
         <button class="outline" id="cancelWorkspaceSwitch">Cancel</button>
@@ -404,12 +491,13 @@
     <div id="sceneGrid" aria-label="Movie order" role="list"></div>
     <div id="sceneSoundtrack" hidden></div>
     <div class="scenesBottom">
-      <button id="previewMovie" class="outline"><i data-i="play"></i>Play movie</button>
+      <button id="previewMovie" class="outline" title="Play all scenes (F6)" aria-keyshortcuts="F6"><i data-i="play"></i>Play movie</button>
       <span id="sceneTotal"></span>
       <div class="flex"></div>
       <span id="sceneHint">Drag scenes to reorder</span>
       <button id="doneScenes" class="accent">Done</button>
     </div>
+    <div id="sceneNotice" role="status"></div>
     <div id="sceneMenu" role="menu" hidden>
       <button id="saveScene" role="menuitem" tabindex="-1"><i data-i="import"></i>Save scene</button>
       <button id="duplicateScene" role="menuitem" tabindex="-1"><i data-i="duplicate"></i>Duplicate scene</button>

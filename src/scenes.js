@@ -34,8 +34,11 @@ const Scenes=(()=>{
     $('#openWorkspaces').title='Switch workspace · '+workspace;
     $('#openWorkspaces').setAttribute('aria-label','Workspace: '+workspace);
     $('#name').textContent=movie.name;
+    $('#openProjects').title='Browse projects in '+workspace+' · '+movie.name;
+    $('#openProjects').setAttribute('aria-label','Project: '+movie.name);
     $('#currentScene').textContent=label;
     $('#project').title='Project menu · '+movie.name;
+    $('#project').setAttribute('aria-label','Project menu for '+movie.name);
     $('#currentScene').title=$('#openScenes').title='Browse scenes · '+label+' of '+movie.scenes.length;
     document.title='Mooncut · '+movie.name+' · '+label;
   }

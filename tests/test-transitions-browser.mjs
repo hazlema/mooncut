@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright-core';
+import {exportProject} from './project-export.mjs';
 
 const browser=await chromium.launch(),errors=[];
 try{
@@ -25,7 +26,7 @@ try{
   };
   const save=async()=>{
     const waiting=page.waitForEvent('download');
-    await page.keyboard.press('Control+s');
+    await exportProject(page);
     return readFile(await (await waiting).path());
   };
   const exportMovie=async()=>{
@@ -103,7 +104,7 @@ try{
   assert.match(await q('#sceneTotal').textContent(),/0:04.97/);
   const file=await save(),doc=JSON.parse(file);
   assert.deepEqual(doc.transitions,[{type:'static',length:1,volume:.25},{type:'dissolve',length:15},{type:'wipe',length:15,direction:'right'}]);
-  await open(1);await choose('none');await click('#applyTransition');
+  await click('#openScenes');await open(1);await choose('none');await click('#applyTransition');
   assert.equal(await page.evaluate(()=>Scenes.project().transitions[1]),null);
   await click('#doneScenes');await page.reload();
   await q('#load').setInputFiles({name:'Transitions.mooncut',mimeType:'application/json',buffer:file});

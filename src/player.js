@@ -3,12 +3,13 @@ const canvas=$('#preview'), dialog=$('#dialog'), menu=$('#menu');
 const {fps,clamp}=Scene;
 let scene=Scene.blank(),frame=0,cover=false,playing=false,looping=true,muted=false;
 let duration=scene.length;
-let context, mix, sparkleBuffer, staticBuffer, recording=null, startTime=0, raf, toastTimeout;
+let context, mix, sparkleBuffer, staticBuffer, recording=null, startTime=0, raf;
 const sources=new Set(), assets=new Map(), files=new Map();
 const esc=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 function toast(message) {
-  clearTimeout(toastTimeout);$('#toast').textContent=message;
-  toastTimeout=setTimeout(()=>$('#toast').textContent='',3200);
+  const notice=$('dialog[open] .scenesLayout:not([hidden]) #sceneNotice')||$('#toast');
+  clearTimeout(notice.timer);notice.textContent=message;
+  notice.timer=setTimeout(()=>notice.textContent='',3200);
 }
 function download(blob,name) {
   const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=name;
@@ -224,15 +225,22 @@ function revealPlayhead() {
   const x=$('#cursor').getBoundingClientRect().x+1;
   if(x<left || x>right-6)el.scrollLeft+=x-left-(playing?12:(right-left)/2);
 }
+function scenePlayControls(){
+  const action=playing?'Pause':'Play',glyph=icon(playing?'pause':'play');
+  const transport=$('#play'),header=$('#playScene');
+  transport.innerHTML=glyph;
+  transport.title=action+' (Space)';transport.setAttribute('aria-label',action);
+  header.innerHTML=glyph+'<span>'+action+'</span>';
+  header.title=action+' current scene (F5 or Space)';header.setAttribute('aria-label',action+' current scene');
+}
 function pause() {
   const wasPlaying=playing;
   playing=false;stopSound();cancelAnimationFrame(raf);
   if(wasPlaying){
     if(Scene.isShader(scene.layers[0]))Art.draw(canvas,scene,frame,assets);
     CanvasTransform.update();
+    scenePlayControls();
   }
-  $('#play').innerHTML=icon('play');$('#play').title='Play (Space)';
-  $('#play').setAttribute('aria-label','Play');
 }
 function seek(f){cover=false;pause();draw(f);revealPlayhead()}
 function tick(t) {
@@ -251,10 +259,11 @@ function play(f) {
   pause();audioInit();context.resume();
   playing=true;draw(f??(frame===duration-1?0:frame));
   startTime=performance.now()-frame*1000/fps;
-  $('#play').innerHTML=icon('pause');$('#play').title='Pause (Space)';$('#play').setAttribute('aria-label','Pause');
+  scenePlayControls();
   syncSound();raf=requestAnimationFrame(tick);
 }
-$('#play').onclick=()=>playing?pause():play();
+scenePlayControls();
+$('#playScene').onclick=$('#play').onclick=()=>playing?pause():play();
 $('#first').onclick=()=>seek(0);$('#last').onclick=()=>seek(duration-1);
 $('#prev').onclick=()=>seek(frame-1);$('#next').onclick=()=>seek(frame+1);
 $('#loop').onclick=()=>{looping=!looping;$('#loop').classList.toggle('active',looping);$('#loop').setAttribute('aria-pressed',looping)};

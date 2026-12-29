@@ -1,0 +1,77 @@
+// Open a copy of the standalone editor with no Examples folder or server.
+import assert from 'node:assert/strict';
+import {copyFile,mkdtemp,readFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {chromium} from 'playwright-core';
+import Movie from '../src/movie.js';
+import Template from '../src/template.js';
+globalThis.Template=Template;
+
+const examples=[
+  ['Pip and the Spotlight','Pip-and-the-Spotlight'],['Pip starter scene','Pip-starter'],
+  ['Northern Lights','Northern-Lights'],['Three Scenes','Three-Scenes'],
+  ['Postcard','Postcard'],['Shooting Star','Shooting-Star'],
+  ['Fireside break · 15 s demo','Fireside-break'],['Talking Bear · voice demo','Talking-Bear']
+];
+const read=name=>readFile(new URL('../Examples/'+name,import.meta.url),'utf8');
+// Imports allocate fresh IDs. Compare the actual artwork and sound behind them.
+function unpack(doc){
+  const movie=Movie.read(doc);
+  for(const {scene} of movie.scenes)for(const layer of scene.layers){
+    for(const part of [layer,layer.svg]){
+      if(part?.asset&&Object.hasOwn(doc.media,part.asset))part.asset=doc.media[part.asset];
+    }
+  }
+  return movie;
+}
+const browser=await chromium.launch({args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+const dir=await mkdtemp(join(tmpdir(),'mooncut-examples-')),html=join(dir,'Mooncut.html');
+try{
+  await copyFile(new URL('../Mooncut.html',import.meta.url),html);
+  const page=await browser.newPage(),errors=[];
+  page.setDefaultTimeout(6000);
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.route(/^https?:/,r=>r.abort());
+  await page.goto(pathToFileURL(html).href);
+  const button=page.locator('#newProject'),menu=page.locator('#menu');
+  await page.locator('#openScenes:enabled').waitFor();
+  const home={workspace:'Stage',episode:'Rehearsal'};
+  await page.evaluate(where=>AssetBrowser.activate(where),home);
+  for(const [width,height] of [[320,460],[844,390],[1366,768]]){
+    await page.setViewportSize({width,height});
+    await button.press('Enter');
+    const r=await menu.boundingBox(),b=await button.boundingBox();
+    assert.ok(r.y>=b.y+b.height&&r.x+r.width<=width&&r.y+r.height<=height);
+    assert.equal(await menu.locator('button:focus').textContent(),'Blank video');
+    await page.keyboard.press('End');
+    assert.equal(await menu.locator('button:focus').textContent(),'Talking Bear · voice demo');
+    await page.keyboard.press('Escape');
+    assert.ok(await menu.isHidden()&&await button.evaluate(b=>b===document.activeElement));
+  }
+  async function open(label){
+    await button.click();
+    await menu.getByRole('button',{name:label,exact:true}).click();
+    await page.locator('#openScenes:enabled').waitFor();
+    assert.ok(await menu.isHidden());
+    assert.deepEqual(await page.evaluate(()=>AssetBrowser.location()),home);
+    return unpack(await page.evaluate(()=>Movie.encode(Scenes.project(),files)));
+  }
+  for(const [label,file] of examples){
+    const expected=unpack(JSON.parse(await read(file+'.mooncut')));
+    if(file==='Talking-Bear')expected.scenes[0].frame=expected.scenes[0].scene.layers.find(l=>l.speech).from;
+    assert.deepEqual(await open(label),expected,label);
+    assert.equal(await page.evaluate(()=>{$('#playScene').click();pause();return frame}),0);
+  }
+  const starter=await open('Pip starter scene');
+  const box=page.locator('#chat textarea');
+  await box.fill(await read('Pip-animation.json'));await box.press('Enter');
+  await page.waitForFunction(()=>undoStack.length===1);
+  const finished=JSON.parse(await read('Pip-and-the-Spotlight.mooncut'));
+  assert.deepEqual(await page.evaluate(()=>scene.layers.map(l=>l.keys)),finished.scene.layers.map(l=>l.keys));
+  assert.deepEqual(await open('Pip starter scene'),starter);
+  assert.equal(await page.evaluate(()=>undoStack.length),0);
+  assert.deepEqual(errors,[]);
+  console.log('Offline New menu, keyboard navigation, example projects, media and fresh copies passed.');
+}finally{await browser.close();await rm(dir,{recursive:true,force:true})}

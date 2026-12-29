@@ -131,7 +131,7 @@ try{
   await page.keyboard.press('Escape');assert.equal(await el('#timeline').isVisible(),true);
   assert.deepEqual(await state(),manual);
   await toggle();
-  const project=await save('Editable project');
+  const project=await save('Project Export');
   await open();
   await el('#load').setInputFiles(await project.path());
   await page.waitForFunction(()=>scene.length===450);

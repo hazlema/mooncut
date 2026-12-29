@@ -165,9 +165,9 @@ function openScenes(){
   root.onkeydown=e=>{
     // A repeated Escape can produce a non-cancelable dialog cancel event.
     if(e.key==='Escape'){escape(e);return}
-    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){
-      e.preventDefault();
-      if(!moving&&confirm.hidden&&!e.repeat){closeActions(true);save()}
+    const action=projectShortcut(e);
+    if(action&&!e.repeat&&!e.isComposing&&!moving&&confirm.hidden){
+      closeActions(true);runProjectShortcut(action,root);
     }
   };
   grid.onkeydown=e=>{
@@ -182,8 +182,8 @@ function openScenes(){
   let moving,ignoreClick=false;
   function selectCard(el){
     const index=+el.dataset.index;
-    if(index===film.active)return;
-    Scenes.change(m=>{m.active=index});refreshGrid();
+    if(index!==film.active)Scenes.change(m=>{m.active=index});
+    dialog.close();
   }
   grid.onclick=e=>{
     if(ignoreClick&&e.detail)return;
@@ -195,7 +195,7 @@ function openScenes(){
       if(save){if(film.soundtrack)refresh();refreshTransitions()}
       transition.focus();
     });
-    else selectCard(el);
+    else if(e.target.closest('.sceneSelect'))selectCard(el);
   };
 
   // Keep the slots fixed during a drag. Dropping on a thumbnail inserts
@@ -232,6 +232,7 @@ function openScenes(){
   function finish(apply){
     const d=moving;
     if(!d)return;
+    if(!apply)ignoreClick=true;
     moving=null;
     cancelAnimationFrame(d.raf);
     d.el.firstElementChild.style.transform='';
@@ -253,13 +254,15 @@ function openScenes(){
     else if(!confirm.hidden){e.preventDefault();$('#keepScene').click()}
   }
   dialog.addEventListener('cancel',escape);
-  dialog.addEventListener('close',()=>{
+  dialog.addEventListener('close',function closed(){
+    if(root.isConnected&&dialog.open)return;
+    dialog.removeEventListener('close',closed);
     finish(false);dialog.removeEventListener('cancel',escape);
     dialog.removeEventListener('pointerdown',outsideActions);
     window.removeEventListener('resize',placeActions);
     if(!root.isConnected||dialog.open)return;
     dialog.removeAttribute('aria-labelledby');dialog.replaceChildren();
-  },{once:true});
+  });
   dialog.showModal();refreshGrid();
 }
 $('#currentScene').onclick=$('#openScenes').onclick=openScenes;

@@ -1,12 +1,20 @@
 /* Canvas and Advanced share one preview, one composer and one project. */
 #app{--panel:#1c1c23;--lav:#c1abff;--content:980px}
 #menu{max-width:calc(100vw - 12px)}
+#menu:has(.menuSection){max-height:calc(100dvh - 98px);overscroll-behavior:contain}
+#menu .menuSection{
+  margin:5px 4px 0;padding:9px 8px 3px;border-top:1px solid #41414b;
+  color:#cdbbff;font-size:12px;font-weight:600
+}
+#menu:has(.menuSection) button{height:34px;gap:11px;scroll-margin:4px}
+#menu:has(.menuSection) svg{color:#cdc4e2}
 #menu .menuHeading{
   padding:5px 10px 9px;margin:0 0 4px;border-bottom:1px solid #41414b;
   color:#cdbbff;font-size:12px;font-weight:600;white-space:nowrap;max-width:min(245px,100vw - 38px);
   text-overflow:ellipsis;overflow:hidden
 }
 #menu .menuHeading~button{gap:11px}
+#menu button[data-shortcut]::after{content:attr(data-shortcut);margin-left:auto;font-size:12px;color:var(--muted)}
 #menu .menuHeading~button svg{color:#cdc4e2}
 #menu .menuHeading~button:last-child{margin-top:9px;position:relative}
 #menu .menuHeading~button:last-child::before{content:'';position:absolute;top:-5px;left:0;right:0;border-top:1px solid #41414b}
@@ -213,15 +221,17 @@
   #app:not(.advanced) #contextBar>button,#app:not(.advanced) #ideas{margin:-3px 0 4px}
   #app:not(.advanced,.empty) #contextBar{height:33px}
 }
-@media(max-width:1150px){
+@media(max-width:1320px){
   header{gap:5px;padding:0 10px}
   header :is(.outline,.accent),#newProject,#advanced,#openScenes{padding:0 8px;gap:5px}
   header .sep{margin:0 2px}
 }
+@media(max-width:920px){
+  header :is(.outline,.accent) span,.history+.sep{display:none}
+}
 @media(max-width:880px){
   header{height:auto;min-height:50px}
   .advanced header{position:sticky;top:0;z-index:5}
-  header :is(.outline,.accent) span,.history+.sep{display:none}
   #app:not(.advanced,.big){grid-template-rows:52px minmax(0,1fr) auto}
   #app:not(.advanced,.big) #stage{padding:10px 10px 0}
   #app:not(.advanced,.big):is(.empty,.arranging) #stage{padding-bottom:10px}

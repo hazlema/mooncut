@@ -62,7 +62,7 @@ export function makeHandler({name=model||'Codex',library=makeLibrary(),sound=mak
       res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});
       return res.end(html);
     }
-    if(req.method==='GET'&&req.url==='/config')return send(200,{model:name,codexSound:!!sound,assetLibrary:'disk',workspaceMovies:true,generateAssets:true,shaderBackgrounds:true,shaderFolder:true,assetReferences:true,assetTimeoutMs,editTimeoutMs});
+    if(req.method==='GET'&&req.url==='/config')return send(200,{model:name,codexSound:!!sound,assetLibrary:'disk',workspaceMovies:true,workspaceProjects:true,generateAssets:true,shaderBackgrounds:true,shaderFolder:true,assetReferences:true,assetTimeoutMs,editTimeoutMs});
     const local=req.url==='/library',art=req.url==='/generate-asset',talk=!!sound&&req.url==='/sound';
     if(req.method!=='POST'||(!local&&!art&&!talk&&req.url!=='/direct'))return send(404,{});
     if(req.headers.origin!=='http://'+host||req.headers['content-type']!=='application/json')return send(403,{});
@@ -74,7 +74,7 @@ export function makeHandler({name=model||'Codex',library=makeLibrary(),sound=mak
         if(talk&&body.length>8192)return send(413,{error:'Use a shorter line and acting direction.'});
         if(art&&body.length>AssetSpec.requestLimit)return send(413,{error:'These images are too large. Try fewer references.'});
         if(!art&&body.length>(local?46*1024*1024:256000))return send(413,{error:local?
-          'Too large for the workspace. Use Download project to keep an editable movie copy, or choose an asset under 32 MB.':
+          'Too large for the workspace. Use Publish → Project Export to keep an editable copy, or choose an asset under 32 MB.':
           'This scene is too large to send. Simplify it or use fewer layers.'});
       }
       let data;

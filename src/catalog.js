@@ -53,7 +53,17 @@ const AssetCatalog=(()=>{
     item.uses++;
     item.lastUsed=Date.now();
   }
-  const readonly=action=>['list','read','workspaces','loadMovie'].includes(action);
+  const readonly=action=>['list','read','workspaces','projects','loadMovie'].includes(action);
+  // A project is addressed by its workspace and filename. The numeric ID
+  // changes on each save and is also the storage key in the portable editor.
+  const projects=group=>group.projects??(group.project?[{...group.project,modified:group.modified||0}]:[]);
+  function projectName(value){
+    const name=typeof value==='string'?value.trim().replace(/\.mooncut$/i,'').trim().normalize():'';
+    try{
+      if(/\.(?:rig|mooncut)$/i.test(name))throw Error();
+      return folder(name);
+    }catch{throw Error('Choose a project name of 1–80 characters without special filename characters or a .rig ending.')}
+  }
   function description(value=''){
     check(typeof value==='string'&&value.trim().length<=180,'Use up to 180 characters for the description.');
     return value.trim();
@@ -64,11 +74,14 @@ const AssetCatalog=(()=>{
   function summaries({workspaces,items}){
     // Older catalogs have no modification dates. Use their last recorded
     // activity, and prefer art to a sound waveform for the cover.
-    const rows=new Map(workspaces.map(w=>[w.name,{
-      name:w.name,description:w.description||'',modified:w.modified||0,assets:0,
-      episodes:w.episodes.length,project:w.project?.name,scenes:w.project?.scenes||0,
-      preview:w.project?.preview||'',revision:w.project?.id??null
-    }]));
+    const rows=new Map(workspaces.map(w=>{
+      const saved=projects(w),last=saved[0];
+      return [w.name,{
+        name:w.name,description:w.description||'',modified:saved.reduce((t,p)=>Math.max(t,p.modified||0),w.modified||0),assets:0,
+        episodes:w.episodes.length,projects:saved.length,project:last?.name,scenes:last?.scenes||0,
+        preview:last?.preview||'',revision:last?.id??null
+      }];
+    }));
     const covers=new Map();
     for(const item of items){
       const row=rows.get(item.workspace);
@@ -122,11 +135,21 @@ const AssetCatalog=(()=>{
       group.modified=Date.now();
       return {result:true};
     }
-    if(action==='loadMovie')return group.project?{read:group.project}:{result:null};
+    if(action==='projects'){
+      const rows=projects(group).map(({file,name,scenes,preview,modified,id,external})=>
+        ({file,name,scenes,preview,modified,revision:id,external:!!external}));
+      return {result:{projects:rows,episodes:group.episodes}};
+    }
+    if(action==='loadMovie'){
+      const saved=projects(group);
+      if(request.file===undefined)return saved.length?{read:saved[0]}:{result:null};
+      const project=saved.find(p=>p.file===request.file);
+      check(project&&(request.revision===undefined||project.id===request.revision),
+        'This project changed or moved. Reopen the project list and try again.');
+      return {read:project};
+    }
     if(action==='saveMovie'){
       const {source,preview,revision}=request;
-      const previous=group.project;
-      check(revision===(previous?.id??null),'A newer copy was saved in this workspace. Reopen Workspaces before saving again.');
       check(typeof source==='string'&&source.length,'Choose an editable Mooncut project.');
       const doc=JSON.parse(source);
       check(!doc?.rig&&doc?.library?.workspace===workspace,'Choose a movie from this workspace.');
@@ -141,12 +164,24 @@ const AssetCatalog=(()=>{
           check(present(layer.asset),'Missing media for '+layer.name+'.');
       }
       if(preview!=='')thumbnail(preview);
-      // Use the same atomic catalog update as a new asset. The previous
-      // movie is retired only once the new file and its index are durable.
-      const id=catalog.nextId++,file=id+'-'+name.replace(/[^ \p{L}\p{N}_-]/gu,'_').slice(0,54)+'.mooncut';
-      group.project={id,workspace,file,kind:'project',name,scenes:movie.scenes.length,preview};
-      group.modified=Date.now();
-      return {write:group.project,remove:previous,result:id};
+      const saved=projects(group),file=request.file??projectName(name)+'.mooncut';
+      const previous=saved.find(p=>p.file===file);
+      if(revision===null){
+        check(file===projectName(name)+'.mooncut','Invalid project filename.');
+        check(!saved.some(p=>key(p.file)===key(file)||key(p.name)===key(name)),
+          'That project already exists. Choose a different name or open the saved project.');
+      }else{
+        check(previous&&previous.id===revision,
+          'A newer copy was saved or the project moved. Reopen it or use Save as to keep your changes.');
+      }
+      const id=catalog.nextId++,modified=Date.now();
+      const project={id,workspace,file,kind:'project',name,scenes:movie.scenes.length,preview,modified};
+      // Only a save changes the most recent project. Loose files on disk
+      // stay outside the catalog until the artist explicitly saves them.
+      group.projects=[project,...saved.filter(p=>p!==previous&&!p.external)];
+      delete group.project;
+      group.modified=modified;
+      return {write:project,remove:previous,result:id};
     }
     const here=items.filter(i=>i.workspace===workspace&&i.episode===episode);
     if(action==='add'){
@@ -203,6 +238,6 @@ const AssetCatalog=(()=>{
         order==='name'?a.name.localeCompare(b.name,undefined,{numeric:true}):
         order==='new'?b.id-a.id:b.uses-a.uses||b.lastUsed-a.lastUsed||b.id-a.id);
   }
-  return {empty,folder,apply,visible,inScope,category,categories,kinds,unique,extension,readonly};
+  return {empty,folder,projectName,projects,apply,visible,inScope,category,categories,kinds,unique,extension,readonly};
 })();
 if(typeof module!=='undefined')module.exports=AssetCatalog;

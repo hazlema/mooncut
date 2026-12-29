@@ -62,7 +62,7 @@ try{
   const switchTo=async name=>{await q('#assetWorkspace').selectOption(name);await ready()};
   const save=async()=>{
     const download=page.waitForEvent('download');
-    await q('#export').click();await q('#menu').getByText('Editable project').click();
+    await q('#export').click();await q('#menu').getByText('Project Export').click();
     return readFile(await (await download).path());
   };
 

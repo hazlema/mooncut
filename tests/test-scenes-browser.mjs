@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright-core';
+import {exportProject} from './project-export.mjs';
 
 const browser=await chromium.launch(),errors=[];
 const html=new URL('../Mooncut.html',import.meta.url).href;
@@ -29,7 +30,7 @@ try{
   }
   async function save(){
     const event=page.waitForEvent('download');
-    await page.keyboard.press('Control+s');
+    await exportProject(page);
     const file=await event;
     return {name:file.suggestedFilename(),mimeType:'application/json',buffer:await readFile(await file.path())};
   }
@@ -46,11 +47,18 @@ try{
   }
   await page.goto(html);
   assert.equal(await q('header #studio').count(),0,'Scenes replaces Rig in the header');
+  assert.equal(await q('header #import').count(),0);
+  assert.equal(await q('#export').getAttribute('aria-label'),'Publish');
+  assert.equal(await q('#export').textContent(),'Publish');
+  assert.equal(await q('#playAll').getAttribute('aria-label'),'Play all scenes');
   assert.ok(await q('header #openScenes').isVisible());assert.ok(await q('#studio').isVisible());
   assert.equal(await q('#currentScene').textContent(),'Scene 1');
   await open();
   assert.equal(await tiles.count(),1);assert.equal(await active(),'Scene 1');
   assert.match(await q('#sceneLocation').textContent(),/default/);
+  await tiles.first().click();
+  assert.ok(await grid.isHidden(),'choosing the active scene returns to the editor too');
+  await open();
   await more(0).press('ArrowUp');
   assert.deepEqual(await q('#sceneMenu [role=menuitem]').allTextContents(),['Save scene','Duplicate scene','Delete scene']);
   assert.equal(await page.evaluate(()=>document.activeElement.id),'deleteScene');
@@ -84,9 +92,9 @@ try{
   await edit('#254de9');await page.evaluate(()=>seek(89));
   const blue=await state();
   await open();await tiles.nth(0).click();
-  assert.ok(await grid.isVisible(),'a selection leaves the grid open');
+  assert.ok(await grid.isHidden(),'selecting a thumbnail returns to the editor');
   assert.deepEqual(await state(),red);
-  await page.keyboard.press('Escape');assert.ok(await grid.isHidden());
+  await open();await page.keyboard.press('Escape');assert.ok(await grid.isHidden());
   assert.equal(await q('#name').textContent(),'Dancing mouse');
   const file=await save(),doc=JSON.parse(file.buffer);
   assert.equal(file.name,'Dancing mouse.mooncut');
@@ -96,7 +104,7 @@ try{
   await q('#newProject').click();await q('#menu').getByText('Open project').click();
   await q('#load').setInputFiles(file);
   await page.waitForFunction(()=>frame===42);
-  await open();await tiles.nth(2).click();await done();
+  await open();await tiles.nth(2).press('Enter');assert.ok(await grid.isHidden());
   assert.deepEqual((await state()).scene,blue.scene);assert.equal((await state()).frame,89);
   await edit('#f7bb25');await open();
   await move(2,0,true);assert.equal(await active(),'Scene 3');
@@ -119,12 +127,21 @@ try{
   await open();await remove(0);await q('#confirmDeleteScene').click();
   assert.equal(await tiles.count(),1);await done();
   assert.ok(await q('#welcome').isVisible());assert.equal(await q('#name').textContent(),'Dancing mouse');
-  for(const width of [1024,820,660,580,390,360,320]){
+  for(const width of [1440,1151,1024,881,820,660,581,560,390,360,320]){
     await page.setViewportSize({width,height:730});
-    for(const selector of ['#project','#currentScene','#openScenes','#advanced','#export','#studio','#send']){
+    for(const selector of ['#project','#currentScene','#studio','#send']){
       const r=await q(selector).boundingBox();
       assert.ok(r&&r.width>10&&r.x>=0&&r.x+r.width<=width+1,selector+' at '+width);
     }
+    const fits=await page.evaluate(()=>{
+      const rect=s=>$(s).getBoundingClientRect();
+      const buttons=['#newProject','#openAssets','#openScenes','#advanced','.playDivider','#playScene','#playAll','#export'].map(rect);
+      const center=buttons[0].y+buttons[0].height/2;
+      return buttons.every((r,i)=>r.width>0&&r.left>=0&&r.right<=innerWidth&&
+        Math.abs(r.y+r.height/2-center)<1&&(!i||buttons[i-1].right<=r.left))&&
+        rect('#playScene').right===rect('#playAll').left;
+    });
+    assert.ok(fits,'ordered toolbar, divider and split playback fit at '+width);
   }
   await open();await add();await add();await add();
   await move(0,3);
@@ -149,8 +166,11 @@ try{
   await q('#project').click();await q('#menu').getByText('Scene length').click();
   await q('dialog input').fill('9');await q('dialog input').press('Enter');
   await open();await move(0,1);await tiles.nth(1).click();
+  assert.ok(await grid.isHidden());
   assert.deepEqual(await state(),original);assert.equal(await q('#zoom').inputValue(),'2.5');
-  const gridFile=await save(),saved=JSON.parse(gridFile.buffer);
+  await open();await page.keyboard.press('Control+s');
+  await page.waitForFunction(()=>$('#sceneNotice').textContent==='Saved to default.');
+  const saved=JSON.parse(await page.evaluate(()=>AssetStore.send({action:'loadMovie',file:'Fireside break.mooncut'})));
   assert.equal(saved.active,1);assert.deepEqual(saved.scenes.map(e=>e.scene.length),[270,450]);
   assert.ok(await grid.isVisible());
   // After reordering, save the blank shot without the active shot's artwork.
@@ -164,7 +184,7 @@ try{
   assert.equal(await active(),'Scene 2');
   assert.ok(await q('#sceneMenu').isHidden());
   assert.deepEqual(await state(),original);
-  await done();await page.reload();await q('#load').setInputFiles(gridFile);
+  await done();await page.reload();await q('#openProjects:enabled').waitFor();
   await page.waitForFunction(()=>frame===223);
   assert.equal(await q('#currentScene').textContent(),'Scene 2');
   assert.deepEqual((await state()).folded,original.folded);
@@ -174,10 +194,10 @@ try{
   for(const contents of ['broken project',file.buffer.toString()]){
     const result=await page.evaluate(async contents=>{
       const pending=openProject(new File([contents],'Project.mooncut'));
-      $('#openScenes').click();
+      $('#openScenes').click();$('#playAll').click();
       const oldGrid=dialog.open;
       await pending;
-      return {oldGrid,enabled:!$('#openScenes').disabled};
+      return {oldGrid,enabled:!$('#openScenes').disabled&&!$('#playAll').disabled};
     },contents);
     assert.deepEqual(result,{oldGrid:false,enabled:true});
   }
@@ -191,8 +211,8 @@ try{
   assert.equal(copy.undo,0);assert.equal(copy.draft,'');
   await done();await edit('#43bedd');
   await open();await tiles.first().click();assert.deepEqual((await state()).scene,red.scene);
-  await tiles.nth(1).click();assert.equal((await state()).scene.layers[0].color,'#43bedd');
-  await done();
+  await open();await tiles.nth(1).click();assert.equal((await state()).scene.layers[0].color,'#43bedd');
+  assert.ok(await grid.isHidden());
 
   const phone=await browser.newPage({hasTouch:true,isMobile:true,viewport:{width:375,height:712}});
   phone.on('pageerror',e=>errors.push(e));phone.setDefaultTimeout(4000);
@@ -215,6 +235,9 @@ try{
   await slide(3,0);
   assert.equal(await mobileActive(),'Scene 1');
   await p('.sceneSelect').nth(1).tap();
+  assert.ok(await p('#dialog').isHidden(),'a tap opens the scene and closes the selector');
+  assert.equal(await p('#currentScene').textContent(),'Scene 2');
+  await p('#openScenes').tap();
   assert.equal(await mobileActive(),'Scene 2','a tap right after a drag should load the tapped scene');
   await slide(1,3,'touchCancel');
   assert.equal(await mobileActive(),'Scene 2');
