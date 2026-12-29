@@ -1,6 +1,7 @@
 // The project is a stack of addressable layers. Neither rendering nor
 // changing a property depends on the layer's display name.
 const Scene=(()=>{
+  const artwork=()=>typeof module!=='undefined'?require('./template.js').parts:Template.parts;
   const fps=30,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const fadeKeys=['fadeIn','fadeOut'];
   const visual={x:[-2560,3840],y:[-1440,2160],scale:[0,20],rotation:[-7200,7200],opacity:[0,1]};
@@ -49,7 +50,7 @@ const Scene=(()=>{
     if(l.type==='background')return isShader(l)?{speed:[0,4],opacity:[0,1]}:{};
     return {...visual,...(l.type==='text'?{fontSize:[10,360]}:{}),
       ...(shapes.includes(l.type)?{width:[1,4000],height:[1,4000]}:{}),
-      ...(l.type==='art'?Template.parts[l.source]?.controls:{})};
+      ...(l.type==='art'?artwork()[l.source]?.controls:{})};
   }
   function fields(l){
     if(isShader(l))return ['name','hidden','speed','opacity','color','accent','audioSource'];
@@ -95,7 +96,7 @@ const Scene=(()=>{
           end=to;sourceEnd=source+to-from;
         }
       }
-      if(l.type==='art')check(Object.hasOwn(Template.parts,l.source),'Unknown artwork.');
+      if(l.type==='art')check(Object.hasOwn(artwork(),l.source),'Unknown artwork.');
       if(l.type==='image'||l.type==='audio')check(idOK(l.asset),'Missing media.');
       if(isShader(l)){
         check(l===s.layers[0]&&idOK(l.asset)&&l.from===0&&l.to===s.length-1&&!l.follow,'A shader must fill the scene at the back.');

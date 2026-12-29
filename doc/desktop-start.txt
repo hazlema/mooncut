@@ -1,0 +1,26 @@
+Mooncut
+Use your imagination and ask for the impossible.
+
+Extract the whole archive and keep the files together. Start Mooncut.exe on
+Windows or Mooncut on Linux. The local server starts and stops with the app.
+The package includes Node.js. Your projects live outside this folder.
+
+Windows needs the Microsoft Edge WebView2 Runtime. If it is missing, install
+the Evergreen Runtime from https://developer.microsoft.com/microsoft-edge/webview2/
+
+Linux needs GTK 3 and WebKitGTK 4.1. For WebM export, use a recent WebKitGTK
+with GStreamer support for VP8 and Opus.
+
+Try New > Talking Bear and press F5. Use F6 for all scenes, Ctrl+S to save
+and Ctrl+P to publish. Published files go to Downloads.
+
+Mooncut starts in Quick edits if the Codex CLI is missing or signed out.
+Click Set up Codex beside Commands or open Quick edits below the prompt.
+Install the CLI, run "codex login" in a terminal, then save your project
+and reopen Mooncut.
+For new OpenAI Sound takes, enable the Sound plugin in Codex.
+
+The demos include their recorded dialogue. You can edit, save and publish
+without a voice pack or an AI login.
+
+https://github.com/hazlema/mooncut

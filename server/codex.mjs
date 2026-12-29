@@ -1,7 +1,7 @@
 // Stateless director. The CLI gets data through stdin, never a shell command.
-import {execFile} from 'node:child_process';
+import {execFile,spawn} from 'node:child_process';
 import {mkdtemp,rm,writeFile} from 'node:fs/promises';
-import {tmpdir} from 'node:os';
+import {homedir,tmpdir} from 'node:os';
 import {join} from 'node:path';
 import contract from '../src/contract.js';
 import AssetSpec from '../src/asset-spec.js';
@@ -9,6 +9,18 @@ import RequestTime from '../src/request-time.js';
 
 export class DirectorError extends Error {}
 export class CodexTimeout extends DirectorError {}
+
+// Check the local login only. Never open a login flow, send a prompt or
+// expose CLI output. Stay below the editor's four-second config timeout.
+export function checkCodex(){
+  return new Promise(resolve=>{
+    const child=spawn(process.env.MOONCUT_CODEX_BIN||'codex',['login','status'],{
+      cwd:homedir(),stdio:'ignore',windowsHide:true,signal:AbortSignal.timeout(2000),killSignal:'SIGKILL'
+    });
+    child.once('error',error=>resolve(error.code==='ENOENT'?'missing':'unavailable'));
+    child.once('exit',code=>resolve(code===0?'ready':code===1?'login':'unavailable'));
+  }).catch(()=>'unavailable');
+}
 
 const args=['--ephemeral','--skip-git-repo-check','--sandbox','read-only',
   '--ignore-user-config','--no-subagents','--disable','shell_tool','--disable','apps',

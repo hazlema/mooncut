@@ -55,9 +55,13 @@ const WebM=(()=>{
       const delay=Math.round(skip*1e9/48000);
       entries.push(track(2,'A_OPUS',element(0x63a2,opus),element(0x56aa,delay),element(0x56bb,80000000),
         element(0xe1,element(0xb5,float(48000)),element(0x9f,2))));
-      // A flushed encoder pads its last Opus packet to a whole packet.
+      // Keep enough audio to play the whole mix after the decoder skips
+      // its initial delay. DiscardPadding can trim only the final packet.
+      const end=Math.round(duration*1e6)+delay;
+      while(audio.length>1&&audio.at(-1).time*1000>=end)audio.pop();
       const last=audio.at(-1);
-      padding=Math.max(0,Math.round((last.time+last.duration-duration*1000)*1000)-delay);
+      padding=(last.time+last.duration)*1000-end;
+      if(padding<0)throw Error('The browser returned an incomplete soundtrack.');
     }
     const tracks=element(0x1654ae6b,...entries);
     // Positions in the seek index and cues are relative to the Segment payload.

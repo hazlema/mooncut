@@ -231,7 +231,11 @@ For the finished example offline, open **Mooncut.html** and choose **New → Fir
 
 ## Start with Codex
 
-Open a terminal in the folder containing **Mooncut.html**. Use Node 22 or later and the Codex CLI. Run `codex login` once if you haven’t signed in yet. No npm install or separate API key is needed for a ChatGPT login.
+If the desktop app or local server can’t find a signed-in Codex CLI, it starts in **Quick edits** unless you’ve [configured another model](#alternative-model-server). Click **Set up Codex** beside **Commands** on a blank scene, or click **Quick edits** below the prompt. [Install the Codex CLI](https://developers.openai.com/codex/cli/) and run `codex login` in a terminal. A ChatGPT login needs no separate API key.
+
+**Desktop app** — Save your work and reopen Mooncut. The app starts the server for you. Look for **Codex** under the prompt. See [desktop setup](desktop.md#workspaces-and-voices) if Mooncut can’t find the CLI.
+
+**Browser with a local server** — Use Node 22 or later. Open a terminal in the folder containing **Mooncut.html** and start the server after signing in. If the server was already running, restart it and refresh the page.
 
 ```sh
 npm start
@@ -273,8 +277,8 @@ For another example, choose **New → [Postcard](../Examples/Postcard.mooncut)**
 
 Mooncut exports at **1280 × 720**. The timeline runs at **30 frames per second**. Use the frame numbers in the editable project when following a timing exercise.
 
-- **Rendering every frame** appears for a movie with sound, transitions or an animated background when the browser supports WebCodecs VP8 and, for sound, Opus. Mooncut renders and mixes the movie locally. A complex background can take longer than the movie’s running time.
-- **Real-time recording** is used for a silent movie with a plain background, such as the Pip example, or when the required codecs are unavailable. The browser captures playback and can skip frames. Keep the tab visible. To share the exact editable timing, choose **Publish → Project Export**.
+- **Rendering every frame** appears for a movie with sound, transitions or an animated background when the browser supports WebCodecs VP8 and, for sound, Opus. If the browser can encode individual frames but can’t record a WebM stream, Mooncut uses this mode for silent scenes too. Mooncut renders and mixes the movie locally. A complex background can take longer than the movie’s running time.
+- **Real-time recording** captures playback and can skip frames. Mooncut uses it when available for a silent movie with a plain background, such as the Pip example, or when the required frame encoders are unavailable. Keep the tab visible. To share the exact editable timing, choose **Publish → Project Export**.
 
 ## Give an actor a line
 
@@ -550,7 +554,7 @@ You can ask for “a 15-second video” or “make the whole video 12 seconds lo
 - **Quick edits** is a limited offline parser. It matches layer names, tags, simple commands, basic colors and existing animation controls. It can ask which object you meant. It cannot invent arbitrary actions.
 - **Browser AI** is offered when the browser reports a usable on-device language model. If it is installed and ready, Mooncut selects it automatically when no server is configured. If a download is needed, choose Browser AI before sending your first request. The download can be large. Model availability and output quality depend on the browser and device.
 - **Use another chat** works with an existing assistant. Type a direction without sending it. Click the director button and choose Use another chat. Copy the prompt, send it to your agent, then paste the JSON response into Mooncut and press Enter.
-- **Codex** is the default when you start the local server. The editor accepts a list of changes and checks the whole list before applying it. Undo reverses the entire edit.
+- **Codex** is the default when the local server finds a signed-in CLI and you haven’t configured another model. The editor accepts a list of changes and checks the whole list before applying it. Undo reverses the entire edit.
 
 Try this with a model in a blank video.
 
@@ -586,12 +590,15 @@ Run `node build.mjs` to regenerate the standalone HTML and `npm test` for the lo
 
 For browser checks after building, use `playwright-core` and its Chromium browser. The tests run without live model calls.
 
+- `node tests/test-codex-browser.mjs` checks Quick edits, setup instructions, artwork and voice options, and director selection with simulated login states.
+- `node tests/test-opus-browser.mjs` uses FFmpeg and ffprobe to check WebM packet spacing, exact sample counts and the last audible samples across scene cuts in Chromium and with simulated WebKitGTK timestamps.
 - `node tests/test-scenes-browser.mjs` checks scene creation, the scene menu, saving a single shot, duplication, selection, independent editing history, deletion, keyboard and touch reordering, scrolling and legacy files.
 - `node tests/test-movie-browser.mjs` reopens a rigged movie, edits its third scene, tests preview and export cancellation, then decodes the WebM to check the order of the shots and the timing of the sound.
 - `node tests/test-transitions-browser.mjs` checks transition settings, previews, reopening and the picture and sound of an exported movie.
 - `node tests/test-audio-browser.mjs` checks waveform selection, audition, cuts, short recordings, touch, project reopening, the beats sent to the director and the audio in the exported WebM.
 - `node tests/test-soundtrack-browser.mjs` checks the movie clock, scene jumps, overlapping transitions, fades, looping, workspace saves, reusing a scene recording and the decoded WebM audio.
 - `node tests/test-talk-browser.mjs` checks speaker setup, voice settings, imported timings, independent actors, offline reopening and the mouth and sound in a decoded WebM. Use `MOONCUT_TEST_VOICES=1 node tests/test-talk-browser.mjs` to test the installed Kokoro pack.
+- `node tests/test-sound-browser.mjs` checks stock voices, comparing takes, presets and editing a saved take without Codex. It uses simulated speech.
 - `node tests/test-voice-presets-browser.mjs` checks reusable voice settings, portable preset files, removal, touch and keyboard controls, and unavailable voices.
 - `node tests/test-actors-browser.mjs` checks all nine Unit 404 rigs, rendered lip movement, neck pivots and staging in the offline editor.
 - `node tests/test-assets-browser.mjs` checks category tabs, recent usage, workspace and episode folders, search, ordering, independent layers, SVG editing, project reopening and narrow layouts in both storage modes.

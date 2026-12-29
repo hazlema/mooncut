@@ -67,6 +67,9 @@ const Drawings = (() => {
     });
   }
   let backdrop, skyKey, grain;
+  function resetSky(){
+    backdrop=skyKey=grain=null;
+  }
   function sky(s) {
     const colors=themes[s.sky];
     const key=s.sky+'-'+s.stars;
@@ -311,5 +314,5 @@ const Drawings = (() => {
     };
     painters[p.source]();c.restore();
   }
-  return {paint};
+  return {paint,resetSky};
 })();

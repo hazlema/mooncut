@@ -41,9 +41,10 @@ async function presentMovie(film,exporting=false){
   const controller=new AbortController();
   let at=0,start,rafId,running=false,closed=false,quiet=muted;
   let stream,recorder,silence,complete=false,offline=false;
-  function paint(f){
+  function paint(f,target=screen){
     at=f;
-    const clip=MovieFrames.paint(screen,reel,f,exporting);
+    if(target!==screen&&f===0)panel.querySelector('p').textContent='Graphics reset. Rendering again from the start.';
+    const clip=MovieFrames.paint(target,reel,f,exporting);
     counter.textContent='Scene '+(clip.index+1)+' of '+reel.clips.length;
     stamp.textContent=(f===reel.length-1?total:movieTime(f-f%fps))+' / '+total;
     if(progress)progress.value=f+1;
@@ -142,7 +143,9 @@ async function presentMovie(film,exporting=false){
     if(exporting){
       // Keep music cuts on the same clock as the picture. A real-time
       // recorder may start its audio stream several frames after frame 0.
-      offline=(hasShader||hasAudio||hasTransition)&&await FrameExport.supported(hasAudio);
+      // Some webviews can encode VP8 frames but cannot record a WebM stream.
+      const canRecord=!!(window.MediaRecorder&&screen.captureStream&&MediaRecorder.isTypeSupported?.('video/webm'));
+      offline=(hasShader||hasAudio||hasTransition||!canRecord)&&await FrameExport.supported(hasAudio);
       if(closed)return;
       if(offline){
         panel.querySelector('p').textContent='Rendering every frame at full resolution.'+
@@ -153,7 +156,7 @@ async function presentMovie(film,exporting=false){
         download(blob,film.name+'.webm');
         return;
       }
-      if(!window.MediaRecorder||!screen.captureStream||!MediaRecorder.isTypeSupported('video/webm'))
+      if(!canRecord)
         throw Error('This browser cannot record WebM. Try Chrome or Firefox.');
       panel.querySelector('p').textContent=hasShader?'Recording in real time. Keep this tab visible. Slow backgrounds may skip frames.':
         'Keep this tab visible while the movie plays.';

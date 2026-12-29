@@ -5,7 +5,7 @@ const SoundVoices=(()=>{
   async function request(body,signal){
     let response;
     try{
-      response=await fetch('/sound',{method:'POST',signal,redirect:'error',
+      response=await fetch('sound',{method:'POST',signal,redirect:'error',
         headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     }catch{
       throw Error(body.action==='speak'?'Lost the connection. Check Sound history before requesting another take.':
@@ -81,7 +81,7 @@ const SoundVoices=(()=>{
       $('#soundDelivery').hidden=$('#soundField').hidden=!remote;
       if(!remote)return;
       const current=selected(),available=!!current&&(!catalog||!!current.description);
-      const offline=location.protocol==='file:'?
+      const offline=needsCodexSetup()?'Saved lines play offline. To generate a new take, set up Codex and enable its Sound plugin.':location.protocol==='file:'?
         'Run npm start and open http://127.0.0.1:4318 to generate speech. Saved lines play offline.':
         'Save your work, restart the Mooncut server with npm start and refresh to enable Sound.';
       notice.textContent=enabled?disclosure:offline;
@@ -130,6 +130,11 @@ const SoundVoices=(()=>{
     AssetStore.config.then(config=>{
       if(signal.aborted)return;
       enabled=config.codexSound===true;
+      if(!enabled&&needsCodexSetup()){
+        const option=provider.querySelector('[value="sound"]');
+        option.disabled=true;
+        option.textContent='OpenAI Sound · Offline';
+      }
       controls();
     });
     provider.onchange=()=>{

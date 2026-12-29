@@ -100,6 +100,26 @@ const Art=(()=>{
     if(!dest&&p.color&&(p.type==='art'||p.type==='image'))tint(p.color);
   }
   const visible=(s,l,f)=>l.type!=='audio'&&Scene.rig.visible(s,l,f);
+  // WebKitGTK rasterizes a detailed SVG again on every drawImage. Keep one
+  // static backdrop per desktop preview surface. Only a 16:9 image at 4×
+  // its default 320px width maps exactly to the full video frame.
+  const backdrops=new WeakMap();
+  function backdrop(canvas,img){
+    if(!img||img.width*9!==img.height*16)return;
+    const last=backdrops.get(canvas);
+    if(last?.img===img)return last.bitmap;
+    const entry={img};
+    backdrops.set(canvas,entry);
+    const prefix='data:image/svg+xml;base64,';
+    if(!img.src?.startsWith(prefix))return;
+    const xml=atob(img.src.slice(prefix.length));
+    if(/<(?:[\w.-]+:)?(?:animate\w*|set|discard|image|style|foreignObject)\b|animation\s*:/i.test(xml))return;
+    const bitmap=document.createElement('canvas');
+    bitmap.width=1280;bitmap.height=720;
+    bitmap.getContext('2d').drawImage(img,0,0,1280,720);
+    entry.bitmap=bitmap;
+    return bitmap;
+  }
   const views=new WeakMap();
   const view=canvas=>views.get(canvas)||LipArt.full;
   function draw(canvas,s,f,assets,transparent=false,shaderWidth=1280,options={}) {
@@ -114,6 +134,7 @@ const Art=(()=>{
     else {dst.fillStyle='#0b0b16';dst.fillRect(0,0,canvas.width,canvas.height)}
     dst.save();
     dst.translate(shot.x,shot.y);dst.scale(shot.z,shot.z);
+    let canCache=window.mooncutDesktop&&options.preview&&shot.z===1;
     for(const l of Scene.rig.tree(s,null,true))if(poses.get(l.id)!==false&&visible(s,l,f)){
       const p=Scene.pose(s,l,f);
       p.talk=poses.get(l.id);
@@ -123,6 +144,11 @@ const Art=(()=>{
       }
       if(!p.opacity)continue;
       dst.globalAlpha=p.opacity;
+      if(canCache&&p.type==='image'&&!p.crop&&!p.color&&!p.rotation&&p.x===640&&p.y===360&&p.scale===4){
+        canCache=false;
+        const bitmap=backdrop(canvas,assets.get(p.asset));
+        if(bitmap){dst.drawImage(bitmap,0,0);continue}
+      }
       if(p.type==='art'||(p.type==='image'&&p.color)){
         paint(p,Scene.sourceFrame(s,l,f),assets);
         dst.drawImage(layer,0,0,canvas.width,canvas.height);

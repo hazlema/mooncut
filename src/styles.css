@@ -124,6 +124,10 @@ textarea{border:0;background:transparent;outline:none;resize:none;display:block;
 #menu button+button.danger:before{content:'';position:absolute;top:-5px;left:0;right:0;border-top:1px solid #41414b}
 dialog{max-width:min(435px,93vw);max-height:90dvh;width:100%;padding:22px}dialog::backdrop{background:#0808109e}
 dialog h2{font-size:18px;margin:0;letter-spacing:-.45px;overflow-wrap:anywhere}dialog p{color:#cfceda;font-size:14px;margin:14px 0}
+.codexSetup{padding:13px 15px;background:#1d1d24;border:1px solid var(--line);border-radius:9px;overflow-wrap:anywhere}
+.codexSetup h3{font-size:14px;margin:0}.codexSetup p{margin:6px 0;font-size:13px}
+.codexSetup code{color:var(--lav)}.codexSetup .group{margin:9px 0}.codexSetup input{flex:1;font-size:12px}
+.codexSetup details{padding:8px 0 0;margin-top:10px;font-size:13px}.codexSetup button{font-size:12px}
 dialog .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}
 dialog .foot{display:flex;gap:9px;justify-content:end;margin-top:19px}dialog .foot button{padding:0 14px}dialog label{display:flex;gap:16px;align-items:center;justify-content:space-between;margin:11px 0;color:#e0dfe8}
 dialog input,select{min-width:0;width:130px;background:#19191f;border:1px solid #484852;border-radius:6px;padding:6px 9px}

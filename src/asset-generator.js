@@ -50,7 +50,7 @@ const AssetGenerator=(()=>{
         throw error;
       }finally{model?.destroy()}
     }
-    const response=await fetch('/generate-asset',{method:'POST',headers:{'Content-Type':'application/json'},
+    const response=await fetch('generate-asset',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify(body),signal});
     const data=await response.json();
     if(!response.ok)throw Error(data.error||'Could not generate the asset. Please try again.');
@@ -111,7 +111,8 @@ const AssetGenerator=(()=>{
       else if(manual())info.textContent=n?
         'Copy the prompt, then attach the same images in order in your chat. Paste the reply below.':
         'Copy the prompt into another chat, then paste its reply below.'+
-        (serverAvailable?'':' For direct generation with Codex, open Mooncut through the local server.');
+        (serverAvailable?'':needsCodexSetup()?' To enable Codex, open the director menu below the scene.':
+          ' For direct generation with Codex, open Mooncut through the local server.');
       else if(source.value==='browser')info.textContent='Your browser creates the '+(shader?'background':'SVG')+' on this device.'+
         (nativeState==='available'?'':' The first use may download a model.');
       else info.textContent=(n?'Only your description and '+n+' reference image'+(n===1?'':'s')+' go to ':
@@ -180,7 +181,7 @@ const AssetGenerator=(()=>{
       if(nativeState!=='unavailable')options.push(new Option('Browser AI','browser'));
       options.push(new Option('Another chat','chat'));
       source.replaceChildren(...options);
-      const preferred=restore?.source||mode;
+      const preferred=restore?.source||(mode==='quick'&&!serverAvailable&&needsCodexSetup()?'chat':mode);
       if(options.some(o=>o.value===preferred))source.value=preferred;
       prompt.value=restore?.prompt||'';reply.value=restore?.reply||'';
       references.reset(restore?.references);
