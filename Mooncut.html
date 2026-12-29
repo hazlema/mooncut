@@ -131,6 +131,10 @@ textarea{border:0;background:transparent;outline:none;resize:none;display:block;
 #menu button+button.danger:before{content:'';position:absolute;top:-5px;left:0;right:0;border-top:1px solid #41414b}
 dialog{max-width:min(435px,93vw);max-height:90dvh;width:100%;padding:22px}dialog::backdrop{background:#0808109e}
 dialog h2{font-size:18px;margin:0;letter-spacing:-.45px;overflow-wrap:anywhere}dialog p{color:#cfceda;font-size:14px;margin:14px 0}
+.codexSetup{padding:13px 15px;background:#1d1d24;border:1px solid var(--line);border-radius:9px;overflow-wrap:anywhere}
+.codexSetup h3{font-size:14px;margin:0}.codexSetup p{margin:6px 0;font-size:13px}
+.codexSetup code{color:var(--lav)}.codexSetup .group{margin:9px 0}.codexSetup input{flex:1;font-size:12px}
+.codexSetup details{padding:8px 0 0;margin-top:10px;font-size:13px}.codexSetup button{font-size:12px}
 dialog .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}
 dialog .foot{display:flex;gap:9px;justify-content:end;margin-top:19px}dialog .foot button{padding:0 14px}dialog label{display:flex;gap:16px;align-items:center;justify-content:space-between;margin:11px 0;color:#e0dfe8}
 dialog input,select{min-width:0;width:130px;background:#19191f;border:1px solid #484852;border-radius:6px;padding:6px 9px}
@@ -8762,7 +8766,8 @@ const RequestTime=(()=>{
 })();
 if(typeof module!=='undefined')module.exports=RequestTime;
 
-let modelName='',mode='quick',busy=false,conversation=[],nativeState='unavailable';
+let modelName='',mode='quick',busy=false,conversation=[],nativeState='unavailable',codexStatus='';
+const needsCodexSetup=()=>!!codexStatus&&codexStatus!=='ready';
 let editLimit=RequestTime.defaultMs;
 const promptBox=$('#chat textarea'),commandToggle=$('#quickCommands');
 const modelIO={expectedInputs:[{type:'text',languages:['en']}],expectedOutputs:[{type:'text',languages:['en']}]};
@@ -8847,6 +8852,8 @@ function addSuggestions(box,l){
     action(box,'Add title',()=>addLayer('text'),'');
     action(box,'Add shape',()=>$('#add').click(),'');
     action(box,'Slideshow',()=>$('#photos').click(),'');
+  } else if(!modelName&&needsCodexSetup()&&$('#app').classList.contains('empty')){
+    action(box,'Set up Codex',modelSettings,'');
   }
 }
 function intro(){
@@ -9198,6 +9205,19 @@ function choose(next,close=true){
   $('#engine span').textContent={browser:'Browser AI',server:modelName,quick:'Quick edits'}[mode];
   if(close&&dialog.open)dialog.close();
 }
+function codexSetup(){
+  if(!needsCodexSetup())return modelName||window.mooncutDesktop?'':'<p>To use <b>Codex</b>, run <code>npm start</code> in the project folder containing Mooncut.html and open the address it prints.</p>';
+  const missing=codexStatus==='missing';
+  const why=missing?'Mooncut couldn’t find the Codex CLI. Use the guide below to install it.':codexStatus==='login'?
+    'The Codex CLI is installed. Sign in to enable AI edits and artwork.':'Mooncut couldn’t check your Codex login.';
+  const restart=window.mooncutDesktop?'Save your work and reopen Mooncut.':'Save your work, restart the Mooncut server and refresh this page.';
+  return '<section class="codexSetup"><h3>Set up Codex</h3><p>'+why+'</p>'+
+    (missing?'<div class="group">'+
+      '<input id="codexGuide" aria-label="Codex installation guide" readonly value="https://developers.openai.com/codex/cli/">'+
+      '<button id="copyCodexGuide" class="outline">Copy link</button></div>':'')+
+    '<p>Run <code>codex login</code> in a terminal and finish signing in. '+restart+'</p>'+
+    '<details><summary>Already signed in?</summary><p>Run <code>codex login status</code> to check. If Mooncut can’t find the CLI, set <code>MOONCUT_CODEX_BIN</code> to its full executable path before starting Mooncut.</p></details></section>';
+}
 function modelSettings(){
   const browser=nativeState!=='unavailable';
   const items=[['Quick edits',()=>choose('quick')]];
@@ -9205,26 +9225,37 @@ function modelSettings(){
   if(modelName)items.push([modelName,()=>choose('server')]);
   items.push(['Use another chat',handoff]);
   popup('Choose a director','<p><b>Quick edits</b> handles simple commands offline. Name a layer and a change, or click an object and say “Make it blue”.</p>'+
-    (browser?'<p><b>Browser AI</b> uses your device for free-form directions. '+(nativeState==='available'?'The model is ready.':'The first request may download a large browser model.')+'</p>':'<p>This browser hasn’t made an on-device model available.</p>')+
+    (browser?'<p><b>Browser AI</b> uses your device for free-form directions. '+(nativeState==='available'?'The model is ready.':'The first request may download a large browser model.')+'</p>':window.mooncutDesktop?'':'<p>This browser hasn’t made an on-device model available.</p>')+
     (modelName?'<p><b>'+esc(modelName)+'</b> sends layer metadata, text and recent directions to your configured provider. Your media stays here.</p>':'')+
-    (!modelName?'<p>To use <b>Codex</b>, run <code>npm start</code> in the project folder containing Mooncut.html and open the address it prints.</p>':'')+
-    '<p>To use your own chat, type an unsent direction and choose “Use another chat”.</p>',items);
+    '<p>To use your own chat, type an unsent direction and choose “Use another chat”.</p>'+codexSetup(),items);
+  // The desktop window only navigates to the editor. Keep the guide
+  // address selectable even on webviews with clipboard access disabled.
+  const guide=$('#codexGuide'),copy=$('#copyCodexGuide');
+  if(copy)copy.onclick=async()=>{
+    try{await navigator.clipboard.writeText(guide.value);copy.textContent='Copied'}
+    catch{guide.focus();guide.select();if(document.execCommand('copy'))copy.textContent='Copied'}
+  };
 }
 $('#settings').onclick=$('#engine').onclick=modelSettings;
 async function discover(){
   if(location.protocol==='http:'&&['127.0.0.1','localhost'].includes(location.hostname)){
     busy=true;$('#send').disabled=true;
     try{
-      const {model,editTimeoutMs}=await AssetStore.config;
+      const {model,editTimeoutMs,codexStatus:status}=await AssetStore.config;
+      codexStatus=status||(window.mooncutDesktop&&!model?'unavailable':'');
       if(Number.isSafeInteger(editTimeoutMs)&&editTimeoutMs>0&&editTimeoutMs<=3600000)editLimit=editTimeoutMs;
       if(model){modelName=model;choose('server',false)}
+      if(needsCodexSetup()){
+        $('#engine').title='Choose a director or set up Codex';
+        suggestions();
+      }
     }catch{}
     finally{busy=false;promptBox.oninput()}
   }
   if(window.LanguageModel?.availability){
     try {
       nativeState=await LanguageModel.availability(modelIO);
-      if(!modelName&&nativeState==='available')choose('browser',false);
+      if(!modelName&&!needsCodexSetup()&&nativeState==='available')choose('browser',false);
     }catch{}
   }
 }
@@ -10901,7 +10932,8 @@ const AssetGenerator=(()=>{
       else if(manual())info.textContent=n?
         'Copy the prompt, then attach the same images in order in your chat. Paste the reply below.':
         'Copy the prompt into another chat, then paste its reply below.'+
-        (serverAvailable?'':' For direct generation with Codex, open Mooncut through the local server.');
+        (serverAvailable?'':needsCodexSetup()?' To enable Codex, open the director menu below the scene.':
+          ' For direct generation with Codex, open Mooncut through the local server.');
       else if(source.value==='browser')info.textContent='Your browser creates the '+(shader?'background':'SVG')+' on this device.'+
         (nativeState==='available'?'':' The first use may download a model.');
       else info.textContent=(n?'Only your description and '+n+' reference image'+(n===1?'':'s')+' go to ':
@@ -10970,7 +11002,7 @@ const AssetGenerator=(()=>{
       if(nativeState!=='unavailable')options.push(new Option('Browser AI','browser'));
       options.push(new Option('Another chat','chat'));
       source.replaceChildren(...options);
-      const preferred=restore?.source||mode;
+      const preferred=restore?.source||(mode==='quick'&&!serverAvailable&&needsCodexSetup()?'chat':mode);
       if(options.some(o=>o.value===preferred))source.value=preferred;
       prompt.value=restore?.prompt||'';reply.value=restore?.reply||'';
       references.reset(restore?.references);
@@ -13225,9 +13257,13 @@ const WebM=(()=>{
       const delay=Math.round(skip*1e9/48000);
       entries.push(track(2,'A_OPUS',element(0x63a2,opus),element(0x56aa,delay),element(0x56bb,80000000),
         element(0xe1,element(0xb5,float(48000)),element(0x9f,2))));
-      // A flushed encoder pads its last Opus packet to a whole packet.
+      // Keep enough audio to play the whole mix after the decoder skips
+      // its initial delay. DiscardPadding can trim only the final packet.
+      const end=Math.round(duration*1e6)+delay;
+      while(audio.length>1&&audio.at(-1).time*1000>=end)audio.pop();
       const last=audio.at(-1);
-      padding=Math.max(0,Math.round((last.time+last.duration-duration*1000)*1000)-delay);
+      padding=(last.time+last.duration)*1000-end;
+      if(padding<0)throw Error('The browser returned an incomplete soundtrack.');
     }
     const tracks=element(0x1654ae6b,...entries);
     // Positions in the seek index and cues are relative to the Segment payload.
@@ -13270,7 +13306,7 @@ const WebM=(()=>{
 // and playback quality never apply.
 const FrameExport=(()=>{
   const videoConfig={codec:'vp8',width:1280,height:720,framerate:fps,bitrate:5500000,latencyMode:'quality'};
-  const audioConfig={codec:'opus',numberOfChannels:2,sampleRate:48000,bitrate:128000};
+  const audioConfig={codec:'opus',numberOfChannels:2,sampleRate:48000,bitrate:128000,opus:{frameDuration:20000}};
   const samples=audioConfig.sampleRate/fps;
   const micros=f=>Math.round(f*1e6/fps);
   async function supported(sound){
@@ -13331,7 +13367,11 @@ const FrameExport=(()=>{
         if(metadata.decoderConfig?.colorSpace&&packets===video)colorSpace=metadata.decoderConfig.colorSpace;
         const bytes=new Uint8Array(chunk.byteLength);
         chunk.copyTo(bytes);
-        packets.push({bytes,time:chunk.timestamp-origin,key:chunk.type==='key',duration:chunk.duration});
+        // WebKitGTK can stamp two Opus packets with the same input video
+        // frame's time and duration. The offline mix is one continuous stream.
+        const duration=packets===audio?audioConfig.opus.frameDuration:chunk.duration;
+        const time=packets===audio?packets.length*duration:chunk.timestamp-origin;
+        packets.push({bytes,time,key:chunk.type==='key',duration});
       };
     }
     screen.addEventListener('contextlost',onLost);
@@ -13343,6 +13383,11 @@ const FrameExport=(()=>{
         track.configure(audioConfig);
       }
       const stereo=new Float32Array(samples*2);
+      function encodeAudio(timestamp){
+        const data=new AudioData({format:'f32-planar',timestamp,data:stereo,
+          numberOfFrames:samples,numberOfChannels:2,sampleRate:audioConfig.sampleRate});
+        try{track.encode(data)}finally{data.close()}
+      }
       let yieldAt=performance.now()+45;
       for(const clip of reel.clips){
         check();
@@ -13357,9 +13402,7 @@ const FrameExport=(()=>{
           if(track){
             buffer.copyFromChannel(stereo.subarray(0,samples),0,local*samples);
             buffer.copyFromChannel(stereo.subarray(samples),1,local*samples);
-            const data=new AudioData({format:'f32-planar',timestamp,data:stereo,
-              numberOfFrames:samples,numberOfChannels:2,sampleRate:audioConfig.sampleRate});
-            try{track.encode(data)}finally{data.close()}
+            encodeAudio(timestamp);
           }
           // Bound outstanding surfaces and let the user cancel a slow render.
           if(performance.now()>=yieldAt||pictures.encodeQueueSize>8||track?.encodeQueueSize>16){
@@ -13370,6 +13413,13 @@ const FrameExport=(()=>{
             yieldAt=performance.now()+45;
           }
         }
+      }
+      if(track){
+        // Some encoders drop a partial packet on flush. One extra 30 fps
+        // block covers a 20 ms packet plus the Opus encoder delay. Only
+        // drain at the end of the movie, never between scenes.
+        stereo.fill(0);
+        encodeAudio(micros(reel.length));
       }
       await Promise.all([pictures.flush(),track?.flush()]);
       check();
@@ -13656,7 +13706,9 @@ const VoicePresets=(()=>{
       close(picker);storageNote();
       const matches=sameVoice(settings(),p);
       if(!matches&&!available(p.voice)){
-        note(sound(p)?'Open Mooncut with npm start to use OpenAI Sound.':
+        const soundHelp=needsCodexSetup()?'Set up Codex and enable the Sound plugin to use OpenAI Sound.':
+          'Open Mooncut with npm start to use OpenAI Sound.';
+        note(sound(p)?soundHelp:
           'Install '+label(p.voice)+' in your voice pack to use “'+p.name+'”.',true);
         return;
       }
@@ -13872,7 +13924,7 @@ const SoundVoices=(()=>{
       $('#soundDelivery').hidden=$('#soundField').hidden=!remote;
       if(!remote)return;
       const current=selected(),available=!!current&&(!catalog||!!current.description);
-      const offline=location.protocol==='file:'?
+      const offline=needsCodexSetup()?'Saved lines play offline. To generate a new take, set up Codex and enable its Sound plugin.':location.protocol==='file:'?
         'Run npm start and open http://127.0.0.1:4318 to generate speech. Saved lines play offline.':
         'Save your work, restart the Mooncut server with npm start and refresh to enable Sound.';
       notice.textContent=enabled?disclosure:offline;
@@ -13921,6 +13973,11 @@ const SoundVoices=(()=>{
     AssetStore.config.then(config=>{
       if(signal.aborted)return;
       enabled=config.codexSound===true;
+      if(!enabled&&needsCodexSetup()){
+        const option=provider.querySelector('[value="sound"]');
+        option.disabled=true;
+        option.textContent='OpenAI Sound · Offline';
+      }
       controls();
     });
     provider.onchange=()=>{
@@ -14050,6 +14107,7 @@ const Talk=(()=>{
       const info=$('#talkEngine');
       info.hidden=!ready||installed||remote;
       if(!info.hidden)info.textContent=recorded?'Your recording supplies the voice and mouth timing.':
+        needsCodexSetup()?'Use a recording or install the local Kokoro pack. OpenAI Sound needs Codex and the Sound plugin.':
         'Install the local pack with npm run voices, choose OpenAI Sound or use a recording.';
       if(!busy){
         const end=start+(take?.cues.length||0);

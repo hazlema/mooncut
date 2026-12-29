@@ -16,9 +16,10 @@ const entry=process.env.MOONCUT_TEST_RESOURCES?
   fileURLToPath(new URL('../server/desktop.mjs',import.meta.url));
 const examples=new URL('../Examples/',import.meta.url);
 
-async function launch(t,home,port='0'){
+async function launch(t,home,port='0',env={}){
   const child=spawn(process.execPath,[entry],{
-    cwd:home,env:{MOONCUT_HOME:home,MOONCUT_DESKTOP_PORT:port,PORT:'4318'},
+    cwd:home,env:{MOONCUT_HOME:home,MOONCUT_DESKTOP_PORT:port,PORT:'4318',HOME:home,
+      MOONCUT_CODEX_BIN:join(home,'no-codex'),...env},
     stdio:['pipe','pipe','inherit']
   });
   const exited=once(child,'exit');
@@ -34,6 +35,32 @@ async function launch(t,home,port='0'){
     assert.deepEqual(await exited,[0,null]);
   }};
 }
+
+test('desktop advertises only available directors and voices',async t=>{
+  const home=await mkdtemp(join(tmpdir(),'mooncut providers-'));
+  t.after(()=>rm(home,{recursive:true,force:true}));
+  async function config(env){
+    const app=await launch(t,home,'0',env);
+    try{
+      const result=await (await fetch(new URL('config',app.message))).json();
+      assert.equal(result.assetLibrary,'disk');
+      assert.equal(result.workspaceProjects,true);
+      assert.ok(!JSON.stringify(result).includes('private-status'));
+      return [result.model,result.generateAssets,result.codexSound,result.codexStatus];
+    }finally{await app.close()}
+  }
+  assert.deepEqual(await config({}),['',false,false,'missing']);
+  assert.deepEqual(await config({MOONCUT_MODEL:'Studio'}),['Studio',true,false,'missing']);
+  if(process.platform==='win32')return;
+  const bin=join(home,'Codex CLI');
+  const check=async code=>{
+    await writeFile(bin,'#!/bin/sh\n[ "$*" = "login status" ] || exit 2\necho private-status >&2\nexit '+code+'\n',{mode:0o755});
+    return config({MOONCUT_CODEX_BIN:bin});
+  };
+  assert.deepEqual(await check(1),['',false,false,'login']);
+  assert.deepEqual(await check(2),['',false,false,'unavailable']);
+  assert.deepEqual(await check(0),['Codex',true,true,'ready']);
+});
 
 test('desktop owns its port, isolates the editor URL, and reopens saved examples',{timeout:20000},async t=>{
   const home=await mkdtemp(join(tmpdir(),'mooncut desktop-'));

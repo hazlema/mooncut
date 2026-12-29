@@ -3,7 +3,7 @@
 // and playback quality never apply.
 const FrameExport=(()=>{
   const videoConfig={codec:'vp8',width:1280,height:720,framerate:fps,bitrate:5500000,latencyMode:'quality'};
-  const audioConfig={codec:'opus',numberOfChannels:2,sampleRate:48000,bitrate:128000};
+  const audioConfig={codec:'opus',numberOfChannels:2,sampleRate:48000,bitrate:128000,opus:{frameDuration:20000}};
   const samples=audioConfig.sampleRate/fps;
   const micros=f=>Math.round(f*1e6/fps);
   async function supported(sound){
@@ -64,7 +64,11 @@ const FrameExport=(()=>{
         if(metadata.decoderConfig?.colorSpace&&packets===video)colorSpace=metadata.decoderConfig.colorSpace;
         const bytes=new Uint8Array(chunk.byteLength);
         chunk.copyTo(bytes);
-        packets.push({bytes,time:chunk.timestamp-origin,key:chunk.type==='key',duration:chunk.duration});
+        // WebKitGTK can stamp two Opus packets with the same input video
+        // frame's time and duration. The offline mix is one continuous stream.
+        const duration=packets===audio?audioConfig.opus.frameDuration:chunk.duration;
+        const time=packets===audio?packets.length*duration:chunk.timestamp-origin;
+        packets.push({bytes,time,key:chunk.type==='key',duration});
       };
     }
     screen.addEventListener('contextlost',onLost);
@@ -76,6 +80,11 @@ const FrameExport=(()=>{
         track.configure(audioConfig);
       }
       const stereo=new Float32Array(samples*2);
+      function encodeAudio(timestamp){
+        const data=new AudioData({format:'f32-planar',timestamp,data:stereo,
+          numberOfFrames:samples,numberOfChannels:2,sampleRate:audioConfig.sampleRate});
+        try{track.encode(data)}finally{data.close()}
+      }
       let yieldAt=performance.now()+45;
       for(const clip of reel.clips){
         check();
@@ -90,9 +99,7 @@ const FrameExport=(()=>{
           if(track){
             buffer.copyFromChannel(stereo.subarray(0,samples),0,local*samples);
             buffer.copyFromChannel(stereo.subarray(samples),1,local*samples);
-            const data=new AudioData({format:'f32-planar',timestamp,data:stereo,
-              numberOfFrames:samples,numberOfChannels:2,sampleRate:audioConfig.sampleRate});
-            try{track.encode(data)}finally{data.close()}
+            encodeAudio(timestamp);
           }
           // Bound outstanding surfaces and let the user cancel a slow render.
           if(performance.now()>=yieldAt||pictures.encodeQueueSize>8||track?.encodeQueueSize>16){
@@ -103,6 +110,13 @@ const FrameExport=(()=>{
             yieldAt=performance.now()+45;
           }
         }
+      }
+      if(track){
+        // Some encoders drop a partial packet on flush. One extra 30 fps
+        // block covers a 20 ms packet plus the Opus encoder delay. Only
+        // drain at the end of the movie, never between scenes.
+        stereo.fill(0);
+        encodeAudio(micros(reel.length));
       }
       await Promise.all([pictures.flush(),track?.flush()]);
       check();

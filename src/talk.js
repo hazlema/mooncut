@@ -106,6 +106,7 @@ const Talk=(()=>{
       const info=$('#talkEngine');
       info.hidden=!ready||installed||remote;
       if(!info.hidden)info.textContent=recorded?'Your recording supplies the voice and mouth timing.':
+        needsCodexSetup()?'Use a recording or install the local Kokoro pack. OpenAI Sound needs Codex and the Sound plugin.':
         'Install the local pack with npm run voices, choose OpenAI Sound or use a recording.';
       if(!busy){
         const end=start+(take?.cues.length||0);

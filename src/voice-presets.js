@@ -76,7 +76,9 @@ const VoicePresets=(()=>{
       close(picker);storageNote();
       const matches=sameVoice(settings(),p);
       if(!matches&&!available(p.voice)){
-        note(sound(p)?'Open Mooncut with npm start to use OpenAI Sound.':
+        const soundHelp=needsCodexSetup()?'Set up Codex and enable the Sound plugin to use OpenAI Sound.':
+          'Open Mooncut with npm start to use OpenAI Sound.';
+        note(sound(p)?soundHelp:
           'Install '+label(p.voice)+' in your voice pack to use “'+p.name+'”.',true);
         return;
       }

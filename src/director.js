@@ -1,4 +1,5 @@
-let modelName='',mode='quick',busy=false,conversation=[],nativeState='unavailable';
+let modelName='',mode='quick',busy=false,conversation=[],nativeState='unavailable',codexStatus='';
+const needsCodexSetup=()=>!!codexStatus&&codexStatus!=='ready';
 let editLimit=RequestTime.defaultMs;
 const promptBox=$('#chat textarea'),commandToggle=$('#quickCommands');
 const modelIO={expectedInputs:[{type:'text',languages:['en']}],expectedOutputs:[{type:'text',languages:['en']}]};
@@ -83,6 +84,8 @@ function addSuggestions(box,l){
     action(box,'Add title',()=>addLayer('text'),'');
     action(box,'Add shape',()=>$('#add').click(),'');
     action(box,'Slideshow',()=>$('#photos').click(),'');
+  } else if(!modelName&&needsCodexSetup()&&$('#app').classList.contains('empty')){
+    action(box,'Set up Codex',modelSettings,'');
   }
 }
 function intro(){
@@ -434,6 +437,19 @@ function choose(next,close=true){
   $('#engine span').textContent={browser:'Browser AI',server:modelName,quick:'Quick edits'}[mode];
   if(close&&dialog.open)dialog.close();
 }
+function codexSetup(){
+  if(!needsCodexSetup())return modelName||window.mooncutDesktop?'':'<p>To use <b>Codex</b>, run <code>npm start</code> in the project folder containing Mooncut.html and open the address it prints.</p>';
+  const missing=codexStatus==='missing';
+  const why=missing?'Mooncut couldn’t find the Codex CLI. Use the guide below to install it.':codexStatus==='login'?
+    'The Codex CLI is installed. Sign in to enable AI edits and artwork.':'Mooncut couldn’t check your Codex login.';
+  const restart=window.mooncutDesktop?'Save your work and reopen Mooncut.':'Save your work, restart the Mooncut server and refresh this page.';
+  return '<section class="codexSetup"><h3>Set up Codex</h3><p>'+why+'</p>'+
+    (missing?'<div class="group">'+
+      '<input id="codexGuide" aria-label="Codex installation guide" readonly value="https://developers.openai.com/codex/cli/">'+
+      '<button id="copyCodexGuide" class="outline">Copy link</button></div>':'')+
+    '<p>Run <code>codex login</code> in a terminal and finish signing in. '+restart+'</p>'+
+    '<details><summary>Already signed in?</summary><p>Run <code>codex login status</code> to check. If Mooncut can’t find the CLI, set <code>MOONCUT_CODEX_BIN</code> to its full executable path before starting Mooncut.</p></details></section>';
+}
 function modelSettings(){
   const browser=nativeState!=='unavailable';
   const items=[['Quick edits',()=>choose('quick')]];
@@ -441,26 +457,37 @@ function modelSettings(){
   if(modelName)items.push([modelName,()=>choose('server')]);
   items.push(['Use another chat',handoff]);
   popup('Choose a director','<p><b>Quick edits</b> handles simple commands offline. Name a layer and a change, or click an object and say “Make it blue”.</p>'+
-    (browser?'<p><b>Browser AI</b> uses your device for free-form directions. '+(nativeState==='available'?'The model is ready.':'The first request may download a large browser model.')+'</p>':'<p>This browser hasn’t made an on-device model available.</p>')+
+    (browser?'<p><b>Browser AI</b> uses your device for free-form directions. '+(nativeState==='available'?'The model is ready.':'The first request may download a large browser model.')+'</p>':window.mooncutDesktop?'':'<p>This browser hasn’t made an on-device model available.</p>')+
     (modelName?'<p><b>'+esc(modelName)+'</b> sends layer metadata, text and recent directions to your configured provider. Your media stays here.</p>':'')+
-    (!modelName?'<p>To use <b>Codex</b>, run <code>npm start</code> in the project folder containing Mooncut.html and open the address it prints.</p>':'')+
-    '<p>To use your own chat, type an unsent direction and choose “Use another chat”.</p>',items);
+    '<p>To use your own chat, type an unsent direction and choose “Use another chat”.</p>'+codexSetup(),items);
+  // The desktop window only navigates to the editor. Keep the guide
+  // address selectable even on webviews with clipboard access disabled.
+  const guide=$('#codexGuide'),copy=$('#copyCodexGuide');
+  if(copy)copy.onclick=async()=>{
+    try{await navigator.clipboard.writeText(guide.value);copy.textContent='Copied'}
+    catch{guide.focus();guide.select();if(document.execCommand('copy'))copy.textContent='Copied'}
+  };
 }
 $('#settings').onclick=$('#engine').onclick=modelSettings;
 async function discover(){
   if(location.protocol==='http:'&&['127.0.0.1','localhost'].includes(location.hostname)){
     busy=true;$('#send').disabled=true;
     try{
-      const {model,editTimeoutMs}=await AssetStore.config;
+      const {model,editTimeoutMs,codexStatus:status}=await AssetStore.config;
+      codexStatus=status||(window.mooncutDesktop&&!model?'unavailable':'');
       if(Number.isSafeInteger(editTimeoutMs)&&editTimeoutMs>0&&editTimeoutMs<=3600000)editLimit=editTimeoutMs;
       if(model){modelName=model;choose('server',false)}
+      if(needsCodexSetup()){
+        $('#engine').title='Choose a director or set up Codex';
+        suggestions();
+      }
     }catch{}
     finally{busy=false;promptBox.oninput()}
   }
   if(window.LanguageModel?.availability){
     try {
       nativeState=await LanguageModel.availability(modelIO);
-      if(!modelName&&nativeState==='available')choose('browser',false);
+      if(!modelName&&!needsCodexSetup()&&nativeState==='available')choose('browser',false);
     }catch{}
   }
 }

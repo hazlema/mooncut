@@ -5,7 +5,7 @@ import {pathToFileURL} from 'node:url';
 import contract from '../src/contract.js';
 import AssetSpec from '../src/asset-spec.js';
 import RequestTime from '../src/request-time.js';
-import {directCodex,drawCodex,DirectorError,CodexTimeout} from './codex.mjs';
+import {checkCodex,directCodex,drawCodex,DirectorError,CodexTimeout} from './codex.mjs';
 import {makeLibrary} from './library.mjs';
 import {makeSound} from './sound.mjs';
 import {SoundError} from './codex-sound.mjs';
@@ -42,6 +42,7 @@ export function makeHandler({name=model||'Codex',port=PORT,library=makeLibrary()
   run=model?(data,{signal,timeout})=>direct(data,{model,base,key},fetch,signal,timeout):directCodex,
   generate=model?(data,{signal,timeout})=>draw(data,{model,base,key},fetch,signal,timeout):drawCodex}={}) {
   const suffix=Number(port)===80?'':':'+port;
+  let login;
   return async function handle(req,res) {
     function send(code,obj){
       res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(obj));
@@ -63,7 +64,14 @@ export function makeHandler({name=model||'Codex',port=PORT,library=makeLibrary()
       res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});
       return res.end(html);
     }
-    if(req.method==='GET'&&req.url==='/config')return send(200,{model:name,codexSound:!!sound,assetLibrary:'disk',workspaceMovies:true,workspaceProjects:true,generateAssets:true,shaderBackgrounds:true,shaderFolder:true,assetReferences:true,assetTimeoutMs,editTimeoutMs});
+    if(req.method==='GET'&&req.url==='/config'){
+      // Share one check across this server's windows. A configured HTTP
+      // director can edit and draw independently of Codex and Sound.
+      const codexStatus=await (login??=checkCodex()),ready=codexStatus==='ready';
+      return send(200,{model:ready||run!==directCodex?name:'',codexStatus,codexSound:ready&&!!sound,
+        generateAssets:ready||generate!==drawCodex,assetLibrary:'disk',workspaceMovies:true,workspaceProjects:true,
+        shaderBackgrounds:true,shaderFolder:true,assetReferences:true,assetTimeoutMs,editTimeoutMs});
+    }
     const local=req.url==='/library',art=req.url==='/generate-asset',talk=!!sound&&req.url==='/sound';
     if(req.method!=='POST'||(!local&&!art&&!talk&&req.url!=='/direct'))return send(404,{});
     if(req.headers.origin!=='http://'+host||req.headers['content-type']!=='application/json')return send(403,{});
@@ -119,6 +127,6 @@ export function makeHandler({name=model||'Codex',port=PORT,library=makeLibrary()
 export const handle=makeHandler();
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href) {
   http.createServer(handle).listen(Number(PORT),'127.0.0.1',()=>{
-    console.log('Mooncut on http://127.0.0.1:'+PORT+' · '+(model||'Codex'));
+    console.log('Mooncut on http://127.0.0.1:'+PORT+(model?' · '+model:''));
   });
 }

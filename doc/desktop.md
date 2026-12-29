@@ -31,7 +31,10 @@ To work directly in an existing Mooncut library, set `MOONCUT_HOME` to the **par
 MOONCUT_HOME="$HOME/path/to/mooncut" ./Mooncut
 ```
 
-- **Codex and OpenAI Sound** use your [signed-in Codex CLI](guide.md#start-with-codex). Enable the [Sound plugin](guide.md#direct-a-performance-with-openai-sound) for directed takes. If your file manager can’t find Codex, set `MOONCUT_CODEX_BIN` to its absolute path before launching.
+Mooncut starts in **Quick edits** if it can’t find a signed-in Codex CLI. You can edit, save and publish offline. Recorded lines still play, and you can import a recording in **Talk**.
+
+- **Codex** is optional. Click **Set up Codex** beside **Commands** on a blank scene, or click **Quick edits** below the prompt. [Install the CLI](https://developers.openai.com/codex/cli/), run `codex login` in a terminal, then save your work and reopen Mooncut. Look for **Codex** under the prompt. If `codex login status` works in your terminal but Mooncut can’t find Codex, set `MOONCUT_CODEX_BIN` to the full path of the executable before launching. A [configured alternative director](guide.md#alternative-model-server) stays selected even without Codex.
+- **OpenAI Sound** also needs the [Sound plugin](guide.md#direct-a-performance-with-openai-sound) enabled in Codex for new takes.
 - **Kokoro** is optional. An existing recording plays without the [local voice pack](guide.md#local-speech-and-recordings). For new local takes, set `MOONCUT_VOICES_DIR` to the pack folder containing `kokoro.js`, or place the pack in `Voices/` under the desktop data folder. Mooncut also looks beside the editor in `resources/Voices/` or the checkout’s `Voices/` during development. The archives omit the pack and your personal library.
 
 The default desktop port is **4319**. The browser server uses **4318**. If the desktop port is busy, close the other desktop window or launch with `MOONCUT_DESKTOP_PORT=4320 ./Mooncut`. Keep that port consistent to reuse your desktop Quick Commands and voice presets. They’re stored by the webview under that origin.
@@ -103,7 +106,7 @@ For the regular build, use an official Node binary with its matching license one
 ## Verify changes
 
 - `npm test` runs the editor and server unit tests.
-- `npm run test:desktop` starts the child server in a temporary data folder, checks isolation and shutdown, then saves and reopens the bundled examples across a restart.
+- `npm run test:desktop` checks startup with and without Codex, alternative director selection, isolation and shutdown. It saves and reopens the bundled examples across a restart in a temporary data folder.
 - `cargo test --release --locked --manifest-path src-tauri/Cargo.toml` checks native download handling.
 
 For a final window check, try publishing **Pip and the Spotlight** (silent), **Northern Lights** (shader) and **Talking Bear** (dialogue). Verify both the picture and audio before sharing a movie.

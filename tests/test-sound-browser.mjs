@@ -41,11 +41,11 @@ try{
     await action();
     return readFile(await (await saving).path());
   };
-  let failure='',pending,finish;
+  let failure='',pending,finish,config={codexSound:true};
   await page.route(/^https?:/,async route=>{
     const req=route.request();
     if(req.url()===url)return route.fulfill({contentType:'text/html',body:html});
-    if(req.url()===url+'config')return route.fulfill({json:{codexSound:true}});
+    if(req.url()===url+'config')return route.fulfill({json:config});
     if(req.url()!==url+'sound')return route.abort();
     const data=req.postDataJSON();
     events.push(data);
@@ -137,19 +137,23 @@ try{
   await click('#cancelTalk');await closed();finish();pending=null;
   assert.equal(await page.evaluate(()=>scene.layers.filter(l=>l.speech).length),1);
 
-  // Load the actual saved project as a portable file with no pack, bridge or catalog.
-  await page.goto(pathToFileURL(file).href);
+  // Reopen a saved take both as a portable file and on a server without Codex.
+  config={codexSound:false,codexStatus:'missing',model:''};
   const sent=events.length;
-  await q('#load').setInputFiles({name:'Sound.mooncut',mimeType:'application/json',buffer:project});
-  await page.waitForFunction(()=>scene.layers.some(l=>l.speech));
-  await page.evaluate(()=>selectLayer(scene.layers.find(l=>l.speech).id));
-  await click('#talk');
-  assert.equal(await q('#talkProvider').inputValue(),'sound');
-  assert.equal(await q('#talkText').inputValue(),text);assert.equal(await q('#soundDirection').inputValue(),direction);
-  assert.ok(await q('#regenerateTalk').isHidden());assert.ok(await q('#soundSample').isDisabled());
-  await click('#previewTalk');await idle();await fill('#talkScrub','38');await fill('#talkZoom','200');
-  await click('#addTalk');await closed();
-  assert.deepEqual(await page.evaluate(()=>scene.layers.find(l=>l.speech).speech),{...speech,zoom:2});
+  for(const address of [pathToFileURL(file).href,url]){
+    await page.goto(address);
+    await q('#load').setInputFiles({name:'Sound.mooncut',mimeType:'application/json',buffer:project});
+    await page.waitForFunction(()=>scene.layers.some(l=>l.speech));
+    await page.evaluate(()=>selectLayer(scene.layers.find(l=>l.speech).id));
+    await click('#talk');
+    assert.equal(await q('#talkProvider').inputValue(),'sound');
+    assert.equal(await q('#talkText').inputValue(),text);assert.equal(await q('#soundDirection').inputValue(),direction);
+    assert.ok(await q('#regenerateTalk').isHidden());assert.ok(await q('#soundSample').isDisabled());
+    if(address===url)assert.match(await q('#soundNotice').innerText(),/Saved lines play offline/);
+    await click('#previewTalk');await idle();await fill('#talkScrub','38');await fill('#talkZoom','200');
+    await click('#addTalk');await closed();
+    assert.deepEqual(await page.evaluate(()=>scene.layers.find(l=>l.speech).speech),{...speech,zoom:2});
+  }
   assert.equal(events.length,sent);assert.deepEqual(errors,[]);
   console.log('Sound stock voice search, audition, presets, take comparison, lips, cancellation, actor and offline movie round trip passed.');
 }finally{
