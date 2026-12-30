@@ -166,12 +166,12 @@ const AssetMedia=(()=>{
     }
     return layer(JSON.stringify(rigData(Rig.extract(project,l))));
   }
-  async function insert(item,source,active){
+  async function insert(item,source,at,active){
     function check(count){
       if(!active()||drag||recording)throw Error('Scene changed. Try adding the asset again.');
       if(scene.layers.length+count>100)throw Error('This asset would exceed the 100-layer limit.');
     }
-    const at=frame,name=AssetCatalog.unique(scene.layers.map(l=>l.name),item.name);
+    const name=AssetCatalog.unique(scene.layers.map(l=>l.name),item.name);
     let project,actor;
     if(item.kind==='shader'){
       check(scene.layers.some(l=>l.type==='background')?0:1);

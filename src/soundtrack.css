@@ -101,12 +101,14 @@
 #scoreScenes b{font-weight:inherit}
 @container(max-width:48px){#scoreScenes b{display:none}}
 @container(max-width:18px){#scoreScenes span{display:none}}
-#scoreStrip{height:44px;border-radius:0}
+#scoreStrip{height:44px;border-radius:0;cursor:crosshair;touch-action:none;user-select:none}
+#scoreStrip .scoreClip{cursor:grab}
+#scoreStrip .scoreClip:hover,#scoreMovie.moving .scoreClip{border-color:#a1f8df;background:#2b514d}
+#scoreMovie.moving,#scoreMovie.moving *{cursor:grabbing}
 #scoreMarks{top:25px}
 #scoreCursor{top:25px;z-index:1}
-#scoreSeek{position:absolute;inset:25px 0 0;z-index:2;width:100%;height:calc(100% - 25px);margin:0;padding:0;cursor:crosshair;opacity:0;appearance:none}
-#scoreSeek::-webkit-slider-thumb{appearance:none;width:1px;height:100%}
-#scoreSeek::-moz-range-thumb{width:1px;height:100%;border:0}
+#scoreCursor::after{content:"";position:absolute;inset:0 -7px;pointer-events:auto;touch-action:none;cursor:ew-resize}
+#scoreSeek{position:absolute;inset:25px 0 0;width:100%;height:calc(100% - 25px);margin:0;pointer-events:none;opacity:0}
 #scorePlay{background:#38314d;border-color:#675984;color:#e6deff;min-width:105px;margin-right:auto}
 #scorePlay:hover{background:#514469}
 .scoreLevels label:first-child{flex:1}

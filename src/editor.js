@@ -285,10 +285,24 @@ function addMedia(project,id,type,name,assetId,asset,at){
 function importFiles(list,slideshow=false,flat=false){
   return Workspace.reading(()=>readFiles(list,slideshow,flat));
 }
+const audioFile=file=>/^audio|\.(wav|mp3|m4a|ogg|aac|flac)$/i.test(file.type+' '+file.name);
+// Ask once for a mixed drop, before registering any of its media.
+async function filePlacement(list,at,flat){
+  if(list.some(audioFile))return Workspace.choosePlacement(at,list.length===1?'this audio clip':'audio and actors in this import');
+  if(!flat)for(const file of list){
+    if(!SvgRig.isSvg(file))continue;
+    try{
+      if(SvgRig.hasMouth(SvgRig.parse(await file.text())))return Workspace.choosePlacement(at,'actors in this import');
+    }catch{} // The importer reports invalid drawings alongside the other files.
+  }
+  return at;
+}
 async function readFiles(list,slideshow,flat) {
   if(!list.length||recording)return;
   if(!slideshow&&!flat&&list.length===1&&SvgRig.isSvg(list[0]))return SvgRig.open(list[0]);
-  pause();const base=scene,at=frame;
+  pause();const base=scene;
+  const at=frame&&!slideshow?await filePlacement(list,frame,flat):frame;
+  if(at===null)return;
   let next={...base,layers:base.layers.slice()};
   const added=[],failed=[];
   const names=new Set((slideshow?['background']:scene.layers.map(m=>m.name.toLowerCase())));
@@ -309,7 +323,7 @@ async function readFiles(list,slideshow,flat) {
           next=project;added.push(actor);names.add(actor.name.toLowerCase());continue;
         }
       }
-      const type=/^audio|\.(wav|mp3|m4a|ogg|aac|flac)$/i.test(file.type+' '+file.name)?'audio':'image';
+      const type=audioFile(file)?'audio':'image';
       if(type==='audio'&&slideshow)throw Error();
       const data=await fileData(file),asset=await decode(type,data);
       const assetId='file'+(++serial);
@@ -372,12 +386,12 @@ for(const el of [$('#file'),$('#photos'),$('#svgImage')])el.onchange=()=>{import
 for(const el of [$('#svgRig'),$('#editSvg')])el.onchange=()=>{SvgRig.open(el.files[0],el.id==='editSvg'?'edit':'auto');el.value=''};
 document.addEventListener('dragover',e=>{
   e.preventDefault();
-  if(dialog.open)return;
+  if($('dialog[open]'))return;
   $('#drop').textContent=e.dataTransfer.items[0]?.type==='image/svg+xml'?'Drop an SVG to rig it or add a saved rig':'Drop images, SVGs, audio or .glsl backgrounds here';
   document.body.classList.add('dragging');
 });
 document.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('dragging')});
-document.addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('dragging');if(!dialog.open)importFiles([...e.dataTransfer.files])});
+document.addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('dragging');if(!$('dialog[open]'))importFiles([...e.dataTransfer.files])});
 function rigData(project) {
   return {version:2,scene:project,media:Movie.media([project],files),frame,folded:[...folded].filter(id=>Scene.get(project,id)),rig:true};
 }

@@ -303,13 +303,18 @@ try{
   await open();
   await prompt('Add a small star.');
   const late=await pending();
+  const timer=el('#planElapsed');
+  assert.ok(await timer.isVisible());
+  assert.equal(await el('#cancelPlan').innerText(),'Cancel');
   await page.clock.fastForward(155000);
-  assert.match(await el('#cancelPlan').innerText(),/2:3[56]/);
+  assert.match(await timer.innerText(),/2:3[56]/);
   assert.ok(await el('#openScenes').isDisabled());
   await toggle();
+  assert.ok(await timer.isHidden());
   assert.match(await el('#messages').innerText(),/10 minutes/);
   assert.match(await el('#messages .planElapsed').innerText(),/2:3[56]/);
   await toggle();
+  assert.ok(await timer.isVisible());
   // A final redundant color reset used to discard an entire animation.
   const flash=[[0,0],[3,1],[6,0.85],[10,1]];
   await late.finish({edits:[
@@ -333,6 +338,7 @@ try{
   await page.clock.fastForward(15000);
   await settled();
   assert.match(await el('#messages').innerText(),/Codex timed out after 4 minutes/);
+  assert.ok(await timer.isHidden());
   assert.equal(await box.inputValue(),direction);
   assert.ok(await el('#openScenes').isEnabled());
   assert.ok(await el('#send').isEnabled());
@@ -350,6 +356,35 @@ try{
   assert.equal(await box.inputValue(),'A newer draft.');
   assert.deepEqual((await state()).scene,original.scene);
   assert.equal(await el('#planElapsed').textContent(),'');
+  // Browser AI can take time to load as well as to answer. Its clock
+  // should keep counting through both stages, even on a narrow canvas.
+  await toggle();
+  await page.setViewportSize({width:320,height:640});
+  await page.evaluate(()=>{
+    Object.defineProperty(window,'LanguageModel',{value:{create(){
+      return new Promise(resolve=>{
+        window.readyModel=()=>resolve({
+          prompt(_, {signal}){return new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(signal.reason)))},
+          destroy(){window.disposed=true}
+        });
+      });
+    }}});
+    choose('browser');
+  });
+  await prompt(direction);
+  await timer.waitFor();
+  assert.match(await el('#status').innerText(),/Starting Browser AI/);
+  await page.clock.fastForward(5000);
+  await page.evaluate(()=>window.readyModel());
+  await page.clock.fastForward(6000);
+  assert.match(await el('#status').innerText(),/Planning the edit/);
+  assert.match(await timer.innerText(),/0:1[12]/);
+  const clockRect=await timer.boundingBox(),cancelRect=await el('#cancelPlan').boundingBox();
+  assert.ok(clockRect.x>=0&&clockRect.x+clockRect.width<cancelRect.x&&cancelRect.x+cancelRect.width<=320);
+  await el('#cancelPlan').click();await settled();
+  assert.ok(await timer.isHidden());
+  assert.equal(await page.evaluate(()=>window.disposed),true);
+  assert.equal(await box.inputValue(),direction);
   assert.deepEqual(errors,[]);
   console.log('Canvas, SVG staging, duration, director, cancellation, manual adjustments, mode switching, save/reopen, PNG and WebM passed.');
 }finally{await browser.close()}

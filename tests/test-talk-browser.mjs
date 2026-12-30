@@ -417,6 +417,7 @@ try{
   // Another copy of the same SVG can speak independently at the same time.
   await page.evaluate(()=>seek(12));
   await q('#file').setInputFiles(drawing('<ellipse id="mouth" cx="150" cy="175" rx="20" ry="12" fill="#662244"/>'));
+  await click('#placementWarning .accent');
   await page.waitForFunction(()=>scene.layers.some(l=>l.lips==='single'));
   await click('#talk');await q('#talkEngine').waitFor();await upload(wav);
   await page.waitForFunction(()=>$('#talkVoice').value==='recording');

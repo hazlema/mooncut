@@ -55,11 +55,12 @@ function svgEditor(drawing,instance,file,backToAssets){
     status.textContent='Downloaded '+filename+'. Drop it into any scene to use this rig.';
     status.classList.add('saved');
   })];
-  const applyButton=[instance?'Apply to scene':'Add to scene',()=>run(()=>{
+  const applyButton=[instance?'Apply to scene':'Add to scene',()=>run(async()=>{
     ready();
     if(scene!==base||recording||drag)throw Error('The scene changed. Save the rig as an SVG and open it in the updated scene.');
-    if(!instance)SvgRig.use(drawing,draft);
-    else if(!same(draft,original)){
+    if(!instance){
+      if(!await SvgRig.use(drawing,draft))return;
+    }else if(!same(draft,original)){
       const source='file'+(++serial);
       const next=SvgParts.update(scene,instance.svg.asset,original,draft,source);
       const xml=SvgRig.write(drawing,draft);
@@ -132,8 +133,8 @@ function svgEditor(drawing,instance,file,backToAssets){
     if(l.pin)row.title=l.name+' · Pinned to '+Scene.get(draft,l.parent).name+(l.pin.keepAngle?' · Keeps angle':'');
     if(!l.pivot)pin?.remove();
   }
-  function run(fn){
-    try{issue.textContent='';fn()}catch(error){issue.textContent=error.message}
+  async function run(fn){
+    try{issue.textContent='';await fn()}catch(error){issue.textContent=error.message}
   }
   function resetStatus(){
     status.classList.remove('saved');

@@ -98,6 +98,26 @@ try{
   assert.equal(await q('#scoreLength').textContent(),'1:12.00');
   assert.equal(await q('#scoreLocation').textContent(),'Scene 2');
   assert.equal(await q('#scoreSeek').inputValue(),'75');
+  const strip=q('#scoreStrip');
+  const dragMix=async (a,b,cancel=false)=>{
+    const r=await strip.boundingBox(),move=x=>page.mouse.move(r.x+x*r.width,r.y+r.height/2);
+    await move(a);await page.mouse.down();await move(b);
+    if(cancel)await page.keyboard.press('Escape');
+    await page.mouse.up();
+  };
+  await dragMix(.2,.4);
+  assert.equal(await q('#scoreFrom').inputValue(),'0:01.00');
+  assert.equal(await q('#scoreDuration').inputValue(),'4.00');
+  assert.equal(await q('#scoreSeek').inputValue(),'75');
+  await dragMix(.4,.75,true);
+  assert.equal(await q('#scoreFrom').inputValue(),'0:01.00');
+  await dragMix(.75,.75);
+  assert.equal(await q('#scoreSeek').inputValue(),'112');
+  await dragMix(.75,.25);
+  assert.equal(await q('#scoreSeek').inputValue(),'37');
+  assert.equal(await q('#scoreFrom').inputValue(),'0:01.00');
+  await q('#scoreSeek').press('ArrowRight');
+  assert.equal(await q('#scoreSeek').inputValue(),'38');
   await set('Seek',15);await click('#scorePlace');
   assert.equal(await q('#scoreFrom').inputValue(),'0:00.50');
   await set('In','1:13');await click('#scoreApply');
@@ -225,6 +245,25 @@ try{
   await click('#doneScenes');await click('#undo');assert.ok((await track()).muted);
   await click('#redo');assert.equal(await track(),undefined);
 
+  // Insert at the playhead, then promote to a full movie soundtrack.
+  await page.reload();await page.evaluate(()=>openExample('Pip-starter'));
+  await page.evaluate(()=>seek(90));
+  await click('#openAssets');await click('#assetAudio');
+  await click('.assetTile[aria-label="Add Test signal to the scene"]');
+  await click('#placementWarning .accent');
+  await click('#doneAssets');await click('#songEdit');
+  const local=()=>page.evaluate(()=>scene.layers.find(l=>l.type==='audio'));
+  assert.equal((await local()).from,90);
+  await click('#makeSoundtrack');
+  assert.equal(await q('#scoreRange').textContent(),'0:00.00 – 0:12.00');
+  await close('Apply');
+  assert.equal((await track()).from,0);
+  await click('#openScenes');await click('#soundtrack');
+  await dragMix(.2,.45);await close('Apply');
+  assert.equal((await track()).from,90);
+  await click('#doneScenes');await click('#undo');
+  assert.equal((await track()).from,0);
+
   // Move the middle of a ducked, three-piece scene song onto the movie
   // clock. Keep the cuts for undo and keep only one copy of the media.
   await page.reload();await click('#advanced');
@@ -240,20 +279,23 @@ try{
       {id,segment:{action:'volume',frame:45,volume:.25}}]),62);
     selectLayer(id);
   });
-  const local=()=>page.evaluate(()=>scene.layers.find(l=>l.type==='audio'));
   const original=await local();
   await click('#songEdit');await shot('score-shortcut');await click('#makeSoundtrack');
   assert.equal(await q('#scoreIn').inputValue(),'0:51.50');
-  assert.equal(await q('#scoreFrom').inputValue(),'0:06.50');
+  assert.equal(await q('#scoreFrom').inputValue(),'0:00.00');
+  assert.equal(await q('#scoreSeek').inputValue(),'0');
   assert.equal(await q('#scorePercent').textContent(),'25%');
   assert.match(await q('#scoreNote').textContent(),/mutes the original layer in Scene 2/);
+  await dragMix(.3,.6);
+  assert.equal(await q('#scoreFrom').inputValue(),'0:04.50');
+  assert.equal(await q('#scoreIn').inputValue(),'0:51.50');
   await close('Cancel');assert.ok(await q('.audioPanel').isVisible());
   assert.deepEqual(await local(),original);assert.equal(await track(),undefined);
   await click('#makeSoundtrack');await shot('score-adopt');await close('Apply');
   assert.deepEqual(await local(),{...original,hidden:true});
   const adopted=await track();
   assert.equal(adopted.asset,original.asset);assert.equal(adopted.volume,.25);
-  assert.equal(adopted.audioIn,1545);assert.equal(adopted.from,195);
+  assert.equal(adopted.audioIn,1545);assert.equal(adopted.from,0);
   assert.ok(await q('#songSource').isHidden());
   await shot('score-promoted');
   await click('#undo');assert.deepEqual(await local(),original);assert.equal(await track(),undefined);
@@ -292,13 +334,21 @@ try{
     el.dispatchEvent(new DragEvent('drop',{dataTransfer:dt,bubbles:true,cancelable:true}));
   },signal(30).buffer.toString('base64'));
   await p('#scoreWave').waitFor();
-  const rect=await p('#scoreWave').boundingBox(),touch=await phone.context().newCDPSession(phone);
+  const touch=await phone.context().newCDPSession(phone);
+  let rect=await p('#scoreWave').boundingBox();
   const finger=(type,x)=>touch.send('Input.dispatchTouchEvent',{type,touchPoints:x===undefined?[]:
     [{x:rect.x+rect.width*x,y:rect.y+rect.height/2}]});
   await finger('touchStart',.1);await finger('touchMove',.6);await finger('touchCancel');
   assert.equal(await p('#scoreIn').inputValue(),'0:00.00');
   await finger('touchStart',.1);await finger('touchMove',.6);await finger('touchEnd');
   assert.equal(await p('#scoreIn').inputValue(),'0:15.00');
+  rect=await p('#scoreStrip').boundingBox();
+  await finger('touchStart',.2);await finger('touchMove',.6);await finger('touchCancel');
+  assert.equal(await p('#scoreFrom').inputValue(),'0:00.00');
+  await finger('touchStart',.2);await finger('touchMove',.6);await finger('touchEnd');
+  assert.equal(await p('#scoreFrom').inputValue(),'0:04.00');
+  await finger('touchStart',.7);await finger('touchMove',.1);await finger('touchEnd');
+  assert.equal(await p('#scoreFrom').inputValue(),'0:00.00');
   await p('#scoreScenes button').last().tap();await p('#scoreEnd').tap();await p('#scoreApply').tap();
   await p('#doneScenes').tap();
   assert.deepEqual(await phone.evaluate(async()=>{

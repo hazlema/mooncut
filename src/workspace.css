@@ -190,11 +190,22 @@
 #app:not(.advanced,.empty) #contextBar{height:36px}
 #app:not(.advanced) #contextBar>button{color:#c9c6d7;gap:6px;font-size:12px;padding:0 2px;margin:-6px 0 7px}
 #app:not(.advanced) #contextBar>button:hover{color:white}
-#app:not(.advanced) #contextBar #examplePrompt,#app:not(.advanced) #cancelPlan{color:#d3bfff;margin-left:auto}
+#app:not(.advanced) #contextBar :is(#examplePrompt,#cancelPlan){color:#d3bfff;margin-left:auto}
 #contextBar svg{width:15px}
 #status{min-width:0;justify-content:start}
 #status span{overflow:hidden;text-overflow:ellipsis}
-.planElapsed{font-variant-numeric:tabular-nums;color:var(--lav)}
+.planElapsed{font-variant-numeric:tabular-nums;color:var(--mint);font-weight:600}
+#planElapsed{
+  display:inline-flex;align-items:center;gap:8px;flex:none;margin-bottom:10px;padding:3px 10px;
+  background:#203935;border:1px solid #386159;border-radius:7px;font-size:14px
+}
+#planElapsed:empty,.advanced #planElapsed,#planElapsed:not(:empty) + #status svg{display:none}
+#app:not(.advanced) #contextBar #planElapsed:not(:empty) + #status{font-size:13px;color:#e6e5ec}
+#planElapsed::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+@media(prefers-reduced-motion:no-preference){
+  #planElapsed::before{animation:planningPulse 1.6s ease-in-out infinite}
+  @keyframes planningPulse{50%{opacity:.4}}
+}
 #app:not(.advanced) #ideas{min-width:0;margin:-3px 0 9px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
 #app:not(.advanced) #ideas button{flex-shrink:0}
 #app:not(.advanced) #ideas .selection{flex-shrink:1;min-width:68px}
@@ -217,6 +228,7 @@
   #app:not(.advanced) #chat{padding:7px 10px}
   #app:not(.advanced) #chat textarea{min-height:35px;max-height:92px}
   #app:not(.advanced) #contextBar>button,#app:not(.advanced) #ideas{margin:-3px 0 4px}
+  #planElapsed{margin-bottom:7px}
   #app:not(.advanced,.empty) #contextBar{height:33px}
 }
 @media(max-width:1320px){

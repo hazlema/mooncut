@@ -69,7 +69,8 @@ const Soundtrack=(()=>{
     const part=Scene.segments(project,l)[piece],buffer=soundBuffer(l);
     const {offset,total}=Scene.audioRange(l,part,buffer);
     if(offset>=total)throw Error('Choose a passage inside the recording first.');
-    const song=Movie.soundtrack({asset:l.asset,name:l.name,from:reel.clips[film.active].from+part.from,
+    // Keep the chosen passage, but start on the movie clock like a fresh import.
+    const song=Movie.soundtrack({asset:l.asset,name:l.name,
       audioIn:offset,volume:Scene.audioVolume(l,part)});
     const edits=[{id,set:{hidden:true}}],bg=project.layers[0];
     if(Scene.isShader(bg)&&bg.audioSource===id&&!bg.locked)
@@ -96,7 +97,7 @@ const Soundtrack=(()=>{
     const start=get('In'),duration=get('Duration'),from=get('From'),loop=get('Loop'),volume=get('Volume');
     const fadeIn=get('FadeIn'),fadeOut=get('FadeOut'),apply=get('Apply'),problem=get('Status');
     const file=get('File'),browse=get('Browse'),library=get('Library');
-    const here=reel.clips[film.active].from+frame;
+    const here=move?0:reel.clips[film.active].from+frame;
     const original=film.soundtrack;
     let at=here,raf,running=false,liveGain,current;
     get('Total').textContent=movieTime(frames);
@@ -147,6 +148,40 @@ const Soundtrack=(()=>{
     }
     play.onclick=()=>running?stop():listen();
     seek.oninput=()=>{stop();paint(+seek.value)};
+    // The range still handles keyboard seeking. A tap anywhere seeks, while
+    // dragging the clip changes its placement without slipping the recording.
+    const movie=get('Movie');
+    let grip;
+    function scrub(e){
+      if(e.pointerId!==grip?.id)return;
+      const {left,width,x,from,clip}=grip;
+      if(!clip){paint((e.clientX-left)*frames/width);return}
+      if(!grip.moved&&Math.abs(e.clientX-x)<4)return;
+      grip.moved=true;
+      const next=clamp(from+Math.round((e.clientX-x)*frames/width),0,frames-1);
+      if(next!==song.from){song.from=next;display()}
+    }
+    function release(cancel){
+      const g=grip;grip=null;
+      movie.classList.remove('moving');
+      if(movie.hasPointerCapture(g.id))movie.releasePointerCapture(g.id);
+      if(cancel){at=g.at;song.from=g.from;display()}
+      else if(g.clip&&!g.moved)paint((g.x-g.left)*frames/g.width);
+      if(g.resume&&(cancel||g.moved))listen();
+    }
+    movie.onpointerdown=e=>{
+      if(grip||e.button!==0||!e.target.closest('#scoreStrip,#scoreCursor'))return;
+      e.preventDefault();
+      const {left,width}=movie.getBoundingClientRect(),clip=!!e.target.closest('.scoreClip');
+      grip={id:e.pointerId,x:e.clientX,left,width,clip,at,from:song.from,resume:running};
+      stop();seek.focus({preventScroll:true});
+      movie.setPointerCapture(e.pointerId);
+      movie.classList.toggle('moving',clip);
+      scrub(e);
+    };
+    movie.onpointermove=scrub;
+    movie.onpointerup=e=>{if(e.pointerId===grip?.id){scrub(e);release(false)}};
+    movie.onpointercancel=movie.onlostpointercapture=e=>{if(e.pointerId===grip?.id)release(true)};
     function selection(){
       const total=Scene.audioFrames(buffer);
       const length=Math.min(total-song.audioIn,song.length??Math.max(1,frames-song.from));
@@ -341,6 +376,11 @@ const Soundtrack=(()=>{
     host.oncancel=stop;
     host.onkeydown=e=>{
       e.stopPropagation();
+      if(grip){
+        e.preventDefault();
+        if(e.key==='Escape')release(true);
+        return;
+      }
       if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s')e.preventDefault();
       if(e.key===' '&&(e.target===seek||!e.target.closest('input,button,select'))&&song&&!loading){
         e.preventDefault();if(!e.repeat)play.click();

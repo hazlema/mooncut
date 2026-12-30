@@ -3,12 +3,14 @@
 const Commands=(()=>{
   // Only infer a project length when the words describe the whole video.
   // "Hold the sign for 2 seconds" and "turn at 2s" are cues for the director.
-  function timing(text){
+  function timing(text,region){
     if(/^\s*(?:\{|\x60|(?:please )?(?:add|create|write|put) (?:a |the )?(?:text|title|caption)\b)/i.test(text))return;
     const line=text.toLowerCase().replace(/"[^"]*"|“[^”]*”/g,' ').replace(/\s+/g,' ').trim();
     const amount=/\b(\d+(?:\.\d+)?)\s*[-–—]?\s*(seconds?|secs?|s|minutes?|mins?|frames?)\b/g;
     for(const match of line.matchAll(amount)){
-      const before=line.slice(0,match.index).trim().replace(/(?: (?:to|of|is|should be|should last|should run|to last|to be|to run|last|run)(?: for)?)?:?$/,'');
+      let before=line.slice(0,match.index).trim().replace(/(?: (?:to|of|is|should be|should last|should run|to last|to be|to run|last|run)(?: for)?)?:?$/,'');
+      // Without a marked range, "make this segment 10s" refers to the active scene.
+      if(!region)before=before.replace(/(^|\b(?:make|set|change|extend|shorten|retime|resize) )this (?:segment|section)$/,'$1this scene');
       const after=line.slice(match.index+match[0].length).replace(/^[ -]long\b/,'').trim().replace(/[.!?]+$/,'');
       const project=/\b(?:video|movie|clip|animation|loop|scene|shot|project|film|duration|total length)\b/;
       const subject=before.replace(/^(?:please )?(?:make|set|change|extend|shorten|retime|resize|trim) /,'')
@@ -53,35 +55,14 @@ const Commands=(()=>{
       ['bounce','float','slide left','slide right'].includes(op.set?.motion)))
       return l.name+' is pinned. Rotate it, move its parent or unpin it in Rig & pivots.';
   }
-  function applyModel(base,text,edits,targetsById){
-    // Validate the whole transaction on a copy. A new ID can appear again
-    // for animation, styling or placement without naming an existing layer.
+  function applyModel(base,edits){
+    // Mentions guide the director. Scene.apply enforces layer locks and validates the edits.
     const next=Scene.apply(base,edits);
     for(const op of edits){
       const hint=pinHint(Scene.get(next,op.id),op);
       if(hint)throw Error(hint);
     }
-    // A whole-scene preset has no named target. Literal words in a stock
-    // direction (such as "sound") may happen to match an asset tag.
-    const ids=targetsById??match(base,text).ids;
-    if(!ids.length)return next;
-    const targets=new Set(ids.flatMap(id=>Scene.members(base,Scene.get(base,id)).map(l=>l.id)));
-    if(allAssets(text))for(const l of base.layers){
-      if(l.svg||l.type==='image'||l.type==='background')targets.add(l.id);
-    }
-    const existing=new Map(base.layers.map(l=>[l.id,l]));
-    const extra=edits.filter(op=>existing.has(op.id)&&!targets.has(op.id));
-    if(!extra.length)return next;
-
-    // A director may bring the foreground forward to insert something behind
-    // it. Only allow that when the original visuals keep their relative order.
-    const invalid=extra.find(op=>!op.order||Object.keys(op).some(k=>!['id','order'].includes(k))||existing.get(op.id).type==='audio');
-    if(!invalid && next.layers.some(l=>!existing.has(l.id))){
-      const stack=s=>s.layers.filter(l=>l.type!=='audio'&&existing.has(l.id)).map(l=>l.id).join(',');
-      if(stack(base)===stack(next))return next;
-    }
-    const layer=existing.get((invalid||extra[0]).id);
-    throw Error('The edit also targeted “'+layer.name+'”. Name that layer if you want to change it.');
+    return next;
   }
   const baseColors={red:'#ff333e',blue:'#368bff',pink:'#ff6699',gold:'#ffca38',white:'#ffffff',black:'#000000',
     purple:'#a262ee',green:'#32bc73',orange:'#ff852f',yellow:'#ffe159',teal:'#22bbba',cyan:'#00e4ff',violet:'#9e6bff'};

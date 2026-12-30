@@ -471,10 +471,12 @@ const AssetBrowser=(()=>{
         selectLayer(base.layers[0].id);
         return message('This is the current background. Choose Done to edit it.');
       }
+      const at=item.kind==='audio'||item.kind==='actor'?await Workspace.choosePlacement(frame,'“'+item.name+'”'):frame;
+      if(at===null||!alive())return;
       message('Adding '+item.name+'…');
       const source=item.example||item.fromFolder?item.source:await AssetStore.send({action:'read',...address(item)});
       if(!alive())return;
-      const actor=await AssetMedia.insert(item,source,()=>alive()&&scene===base);
+      const actor=await AssetMedia.insert(item,source,at,()=>alive()&&scene===base);
       if(!shader||visit.background==null)visit.added++;
       showCount();
       message(shader?'Set '+actor.name+' as the background. Choose Done to preview the scene.':'Added '+actor.name+'.');

@@ -95,7 +95,18 @@ try{
   await page.evaluate(()=>fresh(Scene.blank(),47));
   await open();
   assert.deepEqual((await q('[data-asset-id] .assetLabel').allTextContents()).sort(),[...cast].sort());
-  await pick('Unit 404');await pick('Channel Zero');await pick('Frosty');await done();
+  await page.getByRole('button',{name:'Add Frosty to the scene'}).click();
+  await click('#placementWarning [value=start]');await ready();await done();
+  assert.deepEqual(await page.evaluate(()=>{
+    const actor=Scene.get(scene,focusLayer);
+    return [Scene.start(scene,actor),Scene.finish(scene,actor),frame];
+  }),[0,29,47]);
+  await click('#undo');await open();
+  await page.getByRole('button',{name:'Add Unit 404 to the scene'}).click();
+  assert.match(await q('#placementNote').innerText(),/Unit 404.*frame 47/);
+  await q('#placementWarning input').check();
+  await click('#placementWarning .accent');await ready();
+  await pick('Channel Zero');await pick('Frosty');await done();
   const boxes=await page.evaluate(()=>scene.layers.filter(l=>l.svg&&!l.parent).map(l=>Workspace.bounds(scene,l,frame)));
   assert.equal(boxes.length,3);assert.ok(boxes.slice(1).every((b,i)=>boxes[i].left+boxes[i].width<b.left));
   assert.ok(boxes.every(b=>b.top+b.height>=720));

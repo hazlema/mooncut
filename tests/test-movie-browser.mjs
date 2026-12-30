@@ -43,6 +43,7 @@ try{
     commit(Scene.apply(scene,[{id:focusLayer,keys:{rotation:[[0,-10],[29,10]]}}]),6);
   });
   await q('#file').setInputFiles({name:'Test signal.wav',mimeType:'audio/wav',buffer:wav});
+  await q('#placementWarning .accent').click();
   await page.waitForFunction(()=>scene.layers.some(l=>l.type==='audio'));
   const middle=await state();
   await shot('#2233ee');await page.evaluate(()=>seek(21));

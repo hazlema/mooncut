@@ -38,6 +38,7 @@ const Region=(()=>{
     hint.querySelector('span').textContent='';
     button.querySelector('span').textContent='Start Region';
     button.title='Mark the first frame for the scene agent';
+    updateLengthHint();
   }
   button.onclick=()=>{
     if(end!==null){clear();return}
@@ -53,6 +54,7 @@ const Region=(()=>{
       hint.hidden=false;
       button.querySelector('span').textContent='Clear Region';
       button.title='Remove the region from future directions';
+      updateLengthHint();
     }
     render();
   };

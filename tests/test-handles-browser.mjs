@@ -215,6 +215,7 @@ try{
   await q('.assetLayout:not([aria-busy])').waitFor();
   await q('#assetActors').click();
   await page.getByRole('button',{name:'Add Grandma to the scene',exact:true}).click();
+  await q('#placementWarning .accent').click();
   await q('.assetLayout:not([aria-busy])').waitFor();
   await q('#doneAssets').click();
   const grandma=await page.evaluate(()=>focusLayer);

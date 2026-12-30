@@ -143,12 +143,13 @@
   </div>
   <div class="composer">
     <div id="contextBar">
+      <span id="planElapsed" class="planElapsed" role="timer" aria-label="Elapsed time"></span>
       <button id="status" aria-live="polite" title="Show conversation" hidden></button>
       <div id="ideas">
         <button id="quickCommands" aria-haspopup="dialog" aria-expanded="false" aria-controls="commandPanel" title="Quick commands"><i data-i="bolt"></i>Commands</button>
       </div>
       <button id="examplePrompt" hidden>Use fireplace prompt<i data-i="arrow"></i></button>
-      <button id="cancelPlan" hidden>Cancel <span id="planElapsed" class="planElapsed" aria-hidden="true"></span></button>
+      <button id="cancelPlan" hidden>Cancel</button>
     </div>
     <form id="chat">
       <div id="regionHint" hidden title="Included with AI directions. Use Clear Region in the timeline to remove it."><i data-i="region"></i><span></span></div>
@@ -455,7 +456,7 @@
         <output id="scoreTime"></output></div>
       <div id="scoreMovie">
         <div id="scoreScenes" role="group" aria-label="Jump to a scene"></div>
-        <div id="scoreStrip" class="scoreStrip" aria-hidden="true"></div>
+        <div id="scoreStrip" class="scoreStrip" aria-hidden="true" title="Drag the music to move it. Click to seek or drag the pink playhead."></div>
         <span id="scoreMarks" class="scoreMarks" aria-hidden="true"></span>
         <i id="scoreCursor" class="audioCursor"></i>
         <input id="scoreSeek" type="range" min="0" value="0" aria-label="Scrub movie mix">
@@ -556,6 +557,20 @@
       <button id="cancelTransition">Cancel</button><button id="applyTransition" class="accent">Apply</button>
     </div>
   </div>
+</template>
+<template id="placementTemplate">
+  <dialog id="placementWarning" aria-labelledby="placementTitle" aria-describedby="placementNote">
+    <form method="dialog">
+      <h2 id="placementTitle"><i data-i="clock"></i>Add at the playhead?</h2>
+      <p id="placementNote">Choose Continue to start <span></span> at <strong></strong>, or insert at the beginning of the scene.</p>
+      <label><input type="checkbox">Don’t show this warning again</label>
+      <div class="foot">
+        <button class="outline" value="cancel" autofocus>Cancel</button>
+        <button class="outline" value="start">Insert at 0:00</button>
+        <button class="accent" value="continue">Continue</button>
+      </div>
+    </form>
+  </dialog>
 </template>
 <template id="assetTemplate">
   <div class="assetLayout">

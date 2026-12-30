@@ -88,7 +88,10 @@ try{
   await send('Make a 10 second scene and have the bear wave');
   assert.deepEqual(requests[2].region,{from:60,to:118,frameCount:59});
   assert.equal(await range.textContent(),'30–59 · 30 frames · 1.00s','A proposed retime leaves the current selection intact');
+  await box.fill('Make this segment 10 seconds');
+  assert.ok(await q('#lengthHint').isHidden());
   await button.click();
+  assert.equal(await q('#lengthHint').innerText(),'10 s');
   assert.equal(await button.textContent(),'Start Region');
   assert.ok(!await q('#regionHint').isVisible());
   assert.equal(await range.textContent(),'');

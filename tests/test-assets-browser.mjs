@@ -187,7 +187,22 @@ try{
   await insert('Landscape');
   assert.ok(await page.evaluate(()=>document.activeElement===promptBox));
   const flat=await editor();assert.equal(flat.scene.layers.find(l=>l.id===flat.focusLayer).type,'image');
-  await page.evaluate(()=>seek(43));await open();await insert('Room tone');
+  await page.evaluate(()=>seek(43));await open();
+  const beforeSound=await editor(),soundTile=select('Room tone').locator('.assetTile');
+  await soundTile.click();
+  assert.match(await q('#placementNote').innerText(),/Room tone.*0:01.43 \(frame 43\)/);
+  await q('#placementWarning input').check();
+  await q('#placementWarning [value=cancel]').click();await ready();
+  assert.deepEqual(await editor(),beforeSound);
+  assert.ok(await q('#assetAdded').isHidden());
+  await soundTile.click();assert.ok(!await q('#placementWarning input').isChecked());
+  await page.keyboard.press('Escape');await ready();
+  assert.deepEqual(await editor(),beforeSound);
+  await soundTile.click();await q('#placementWarning [value=start]').click();await ready();
+  const fromStart=await editor(),firstClip=fromStart.scene.layers.find(l=>l.id===fromStart.focusLayer);
+  assert.deepEqual([firstClip.from,firstClip.to,fromStart.frame],[0,14,43]);
+  assert.equal(fromStart.undo,beforeSound.undo+1);
+  await soundTile.click();await q('#placementWarning .accent').click();await ready();await done();
   const withAudio=await editor(),audio=withAudio.scene.layers.find(l=>l.id===withAudio.focusLayer);
   assert.equal(audio.type,'audio');assert.equal(audio.from,43);assert.equal(audio.to,57);
 

@@ -580,11 +580,22 @@ dialog:has(.svgLayout) .foot button{font-size:13px;height:34px}
 #app:not(.advanced,.empty) #contextBar{height:36px}
 #app:not(.advanced) #contextBar>button{color:#c9c6d7;gap:6px;font-size:12px;padding:0 2px;margin:-6px 0 7px}
 #app:not(.advanced) #contextBar>button:hover{color:white}
-#app:not(.advanced) #contextBar #examplePrompt,#app:not(.advanced) #cancelPlan{color:#d3bfff;margin-left:auto}
+#app:not(.advanced) #contextBar :is(#examplePrompt,#cancelPlan){color:#d3bfff;margin-left:auto}
 #contextBar svg{width:15px}
 #status{min-width:0;justify-content:start}
 #status span{overflow:hidden;text-overflow:ellipsis}
-.planElapsed{font-variant-numeric:tabular-nums;color:var(--lav)}
+.planElapsed{font-variant-numeric:tabular-nums;color:var(--mint);font-weight:600}
+#planElapsed{
+  display:inline-flex;align-items:center;gap:8px;flex:none;margin-bottom:10px;padding:3px 10px;
+  background:#203935;border:1px solid #386159;border-radius:7px;font-size:14px
+}
+#planElapsed:empty,.advanced #planElapsed,#planElapsed:not(:empty) + #status svg{display:none}
+#app:not(.advanced) #contextBar #planElapsed:not(:empty) + #status{font-size:13px;color:#e6e5ec}
+#planElapsed::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+@media(prefers-reduced-motion:no-preference){
+  #planElapsed::before{animation:planningPulse 1.6s ease-in-out infinite}
+  @keyframes planningPulse{50%{opacity:.4}}
+}
 #app:not(.advanced) #ideas{min-width:0;margin:-3px 0 9px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
 #app:not(.advanced) #ideas button{flex-shrink:0}
 #app:not(.advanced) #ideas .selection{flex-shrink:1;min-width:68px}
@@ -607,6 +618,7 @@ dialog:has(.svgLayout) .foot button{font-size:13px;height:34px}
   #app:not(.advanced) #chat{padding:7px 10px}
   #app:not(.advanced) #chat textarea{min-height:35px;max-height:92px}
   #app:not(.advanced) #contextBar>button,#app:not(.advanced) #ideas{margin:-3px 0 4px}
+  #planElapsed{margin-bottom:7px}
   #app:not(.advanced,.empty) #contextBar{height:33px}
 }
 @media(max-width:1320px){
@@ -696,6 +708,18 @@ dialog:has(.svgLayout) .foot button{font-size:13px;height:34px}
 #openAssets{gap:7px;font-weight:500;font-size:13px;height:34px;padding:0 9px;color:#e5e0f2}
 #openAssets i{color:var(--lav)}
 #openAssets:hover{background:#33303e}
+#placementTitle{display:flex;align-items:center;gap:9px}
+#placementTitle i,#placementNote strong{color:var(--lav)}
+#placementNote{overflow-wrap:anywhere}
+#placementNote strong{white-space:nowrap}
+#placementWarning label{justify-content:start;gap:9px;font-size:13px;cursor:pointer}
+#placementWarning input{width:16px;height:16px;margin:0;accent-color:var(--lav);cursor:pointer}
+#placementWarning [value=cancel]{margin-right:auto}
+@media(max-width:410px){
+  #placementWarning{padding:16px}
+  #placementWarning .foot{gap:6px}
+  #placementWarning button{padding:0 8px;font-size:13px;height:36px}
+}
 /* Keep the navigation fixed while the artwork scrolls. */
 dialog:has(.assetLayout){
   padding:0;width:1000px;max-width:calc(100vw - 48px);height:min(680px,88dvh);max-height:96dvh;
@@ -1718,12 +1742,14 @@ dialog:has(.movieLayout progress){width:min(590px,96vw,calc((100dvh - 196px)*16/
 #scoreScenes b{font-weight:inherit}
 @container(max-width:48px){#scoreScenes b{display:none}}
 @container(max-width:18px){#scoreScenes span{display:none}}
-#scoreStrip{height:44px;border-radius:0}
+#scoreStrip{height:44px;border-radius:0;cursor:crosshair;touch-action:none;user-select:none}
+#scoreStrip .scoreClip{cursor:grab}
+#scoreStrip .scoreClip:hover,#scoreMovie.moving .scoreClip{border-color:#a1f8df;background:#2b514d}
+#scoreMovie.moving,#scoreMovie.moving *{cursor:grabbing}
 #scoreMarks{top:25px}
 #scoreCursor{top:25px;z-index:1}
-#scoreSeek{position:absolute;inset:25px 0 0;z-index:2;width:100%;height:calc(100% - 25px);margin:0;padding:0;cursor:crosshair;opacity:0;appearance:none}
-#scoreSeek::-webkit-slider-thumb{appearance:none;width:1px;height:100%}
-#scoreSeek::-moz-range-thumb{width:1px;height:100%;border:0}
+#scoreCursor::after{content:"";position:absolute;inset:0 -7px;pointer-events:auto;touch-action:none;cursor:ew-resize}
+#scoreSeek{position:absolute;inset:25px 0 0;width:100%;height:calc(100% - 25px);margin:0;pointer-events:none;opacity:0}
 #scorePlay{background:#38314d;border-color:#675984;color:#e6deff;min-width:105px;margin-right:auto}
 #scorePlay:hover{background:#514469}
 .scoreLevels label:first-child{flex:1}
@@ -2303,12 +2329,13 @@ dialog:has(#workspaceBrowse[hidden]){width:470px}
   </div>
   <div class="composer">
     <div id="contextBar">
+      <span id="planElapsed" class="planElapsed" role="timer" aria-label="Elapsed time"></span>
       <button id="status" aria-live="polite" title="Show conversation" hidden></button>
       <div id="ideas">
         <button id="quickCommands" aria-haspopup="dialog" aria-expanded="false" aria-controls="commandPanel" title="Quick commands"><i data-i="bolt"></i>Commands</button>
       </div>
       <button id="examplePrompt" hidden>Use fireplace prompt<i data-i="arrow"></i></button>
-      <button id="cancelPlan" hidden>Cancel <span id="planElapsed" class="planElapsed" aria-hidden="true"></span></button>
+      <button id="cancelPlan" hidden>Cancel</button>
     </div>
     <form id="chat">
       <div id="regionHint" hidden title="Included with AI directions. Use Clear Region in the timeline to remove it."><i data-i="region"></i><span></span></div>
@@ -2615,7 +2642,7 @@ dialog:has(#workspaceBrowse[hidden]){width:470px}
         <output id="scoreTime"></output></div>
       <div id="scoreMovie">
         <div id="scoreScenes" role="group" aria-label="Jump to a scene"></div>
-        <div id="scoreStrip" class="scoreStrip" aria-hidden="true"></div>
+        <div id="scoreStrip" class="scoreStrip" aria-hidden="true" title="Drag the music to move it. Click to seek or drag the pink playhead."></div>
         <span id="scoreMarks" class="scoreMarks" aria-hidden="true"></span>
         <i id="scoreCursor" class="audioCursor"></i>
         <input id="scoreSeek" type="range" min="0" value="0" aria-label="Scrub movie mix">
@@ -2716,6 +2743,20 @@ dialog:has(#workspaceBrowse[hidden]){width:470px}
       <button id="cancelTransition">Cancel</button><button id="applyTransition" class="accent">Apply</button>
     </div>
   </div>
+</template>
+<template id="placementTemplate">
+  <dialog id="placementWarning" aria-labelledby="placementTitle" aria-describedby="placementNote">
+    <form method="dialog">
+      <h2 id="placementTitle"><i data-i="clock"></i>Add at the playhead?</h2>
+      <p id="placementNote">Choose Continue to start <span></span> at <strong></strong>, or insert at the beginning of the scene.</p>
+      <label><input type="checkbox">Don’t show this warning again</label>
+      <div class="foot">
+        <button class="outline" value="cancel" autofocus>Cancel</button>
+        <button class="outline" value="start">Insert at 0:00</button>
+        <button class="accent" value="continue">Continue</button>
+      </div>
+    </form>
+  </dialog>
 </template>
 <template id="assetTemplate">
   <div class="assetLayout">
@@ -4728,12 +4769,14 @@ if(typeof module!=='undefined')module.exports=Template;
 const Commands=(()=>{
   // Only infer a project length when the words describe the whole video.
   // "Hold the sign for 2 seconds" and "turn at 2s" are cues for the director.
-  function timing(text){
+  function timing(text,region){
     if(/^\s*(?:\{|\x60|(?:please )?(?:add|create|write|put) (?:a |the )?(?:text|title|caption)\b)/i.test(text))return;
     const line=text.toLowerCase().replace(/"[^"]*"|“[^”]*”/g,' ').replace(/\s+/g,' ').trim();
     const amount=/\b(\d+(?:\.\d+)?)\s*[-–—]?\s*(seconds?|secs?|s|minutes?|mins?|frames?)\b/g;
     for(const match of line.matchAll(amount)){
-      const before=line.slice(0,match.index).trim().replace(/(?: (?:to|of|is|should be|should last|should run|to last|to be|to run|last|run)(?: for)?)?:?$/,'');
+      let before=line.slice(0,match.index).trim().replace(/(?: (?:to|of|is|should be|should last|should run|to last|to be|to run|last|run)(?: for)?)?:?$/,'');
+      // Without a marked range, "make this segment 10s" refers to the active scene.
+      if(!region)before=before.replace(/(^|\b(?:make|set|change|extend|shorten|retime|resize) )this (?:segment|section)$/,'$1this scene');
       const after=line.slice(match.index+match[0].length).replace(/^[ -]long\b/,'').trim().replace(/[.!?]+$/,'');
       const project=/\b(?:video|movie|clip|animation|loop|scene|shot|project|film|duration|total length)\b/;
       const subject=before.replace(/^(?:please )?(?:make|set|change|extend|shorten|retime|resize|trim) /,'')
@@ -4778,35 +4821,14 @@ const Commands=(()=>{
       ['bounce','float','slide left','slide right'].includes(op.set?.motion)))
       return l.name+' is pinned. Rotate it, move its parent or unpin it in Rig & pivots.';
   }
-  function applyModel(base,text,edits,targetsById){
-    // Validate the whole transaction on a copy. A new ID can appear again
-    // for animation, styling or placement without naming an existing layer.
+  function applyModel(base,edits){
+    // Mentions guide the director. Scene.apply enforces layer locks and validates the edits.
     const next=Scene.apply(base,edits);
     for(const op of edits){
       const hint=pinHint(Scene.get(next,op.id),op);
       if(hint)throw Error(hint);
     }
-    // A whole-scene preset has no named target. Literal words in a stock
-    // direction (such as "sound") may happen to match an asset tag.
-    const ids=targetsById??match(base,text).ids;
-    if(!ids.length)return next;
-    const targets=new Set(ids.flatMap(id=>Scene.members(base,Scene.get(base,id)).map(l=>l.id)));
-    if(allAssets(text))for(const l of base.layers){
-      if(l.svg||l.type==='image'||l.type==='background')targets.add(l.id);
-    }
-    const existing=new Map(base.layers.map(l=>[l.id,l]));
-    const extra=edits.filter(op=>existing.has(op.id)&&!targets.has(op.id));
-    if(!extra.length)return next;
-
-    // A director may bring the foreground forward to insert something behind
-    // it. Only allow that when the original visuals keep their relative order.
-    const invalid=extra.find(op=>!op.order||Object.keys(op).some(k=>!['id','order'].includes(k))||existing.get(op.id).type==='audio');
-    if(!invalid && next.layers.some(l=>!existing.has(l.id))){
-      const stack=s=>s.layers.filter(l=>l.type!=='audio'&&existing.has(l.id)).map(l=>l.id).join(',');
-      if(stack(base)===stack(next))return next;
-    }
-    const layer=existing.get((invalid||extra[0]).id);
-    throw Error('The edit also targeted “'+layer.name+'”. Name that layer if you want to change it.');
+    return next;
   }
   const baseColors={red:'#ff333e',blue:'#368bff',pink:'#ff6699',gold:'#ffca38',white:'#ffffff',black:'#000000',
     purple:'#a262ee',green:'#32bc73',orange:'#ff852f',yellow:'#ffe159',teal:'#22bbba',cyan:'#00e4ff',violet:'#9e6bff'};
@@ -5023,7 +5045,7 @@ Take responsibility for composition, pacing, easing and holds. For a new video, 
 scene.length is the total frame count. Use frames 0 through scene.length minus 1. The requested duration, if detected, is already applied to this working copy. When requestedLength is present include that exact number in a top-level length field with your edits. If allowRetime is true and the user leaves the overall timing to you, you may instead specify a new top-level length (integer frame count, 30 through 1800). Existing keys and clips stretch proportionally before your edits. Use the new frame numbers for every edit. A duration for one gesture or a cue is local. Preserve the whole video length for those. For a clarification omit length and return no edits.
 When region is present, work only from region.from through region.to, inclusive (region.frameCount frames). These are absolute timeline frames, even if the playhead is elsewhere. Use only beats in this interval. Preserve existing keys and motion outside it when replacing tracks. Match the original pose at the boundaries where needed. Limit new layers to the region. If the change requires a scene-wide edit, return no edits and explain why in help.
 If staged is true, the separated drawings are a starting layout. Compose them into the requested shot. Use the provided assets, including the actual scenery and moving parts. For a whole drawing, world.bounds describes its current footprint in video pixels as left, top, width and height. To scale an actor by a ratio r about its pivot and move a point (u,v) on the drawing to (a,b), use scale* r, x = a - px - (u - x - px)*r and y = b - py - (v - y - py)*r, where [px,py] is its pivot or [0,0]. Position roots before attaching actors that should move together. Keep their internal rigs intact.
-Each edit references a precise id. Match the named object first, using the selection for pronouns. Do not recolor a different object. If ambiguous or unsupported, give a short clarification in help and an empty edits array. Don't simulate an absent ability by changing unrelated controls. Preserve all unrelated properties and layers.
+Each edit references a precise id. Match the named object first, using the selection for pronouns. You may coordinate other unlocked layers as needed for the requested action, even if the user didn’t name them. Do not recolor a different object. If ambiguous or unsupported, give a short clarification in help and an empty edits array. Don't simulate an absent ability by changing unrelated controls. Preserve all unrelated properties and layers.
 Layers with locked:true are read-only. Only the user can unlock them in the timeline. Do not edit, move, retime, remove or reorder a locked layer. You may place other layers above or below it. If the request needs a locked layer changed, return no edits and explain which layer to unlock in help.
 Use the rig and scene geometry to direct reactions. The metadata baseType, role (anatomical side), joint, facing, actions, pivot and limits describe each actor and its parts. Prefer the actual rig or exposed controls over drawing replacement parts. world gives current resolved x,y,rotation,scale and visibility in the picture. Inspect the source object's path to choose direction and timing. Preserve unrelated tracks and pivot points. If a subject has a tagged rig, coordinate its appropriate parts, including gaze and posture when relevant. For a flat image without separate parts, explain the limitation and offer to animate the whole image.
 An SVG part's startAngle is its read-only starting rotation in degrees. Local rotation, keys and limits are relative to that angle, so zero returns to the starting angle. An SVG pin holds a part's pivot at pin.at in its parent's local coordinates. Animate the pinned part's rotation or move its ancestor. Preserve the pin, pivot and parent. A pin overrides local x and y movement. With keepAngle enabled the part inherits the whole drawing's rotation and skips turns of the intermediate links.
@@ -7266,6 +7288,7 @@ const Region=(()=>{
     hint.querySelector('span').textContent='';
     button.querySelector('span').textContent='Start Region';
     button.title='Mark the first frame for the scene agent';
+    updateLengthHint();
   }
   button.onclick=()=>{
     if(end!==null){clear();return}
@@ -7281,6 +7304,7 @@ const Region=(()=>{
       hint.hidden=false;
       button.querySelector('span').textContent='Clear Region';
       button.title='Remove the region from future directions';
+      updateLengthHint();
     }
     render();
   };
@@ -8133,6 +8157,30 @@ const Workspace=(()=>{
     });
     return {next,labels};
   }
+  // A separate modal keeps the asset picker or rig editor intact on Cancel.
+  const placementKey='mooncut.skipPlayheadWarning';
+  let skipPlacement=false;
+  try{skipPlacement=localStorage.getItem(placementKey)==='true'}catch{}
+  // Return an insertion frame without seeking. Only null means Cancel.
+  function choosePlacement(at,subject){
+    if(!at||skipPlacement)return at;
+    const warning=$('#placementTemplate').content.firstElementChild.cloneNode(true);
+    warning.querySelector('p span').textContent=subject;
+    warning.querySelector('strong').textContent=AudioPanel.stamp(at/fps)+' (frame '+at+')';
+    warning.onkeydown=e=>e.stopPropagation();
+    document.body.append(warning);renderIcons(warning);
+    return new Promise(resolve=>{
+      warning.onclose=()=>{
+        const start=warning.returnValue==='start'?0:warning.returnValue==='continue'?at:null;
+        if(start!==null&&warning.querySelector('input').checked){
+          skipPlacement=true;
+          try{localStorage.setItem(placementKey,'true')}catch{}
+        }
+        warning.remove();resolve(start);
+      };
+      warning.showModal();
+    });
+  }
   function imported(project,added,fromLibrary=false){
     const previous=staging.get(scene);
     const visuals=added.filter(Rig.visual);
@@ -8223,7 +8271,7 @@ const Workspace=(()=>{
     promptBox.oninput();promptBox.focus();
   };
   return {get advanced(){return advanced()},get timelineVisible(){return advanced()&&!expanded()},resetView,viewState,
-    get staged(){return staging.has(scene)},expand:()=>switchView(true),history,refresh,context,planning,reading,report,imported,bounds,hasExample};
+    get staged(){return staging.has(scene)},expand:()=>switchView(true),history,refresh,context,planning,reading,report,choosePlacement,imported,bounds,hasExample};
 })();
 
 // Work in video coordinates. The preview converts the snap distance from
@@ -8934,24 +8982,29 @@ function parse(text){
   return result;
 }
 async function agentPlan(request,thinking){
-  if(mode==='server'){
-    const name=modelName,controller=new AbortController();
-    const status=name+' is planning the edit…',cancel=()=>controller.abort();
-    thinking.querySelector('p').textContent=status+' Allow up to '+RequestTime.duration(editLimit)+'.';
-    const chatTime=document.createElement('span'),canvasTime=$('#planElapsed'),start=Date.now();
-    chatTime.setAttribute('aria-hidden','true');
-    chatTime.className='planElapsed';
-    action(thinking,'Cancel',cancel,'').append(' ',chatTime);
-    Workspace.planning(status,cancel);
-    const tick=()=>{canvasTime.textContent=chatTime.textContent=RequestTime.elapsed(start)};
-    tick();
-    const ticker=setInterval(tick,1000);
-    try{return await requestPlan(request,controller)}
-    finally{clearInterval(ticker);canvasTime.textContent=''}
+  const controller=new AbortController(),cancel=()=>controller.abort();
+  const chatTime=document.createElement('span'),canvasTime=$('#planElapsed'),start=Date.now();
+  chatTime.setAttribute('aria-hidden','true');
+  chatTime.className='planElapsed';
+  action(thinking,'Cancel',cancel,'').append(' ',chatTime);
+  function status(text,detail=''){
+    if(controller.signal.aborted)return;
+    thinking.querySelector('p').textContent=text+detail;
+    Workspace.planning(text,cancel);scrollChat();
   }
-  return requestPlan(request,new AbortController(),text=>{
-    thinking.querySelector('p').textContent=text;Workspace.planning(text);
-  });
+  // One clock across model startup, planning and switches between views.
+  const tick=()=>{canvasTime.textContent=chatTime.textContent=RequestTime.elapsed(start)};
+  tick();
+  const ticker=setInterval(tick,1000);
+  try{
+    if(mode==='server')status(modelName+' is planning the edit…',' Allow up to '+RequestTime.duration(editLimit)+'.');
+    const plan=await requestPlan(request,controller,status);
+    controller.signal.throwIfAborted();
+    return plan;
+  }catch(error){
+    if(controller.signal.aborted&&controller.signal.reason!=='timeout')throw Error('Edit cancelled.');
+    throw error;
+  }finally{clearInterval(ticker);canvasTime.textContent=''}
 }
 // Both the composer and batches use the same transport, timeout and parser.
 async function requestPlan(request,controller,status,engine=mode){
@@ -9017,26 +9070,23 @@ function summarize(a,b,ops){
   }
   return changes.length>5?'Updated '+changes.length+' layers. Select any object to fine-tune it.':changes.join('\n');
 }
-function macroTargets(template,project,selected){
-  if(CommandTemplates.usesSelection(template))return [selected,...Commands.match(project,template).ids];
-}
 function needsClarification(plan,request){
   return !plan.edits.length&&(plan.length===undefined||!!request&&typeof plan.help==='string'&&!!plan.help.trim());
 }
-function planResult(plan,base,text,request,working,at,targets){
+function planResult(plan,base,request,working,at){
   // The duration and all edits are one transaction. Never commit the working
   // copy used for planning on a failed, stale or cancelled request.
   if(plan.length!==undefined&&plan.length!==working.length){
     if(request&&!request.allowRetime)throw Error('The director returned a different video length. Try specifying the total duration.');
     working=Commands.prepare(base,at,plan.length).project;
   }
-  const next=request?Commands.applyModel(working,text,plan.edits,targets):Scene.apply(working,plan.edits);
+  const next=request?Commands.applyModel(working,plan.edits):Scene.apply(working,plan.edits);
   const lengthChanged=base.length!==next.length;
   const timing=lengthChanged?'Video length changed to '+ +(next.length/fps).toFixed(2)+' seconds.':'';
   const message=[timing,summarize(working,next,plan.edits)].filter(Boolean).join('\n');
   return {next,timing,message};
 }
-function applyPlan(plan,base,text,request=null,working=base,targets) {
+function applyPlan(plan,base,text,request=null,working=base) {
   if(base!==scene||recording||drag){
     if(busy&&!promptBox.value){promptBox.value=text;promptBox.oninput()}
     bubble('agent','The scene changed. Send the direction again to use this version.');Workspace.history(true);return
@@ -9069,7 +9119,7 @@ function applyPlan(plan,base,text,request=null,working=base,targets) {
     }
     Workspace.history(true);scrollChat();return;
   }
-  const {next,timing,message}=planResult(plan,base,text,request,working,frame,targets);
+  const {next,timing,message}=planResult(plan,base,request,working,frame);
   if(same(base,next)){bubble('agent','Those settings are already in place.');Workspace.history(true);return}
   const changed=plan.edits.map(op=>Scene.get(next,op.id)).filter(Boolean);
   const target=changed.find(l=>!l.hidden&&l.type!=='audio'&&l.type!=='background')||changed[0];
@@ -9156,7 +9206,7 @@ async function ask(text){
   const base=scene;let thinking;
   try {
     const fade=part&&CommandTemplates.fade(template,focusLayer,frame);
-    const timing=fade?undefined:Commands.timing(text);
+    const timing=fade?undefined:Commands.timing(text,part||Region.selected(duration));
     const {project,at}=Commands.prepare(base,frame,timing?.length,focusLayer);
     let plan,request;
     if(pasted)plan=parse(text);
@@ -9168,7 +9218,7 @@ async function ask(text){
       request=chatRequest(text,project,at,timing?.length,part);
       plan=await agentPlan(request,thinking);thinking.remove();
     }
-    applyPlan(plan,base,message,request,project,request&&macroTargets(template,project,request.selected));
+    applyPlan(plan,base,message,request,project);
   } catch(e){
     bubble('agent','Nothing changed. '+(e instanceof SyntaxError?'The response wasn’t a valid project edit.':e.message));
     if(base===scene&&!promptBox.value)promptBox.value=template;
@@ -9181,17 +9231,20 @@ promptBox.oninput=()=>{
   promptBox.style.height='auto';promptBox.style.height=promptBox.scrollHeight+'px';
   $('#send').disabled=busy||!promptBox.value.trim();
   commandToggle.disabled=busy;
-  const timing=Commands.timing(promptBox.value);
-  $('#lengthHint').hidden=!timing;
-  if(timing)$('#lengthHint span').textContent=+(timing.length/fps).toFixed(2)+' s';
+  updateLengthHint();
   Workspace.context();
 };
+function updateLengthHint(){
+  const timing=Commands.timing(promptBox.value,/%segment?%/i.test(promptBox.value)||Region.selected(duration));
+  $('#lengthHint').hidden=!timing;
+  if(timing)$('#lengthHint span').textContent=+(timing.length/fps).toFixed(2)+' s';
+}
 promptBox.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#chat').requestSubmit()}};
 function handoff() {
   let contents;
   try{
     const {direction,part}=promptDirection(promptBox.value.trim()||'Suggest one creative change and return it as an edit.');
-    const timing=Commands.timing(direction);
+    const timing=Commands.timing(direction,part||Region.selected(duration));
     const {project,at}=Commands.prepare(scene,frame,timing?.length,focusLayer);
     contents=contract+'\n\n'+JSON.stringify(chatRequest(direction,project,at,timing?.length,part));
   }catch(e){toast(e.message);return}
@@ -9896,8 +9949,12 @@ const SvgRig=(()=>{
     for(const [key,id] of ids){files.set(id,drawing.raws.get(key));assets.set(id,drawing.images.get(key))}
     return result;
   }
-  function use(drawing,draft,at=frame){
-    const {project,actor}=insert(scene,drawing,draft,at);
+  async function use(drawing,draft,at=frame){
+    const base=scene,root=Scene.get(draft,drawing.actorId);
+    if(Scene.speech.actor(draft,root))at=await Workspace.choosePlacement(at,'“'+root.name+'”');
+    if(at===null)return false;
+    if(scene!==base||recording||drag)throw Error('The scene changed during import. Try again.');
+    const {project,actor}=insert(base,drawing,draft,at);
     folded.delete(actor.id);Workspace.imported(project,[actor]);$('#scroll').scrollTop=0;
     const tip=draft.layers.some(l=>l.pin)?'Alt-drag a pinned piece to turn it at the playhead.':'Alt-drag to move a single part.';
     const msg=bubble('agent','Added '+actor.name+' with '+drawing.images.size+' editable pieces. Drag to move the whole drawing. '+tip);
@@ -9907,6 +9964,7 @@ const SvgRig=(()=>{
       edit(current);
     });
     scrollChat();
+    return true;
   }
   async function edit(l){
     const base=scene;
@@ -9934,7 +9992,7 @@ const SvgRig=(()=>{
         scrollChat();return;
       }
       if(mode==='edit'||!drawing.rigged)svgEditor(drawing,null,file);
-      else use(drawing,drawing.draft,at);
+      else await use(drawing,drawing.draft,at);
     }catch(error){toast(error.message||'Could not read the SVG.')}
   }
   return {open,edit,save,use,insert,read,write,parse,isSvg,hasMouth,source};
@@ -9997,11 +10055,12 @@ function svgEditor(drawing,instance,file,backToAssets){
     status.textContent='Downloaded '+filename+'. Drop it into any scene to use this rig.';
     status.classList.add('saved');
   })];
-  const applyButton=[instance?'Apply to scene':'Add to scene',()=>run(()=>{
+  const applyButton=[instance?'Apply to scene':'Add to scene',()=>run(async()=>{
     ready();
     if(scene!==base||recording||drag)throw Error('The scene changed. Save the rig as an SVG and open it in the updated scene.');
-    if(!instance)SvgRig.use(drawing,draft);
-    else if(!same(draft,original)){
+    if(!instance){
+      if(!await SvgRig.use(drawing,draft))return;
+    }else if(!same(draft,original)){
       const source='file'+(++serial);
       const next=SvgParts.update(scene,instance.svg.asset,original,draft,source);
       const xml=SvgRig.write(drawing,draft);
@@ -10074,8 +10133,8 @@ function svgEditor(drawing,instance,file,backToAssets){
     if(l.pin)row.title=l.name+' · Pinned to '+Scene.get(draft,l.parent).name+(l.pin.keepAngle?' · Keeps angle':'');
     if(!l.pivot)pin?.remove();
   }
-  function run(fn){
-    try{issue.textContent='';fn()}catch(error){issue.textContent=error.message}
+  async function run(fn){
+    try{issue.textContent='';await fn()}catch(error){issue.textContent=error.message}
   }
   function resetStatus(){
     status.classList.remove('saved');
@@ -10629,12 +10688,12 @@ const AssetMedia=(()=>{
     }
     return layer(JSON.stringify(rigData(Rig.extract(project,l))));
   }
-  async function insert(item,source,active){
+  async function insert(item,source,at,active){
     function check(count){
       if(!active()||drag||recording)throw Error('Scene changed. Try adding the asset again.');
       if(scene.layers.length+count>100)throw Error('This asset would exceed the 100-layer limit.');
     }
-    const at=frame,name=AssetCatalog.unique(scene.layers.map(l=>l.name),item.name);
+    const name=AssetCatalog.unique(scene.layers.map(l=>l.name),item.name);
     let project,actor;
     if(item.kind==='shader'){
       check(scene.layers.some(l=>l.type==='background')?0:1);
@@ -11630,10 +11689,12 @@ const AssetBrowser=(()=>{
         selectLayer(base.layers[0].id);
         return message('This is the current background. Choose Done to edit it.');
       }
+      const at=item.kind==='audio'||item.kind==='actor'?await Workspace.choosePlacement(frame,'“'+item.name+'”'):frame;
+      if(at===null||!alive())return;
       message('Adding '+item.name+'…');
       const source=item.example||item.fromFolder?item.source:await AssetStore.send({action:'read',...address(item)});
       if(!alive())return;
-      const actor=await AssetMedia.insert(item,source,()=>alive()&&scene===base);
+      const actor=await AssetMedia.insert(item,source,at,()=>alive()&&scene===base);
       if(!shader||visit.background==null)visit.added++;
       showCount();
       message(shader?'Set '+actor.name+' as the background. Choose Done to preview the scene.':'Added '+actor.name+'.');
@@ -12107,7 +12168,8 @@ const Soundtrack=(()=>{
     const part=Scene.segments(project,l)[piece],buffer=soundBuffer(l);
     const {offset,total}=Scene.audioRange(l,part,buffer);
     if(offset>=total)throw Error('Choose a passage inside the recording first.');
-    const song=Movie.soundtrack({asset:l.asset,name:l.name,from:reel.clips[film.active].from+part.from,
+    // Keep the chosen passage, but start on the movie clock like a fresh import.
+    const song=Movie.soundtrack({asset:l.asset,name:l.name,
       audioIn:offset,volume:Scene.audioVolume(l,part)});
     const edits=[{id,set:{hidden:true}}],bg=project.layers[0];
     if(Scene.isShader(bg)&&bg.audioSource===id&&!bg.locked)
@@ -12134,7 +12196,7 @@ const Soundtrack=(()=>{
     const start=get('In'),duration=get('Duration'),from=get('From'),loop=get('Loop'),volume=get('Volume');
     const fadeIn=get('FadeIn'),fadeOut=get('FadeOut'),apply=get('Apply'),problem=get('Status');
     const file=get('File'),browse=get('Browse'),library=get('Library');
-    const here=reel.clips[film.active].from+frame;
+    const here=move?0:reel.clips[film.active].from+frame;
     const original=film.soundtrack;
     let at=here,raf,running=false,liveGain,current;
     get('Total').textContent=movieTime(frames);
@@ -12185,6 +12247,40 @@ const Soundtrack=(()=>{
     }
     play.onclick=()=>running?stop():listen();
     seek.oninput=()=>{stop();paint(+seek.value)};
+    // The range still handles keyboard seeking. A tap anywhere seeks, while
+    // dragging the clip changes its placement without slipping the recording.
+    const movie=get('Movie');
+    let grip;
+    function scrub(e){
+      if(e.pointerId!==grip?.id)return;
+      const {left,width,x,from,clip}=grip;
+      if(!clip){paint((e.clientX-left)*frames/width);return}
+      if(!grip.moved&&Math.abs(e.clientX-x)<4)return;
+      grip.moved=true;
+      const next=clamp(from+Math.round((e.clientX-x)*frames/width),0,frames-1);
+      if(next!==song.from){song.from=next;display()}
+    }
+    function release(cancel){
+      const g=grip;grip=null;
+      movie.classList.remove('moving');
+      if(movie.hasPointerCapture(g.id))movie.releasePointerCapture(g.id);
+      if(cancel){at=g.at;song.from=g.from;display()}
+      else if(g.clip&&!g.moved)paint((g.x-g.left)*frames/g.width);
+      if(g.resume&&(cancel||g.moved))listen();
+    }
+    movie.onpointerdown=e=>{
+      if(grip||e.button!==0||!e.target.closest('#scoreStrip,#scoreCursor'))return;
+      e.preventDefault();
+      const {left,width}=movie.getBoundingClientRect(),clip=!!e.target.closest('.scoreClip');
+      grip={id:e.pointerId,x:e.clientX,left,width,clip,at,from:song.from,resume:running};
+      stop();seek.focus({preventScroll:true});
+      movie.setPointerCapture(e.pointerId);
+      movie.classList.toggle('moving',clip);
+      scrub(e);
+    };
+    movie.onpointermove=scrub;
+    movie.onpointerup=e=>{if(e.pointerId===grip?.id){scrub(e);release(false)}};
+    movie.onpointercancel=movie.onlostpointercapture=e=>{if(e.pointerId===grip?.id)release(true)};
     function selection(){
       const total=Scene.audioFrames(buffer);
       const length=Math.min(total-song.audioIn,song.length??Math.max(1,frames-song.from));
@@ -12379,6 +12475,11 @@ const Soundtrack=(()=>{
     host.oncancel=stop;
     host.onkeydown=e=>{
       e.stopPropagation();
+      if(grip){
+        e.preventDefault();
+        if(e.key==='Escape')release(true);
+        return;
+      }
       if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s')e.preventDefault();
       if(e.key===' '&&(e.target===seek||!e.target.closest('input,button,select'))&&song&&!loading){
         e.preventDefault();if(!e.repeat)play.click();
@@ -14465,7 +14566,7 @@ const CommandRunner=(()=>{
             if(layer.type==='background')throw Error('Choose a drawing or sound segment to fade.');
             if(Rig.locked(project,layer))throw Error('Unlock “'+layer.name+'” first.');
             if(part.from===part.to&&fade.edits[0].segment.frames)throw Error('Use a segment at least two frames long.');
-          }else if(!Commands.timing(direction)?.only)requests++;
+          }else if(!Commands.timing(direction,part||job.region)?.only)requests++;
           return direction;
         });
         jobs.push(job);
@@ -14500,7 +14601,7 @@ const CommandRunner=(()=>{
         const show=status=>progress({index,step,completed,status,direction});
         show('');
         const fade=part&&CommandTemplates.fade(template,selected,job.at);
-        const base=job.project,timing=fade?undefined:Commands.timing(direction);
+        const base=job.project,timing=fade?undefined:Commands.timing(direction,part||job.region);
         const {project,at}=Commands.prepare(base,job.at,timing?.length,selected);
         let plan,request;
         if(fade)plan=fade;
@@ -14516,11 +14617,10 @@ const CommandRunner=(()=>{
           plan=await requestPlan(request,controller,show,engine);
           signal.throwIfAborted();checkMovie(run);
         }
-        const targets=command.polish?[]:macroTargets(template,project,selected);
         // A director can ask for clarification after seeing a retimed
         // preview. Never publish the preview itself as an accepted edit.
         const {next,message}=needsClarification(plan,request)?{next:base}:
-          planResult(plan,base,direction,request,project,job.at,targets);
+          planResult(plan,base,request,project,job.at);
         if(command.polish)checkPolish(base,next);
         const note=typeof plan.help==='string'?plan.help.slice(0,500):'';
         messages.push({role:'user',text:direction},{role:'assistant',text:note||message||'No changes.'});
@@ -15096,10 +15196,24 @@ function addMedia(project,id,type,name,assetId,asset,at){
 function importFiles(list,slideshow=false,flat=false){
   return Workspace.reading(()=>readFiles(list,slideshow,flat));
 }
+const audioFile=file=>/^audio|\.(wav|mp3|m4a|ogg|aac|flac)$/i.test(file.type+' '+file.name);
+// Ask once for a mixed drop, before registering any of its media.
+async function filePlacement(list,at,flat){
+  if(list.some(audioFile))return Workspace.choosePlacement(at,list.length===1?'this audio clip':'audio and actors in this import');
+  if(!flat)for(const file of list){
+    if(!SvgRig.isSvg(file))continue;
+    try{
+      if(SvgRig.hasMouth(SvgRig.parse(await file.text())))return Workspace.choosePlacement(at,'actors in this import');
+    }catch{} // The importer reports invalid drawings alongside the other files.
+  }
+  return at;
+}
 async function readFiles(list,slideshow,flat) {
   if(!list.length||recording)return;
   if(!slideshow&&!flat&&list.length===1&&SvgRig.isSvg(list[0]))return SvgRig.open(list[0]);
-  pause();const base=scene,at=frame;
+  pause();const base=scene;
+  const at=frame&&!slideshow?await filePlacement(list,frame,flat):frame;
+  if(at===null)return;
   let next={...base,layers:base.layers.slice()};
   const added=[],failed=[];
   const names=new Set((slideshow?['background']:scene.layers.map(m=>m.name.toLowerCase())));
@@ -15120,7 +15234,7 @@ async function readFiles(list,slideshow,flat) {
           next=project;added.push(actor);names.add(actor.name.toLowerCase());continue;
         }
       }
-      const type=/^audio|\.(wav|mp3|m4a|ogg|aac|flac)$/i.test(file.type+' '+file.name)?'audio':'image';
+      const type=audioFile(file)?'audio':'image';
       if(type==='audio'&&slideshow)throw Error();
       const data=await fileData(file),asset=await decode(type,data);
       const assetId='file'+(++serial);
@@ -15183,12 +15297,12 @@ for(const el of [$('#file'),$('#photos'),$('#svgImage')])el.onchange=()=>{import
 for(const el of [$('#svgRig'),$('#editSvg')])el.onchange=()=>{SvgRig.open(el.files[0],el.id==='editSvg'?'edit':'auto');el.value=''};
 document.addEventListener('dragover',e=>{
   e.preventDefault();
-  if(dialog.open)return;
+  if($('dialog[open]'))return;
   $('#drop').textContent=e.dataTransfer.items[0]?.type==='image/svg+xml'?'Drop an SVG to rig it or add a saved rig':'Drop images, SVGs, audio or .glsl backgrounds here';
   document.body.classList.add('dragging');
 });
 document.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('dragging')});
-document.addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('dragging');if(!dialog.open)importFiles([...e.dataTransfer.files])});
+document.addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('dragging');if(!$('dialog[open]'))importFiles([...e.dataTransfer.files])});
 function rigData(project) {
   return {version:2,scene:project,media:Movie.media([project],files),frame,folded:[...folded].filter(id=>Scene.get(project,id)),rig:true};
 }

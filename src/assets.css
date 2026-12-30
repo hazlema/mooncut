@@ -1,6 +1,18 @@
 #openAssets{gap:7px;font-weight:500;font-size:13px;height:34px;padding:0 9px;color:#e5e0f2}
 #openAssets i{color:var(--lav)}
 #openAssets:hover{background:#33303e}
+#placementTitle{display:flex;align-items:center;gap:9px}
+#placementTitle i,#placementNote strong{color:var(--lav)}
+#placementNote{overflow-wrap:anywhere}
+#placementNote strong{white-space:nowrap}
+#placementWarning label{justify-content:start;gap:9px;font-size:13px;cursor:pointer}
+#placementWarning input{width:16px;height:16px;margin:0;accent-color:var(--lav);cursor:pointer}
+#placementWarning [value=cancel]{margin-right:auto}
+@media(max-width:410px){
+  #placementWarning{padding:16px}
+  #placementWarning .foot{gap:6px}
+  #placementWarning button{padding:0 8px;font-size:13px;height:36px}
+}
 /* Keep the navigation fixed while the artwork scrolls. */
 dialog:has(.assetLayout){
   padding:0;width:1000px;max-width:calc(100vw - 48px);height:min(680px,88dvh);max-height:96dvh;

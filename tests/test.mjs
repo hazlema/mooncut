@@ -26,6 +26,9 @@ test('whole-video directions and individual cues use separate clocks',()=>{
     ['Create a 15 second video using the rigged assets uploaded. Hold up the sign for 2s.',450,false],
     ['A 15-second loop of the rocking chair',450,false],
     ['Make a 10s animation, introduce the character at 3 seconds',300,false],
+    ['@Pip shrugs and starts dancing. Please make this segment 10 seconds',300,false],
+    ['Please make this section 10 seconds long',300,true],
+    ['Make this segment last 10 seconds',300,true],
     ['Hold the sign for 2 seconds in a 10 second scene',300,false],
     ['Make the whole video 12 s long',360,true],['Make it 10 seconds',300,true],
     ['Set duration to 2.5 seconds',75,true],['Change video length to 15s',450,true],
@@ -33,10 +36,15 @@ test('whole-video directions and individual cues use separate clocks',()=>{
     ['Make it last 8 seconds.',240,true],['video length: 3.5 seconds',105,true]
   ])assert.deepEqual(Commands.timing(text),{length,only},text);
   for(const text of ['Hold the sign for 2 seconds','Hold it for 2 seconds','At 2s turn on the light',
+    'Hold this segment for 2 seconds','Make the first section 2 seconds','Fade this segment over 15 frames',
+    'Move this segment 15 frames later','Trim this segment to 2 seconds',
     'Make the lamp blink for 2 seconds','Move it 15 frames later','Cut the clip at 5s','Add title 15 second video',
     'Add a caption that says “12 second animation”','Put “15 second video” on the sign',
     '{"edits":[{"id":"x","set":{"text":"15 second loop"}}]}'])
     assert.equal(Commands.timing(text),undefined,text);
+  const region={from:30,to:59,frameCount:30};
+  assert.equal(Commands.timing('Make this segment 10 seconds',region),undefined);
+  assert.deepEqual(Commands.timing('Make this video 10 seconds',region),{length:300,only:true});
 });
 test('preparing a director request retimes a copy including the last frame and respects locks',()=>{
   const s=S.apply(S.blank(),[{id:'light',add:'circle',keys:{opacity:[[0,0],[149,1]]}}]);
@@ -44,23 +52,23 @@ test('preparing a director request retimes a copy including the last frame and r
   assert.equal(at,449);
   assert.equal(S.get(project,'light').to,449);
   assert.deepEqual(S.get(project,'light').keys.opacity,[[0,0],[449,1]]);
-  assert.throws(()=>Commands.applyModel(project,'Animate the light',[{id:'light',keys:{x:[[450,50]]}}]),/keyframes/);
+  assert.throws(()=>Commands.applyModel(project,[{id:'light',keys:{x:[[450,50]]}}]),/keyframes/);
   assert.equal(s.length,150);assert.equal(S.get(s,'light').keys.opacity.at(-1)[0],149);
   for(const invalid of [29,1801,300.5,null,'150'])assert.throws(()=>Commands.prepare(s,50,invalid),/seconds/);
   assert.throws(()=>Commands.prepare(S.toggleLock(s,'light'),0,450),/locked/);
   assert.equal(Commands.prepare(s,60).project,s);
 });
-test('a direction for the uploaded artwork can compose the other files and protects unrelated layers',()=>{
+test('the director can coordinate artwork and titles while respecting locks',()=>{
   const s=S.blank();
   s.layers.push(S.layer('face','image','Grandma',150,{asset:'file1'}),S.layer('seat','image','Chair',150,{asset:'file2'}),
     S.layer('title','text','Title',150));
   const direction='Use the rigged assets I uploaded. Grandma rocks gently by the fire.';
   assert.equal(Commands.allAssets(direction),true);
-  const edits=[{id:'seat',set:{x:250}},{id:'face',parent:'seat'}];
-  assert.equal(S.get(Commands.applyModel(s,direction,edits),'face').parent,'seat');
-  assert.throws(()=>Commands.applyModel(s,'Rotate Grandma',edits),/Chair/);
-  assert.throws(()=>Commands.applyModel(s,direction,[{id:'title',set:{hidden:true}}]),/Title/);
-  assert.throws(()=>Commands.applyModel(S.toggleLock(s,'seat'),direction,edits),/locked/);
+  const edits=[{id:'seat',set:{x:250}},{id:'face',parent:'seat'},{id:'title',set:{hidden:true}}];
+  const next=Commands.applyModel(s,edits);
+  assert.equal(S.get(next,'face').parent,'seat');
+  assert.equal(S.get(next,'title').hidden,true);
+  assert.throws(()=>Commands.applyModel(S.toggleLock(s,'seat'),edits),/locked/);
 });
 test('a split preserves interpolation, fades and motion on one layer',()=>{
   const base=S.apply(S.blank(),[{id:'dot',add:'circle',set:{from:10,to:109,motion:'spin',fade:15},
@@ -172,7 +180,7 @@ test('locks persist and protect every edit path until manually unlocked',()=>{
     {remove:true},{set:{hidden:true}},{set:{locked:false}}]){
     assert.throws(()=>S.apply(loaded,[{id:'bear',set:{x:200}},{id:'moon',...change}]),/Moon.*locked/);
   }
-  assert.throws(()=>Commands.applyModel(loaded,'Color the moon',[{id:'moon',set:{color:'#ff0000'}}]),/locked/);
+  assert.throws(()=>Commands.applyModel(loaded,[{id:'moon',set:{color:'#ff0000'}}]),/locked/);
   assert.throws(()=>edit(loaded,'Make the Moon blue'),/locked/);
   assert.throws(()=>S.resize(loaded,300),/locked/);
   assert.equal(JSON.stringify(loaded),saved);
@@ -212,7 +220,7 @@ test('the reported direction changes only the named visual',()=>{
 test('a model can add, animate and place new parts over a named layer in one edit',()=>{
   const s=edit(Template.demo(),'Make the Moon blue');
   const keys={x:[[0,-50],[149,1330]],y:[[0,220],[75,60],[149,220]]};
-  const next=Commands.applyModel(s,'Add a shape flying across the background',[
+  const next=Commands.applyModel(s,[
     {id:'body',add:'triangle',set:{group:'Shape'}},
     {id:'body',keys,order:{above:'sky'}},
     {id:'tip',add:'circle',order:{below:'moon'}},
@@ -221,12 +229,12 @@ test('a model can add, animate and place new parts over a named layer in one edi
   assert.deepEqual(next.layers.map(l=>l.id),['sky','body','tip','moon','bear','burst','sound']);
   assert.deepEqual(next.layers.filter(l=>S.get(s,l.id)),s.layers);
   assert.equal(S.pose(next,S.get(next,'body'),75).y,60);
-  const moved=Commands.applyModel(next,'Make the triangle red',[{id:'tip',set:{color:'#ff0000'}}]);
+  const moved=Commands.applyModel(next,[{id:'tip',set:{color:'#ff0000'}}]);
   assert.equal(S.get(moved,'tip').color,'#ff0000');
 });
 test('a model can insert behind the foreground without disturbing its stacking order',()=>{
   const s=Template.demo(),insert={id:'dot',add:'circle'};
-  const next=Commands.applyModel(s,'Add a dot across the background',[
+  const next=Commands.applyModel(s,[
     insert,...['moon','bear','burst'].map(id=>({id,order:'front'}))
   ]);
   assert.deepEqual(next.layers.filter(l=>l.type!=='audio').map(l=>l.id),['sky','dot','moon','bear','burst']);
@@ -234,7 +242,7 @@ test('a model can insert behind the foreground without disturbing its stacking o
 });
 test('back placement keeps additions visible over artwork and solid backgrounds',()=>{
   for(const base of [Template.demo(),S.blank()]){
-    const next=Commands.applyModel(base,'Add a dot over the background',[
+    const next=Commands.applyModel(base,[
       {id:'dot',add:'circle'},{id:'dot',order:'back'}
     ]);
     assert.deepEqual(next.layers[0],base.layers[0]);
@@ -242,14 +250,15 @@ test('back placement keeps additions visible over artwork and solid backgrounds'
   }
   assert.throws(()=>S.apply(S.blank(),[{id:'dot',add:'circle',order:{below:'canvas'}}]));
 });
-test('an addition cannot authorize unrelated changes or invalid references',()=>{
+test('an addition allows existing layers to change but still rejects invalid references',()=>{
   const s=Template.demo(),saved=structuredClone(s),insert={id:'dot',add:'circle'};
-  for(const op of [{id:'bear',set:{hidden:true}},{id:'bear',remove:true},{id:'bear',order:'front'},
-    {id:'moon',keys:{glow:[[0,0]]}},{id:'missing',set:{x:100}},{id:'dot',order:{above:'missing'}},
+  const next=Commands.applyModel(s,[insert,{id:'bear',order:'front'},{id:'moon',keys:{glow:[[0,0]]}}]);
+  assert.deepEqual(S.get(next,'moon').keys.glow,[[0,0]]);
+  assert.ok(next.layers.indexOf(S.get(next,'bear'))>next.layers.indexOf(S.get(next,'dot')));
+  for(const op of [{id:'missing',set:{x:100}},{id:'dot',order:{above:'missing'}},
     {id:'dot',order:{below:'dot'}},{id:'dot',order:{above:'sky',below:'moon'}},{id:'moon',add:'circle'}]){
-    assert.throws(()=>Commands.applyModel(s,'Add a dot across the background',[insert,op]));
+    assert.throws(()=>Commands.applyModel(s,[insert,op]));
   }
-  assert.throws(()=>Commands.applyModel(s,'Make the Moon blue',[{id:'bear',set:{color:'#408aff'}}]),/Bear/);
   assert.deepEqual(s,saved);
 });
 test('same property on newly named images, captions, shapes and backgrounds',()=>{
@@ -304,7 +313,6 @@ test('clearing a missing color track preserves the bulb tint, opacity flicker an
     {id:'paw',add:'circle',parent:'pip'}
   ]);
   const {project}=Commands.prepare(source,0,420);
-  const direction='@Lamp jumps over to @Pip the Little Mouse and shines a light on him. Choose the length and pacing of this scene.';
   const opacity=[[0,0.72],[51,0.72],[54,1],[57,0.85],[61,1],[419,1]];
   const edits=[
     {id:'lamp',keys:{y:[[0,380],[30,248],[43,385]]}},
@@ -313,7 +321,7 @@ test('clearing a missing color track preserves the bulb tint, opacity flicker an
     {id:'bulb',keys:{color:null,opacity}}
   ];
   const original=structuredClone(edits);
-  const next=Commands.applyModel(project,direction,edits);
+  const next=Commands.applyModel(project,edits);
   assert.deepEqual(edits,original);
   assert.deepEqual(S.get(next,'bulb').keys,{opacity});
   assert.equal(S.get(next,'bulb').color,'#ffeda3');
@@ -323,8 +331,7 @@ test('clearing a missing color track preserves the bulb tint, opacity flicker an
   assert.equal(S.get(next,'beam').color,'#ffe8a0');
   assert.deepEqual(S.validate(JSON.parse(JSON.stringify(next))),next);
   assert.deepEqual(S.get(project,'lamp').keys,{});
-  assert.throws(()=>Commands.applyModel(S.toggleLock(project,'bulb'),direction,edits),/locked/);
-  assert.throws(()=>Commands.applyModel(project,'Animate @Lamp',[{id:'paw',keys:{color:null,opacity}}]),/Paw|Circle/);
+  assert.throws(()=>Commands.applyModel(S.toggleLock(project,'bulb'),edits),/locked/);
   const reset=S.apply(next,[{id:'bulb',keys:{color:null,opacity:null},set:{color:null}}]);
   assert.equal(S.get(reset,'bulb').color,null);
   assert.deepEqual(S.get(reset,'bulb').keys,{});

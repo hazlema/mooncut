@@ -400,12 +400,19 @@ try{
   // Closing it reveals the same source control as a file drop.
   await page.reload();await click('#advanced');
   await page.evaluate(()=>seek(45));
+  await q('#file').setInputFiles([{...signal(12),name:'First recording.wav'},{...signal(10),name:'Second recording.wav'}]);
+  await click('#placementWarning [value=start]');await clip.first().waitFor();
+  assert.deepEqual(await page.evaluate(()=>[frame,...scene.layers.filter(l=>l.type==='audio').map(l=>[l.from,l.to])]),
+    [45,[0,149],[0,149]]);
+  await click('#undo');assert.equal(await clip.count(),0);
   await click('#openAssets');await click('#assetAudio');
   const song=q('.assetTile[aria-label="Add Test signal to the scene"]');
   const idle=()=>page.waitForFunction(()=>!$('.assetLayout').hasAttribute('aria-busy'));
   await song.waitFor();await idle();
   const before=await beforeImport();
-  await song.click();await idle();
+  await song.click();
+  assert.deepEqual(await beforeImport(),before);
+  await click('#placementWarning .accent');await idle();
   assert.ok(await panel.isHidden());
   assert.equal(await q('#assetAdded').textContent(),'1 added');
   await click('#doneAssets');await clip.waitFor();
@@ -420,7 +427,8 @@ try{
   assert.deepEqual(chosen.windows,[1455]);assert.deepEqual(chosen.levels,[.4]);
   assert.equal(chosen.undo,before[3]+2);
   await click('#openAssets');await click('#assetAudio');await song.waitFor();await idle();
-  await song.click();await idle();await click('#doneAssets');
+  await song.click();await q('#placementWarning input').check();
+  await click('#placementWarning .accent');await idle();await click('#doneAssets');
   assert.equal(await clip.count(),2);
   assert.equal(await span.textContent(),'0:00.00 – 0:03.50');
   await source.press('End');
@@ -507,6 +515,7 @@ try{
   await p('.audioPanel').waitFor({state:'hidden'});
   await phone.evaluate(()=>seek(90));
   await p('#file').setInputFiles(signal(60));
+  await p('#placementWarning .accent').tap();
   await p('.clip.wave[data-from="90"]').waitFor();
   assert.equal(await p('.clip.wave').count(),2);
   assert.ok(await p('.audioPanel').isHidden());

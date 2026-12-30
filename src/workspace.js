@@ -121,6 +121,30 @@ const Workspace=(()=>{
     });
     return {next,labels};
   }
+  // A separate modal keeps the asset picker or rig editor intact on Cancel.
+  const placementKey='mooncut.skipPlayheadWarning';
+  let skipPlacement=false;
+  try{skipPlacement=localStorage.getItem(placementKey)==='true'}catch{}
+  // Return an insertion frame without seeking. Only null means Cancel.
+  function choosePlacement(at,subject){
+    if(!at||skipPlacement)return at;
+    const warning=$('#placementTemplate').content.firstElementChild.cloneNode(true);
+    warning.querySelector('p span').textContent=subject;
+    warning.querySelector('strong').textContent=AudioPanel.stamp(at/fps)+' (frame '+at+')';
+    warning.onkeydown=e=>e.stopPropagation();
+    document.body.append(warning);renderIcons(warning);
+    return new Promise(resolve=>{
+      warning.onclose=()=>{
+        const start=warning.returnValue==='start'?0:warning.returnValue==='continue'?at:null;
+        if(start!==null&&warning.querySelector('input').checked){
+          skipPlacement=true;
+          try{localStorage.setItem(placementKey,'true')}catch{}
+        }
+        warning.remove();resolve(start);
+      };
+      warning.showModal();
+    });
+  }
   function imported(project,added,fromLibrary=false){
     const previous=staging.get(scene);
     const visuals=added.filter(Rig.visual);
@@ -211,5 +235,5 @@ const Workspace=(()=>{
     promptBox.oninput();promptBox.focus();
   };
   return {get advanced(){return advanced()},get timelineVisible(){return advanced()&&!expanded()},resetView,viewState,
-    get staged(){return staging.has(scene)},expand:()=>switchView(true),history,refresh,context,planning,reading,report,imported,bounds,hasExample};
+    get staged(){return staging.has(scene)},expand:()=>switchView(true),history,refresh,context,planning,reading,report,choosePlacement,imported,bounds,hasExample};
 })();

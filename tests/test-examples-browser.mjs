@@ -95,6 +95,33 @@ try{
   assert.deepEqual(await page.evaluate(()=>scene.layers.map(l=>l.keys)),finished.scene.layers.map(l=>l.keys));
   assert.deepEqual(await open('Pip starter scene'),starter);
   assert.equal(await page.evaluate(()=>undoStack.length),0);
+  // The director may use the existing Encore stars to finish Pip's dance.
+  await page.evaluate(()=>{
+    Object.defineProperty(window,'LanguageModel',{value:{async create(){
+      return {async prompt(input){
+        window.received=JSON.parse(input.split('\n').at(-1));
+        return JSON.stringify({length:300,edits:[
+          {id:'pip',keys:{rotation:[[0,0],[299,10]]}},
+          {id:'spot',keys:{x:[[0,100],[299,600]]}},
+          {id:'glitter',keys:{opacity:[[270,0],[299,1]]}}
+        ]});
+      },destroy(){}};
+    }}});
+    choose('browser');
+  });
+  const original=await page.evaluate(()=>scene);
+  for(const ending of ['segment 10 seconds','video 10 seconds long']){
+    await box.fill('@Pip tries to escape but the @Spotlight finds him again. @Pip then shrugs and starts dancing. Please make this '+ending);
+    await box.press('Enter');
+    await page.waitForFunction(()=>!busy);
+    const {received,scene}=await page.evaluate(()=>({received:window.received,scene}));
+    assert.equal(received.requestedLength,300);
+    assert.equal(received.scene.length,300);
+    assert.equal(scene.length,300);
+    assert.deepEqual(scene.layers.find(l=>l.name==='Encore stars').keys.opacity,[[270,0],[299,1]]);
+    await page.locator('#undo').click();
+    assert.deepEqual(await page.evaluate(()=>scene),original);
+  }
   assert.deepEqual(errors,[]);
   console.log('Offline New menu, keyboard navigation, example projects, media and fresh copies passed.');
 }finally{await browser.close();await rm(dir,{recursive:true,force:true})}

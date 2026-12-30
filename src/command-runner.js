@@ -25,7 +25,7 @@ const CommandRunner=(()=>{
             if(layer.type==='background')throw Error('Choose a drawing or sound segment to fade.');
             if(Rig.locked(project,layer))throw Error('Unlock “'+layer.name+'” first.');
             if(part.from===part.to&&fade.edits[0].segment.frames)throw Error('Use a segment at least two frames long.');
-          }else if(!Commands.timing(direction)?.only)requests++;
+          }else if(!Commands.timing(direction,part||job.region)?.only)requests++;
           return direction;
         });
         jobs.push(job);
@@ -60,7 +60,7 @@ const CommandRunner=(()=>{
         const show=status=>progress({index,step,completed,status,direction});
         show('');
         const fade=part&&CommandTemplates.fade(template,selected,job.at);
-        const base=job.project,timing=fade?undefined:Commands.timing(direction);
+        const base=job.project,timing=fade?undefined:Commands.timing(direction,part||job.region);
         const {project,at}=Commands.prepare(base,job.at,timing?.length,selected);
         let plan,request;
         if(fade)plan=fade;
@@ -76,11 +76,10 @@ const CommandRunner=(()=>{
           plan=await requestPlan(request,controller,show,engine);
           signal.throwIfAborted();checkMovie(run);
         }
-        const targets=command.polish?[]:macroTargets(template,project,selected);
         // A director can ask for clarification after seeing a retimed
         // preview. Never publish the preview itself as an accepted edit.
         const {next,message}=needsClarification(plan,request)?{next:base}:
-          planResult(plan,base,direction,request,project,job.at,targets);
+          planResult(plan,base,request,project,job.at);
         if(command.polish)checkPolish(base,next);
         const note=typeof plan.help==='string'?plan.help.slice(0,500):'';
         messages.push({role:'user',text:direction},{role:'assistant',text:note||message||'No changes.'});

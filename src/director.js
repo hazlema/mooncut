@@ -160,24 +160,29 @@ function parse(text){
   return result;
 }
 async function agentPlan(request,thinking){
-  if(mode==='server'){
-    const name=modelName,controller=new AbortController();
-    const status=name+' is planning the edit…',cancel=()=>controller.abort();
-    thinking.querySelector('p').textContent=status+' Allow up to '+RequestTime.duration(editLimit)+'.';
-    const chatTime=document.createElement('span'),canvasTime=$('#planElapsed'),start=Date.now();
-    chatTime.setAttribute('aria-hidden','true');
-    chatTime.className='planElapsed';
-    action(thinking,'Cancel',cancel,'').append(' ',chatTime);
-    Workspace.planning(status,cancel);
-    const tick=()=>{canvasTime.textContent=chatTime.textContent=RequestTime.elapsed(start)};
-    tick();
-    const ticker=setInterval(tick,1000);
-    try{return await requestPlan(request,controller)}
-    finally{clearInterval(ticker);canvasTime.textContent=''}
+  const controller=new AbortController(),cancel=()=>controller.abort();
+  const chatTime=document.createElement('span'),canvasTime=$('#planElapsed'),start=Date.now();
+  chatTime.setAttribute('aria-hidden','true');
+  chatTime.className='planElapsed';
+  action(thinking,'Cancel',cancel,'').append(' ',chatTime);
+  function status(text,detail=''){
+    if(controller.signal.aborted)return;
+    thinking.querySelector('p').textContent=text+detail;
+    Workspace.planning(text,cancel);scrollChat();
   }
-  return requestPlan(request,new AbortController(),text=>{
-    thinking.querySelector('p').textContent=text;Workspace.planning(text);
-  });
+  // One clock across model startup, planning and switches between views.
+  const tick=()=>{canvasTime.textContent=chatTime.textContent=RequestTime.elapsed(start)};
+  tick();
+  const ticker=setInterval(tick,1000);
+  try{
+    if(mode==='server')status(modelName+' is planning the edit…',' Allow up to '+RequestTime.duration(editLimit)+'.');
+    const plan=await requestPlan(request,controller,status);
+    controller.signal.throwIfAborted();
+    return plan;
+  }catch(error){
+    if(controller.signal.aborted&&controller.signal.reason!=='timeout')throw Error('Edit cancelled.');
+    throw error;
+  }finally{clearInterval(ticker);canvasTime.textContent=''}
 }
 // Both the composer and batches use the same transport, timeout and parser.
 async function requestPlan(request,controller,status,engine=mode){
@@ -243,26 +248,23 @@ function summarize(a,b,ops){
   }
   return changes.length>5?'Updated '+changes.length+' layers. Select any object to fine-tune it.':changes.join('\n');
 }
-function macroTargets(template,project,selected){
-  if(CommandTemplates.usesSelection(template))return [selected,...Commands.match(project,template).ids];
-}
 function needsClarification(plan,request){
   return !plan.edits.length&&(plan.length===undefined||!!request&&typeof plan.help==='string'&&!!plan.help.trim());
 }
-function planResult(plan,base,text,request,working,at,targets){
+function planResult(plan,base,request,working,at){
   // The duration and all edits are one transaction. Never commit the working
   // copy used for planning on a failed, stale or cancelled request.
   if(plan.length!==undefined&&plan.length!==working.length){
     if(request&&!request.allowRetime)throw Error('The director returned a different video length. Try specifying the total duration.');
     working=Commands.prepare(base,at,plan.length).project;
   }
-  const next=request?Commands.applyModel(working,text,plan.edits,targets):Scene.apply(working,plan.edits);
+  const next=request?Commands.applyModel(working,plan.edits):Scene.apply(working,plan.edits);
   const lengthChanged=base.length!==next.length;
   const timing=lengthChanged?'Video length changed to '+ +(next.length/fps).toFixed(2)+' seconds.':'';
   const message=[timing,summarize(working,next,plan.edits)].filter(Boolean).join('\n');
   return {next,timing,message};
 }
-function applyPlan(plan,base,text,request=null,working=base,targets) {
+function applyPlan(plan,base,text,request=null,working=base) {
   if(base!==scene||recording||drag){
     if(busy&&!promptBox.value){promptBox.value=text;promptBox.oninput()}
     bubble('agent','The scene changed. Send the direction again to use this version.');Workspace.history(true);return
@@ -295,7 +297,7 @@ function applyPlan(plan,base,text,request=null,working=base,targets) {
     }
     Workspace.history(true);scrollChat();return;
   }
-  const {next,timing,message}=planResult(plan,base,text,request,working,frame,targets);
+  const {next,timing,message}=planResult(plan,base,request,working,frame);
   if(same(base,next)){bubble('agent','Those settings are already in place.');Workspace.history(true);return}
   const changed=plan.edits.map(op=>Scene.get(next,op.id)).filter(Boolean);
   const target=changed.find(l=>!l.hidden&&l.type!=='audio'&&l.type!=='background')||changed[0];
@@ -382,7 +384,7 @@ async function ask(text){
   const base=scene;let thinking;
   try {
     const fade=part&&CommandTemplates.fade(template,focusLayer,frame);
-    const timing=fade?undefined:Commands.timing(text);
+    const timing=fade?undefined:Commands.timing(text,part||Region.selected(duration));
     const {project,at}=Commands.prepare(base,frame,timing?.length,focusLayer);
     let plan,request;
     if(pasted)plan=parse(text);
@@ -394,7 +396,7 @@ async function ask(text){
       request=chatRequest(text,project,at,timing?.length,part);
       plan=await agentPlan(request,thinking);thinking.remove();
     }
-    applyPlan(plan,base,message,request,project,request&&macroTargets(template,project,request.selected));
+    applyPlan(plan,base,message,request,project);
   } catch(e){
     bubble('agent','Nothing changed. '+(e instanceof SyntaxError?'The response wasn’t a valid project edit.':e.message));
     if(base===scene&&!promptBox.value)promptBox.value=template;
@@ -407,17 +409,20 @@ promptBox.oninput=()=>{
   promptBox.style.height='auto';promptBox.style.height=promptBox.scrollHeight+'px';
   $('#send').disabled=busy||!promptBox.value.trim();
   commandToggle.disabled=busy;
-  const timing=Commands.timing(promptBox.value);
-  $('#lengthHint').hidden=!timing;
-  if(timing)$('#lengthHint span').textContent=+(timing.length/fps).toFixed(2)+' s';
+  updateLengthHint();
   Workspace.context();
 };
+function updateLengthHint(){
+  const timing=Commands.timing(promptBox.value,/%segment?%/i.test(promptBox.value)||Region.selected(duration));
+  $('#lengthHint').hidden=!timing;
+  if(timing)$('#lengthHint span').textContent=+(timing.length/fps).toFixed(2)+' s';
+}
 promptBox.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();$('#chat').requestSubmit()}};
 function handoff() {
   let contents;
   try{
     const {direction,part}=promptDirection(promptBox.value.trim()||'Suggest one creative change and return it as an edit.');
-    const timing=Commands.timing(direction);
+    const timing=Commands.timing(direction,part||Region.selected(duration));
     const {project,at}=Commands.prepare(scene,frame,timing?.length,focusLayer);
     contents=contract+'\n\n'+JSON.stringify(chatRequest(direction,project,at,timing?.length,part));
   }catch(e){toast(e.message);return}

@@ -132,6 +132,8 @@ Open **Assets** in the header or press **A** outside a text field. Mooncut start
 
 Choose **Done** or press Escape to return to the canvas. Each drawing or sound gets its own layer and undo step. A rig comes in as one expandable layer with its pins, starting pose and editable parts. Animated backgrounds share the fixed layer behind your artwork.
 
+Audio and actors start at the playhead. If it’s past frame zero, choose **Continue** to insert there, **Insert at 0:00** to start at the beginning of the scene without moving the playhead, or **Cancel** to go back. Check **Don’t show this warning again** before inserting to use the playhead automatically for future additions on this device.
+
 New actors appear at the playhead for **30 frames** (one second), or until the scene ends if less time remains. In the timeline, drag the actor’s bar to move it or either edge to change how long the actor stays on screen. Voice clips keep their own timing, so extend the actor’s bar to cover longer lines.
 
 Use the tabs above the thumbnails to filter the current folder. Your search stays in place as you switch tabs. With a tab focused, use the left and right arrow keys to switch, or Home and End to jump to the first or last tab.
@@ -381,13 +383,13 @@ Choose where the sound belongs before placing it.
 Open **Scenes → Soundtrack**. Drop a song onto the dialog, choose a file or pick a recording from **Assets**. One soundtrack follows the movie clock. If you move a shot, the same beat still lands at the same movie time. Dialogue and effects move with their scenes.
 
 1. In **Full song**, drag the mint window to choose a passage or enter **Start in song**. For example, type **1:05** to skip the first 65 seconds. The whole recording stays available.
-2. In **Movie mix**, click a scene label to jump to its first frame, or scrub the waveform. Choose **Start here** to cue the music at the pink line. You can also type a time in **Start in movie**.
+2. In **Movie mix**, drag the mint clip to move the music. Click the waveform to seek, drag the pink playhead to scrub or click a scene label to jump to its first frame. Choose **Start here** to cue the music at the pink line. You can also type a time in **Start in movie**.
 3. **Fit movie** follows the remaining movie length as you add or resize scenes. By default the song plays once and stops if it runs out. Turn on **Loop to end** to repeat the selected passage. To stop early, leave looping off and choose **End here** at a later point, drag a trim handle or set **Length (s)**.
 4. Click **Play mix** to hear the music with speech and effects. Adjust **Volume** while it plays. **Fade in** and **Fade out** are in seconds and apply once at the outer edges of the music. Choose **Apply**, then **Play movie** to watch the result.
 
 For music over just the first two shots of [Three Scenes](../Examples/Three-Scenes.mooncut), leave the movie start at zero, click **Scene 3** in **Movie mix** and choose **End here**. The boundary includes any transition overlap. If you later change a transition, check that cue with **F6**. A longer overlap brings the next shot in earlier while the music stays on the movie clock.
 
-Already added a song to one scene? Open its **Full song** controls and choose **Use as soundtrack**. The selected segment supplies the starting point in the recording, its place in the movie and its volume. The music can continue past the end of that segment. **Apply** mutes the original layer so it plays only once. Its cuts and individual levels stay editable. **Undo** restores both changes together.
+Already added a song to one scene? Open its **Full song** controls and choose **Use as soundtrack**. The music starts at the beginning of the movie by default, keeping the selected passage and volume. It can continue past the end of that segment. **Apply** mutes the original layer so it plays only once. Its cuts and individual levels stay editable. **Undo** restores both changes together.
 
 Click the mint soundtrack row in **Scenes** or **Timeline** to edit, replace or remove it. Its speaker button mutes the music in playback and export. Save the editable project or save to your workspace to keep the soundtrack with the movie.
 
@@ -547,9 +549,11 @@ Browse [Prompts to try](prompts.md) for a chase with three catches, a conversati
 
 The director button under the prompt shows the active engine. In Canvas, a new AI animation starts playing unless you prefer reduced motion. With the timeline open, the playhead stays in place. When a reply includes **Show frame**, click it to jump to a useful preview. New visual layers appear above existing ones.
 
+Use @ to point out the main actors. The director can also adjust other layers to carry out the action, such as bringing up the Encore stars when Pip dances. Lock any layer you want to keep unchanged.
+
 To let the director choose the running time, add “Choose the length and pacing of this scene.” A direction about individual actions keeps the current scene length. A locked layer prevents whole-scene retiming.
 
-You can ask for “a 15-second video” or “make the whole video 12 seconds long.” Mooncut prepares the requested length for the director, including existing cues, then applies the timing and edits together. Undo reverses the entire direction. A cue such as “raise the sign at 2 seconds” is a local instruction. For a duration change alone, “set video length to 8.5 seconds” also works offline.
+You can ask for “a 15-second video” or “make the whole video 12 seconds long.” Without a marked region or the %segment% macro, “make this segment 10 seconds” and “make this section 10 seconds” also set the active scene’s length. Mooncut prepares the requested length for the director, including existing cues, then applies the timing and edits together. Undo reverses the entire direction. A cue such as “raise the sign at 2 seconds” is a local instruction. For a duration change alone, “set video length to 8.5 seconds” also works offline.
 
 - **Quick edits** is a limited offline parser. It matches layer names, tags, simple commands, basic colors and existing animation controls. It can ask which object you meant. It cannot invent arbitrary actions.
 - **Browser AI** is offered when the browser reports a usable on-device language model. If it is installed and ready, Mooncut selects it automatically when no server is configured. If a download is needed, choose Browser AI before sending your first request. The download can be large. Model availability and output quality depend on the browser and device.

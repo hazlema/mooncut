@@ -320,8 +320,12 @@ const SvgRig=(()=>{
     for(const [key,id] of ids){files.set(id,drawing.raws.get(key));assets.set(id,drawing.images.get(key))}
     return result;
   }
-  function use(drawing,draft,at=frame){
-    const {project,actor}=insert(scene,drawing,draft,at);
+  async function use(drawing,draft,at=frame){
+    const base=scene,root=Scene.get(draft,drawing.actorId);
+    if(Scene.speech.actor(draft,root))at=await Workspace.choosePlacement(at,'“'+root.name+'”');
+    if(at===null)return false;
+    if(scene!==base||recording||drag)throw Error('The scene changed during import. Try again.');
+    const {project,actor}=insert(base,drawing,draft,at);
     folded.delete(actor.id);Workspace.imported(project,[actor]);$('#scroll').scrollTop=0;
     const tip=draft.layers.some(l=>l.pin)?'Alt-drag a pinned piece to turn it at the playhead.':'Alt-drag to move a single part.';
     const msg=bubble('agent','Added '+actor.name+' with '+drawing.images.size+' editable pieces. Drag to move the whole drawing. '+tip);
@@ -331,6 +335,7 @@ const SvgRig=(()=>{
       edit(current);
     });
     scrollChat();
+    return true;
   }
   async function edit(l){
     const base=scene;
@@ -358,7 +363,7 @@ const SvgRig=(()=>{
         scrollChat();return;
       }
       if(mode==='edit'||!drawing.rigged)svgEditor(drawing,null,file);
-      else use(drawing,drawing.draft,at);
+      else await use(drawing,drawing.draft,at);
     }catch(error){toast(error.message||'Could not read the SVG.')}
   }
   return {open,edit,save,use,insert,read,write,parse,isSvg,hasMouth,source};
