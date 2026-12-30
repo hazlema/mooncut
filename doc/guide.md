@@ -1,6 +1,6 @@
 # Mooncut
 
-**Use your imagination and ask for the impossible.**
+**Put your cast on the stage. Say what happens. Mooncut animates it.**
 
 [Quick access](#quick-access) · [Keyboard shortcuts](#playback-and-project-shortcuts) · [Prompts to try](prompts.md) · [Voices](#give-an-actor-a-line) · [Batch commands](#run-a-batch) · [Music](#play-music-across-scenes) · [Transitions](#add-a-scene-transition) · [Saving](#switch-workspaces)
 
