@@ -16,5 +16,5 @@ for(let page=1;;page++){
 }
 console.table(rows);
 console.log('Version file downloads across releases:',rows.reduce((total,r)=>total+(Number(r.Checks)||0),0));
-console.log('Checks estimate opt-in activity while each release was latest. A dash means no version file.');
+console.log('Checks estimate activity while each release was latest. A dash means no version file.');
 console.log('Platform columns count archive downloads. Both metrics can include bots and repeat visitors.');

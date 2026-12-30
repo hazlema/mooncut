@@ -19,17 +19,17 @@ These are test builds. Windows builds are unsigned. The Mac app has a local ad h
 
 ## Updates and privacy
 
-Choose **Check for updates** on the welcome screen or in the **…** menu. **Check now** asks GitHub for the latest published release. To check automatically, enable **Check on startup once a day**. Mooncut checks immediately and then on the first launch each UTC day. A green dot on **…** means a newer release is available. On desktop, copy the release link into your browser. Download and install updates yourself.
+Mooncut checks GitHub for the latest published release on the first launch each UTC day. A green dot on **…** means a newer release is available. On desktop, copy the release link into your browser. Download and install updates yourself.
 
-The setting stays in this browser or desktop profile. Automatic checks are off by default. Clear the checkbox to turn them off again. GitHub receives ordinary network information including your IP address. Mooncut sends no project content, prompts or installation identifier.
+To turn off daily checks, choose **Check for updates** on the welcome screen or in the **…** menu and clear **Check on startup once a day**. The setting stays in this browser or desktop profile. You can still use **Check now** at any time. GitHub receives ordinary network information including your IP address. Mooncut sends no project content, prompts or installation identifier.
 
 On desktop and with `npm start`, automatic checks download the latest release’s small `mooncut-version.json` file. GitHub’s public download count for this file gives us a rough measure of use. Manual checks, standalone HTML and fallback checks for releases missing the file use the public releases API and don’t add to that count.
 
 ### Reading the tally
 
-Run `npm run usage` in the repository to see version checks and platform archive downloads separately. The command reads public metadata and leaves the counters unchanged. **Checks** counts downloads while that release was the latest, regardless of the version people were running. A dash means the release has no version file. Leave automatic checks off on development machines to exclude your own checks.
+Run `npm run usage` in the repository to see version checks and platform archive downloads separately. The command reads public metadata and leaves the counters unchanged. **Checks** counts downloads while that release was the latest, regardless of the version people were running. A dash means the release has no version file. Turn off automatic checks on development machines to exclude your own future checks. Automated browser sessions default to checks off.
 
-One person opening Mooncut on five different days can contribute five checks. Offline use and people who leave the setting off are missing, and bots can fetch release files. Use this to gauge activity over time. It can’t tell you how many distinct people used Mooncut.
+One person opening Mooncut on five different days can contribute five checks. Offline use and people who turn off checks are missing, and bots can fetch release files. Use this to gauge activity over time. It can’t tell you how many distinct people used Mooncut.
 
 ## Workspaces and voices
 

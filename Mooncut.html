@@ -6803,6 +6803,11 @@ const Updates=(()=>{
   function read(name){
     try{return localStorage.getItem(key+name)}catch{return null}
   }
+  function automatic(){
+    // Keep automated browser runs offline and out of the usage tally.
+    const saved=read('auto');
+    return saved===null?!navigator.webdriver:saved==='true';
+  }
   let latest=read('latest'),checking=false,failed=false;
   function newer(){
     if(!valid(latest))return false;
@@ -6845,7 +6850,7 @@ const Updates=(()=>{
     finally{checking=false;render()}
   }
   function daily(){
-    if(read('auto')!=='true'||checking)return;
+    if(!automatic()||checking)return;
     const today=new Date().toISOString().slice(0,10);
     if(read('day')===today)return;
     // Reserve the day before the request so failures and reloads don't loop.
@@ -6864,7 +6869,7 @@ const Updates=(()=>{
       [['Close',()=>dialog.close()],['Check now',()=>check(false)]]);
     dialog.querySelector('.foot button:last-child').id='checkVersion';
     const auto=$('#autoUpdates'),copy=$('#copyRelease'),url=$('#releaseUrl');
-    auto.checked=read('auto')==='true';
+    auto.checked=automatic();
     auto.onchange=()=>{
       try{localStorage.setItem(key+'auto',String(auto.checked))}
       catch{auto.checked=!auto.checked;$('#versionStatus').textContent='Allow local storage to save this preference.';return}
