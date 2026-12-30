@@ -124,7 +124,7 @@ const Art=(()=>{
   const view=canvas=>views.get(canvas)||LipArt.full;
   function draw(canvas,s,f,assets,transparent=false,shaderWidth=1280,options={}) {
     const dst=canvas.getContext('2d');
-    const {poses,camera}=LipArt.performance(s,f,assets,options.take);
+    const {poses,camera}=options.performance||LipArt.performance(s,f,assets,options.take);
     const shot=options.view||camera;
     views.set(canvas,shot);
     let issue;
@@ -135,7 +135,7 @@ const Art=(()=>{
     dst.save();
     dst.translate(shot.x,shot.y);dst.scale(shot.z,shot.z);
     let canCache=window.mooncutDesktop&&options.preview&&shot.z===1;
-    for(const l of Scene.rig.tree(s,null,true))if(poses.get(l.id)!==false&&visible(s,l,f)){
+    for(const l of options.layers||Scene.rig.tree(s,null,true))if(poses.get(l.id)!==false&&visible(s,l,f)){
       const p=Scene.pose(s,l,f);
       p.talk=poses.get(l.id);
       if(Scene.isShader(l)){

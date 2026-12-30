@@ -533,6 +533,7 @@ $('#project').onclick=e=>dropdown(e.currentTarget,[
   ['Scene length',()=>$('#duration').click()],['Workspace projects…',WorkspacePicker.browse],
   ['Save to workspace',WorkspacePicker.save,null,'S'],['Save as…',WorkspacePicker.saveAs],
   ['Open project…',()=>$('#load').click()],
+  ['2.5D stage preview',openStagePreview,'prop'],
   ['Commands & shortcuts',()=>$('#help').click()],
   [Updates.label(),Updates.open]
 ],{heading:Scenes.name});

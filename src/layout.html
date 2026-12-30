@@ -172,6 +172,56 @@
 <section id="commandPanel" role="dialog" aria-labelledby="commandTitle" hidden></section>
 <div id="menu" hidden></div>
 <dialog id="dialog"></dialog>
+<template id="stageTemplate">
+  <section class="stagePreview">
+    <div class="stageHeader">
+      <i data-i="prop"></i><h2 id="stageTitle">2.5D stage</h2><span>Prototype · Preview only</span>
+      <button id="stageClose" title="Back to editor" data-i="close"></button>
+    </div>
+    <div class="stageMonitor">
+      <canvas id="stageOutput" width="1280" height="1024" aria-label="Angled stage. Drag to rotate the camera."></canvas>
+      <div class="stageBar">
+        <button id="stagePlay" class="accent" autofocus></button>
+        <input id="stageScrub" type="range" min="0" aria-label="Preview frame">
+        <output id="stageTime"></output>
+      </div>
+    </div>
+    <div class="stageOptions">
+      <h3 id="stageScene">2D scene</h3>
+      <canvas id="stageSource" width="480" height="270" aria-label="Original scene. Drag the mint line to set the back edge of the floor."></canvas>
+      <label for="stageFold">Floor starts at <output></output></label>
+      <input id="stageFold" type="range" min="80" max="680" value="460">
+      <hr>
+      <h3>Camera <button id="stageReset">Reset all</button></h3>
+      <div class="stageAngles">
+        <button class="outline" data-yaw="-45">Left</button>
+        <button class="outline" data-yaw="0">Front</button>
+        <button class="outline" data-yaw="45">Right</button>
+      </div>
+      <label for="stageYaw">Turn <output></output></label>
+      <input id="stageYaw" type="range" min="-65" max="65" value="45">
+      <label for="stagePitch">Elevation <output></output></label>
+      <input id="stagePitch" type="range" min="10" max="65" step="0.01" value="35.26">
+      <label class="stageCheck"><input id="stageGrid" type="checkbox" checked> Show floor grid</label>
+      <hr>
+      <div id="stageObjects">
+        <h3>Layer placement</h3>
+        <select id="stageObject" aria-label="Layer"></select>
+        <select id="stageRole" aria-label="Placement">
+          <option value="upright">Upright</option>
+          <option value="set">Backdrop and floor</option>
+          <option value="hidden">Hide in preview</option>
+        </select>
+        <div id="stageFooting">
+          <label for="stageFoot">Foot line <output></output></label>
+          <input id="stageFoot" type="range" min="0" max="720">
+          <label class="stageCheck"><input id="stageWalk" type="checkbox"> Y motion travels across floor</label>
+        </div>
+      </div>
+      <p>Drag the stage to rotate. In the 2D view, drag the mint line to the back of the floor or the gold dot to the character’s feet. Closing discards changes.</p>
+    </div>
+  </section>
+</template>
 <template id="helpTemplate">
   <p><strong>Use your imagination and ask for the impossible.</strong></p>
   <p><strong>F5</strong> plays or pauses this scene. <strong>F6</strong> plays all scenes from the start.</p>
