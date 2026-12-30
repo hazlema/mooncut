@@ -2,13 +2,13 @@
 // audio passages offline, one scene at a time. The preview's mute button
 // and playback quality never apply.
 const FrameExport=(()=>{
-  const videoConfig={codec:'vp8',width:1280,height:720,framerate:fps,bitrate:5500000,latencyMode:'quality'};
+  const videoConfig=({width=1280,height=720}={})=>({codec:'vp8',width,height,framerate:fps,bitrate:5500000,latencyMode:'quality'});
   const audioConfig={codec:'opus',numberOfChannels:2,sampleRate:48000,bitrate:128000,opus:{frameDuration:20000}};
   const samples=audioConfig.sampleRate/fps;
   const micros=f=>Math.round(f*1e6/fps);
-  async function supported(sound){
+  async function supported(sound,screen){
     try{
-      if(!window.VideoFrame||!window.VideoEncoder||!(await VideoEncoder.isConfigSupported(videoConfig)).supported)return false;
+      if(!window.VideoFrame||!window.VideoEncoder||!(await VideoEncoder.isConfigSupported(videoConfig(screen))).supported)return false;
       return !sound||!!(window.AudioData&&window.OfflineAudioContext&&window.AudioEncoder&&
         (await AudioEncoder.isConfigSupported(audioConfig)).supported);
     }catch{return false}
@@ -74,7 +74,7 @@ const FrameExport=(()=>{
     screen.addEventListener('contextlost',onLost);
     try{
       pictures=new VideoEncoder({output:output(video),error});
-      pictures.configure(videoConfig);
+      pictures.configure(videoConfig(screen));
       if(sound){
         track=new AudioEncoder({output:output(audio),error});
         track.configure(audioConfig);

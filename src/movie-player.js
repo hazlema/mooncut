@@ -10,15 +10,16 @@ $('#playAll').onclick=()=>{
   presentMovie(Scenes.project());
 };
 
-async function presentMovie(film,exporting=false){
+async function presentMovie(film,exporting=false,stage=null){
   if(recording||drag)return;
   pause();menu.hidden=true;
-  const reel=Movie.sequence(film,assets),grid=dialog.open&&!exporting?$('.scenesLayout'):null;
+  const reel=stage?.reel||Movie.sequence(film,assets),grid=dialog.open&&!exporting?$('.scenesLayout'):null;
+  const previous=stage?.panel||grid;
   const panel=document.createElement('div');
   panel.className='movieLayout';
   panel.innerHTML='<div class="movieTop">'+
     (grid?'<button id="backScenes">'+icon('back')+'Scenes</button>':'')+
-    '<h2 id="movieTitle">'+(exporting?'Exporting movie':esc(film.name))+'</h2>'+
+    '<h2 id="movieTitle">'+(stage?'Exporting 2.5D scene':exporting?'Exporting movie':esc(film.name))+'</h2>'+
     '<span id="movieCounter"></span>'+(exporting?'':'<button id="closeMovie" title="Close preview" data-i="close"></button>')+
     '</div><canvas id="movieCanvas" width="1280" height="720" aria-label="Movie preview"></canvas>'+
     '<div class="movieControls">'+(exporting?
@@ -28,10 +29,14 @@ async function presentMovie(film,exporting=false){
       '<button id="movieMute"></button>')+'</div>'+
     (exporting?'<p>Preparing movie…</p>':'');
   renderIcons(panel);
-  if(grid){grid.hidden=true;dialog.append(panel)}
+  if(previous){previous.hidden=true;dialog.append(panel)}
   else dialog.replaceChildren(panel);
   dialog.setAttribute('aria-labelledby','movieTitle');
   const screen=$('#movieCanvas'),counter=$('#movieCounter'),stamp=$('#movieTime');
+  if(stage){
+    screen.width=stage.width;screen.height=stage.height;
+    panel.classList.add('stageExport');
+  }
   const scrub=$('#movieScrub'),toggle=$('#moviePlay'),progress=panel.querySelector('progress');
   const total=movieTime(reel.length),chunks=[];
   const hasAudio=reel.music?.volume>0||reel.clips.some(c=>c.transition?.volume>0||
@@ -44,8 +49,13 @@ async function presentMovie(film,exporting=false){
   function paint(f,target=screen){
     at=f;
     if(target!==screen&&f===0)panel.querySelector('p').textContent='Graphics reset. Rendering again from the start.';
-    const clip=MovieFrames.paint(target,reel,f,exporting);
-    counter.textContent='Scene '+(clip.index+1)+' of '+reel.clips.length;
+    if(stage){
+      stage.paint(target,f);
+      counter.textContent=(f+1)+' / '+reel.length;
+    }else{
+      const clip=MovieFrames.paint(target,reel,f,exporting);
+      counter.textContent='Scene '+(clip.index+1)+' of '+reel.clips.length;
+    }
     stamp.textContent=(f===reel.length-1?total:movieTime(f-f%fps))+' / '+total;
     if(progress)progress.value=f+1;
     if(scrub){
@@ -102,9 +112,9 @@ async function presentMovie(film,exporting=false){
       silence?.stop();recording=null;
     }
     panel.remove();
-    if(grid&&dialog.open){
-      grid.hidden=false;dialog.setAttribute('aria-labelledby','scenesTitle');
-      $('#previewMovie').focus();
+    if(previous&&dialog.open){
+      previous.hidden=false;dialog.setAttribute('aria-labelledby',stage?'stageTitle':'scenesTitle');
+      $(stage?'#stageVideo':'#previewMovie').focus();
     }else{
       dialog.removeAttribute('aria-labelledby');
       if(dialog.open)dialog.close();
@@ -124,7 +134,7 @@ async function presentMovie(film,exporting=false){
   document.addEventListener('visibilitychange',visibility);
   dialog.addEventListener('cancel',cancel);
   dialog.addEventListener('close',dialogClosed);
-  if(!grid)dialog.showModal();
+  if(!previous)dialog.showModal();
   if(exporting){
     recording=panel;
     $('#cancelMovie').onclick=()=>finish();
@@ -145,7 +155,7 @@ async function presentMovie(film,exporting=false){
       // recorder may start its audio stream several frames after frame 0.
       // Some webviews can encode VP8 frames but cannot record a WebM stream.
       const canRecord=!!(window.MediaRecorder&&screen.captureStream&&MediaRecorder.isTypeSupported?.('video/webm'));
-      offline=(hasShader||hasAudio||hasTransition||!canRecord)&&await FrameExport.supported(hasAudio);
+      offline=!!(stage||hasShader||hasAudio||hasTransition||!canRecord)&&await FrameExport.supported(hasAudio,screen);
       if(closed)return;
       if(offline){
         panel.querySelector('p').textContent='Rendering every frame at full resolution.'+
@@ -158,7 +168,7 @@ async function presentMovie(film,exporting=false){
       }
       if(!canRecord)
         throw Error('This browser cannot record WebM. Try Chrome or Firefox.');
-      panel.querySelector('p').textContent=hasShader?'Recording in real time. Keep this tab visible. Slow backgrounds may skip frames.':
+      panel.querySelector('p').textContent=hasShader||stage?'Recording in real time. Keep this tab visible. Complex scenes may skip frames.':
         'Keep this tab visible while the movie plays.';
     }
     paint(0);

@@ -1,17 +1,21 @@
-dialog:has(.stagePreview){
+dialog:has(.stagePreview:not([hidden])){
   padding:0;width:min(1180px,96vw,calc(126dvh + 130px));max-width:96vw;max-height:96dvh;
   background:#202028;overflow:auto;scrollbar-width:thin
 }
 .stagePreview{display:grid;grid-template-columns:minmax(0,1fr) 268px}
-.stagePreview [hidden]{display:none!important}
+.stagePreview[hidden],.stagePreview [hidden]{display:none!important}
+dialog:has(.stageExport){width:min(590px,96vw,calc((100dvh - 196px)*5/4))}
+.stageExport #movieCanvas{aspect-ratio:5/4}
 .stagePreview .stageHeader{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
 .stageHeader>i{color:var(--lav)}
 .stageHeader h2{font-size:16px}
 .stageHeader span{font-size:12px;color:#bfb4dc}
-.stageHeader button{margin-left:auto}
+.stageHeader button{font-size:13px}
+#stagePng{margin-left:auto}
 .stagePreview .stageMonitor{
-  min-width:0;display:flex;flex-direction:column;justify-content:center;background:radial-gradient(ellipse at 48% 40%,#2b2942,#13131b 75%)
+  position:relative;min-width:0;display:flex;flex-direction:column;justify-content:center;background:#13131b
 }
+#stageNotice:not(:empty){position:absolute;bottom:60px;left:5%;right:5%;padding:10px;border-radius:8px;text-align:center;background:#32323c;color:#ffe3b5;pointer-events:none}
 #stageOutput{width:100%;height:auto;max-height:calc(96dvh - 115px);object-fit:contain;cursor:grab;touch-action:none}
 #stageOutput:active{cursor:grabbing}
 .stagePreview .stageBar{display:flex;align-items:center;gap:11px;padding:9px 14px;background:#1b1b22;border-top:1px solid var(--line);margin-top:auto}
@@ -38,6 +42,11 @@ dialog:has(.stagePreview){
   #stageSource{max-width:300px;margin:auto}
   .stageHeader span{display:none}
   .stagePreview .stageBar{padding:6px 8px}
+}
+@media(max-width:460px){
+  .stagePreview .stageHeader{flex-wrap:wrap;gap:6px;padding:8px}
+  #stageClose{margin-left:auto}
+  #stagePng,#stageVideo{order:1;flex:1 0 44%}
 }
 @media(min-width:731px){
   .stagePreview .stageOptions{max-height:calc(96dvh - 57px);overflow-y:auto;scrollbar-width:thin}

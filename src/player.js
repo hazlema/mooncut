@@ -7,7 +7,7 @@ let context, mix, sparkleBuffer, staticBuffer, recording=null, startTime=0, raf;
 const sources=new Set(), assets=new Map(), files=new Map();
 const esc=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 function toast(message) {
-  const notice=$('dialog[open] .scenesLayout:not([hidden]) #sceneNotice')||$('#toast');
+  const notice=$('dialog[open] .scenesLayout:not([hidden]) #sceneNotice,dialog[open] .stagePreview:not([hidden]) #stageNotice')||$('#toast');
   clearTimeout(notice.timer);notice.textContent=message;
   notice.timer=setTimeout(()=>notice.textContent='',3200);
 }

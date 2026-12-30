@@ -175,10 +175,13 @@
 <template id="stageTemplate">
   <section class="stagePreview">
     <div class="stageHeader">
-      <i data-i="prop"></i><h2 id="stageTitle">2.5D stage</h2><span>Prototype · Preview only</span>
+      <i data-i="prop"></i><h2 id="stageTitle">2.5D stage</h2><span>1280 × 1024</span>
+      <button id="stagePng" class="outline" title="Export current frame as PNG">Frame · PNG</button>
+      <button id="stageVideo" class="accent" title="Export this scene with audio as WebM">Scene · WebM</button>
       <button id="stageClose" title="Back to editor" data-i="close"></button>
     </div>
     <div class="stageMonitor">
+      <div id="stageNotice" role="status"></div>
       <canvas id="stageOutput" width="1280" height="1024" aria-label="Angled stage. Drag to rotate the camera."></canvas>
       <div class="stageBar">
         <button id="stagePlay" class="accent" autofocus></button>
@@ -202,7 +205,7 @@
       <input id="stageYaw" type="range" min="-65" max="65" value="45">
       <label for="stagePitch">Elevation <output></output></label>
       <input id="stagePitch" type="range" min="10" max="65" step="0.01" value="35.26">
-      <label class="stageCheck"><input id="stageGrid" type="checkbox" checked> Show floor grid</label>
+      <label class="stageCheck"><input id="stageGrid" type="checkbox" checked> Floor grid (preview only)</label>
       <hr>
       <div id="stageObjects">
         <h3>Layer placement</h3>
@@ -210,7 +213,7 @@
         <select id="stageRole" aria-label="Placement">
           <option value="upright">Upright</option>
           <option value="set">Backdrop and floor</option>
-          <option value="hidden">Hide in preview</option>
+          <option value="hidden">Hide on stage</option>
         </select>
         <div id="stageFooting">
           <label for="stageFoot">Foot line <output></output></label>

@@ -17,7 +17,7 @@ async function openStagePreview(){
   }
   const panel=$('#stageTemplate').content.firstElementChild.cloneNode(true);
   const get=id=>panel.querySelector('#stage'+id);
-  const output=get('Output'),ctx=output.getContext('2d');
+  const output=get('Output');
   const source=get('Source'),small=source.getContext('2d',{willReadFrequently:true});
   const buffer=document.createElement('canvas');
   buffer.width=1280;buffer.height=720;
@@ -35,8 +35,10 @@ async function openStagePreview(){
   }
   const groups=[...roots.values()];
   const choices=groups.filter(g=>g.root.type!=='background');
-  function raster(list,f,performance){
-    Art.draw(buffer,s,f,images,true,ShaderArt.playbackWidth,{layers:list,view:LipArt.full,performance,preview:true});
+  function raster(list,f,performance,exporting=false){
+    const issue=Art.draw(buffer,s,f,images,true,exporting?1280:ShaderArt.playbackWidth,
+      {layers:list,view:LipArt.full,performance,preview:!exporting});
+    if(issue&&exporting)throw issue;
   }
   // Sample alpha once at a reference pose. Re-measuring every frame would
   // pin a jumping actor to the floor and make a waving arm move its feet.
@@ -85,7 +87,7 @@ async function openStagePreview(){
     if(object.selectedIndex<0)object.selectedIndex=Math.max(0,choices.findIndex(g=>g.role==='upright'));
     select();drawStage();
   }
-  function stageBase(cam,line,performance){
+  function stageBase(ctx,cam,line,f,performance,exporting){
     const {point,k}=cam;
     const a=point(0,0),b=point(1280,0),c=point(1280,depth),d=point(0,depth);
     function face(points,color){
@@ -98,7 +100,7 @@ async function openStagePreview(){
     const side=+yaw.value>0?[b,c]:[a,d];
     face([...side,low(side[1]),low(side[0])],'#302b42');
     const scenery=new Set(groups.filter(g=>g.role==='set').flatMap(g=>g.layers));
-    raster(layers.filter(l=>scenery.has(l)),at,performance);
+    raster(layers.filter(l=>scenery.has(l)),f,performance,exporting);
     ctx.save();
     ctx.setTransform(...cam.wall);
     ctx.fillStyle='#262639';ctx.fillRect(0,0,1280,line);
@@ -108,7 +110,7 @@ async function openStagePreview(){
     ctx.drawImage(buffer,0,line,1280,720-line,0,0,1280,depth);
     ctx.fillStyle='#c8b4ff26';ctx.fillRect(0,0,1280,depth);
     ctx.strokeStyle='#e3d8ff75';ctx.lineWidth=2/k;ctx.strokeRect(0,0,1280,depth);
-    if(grid.checked){
+    if(!exporting&&grid.checked){
       ctx.beginPath();
       for(let x=80;x<1280;x+=80){ctx.moveTo(x,0);ctx.lineTo(x,depth)}
       for(let y=80;y<depth;y+=80){ctx.moveTo(0,y);ctx.lineTo(1280,y)}
@@ -117,26 +119,33 @@ async function openStagePreview(){
     ctx.restore();
   }
   let marker;
-  function drawStage(){
-    const line=+fold.value,cam=camera(output.width,output.height,+yaw.value,+pitch.value,line);
-    const performance=LipArt.performance(s,at,images);
-    ctx.clearRect(0,0,output.width,output.height);
-    stageBase(cam,line,performance);
+  // The same projection renders the preview, stills and both WebM paths.
+  // Exporting to a separate surface keeps the preview playhead untouched.
+  function paint(target,f){
+    const exporting=target!==output,ctx=target.getContext('2d');
+    const {width,height}=target;
+    const line=+fold.value,cam=camera(width,height,+yaw.value,+pitch.value,line);
+    const performance=LipArt.performance(s,f,images);
+    const background=ctx.createRadialGradient(width*.48,height*.4,0,width*.48,height*.4,width*.55);
+    background.addColorStop(0,'#2b2942');background.addColorStop(1,'#13131b');
+    ctx.fillStyle=background;ctx.fillRect(0,0,width,height);
+    stageBase(ctx,cam,line,f,performance,exporting);
     const actors=[];
     for(const g of groups)if(g.role==='upright'){
-      const p=Scene.pose(s,g.root,at);
+      const p=Scene.pose(s,g.root,f);
       const x=g.x+p.x-g.pose.x,y=g.foot+(g.walk?p.y-g.pose.y:0);
       actors.push({g,x,y,...cam.place(x,y)});
     }
     // Sort on the camera axis. Stable ties preserve the editor's paint order.
     for(const {g,x,y,left,top} of actors.sort((a,b)=>a.order-b.order)){
-      raster(g.layers,at,performance);
+      raster(g.layers,f,performance,exporting);
       ctx.save();
       ctx.translate(left,top);ctx.scale(cam.k,cam.k);
       ctx.drawImage(buffer,-x,-y);
       ctx.restore();
     }
-    raster(layers,at,performance);
+    if(exporting)return;
+    raster(layers,f,performance);
     small.fillStyle='#141420';small.fillRect(0,0,480,270);
     small.drawImage(buffer,0,0,480,270);
     const edge=line*270/720;
@@ -150,8 +159,9 @@ async function openStagePreview(){
     for(const el of [yaw,pitch,fold,foot]){
       el.labels[0].querySelector('output').textContent=el===yaw||el===pitch?Math.round(+el.value)+'°':el.value+' px';
     }
-    scrub.value=at;get('Time').textContent=timecode(at);
+    scrub.value=f;get('Time').textContent=timecode(f);
   }
+  const drawStage=()=>paint(output,at);
   function dragView(target,update){
     let origin;
     target.onpointerdown=e=>{
@@ -188,6 +198,31 @@ async function openStagePreview(){
   walk.onchange=()=>{selected().walk=walk.checked;drawStage()};
   get('Reset').onclick=reset;
   get('Close').onclick=()=>dialog.close();
+  const name=(sample?'Pip and the Spotlight':Scenes.name)+'-stage';
+  get('Png').onclick=()=>{
+    stop();
+    const still=output.cloneNode(false),frameNumber=at;
+    try{
+      paint(still,frameNumber);
+      still.toBlob(blob=>{
+        if(blob)download(blob,name+'-'+frameNumber+'.png');
+        else toast('Couldn’t save the stage frame.');
+      });
+    }catch(error){toast('Couldn’t export the stage frame. '+error.message)}
+  };
+  get('Video').onclick=()=>{
+    stop();
+    const film=Movie.create(s),reel=Movie.sequence(film,images);
+    film.name=name;
+    // Rebase the original music window instead of starting the song again.
+    // A negative start preserves the loop phase and both fade envelopes.
+    const clip=sample?null:Scenes.timing(s);
+    if(clip?.music&&clip.music.end>clip.from&&clip.music.from<clip.from+s.length){
+      const music=clip.music;
+      reel.music=reel.clips[0].music={...music,from:music.from-clip.from,end:music.end-clip.from};
+    }
+    presentMovie(film,true,{panel,reel,paint,width:output.width,height:output.height});
+  };
   let running=false,request,start;
   function controls(){
     play.innerHTML=icon(running?'pause':'play');

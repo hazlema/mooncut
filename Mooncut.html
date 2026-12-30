@@ -2201,20 +2201,24 @@ dialog:has(#workspaceBrowse[hidden]){width:470px}
   #app:not(.advanced) #quickCommands svg{width:16px}
 }
 
-dialog:has(.stagePreview){
+dialog:has(.stagePreview:not([hidden])){
   padding:0;width:min(1180px,96vw,calc(126dvh + 130px));max-width:96vw;max-height:96dvh;
   background:#202028;overflow:auto;scrollbar-width:thin
 }
 .stagePreview{display:grid;grid-template-columns:minmax(0,1fr) 268px}
-.stagePreview [hidden]{display:none!important}
+.stagePreview[hidden],.stagePreview [hidden]{display:none!important}
+dialog:has(.stageExport){width:min(590px,96vw,calc((100dvh - 196px)*5/4))}
+.stageExport #movieCanvas{aspect-ratio:5/4}
 .stagePreview .stageHeader{grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
 .stageHeader>i{color:var(--lav)}
 .stageHeader h2{font-size:16px}
 .stageHeader span{font-size:12px;color:#bfb4dc}
-.stageHeader button{margin-left:auto}
+.stageHeader button{font-size:13px}
+#stagePng{margin-left:auto}
 .stagePreview .stageMonitor{
-  min-width:0;display:flex;flex-direction:column;justify-content:center;background:radial-gradient(ellipse at 48% 40%,#2b2942,#13131b 75%)
+  position:relative;min-width:0;display:flex;flex-direction:column;justify-content:center;background:#13131b
 }
+#stageNotice:not(:empty){position:absolute;bottom:60px;left:5%;right:5%;padding:10px;border-radius:8px;text-align:center;background:#32323c;color:#ffe3b5;pointer-events:none}
 #stageOutput{width:100%;height:auto;max-height:calc(96dvh - 115px);object-fit:contain;cursor:grab;touch-action:none}
 #stageOutput:active{cursor:grabbing}
 .stagePreview .stageBar{display:flex;align-items:center;gap:11px;padding:9px 14px;background:#1b1b22;border-top:1px solid var(--line);margin-top:auto}
@@ -2241,6 +2245,11 @@ dialog:has(.stagePreview){
   #stageSource{max-width:300px;margin:auto}
   .stageHeader span{display:none}
   .stagePreview .stageBar{padding:6px 8px}
+}
+@media(max-width:460px){
+  .stagePreview .stageHeader{flex-wrap:wrap;gap:6px;padding:8px}
+  #stageClose{margin-left:auto}
+  #stagePng,#stageVideo{order:1;flex:1 0 44%}
 }
 @media(min-width:731px){
   .stagePreview .stageOptions{max-height:calc(96dvh - 57px);overflow-y:auto;scrollbar-width:thin}
@@ -2421,10 +2430,13 @@ dialog:has(.stagePreview){
 <template id="stageTemplate">
   <section class="stagePreview">
     <div class="stageHeader">
-      <i data-i="prop"></i><h2 id="stageTitle">2.5D stage</h2><span>Prototype · Preview only</span>
+      <i data-i="prop"></i><h2 id="stageTitle">2.5D stage</h2><span>1280 × 1024</span>
+      <button id="stagePng" class="outline" title="Export current frame as PNG">Frame · PNG</button>
+      <button id="stageVideo" class="accent" title="Export this scene with audio as WebM">Scene · WebM</button>
       <button id="stageClose" title="Back to editor" data-i="close"></button>
     </div>
     <div class="stageMonitor">
+      <div id="stageNotice" role="status"></div>
       <canvas id="stageOutput" width="1280" height="1024" aria-label="Angled stage. Drag to rotate the camera."></canvas>
       <div class="stageBar">
         <button id="stagePlay" class="accent" autofocus></button>
@@ -2448,7 +2460,7 @@ dialog:has(.stagePreview){
       <input id="stageYaw" type="range" min="-65" max="65" value="45">
       <label for="stagePitch">Elevation <output></output></label>
       <input id="stagePitch" type="range" min="10" max="65" step="0.01" value="35.26">
-      <label class="stageCheck"><input id="stageGrid" type="checkbox" checked> Show floor grid</label>
+      <label class="stageCheck"><input id="stageGrid" type="checkbox" checked> Floor grid (preview only)</label>
       <hr>
       <div id="stageObjects">
         <h3>Layer placement</h3>
@@ -2456,7 +2468,7 @@ dialog:has(.stagePreview){
         <select id="stageRole" aria-label="Placement">
           <option value="upright">Upright</option>
           <option value="set">Backdrop and floor</option>
-          <option value="hidden">Hide in preview</option>
+          <option value="hidden">Hide on stage</option>
         </select>
         <div id="stageFooting">
           <label for="stageFoot">Foot line <output></output></label>
@@ -6630,7 +6642,7 @@ let context, mix, sparkleBuffer, staticBuffer, recording=null, startTime=0, raf;
 const sources=new Set(), assets=new Map(), files=new Map();
 const esc=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 function toast(message) {
-  const notice=$('dialog[open] .scenesLayout:not([hidden]) #sceneNotice')||$('#toast');
+  const notice=$('dialog[open] .scenesLayout:not([hidden]) #sceneNotice,dialog[open] .stagePreview:not([hidden]) #stageNotice')||$('#toast');
   clearTimeout(notice.timer);notice.textContent=message;
   notice.timer=setTimeout(()=>notice.textContent='',3200);
 }
@@ -13620,13 +13632,13 @@ const WebM=(()=>{
 // audio passages offline, one scene at a time. The preview's mute button
 // and playback quality never apply.
 const FrameExport=(()=>{
-  const videoConfig={codec:'vp8',width:1280,height:720,framerate:fps,bitrate:5500000,latencyMode:'quality'};
+  const videoConfig=({width=1280,height=720}={})=>({codec:'vp8',width,height,framerate:fps,bitrate:5500000,latencyMode:'quality'});
   const audioConfig={codec:'opus',numberOfChannels:2,sampleRate:48000,bitrate:128000,opus:{frameDuration:20000}};
   const samples=audioConfig.sampleRate/fps;
   const micros=f=>Math.round(f*1e6/fps);
-  async function supported(sound){
+  async function supported(sound,screen){
     try{
-      if(!window.VideoFrame||!window.VideoEncoder||!(await VideoEncoder.isConfigSupported(videoConfig)).supported)return false;
+      if(!window.VideoFrame||!window.VideoEncoder||!(await VideoEncoder.isConfigSupported(videoConfig(screen))).supported)return false;
       return !sound||!!(window.AudioData&&window.OfflineAudioContext&&window.AudioEncoder&&
         (await AudioEncoder.isConfigSupported(audioConfig)).supported);
     }catch{return false}
@@ -13692,7 +13704,7 @@ const FrameExport=(()=>{
     screen.addEventListener('contextlost',onLost);
     try{
       pictures=new VideoEncoder({output:output(video),error});
-      pictures.configure(videoConfig);
+      pictures.configure(videoConfig(screen));
       if(sound){
         track=new AudioEncoder({output:output(audio),error});
         track.configure(audioConfig);
@@ -13761,15 +13773,16 @@ $('#playAll').onclick=()=>{
   presentMovie(Scenes.project());
 };
 
-async function presentMovie(film,exporting=false){
+async function presentMovie(film,exporting=false,stage=null){
   if(recording||drag)return;
   pause();menu.hidden=true;
-  const reel=Movie.sequence(film,assets),grid=dialog.open&&!exporting?$('.scenesLayout'):null;
+  const reel=stage?.reel||Movie.sequence(film,assets),grid=dialog.open&&!exporting?$('.scenesLayout'):null;
+  const previous=stage?.panel||grid;
   const panel=document.createElement('div');
   panel.className='movieLayout';
   panel.innerHTML='<div class="movieTop">'+
     (grid?'<button id="backScenes">'+icon('back')+'Scenes</button>':'')+
-    '<h2 id="movieTitle">'+(exporting?'Exporting movie':esc(film.name))+'</h2>'+
+    '<h2 id="movieTitle">'+(stage?'Exporting 2.5D scene':exporting?'Exporting movie':esc(film.name))+'</h2>'+
     '<span id="movieCounter"></span>'+(exporting?'':'<button id="closeMovie" title="Close preview" data-i="close"></button>')+
     '</div><canvas id="movieCanvas" width="1280" height="720" aria-label="Movie preview"></canvas>'+
     '<div class="movieControls">'+(exporting?
@@ -13779,10 +13792,14 @@ async function presentMovie(film,exporting=false){
       '<button id="movieMute"></button>')+'</div>'+
     (exporting?'<p>Preparing movie…</p>':'');
   renderIcons(panel);
-  if(grid){grid.hidden=true;dialog.append(panel)}
+  if(previous){previous.hidden=true;dialog.append(panel)}
   else dialog.replaceChildren(panel);
   dialog.setAttribute('aria-labelledby','movieTitle');
   const screen=$('#movieCanvas'),counter=$('#movieCounter'),stamp=$('#movieTime');
+  if(stage){
+    screen.width=stage.width;screen.height=stage.height;
+    panel.classList.add('stageExport');
+  }
   const scrub=$('#movieScrub'),toggle=$('#moviePlay'),progress=panel.querySelector('progress');
   const total=movieTime(reel.length),chunks=[];
   const hasAudio=reel.music?.volume>0||reel.clips.some(c=>c.transition?.volume>0||
@@ -13795,8 +13812,13 @@ async function presentMovie(film,exporting=false){
   function paint(f,target=screen){
     at=f;
     if(target!==screen&&f===0)panel.querySelector('p').textContent='Graphics reset. Rendering again from the start.';
-    const clip=MovieFrames.paint(target,reel,f,exporting);
-    counter.textContent='Scene '+(clip.index+1)+' of '+reel.clips.length;
+    if(stage){
+      stage.paint(target,f);
+      counter.textContent=(f+1)+' / '+reel.length;
+    }else{
+      const clip=MovieFrames.paint(target,reel,f,exporting);
+      counter.textContent='Scene '+(clip.index+1)+' of '+reel.clips.length;
+    }
     stamp.textContent=(f===reel.length-1?total:movieTime(f-f%fps))+' / '+total;
     if(progress)progress.value=f+1;
     if(scrub){
@@ -13853,9 +13875,9 @@ async function presentMovie(film,exporting=false){
       silence?.stop();recording=null;
     }
     panel.remove();
-    if(grid&&dialog.open){
-      grid.hidden=false;dialog.setAttribute('aria-labelledby','scenesTitle');
-      $('#previewMovie').focus();
+    if(previous&&dialog.open){
+      previous.hidden=false;dialog.setAttribute('aria-labelledby',stage?'stageTitle':'scenesTitle');
+      $(stage?'#stageVideo':'#previewMovie').focus();
     }else{
       dialog.removeAttribute('aria-labelledby');
       if(dialog.open)dialog.close();
@@ -13875,7 +13897,7 @@ async function presentMovie(film,exporting=false){
   document.addEventListener('visibilitychange',visibility);
   dialog.addEventListener('cancel',cancel);
   dialog.addEventListener('close',dialogClosed);
-  if(!grid)dialog.showModal();
+  if(!previous)dialog.showModal();
   if(exporting){
     recording=panel;
     $('#cancelMovie').onclick=()=>finish();
@@ -13896,7 +13918,7 @@ async function presentMovie(film,exporting=false){
       // recorder may start its audio stream several frames after frame 0.
       // Some webviews can encode VP8 frames but cannot record a WebM stream.
       const canRecord=!!(window.MediaRecorder&&screen.captureStream&&MediaRecorder.isTypeSupported?.('video/webm'));
-      offline=(hasShader||hasAudio||hasTransition||!canRecord)&&await FrameExport.supported(hasAudio);
+      offline=!!(stage||hasShader||hasAudio||hasTransition||!canRecord)&&await FrameExport.supported(hasAudio,screen);
       if(closed)return;
       if(offline){
         panel.querySelector('p').textContent='Rendering every frame at full resolution.'+
@@ -13909,7 +13931,7 @@ async function presentMovie(film,exporting=false){
       }
       if(!canRecord)
         throw Error('This browser cannot record WebM. Try Chrome or Firefox.');
-      panel.querySelector('p').textContent=hasShader?'Recording in real time. Keep this tab visible. Slow backgrounds may skip frames.':
+      panel.querySelector('p').textContent=hasShader||stage?'Recording in real time. Keep this tab visible. Complex scenes may skip frames.':
         'Keep this tab visible while the movie plays.';
     }
     paint(0);
@@ -15164,7 +15186,7 @@ async function openStagePreview(){
   }
   const panel=$('#stageTemplate').content.firstElementChild.cloneNode(true);
   const get=id=>panel.querySelector('#stage'+id);
-  const output=get('Output'),ctx=output.getContext('2d');
+  const output=get('Output');
   const source=get('Source'),small=source.getContext('2d',{willReadFrequently:true});
   const buffer=document.createElement('canvas');
   buffer.width=1280;buffer.height=720;
@@ -15182,8 +15204,10 @@ async function openStagePreview(){
   }
   const groups=[...roots.values()];
   const choices=groups.filter(g=>g.root.type!=='background');
-  function raster(list,f,performance){
-    Art.draw(buffer,s,f,images,true,ShaderArt.playbackWidth,{layers:list,view:LipArt.full,performance,preview:true});
+  function raster(list,f,performance,exporting=false){
+    const issue=Art.draw(buffer,s,f,images,true,exporting?1280:ShaderArt.playbackWidth,
+      {layers:list,view:LipArt.full,performance,preview:!exporting});
+    if(issue&&exporting)throw issue;
   }
   // Sample alpha once at a reference pose. Re-measuring every frame would
   // pin a jumping actor to the floor and make a waving arm move its feet.
@@ -15232,7 +15256,7 @@ async function openStagePreview(){
     if(object.selectedIndex<0)object.selectedIndex=Math.max(0,choices.findIndex(g=>g.role==='upright'));
     select();drawStage();
   }
-  function stageBase(cam,line,performance){
+  function stageBase(ctx,cam,line,f,performance,exporting){
     const {point,k}=cam;
     const a=point(0,0),b=point(1280,0),c=point(1280,depth),d=point(0,depth);
     function face(points,color){
@@ -15245,7 +15269,7 @@ async function openStagePreview(){
     const side=+yaw.value>0?[b,c]:[a,d];
     face([...side,low(side[1]),low(side[0])],'#302b42');
     const scenery=new Set(groups.filter(g=>g.role==='set').flatMap(g=>g.layers));
-    raster(layers.filter(l=>scenery.has(l)),at,performance);
+    raster(layers.filter(l=>scenery.has(l)),f,performance,exporting);
     ctx.save();
     ctx.setTransform(...cam.wall);
     ctx.fillStyle='#262639';ctx.fillRect(0,0,1280,line);
@@ -15255,7 +15279,7 @@ async function openStagePreview(){
     ctx.drawImage(buffer,0,line,1280,720-line,0,0,1280,depth);
     ctx.fillStyle='#c8b4ff26';ctx.fillRect(0,0,1280,depth);
     ctx.strokeStyle='#e3d8ff75';ctx.lineWidth=2/k;ctx.strokeRect(0,0,1280,depth);
-    if(grid.checked){
+    if(!exporting&&grid.checked){
       ctx.beginPath();
       for(let x=80;x<1280;x+=80){ctx.moveTo(x,0);ctx.lineTo(x,depth)}
       for(let y=80;y<depth;y+=80){ctx.moveTo(0,y);ctx.lineTo(1280,y)}
@@ -15264,26 +15288,33 @@ async function openStagePreview(){
     ctx.restore();
   }
   let marker;
-  function drawStage(){
-    const line=+fold.value,cam=camera(output.width,output.height,+yaw.value,+pitch.value,line);
-    const performance=LipArt.performance(s,at,images);
-    ctx.clearRect(0,0,output.width,output.height);
-    stageBase(cam,line,performance);
+  // The same projection renders the preview, stills and both WebM paths.
+  // Exporting to a separate surface keeps the preview playhead untouched.
+  function paint(target,f){
+    const exporting=target!==output,ctx=target.getContext('2d');
+    const {width,height}=target;
+    const line=+fold.value,cam=camera(width,height,+yaw.value,+pitch.value,line);
+    const performance=LipArt.performance(s,f,images);
+    const background=ctx.createRadialGradient(width*.48,height*.4,0,width*.48,height*.4,width*.55);
+    background.addColorStop(0,'#2b2942');background.addColorStop(1,'#13131b');
+    ctx.fillStyle=background;ctx.fillRect(0,0,width,height);
+    stageBase(ctx,cam,line,f,performance,exporting);
     const actors=[];
     for(const g of groups)if(g.role==='upright'){
-      const p=Scene.pose(s,g.root,at);
+      const p=Scene.pose(s,g.root,f);
       const x=g.x+p.x-g.pose.x,y=g.foot+(g.walk?p.y-g.pose.y:0);
       actors.push({g,x,y,...cam.place(x,y)});
     }
     // Sort on the camera axis. Stable ties preserve the editor's paint order.
     for(const {g,x,y,left,top} of actors.sort((a,b)=>a.order-b.order)){
-      raster(g.layers,at,performance);
+      raster(g.layers,f,performance,exporting);
       ctx.save();
       ctx.translate(left,top);ctx.scale(cam.k,cam.k);
       ctx.drawImage(buffer,-x,-y);
       ctx.restore();
     }
-    raster(layers,at,performance);
+    if(exporting)return;
+    raster(layers,f,performance);
     small.fillStyle='#141420';small.fillRect(0,0,480,270);
     small.drawImage(buffer,0,0,480,270);
     const edge=line*270/720;
@@ -15297,8 +15328,9 @@ async function openStagePreview(){
     for(const el of [yaw,pitch,fold,foot]){
       el.labels[0].querySelector('output').textContent=el===yaw||el===pitch?Math.round(+el.value)+'°':el.value+' px';
     }
-    scrub.value=at;get('Time').textContent=timecode(at);
+    scrub.value=f;get('Time').textContent=timecode(f);
   }
+  const drawStage=()=>paint(output,at);
   function dragView(target,update){
     let origin;
     target.onpointerdown=e=>{
@@ -15335,6 +15367,31 @@ async function openStagePreview(){
   walk.onchange=()=>{selected().walk=walk.checked;drawStage()};
   get('Reset').onclick=reset;
   get('Close').onclick=()=>dialog.close();
+  const name=(sample?'Pip and the Spotlight':Scenes.name)+'-stage';
+  get('Png').onclick=()=>{
+    stop();
+    const still=output.cloneNode(false),frameNumber=at;
+    try{
+      paint(still,frameNumber);
+      still.toBlob(blob=>{
+        if(blob)download(blob,name+'-'+frameNumber+'.png');
+        else toast('Couldn’t save the stage frame.');
+      });
+    }catch(error){toast('Couldn’t export the stage frame. '+error.message)}
+  };
+  get('Video').onclick=()=>{
+    stop();
+    const film=Movie.create(s),reel=Movie.sequence(film,images);
+    film.name=name;
+    // Rebase the original music window instead of starting the song again.
+    // A negative start preserves the loop phase and both fade envelopes.
+    const clip=sample?null:Scenes.timing(s);
+    if(clip?.music&&clip.music.end>clip.from&&clip.music.from<clip.from+s.length){
+      const music=clip.music;
+      reel.music=reel.clips[0].music={...music,from:music.from-clip.from,end:music.end-clip.from};
+    }
+    presentMovie(film,true,{panel,reel,paint,width:output.width,height:output.height});
+  };
   let running=false,request,start;
   function controls(){
     play.innerHTML=icon(running?'pause':'play');

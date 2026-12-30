@@ -1,4 +1,4 @@
-# 2.5D stage prototype
+# 2.5D stage
 
 Build and animate a scene in the normal 2D editor. Open the **…** menu beside the scene name and choose **2.5D stage preview**. On an empty canvas you can try Pip and the Spotlight without loading a project.
 
@@ -13,8 +13,17 @@ Build and animate a scene in the normal 2D editor. Open the **…** menu beside 
 
 ## Try your own scene
 
-Choose **Backdrop and floor** for scenery and **Upright** for characters and props. The prototype folds scenery along the mint line and turns each upright drawing toward the viewer. A rig or named group moves together. Use **Hide in preview** to isolate a problem. **Reset all** restores the inferred placements and camera.
+Choose **Backdrop and floor** for scenery and **Upright** for characters and props. The stage folds scenery along the mint line and turns each upright drawing toward the viewer. A rig or named group moves together. Use **Hide on stage** to leave a layer out of the stage and its exports. **Reset all** restores the inferred placements and camera.
 
 Watch for feet sliding, objects switching order as they cross, and parts of the scenery that should stand up. The initial foot estimate uses the visible outline of one pose. Shadows and glows can throw it off. Objects painted into a background stay attached to it, so the cat in Fireside Break lies flat with the rug. Separate artwork gives you more control.
 
-The preview plays the current scene. Closing it discards camera and placement settings and returns to the original 2D playhead. Saved projects and exports stay in 2D.
+## Export the stage
+
+Set up the camera and layer placement, then use the buttons at the top of the stage window.
+
+- **Frame · PNG** saves the displayed frame.
+- **Scene · WebM** renders the current scene from the beginning, with its audio and the matching portion of the movie soundtrack. The camera stays fixed at the angle you chose. Transitions to other scenes are excluded.
+
+Both files are **1280 × 1024**. The floor grid and placement guides stay out of the picture. When an export finishes or you cancel it, you can adjust the view and try again.
+
+Export before closing the stage. Closing it discards camera and placement settings and returns to the original 2D playhead. Saving your project and using the main **Publish** menu still work in 2D.

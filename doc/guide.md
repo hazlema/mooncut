@@ -277,7 +277,9 @@ For another example, choose **New → [Postcard](../Examples/Postcard.mooncut)**
 
 ### What happens during publishing
 
-Mooncut exports at **1280 × 720**. The timeline runs at **30 frames per second**. Use the frame numbers in the editable project when following a timing exercise.
+**Publish** exports the 2D movie at **1280 × 720**. The timeline runs at **30 frames per second**. Use the frame numbers in the editable project when following a timing exercise.
+
+For an angled view, open **… → [2.5D stage preview](stage.md)**. Choose **Scene · WebM** to export the current scene with audio or **Frame · PNG** to save a still. Both stage exports are **1280 × 1024**.
 
 - **Rendering every frame** appears for a movie with sound, transitions or an animated background when the browser supports WebCodecs VP8 and, for sound, Opus. If the browser can encode individual frames but can’t record a WebM stream, Mooncut uses this mode for silent scenes too. Mooncut renders and mixes the movie locally. A complex background can take longer than the movie’s running time.
 - **Real-time recording** captures playback and can skip frames. Mooncut uses it when available for a silent movie with a plain background, such as the Pip example, or when the required frame encoders are unavailable. Keep the tab visible. To share the exact editable timing, choose **Publish → Project Export**.
