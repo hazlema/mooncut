@@ -38,6 +38,7 @@ export async function draw(body,config,request=fetch,signal,timeout=AssetSpec.ti
 }
 // An explicit compatible model opts into the previous HTTP provider.
 export function makeHandler({name=model||'Codex',port=PORT,library=makeLibrary(),sound=makeSound(),assetTimeoutMs=drawingLimit,editTimeoutMs=editLimit,
+  fetchVersion=fetch,
   editor=new URL('../Mooncut.html',import.meta.url),voices=new URL('../Voices/',import.meta.url),
   run=model?(data,{signal,timeout})=>direct(data,{model,base,key},fetch,signal,timeout):directCodex,
   generate=model?(data,{signal,timeout})=>draw(data,{model,base,key},fetch,signal,timeout):drawCodex}={}) {
@@ -73,8 +74,19 @@ export function makeHandler({name=model||'Codex',port=PORT,library=makeLibrary()
         shaderBackgrounds:true,shaderFolder:true,assetReferences:true,assetTimeoutMs,editTimeoutMs});
     }
     const local=req.url==='/library',art=req.url==='/generate-asset',talk=!!sound&&req.url==='/sound';
-    if(req.method!=='POST'||(!local&&!art&&!talk&&req.url!=='/direct'))return send(404,{});
+    if(req.method!=='POST'||(!local&&!art&&!talk&&req.url!=='/direct'&&req.url!=='/updates'))return send(404,{});
     if(req.headers.origin!=='http://'+host||req.headers['content-type']!=='application/json')return send(403,{});
+    if(req.url==='/updates'){
+      // Release downloads redirect across origins. Fetch only the public version
+      // file, without forwarding any part of the editor request to GitHub.
+      try{
+        const response=await fetchVersion('https://github.com/hazlema/mooncut/releases/latest/download/mooncut-version.json',
+          {signal:AbortSignal.timeout(8000)});
+        if(!response.ok)return send(response.status===404?404:502,{});
+        const {tag_name}=await response.json();
+        return send(200,{tag_name});
+      }catch{return send(502,{})}
+    }
     let shader=false;
     try {
       let body='';req.setEncoding('utf8');

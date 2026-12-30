@@ -17,6 +17,20 @@ These are test builds. Windows builds are unsigned. The Mac app has a local ad h
 1. Choose **New → Talking Bear · voice demo** and press **F5**. Press **Ctrl+S** to save it, close the window and reopen Mooncut. Try **New → Three Scenes** and **F6** to play all the shots.
 2. Press **Ctrl+P** to publish a WebM, save a PNG or choose **Project Export** for an editable `.mooncut` copy. These files go to your system’s Downloads folder. A repeat download gets a numbered name.
 
+## Updates and privacy
+
+Choose **Check for updates** on the welcome screen or in the **…** menu. **Check now** asks GitHub for the latest published release. To check automatically, enable **Check on startup once a day**. Mooncut checks immediately and then on the first launch each UTC day. A green dot on **…** means a newer release is available. On desktop, copy the release link into your browser. Download and install updates yourself.
+
+The setting stays in this browser or desktop profile. Automatic checks are off by default. Clear the checkbox to turn them off again. GitHub receives ordinary network information including your IP address. Mooncut sends no project content, prompts or installation identifier.
+
+On desktop and with `npm start`, automatic checks download the latest release’s small `mooncut-version.json` file. GitHub’s public download count for this file gives us a rough measure of use. Manual checks, standalone HTML and fallback checks for releases missing the file use the public releases API and don’t add to that count.
+
+### Reading the tally
+
+Run `npm run usage` in the repository to see version checks and platform archive downloads separately. The command reads public metadata and leaves the counters unchanged. **Checks** counts downloads while that release was the latest, regardless of the version people were running. A dash means the release has no version file. Leave automatic checks off on development machines to exclude your own checks.
+
+One person opening Mooncut on five different days can contribute five checks. Offline use and people who leave the setting off are missing, and bots can fetch release files. Use this to gauge activity over time. It can’t tell you how many distinct people used Mooncut.
+
 ## Workspaces and voices
 
 Projects, workspace assets and shared backgrounds stay in your desktop library when you replace the app. To bring in an existing movie, choose **New → Open project…** and save it with **Ctrl+S**.
@@ -90,7 +104,7 @@ An extracted MinGW toolchain with `dist/.tools/mingw/bin/x86_64-w64-mingw32-gcc`
 [Desktop release](../.github/workflows/desktop-release.yml) builds on Linux, Windows and [Intel macOS runners](https://docs.github.com/en/actions/reference/runners/github-hosted-runners). Each job tests its own archive. The Windows job also opens and closes the editor with a disposable data folder.
 
 - **Test builds** — Push to `standalone` and open **Actions → Desktop release** to download the artifacts from that run. Once the workflow is on the default branch, you can also choose **Run workflow** and select a branch. Branch pushes and [manual runs](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch) never create a release.
-- **Draft a version** — Keep the versions in [tauri.conf.json](../src-tauri/tauri.conf.json) and [Cargo.toml](../src-tauri/Cargo.toml) together. Refresh [Cargo.lock](../src-tauri/Cargo.lock) with `cargo check --manifest-path src-tauri/Cargo.toml` after changing the version. Push a matching tag such as `v0.1.0` on the commit you tested. After all jobs pass, GitHub creates a **draft** with the three archives and checksums. Review the notes and test the downloads before choosing **Publish release**.
+- **Draft a version** — Keep the versions in [tauri.conf.json](../src-tauri/tauri.conf.json) and [Cargo.toml](../src-tauri/Cargo.toml) together. Refresh [Cargo.lock](../src-tauri/Cargo.lock) with `cargo check --manifest-path src-tauri/Cargo.toml` after changing the version. Push a matching tag such as `v0.1.0` on the commit you tested. After all jobs pass, GitHub creates a **draft** with the three archives, checksums and `mooncut-version.json` for automatic update checks. Review the notes and test the downloads before choosing **Publish release**.
 
 ## Make a local Linux folder
 

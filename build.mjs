@@ -21,10 +21,12 @@ for(const name of ['Pip-and-the-Spotlight','Pip-starter','Northern-Lights','Thre
   projects[name]=project;
 }
 const embed=value=>JSON.stringify(value).replaceAll('<','\\u003c');
-const code='const bearSvg='+embed(example('Bear'))+',lampSvg='+embed(example('Lamp-rigged'))+',exampleDrawings='+embed(drawings)+';\n'+
+const version=JSON.parse(readFileSync(new URL('./src-tauri/tauri.conf.json',import.meta.url),'utf8')).version;
+const code='const mooncutVersion='+embed(version)+';\n'+
+  'const bearSvg='+embed(example('Bear'))+',lampSvg='+embed(example('Lamp-rigged'))+',exampleDrawings='+embed(drawings)+';\n'+
   'const exampleBackgrounds='+embed(backgrounds)+',exampleActors='+embed(actors)+';\n'+
   'const exampleProjects='+embed(projects)+',exampleMedia='+embed([...mediaIndex.keys()])+';\n'+
-  ['rig','flyby','speech','scene','movie','svg-parts','template','commands','command-templates','contract','lip-art','art','shader-spec','shader-clock','beats','shader-art','shader-panel','render','icons','voice-pack','player','audio-panel','timeline','workspace','canvas-geometry','canvas-transform','catalog','asset-store','request-time','director','mentions','studio','svg-rig','svg-editor','asset-media','asset-spec','asset-references','asset-generator','asset-browser','scenes','soundtrack','transitions','scene-grid','workspace-picker','webm','frame-export','movie-player','voice-presets','sound-voices','talk','command-runner','command-panel','editor'].map(name=>read(name+'.js')).join('\n');
+  ['rig','flyby','speech','scene','movie','svg-parts','template','commands','command-templates','contract','lip-art','art','shader-spec','shader-clock','beats','shader-art','shader-panel','render','icons','voice-pack','player','updates','audio-panel','timeline','workspace','canvas-geometry','canvas-transform','catalog','asset-store','request-time','director','mentions','studio','svg-rig','svg-editor','asset-media','asset-spec','asset-references','asset-generator','asset-browser','scenes','soundtrack','transitions','scene-grid','workspace-picker','webm','frame-export','movie-player','voice-presets','sound-voices','talk','command-runner','command-panel','editor'].map(name=>read(name+'.js')).join('\n');
 const imageUrl=(file,type)=>'data:image/'+type+';base64,'+readFileSync(new URL('./src/'+file,import.meta.url),'base64');
 const html=read('layout.html')
   .replace('/*mooncut-favicon*/',imageUrl('mooncut-favicon.png','png'))

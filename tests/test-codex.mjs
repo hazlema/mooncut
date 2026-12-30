@@ -153,3 +153,24 @@ else if(payload.selected){
   setTimeout(()=>controller.abort(),60);
   await assert.rejects(pending,/Cancelled/);
 });
+
+test('update checks require a local POST and forward no editor data to GitHub',async()=>{
+  const calls=[],url='/updates';
+  const handle=makeHandler({fetchVersion:async(target,options)=>{
+    calls.push({target,options});
+    return Response.json({tag_name:'v1.2.3',extra:'ignored'});
+  }});
+  assert.equal((await request(handle,null,{url})).code,404);
+  assert.equal((await request(handle,{}, {url,origin:'https://example.org'})).code,403);
+  assert.equal(calls.length,0);
+  const response=await request(handle,{url:'https://example.org',prompt:'private'},{url});
+  assert.equal(response.code,200);
+  assert.deepEqual(response.data,{tag_name:'v1.2.3'});
+  assert.equal(calls.length,1);
+  assert.equal(calls[0].target,'https://github.com/hazlema/mooncut/releases/latest/download/mooncut-version.json');
+  assert.deepEqual(Object.keys(calls[0].options),['signal']);
+  for(const [status,expected] of [[404,404],[500,502],[200,502]]){
+    const broken=makeHandler({fetchVersion:async()=>new Response('invalid',{status})});
+    assert.equal((await request(broken,{},{url})).code,expected);
+  }
+});

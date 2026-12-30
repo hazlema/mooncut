@@ -81,5 +81,6 @@ jobs:
         run: |
           sha256sum --check "Mooncut-$GITHUB_REF_NAME-linux-x64.tar.xz.sha256" \
             "Mooncut-$GITHUB_REF_NAME-windows-x64.zip.sha256" "Mooncut-$GITHUB_REF_NAME-macos-x64.zip.sha256"
+          printf '{"tag_name":"%s"}\n' "$GITHUB_REF_NAME" > mooncut-version.json
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --draft \
-            --title "Mooncut $GITHUB_REF_NAME" --generate-notes ./*.tar.xz ./*.zip ./*.sha256
+            --title "Mooncut $GITHUB_REF_NAME" --generate-notes ./*.tar.xz ./*.zip ./*.sha256 mooncut-version.json

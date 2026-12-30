@@ -17,6 +17,8 @@ Unzip the download, open the folder, and double-click **Mooncut.html**. You can 
 
 **[Mooncut for desktop](doc/desktop.md)** opens the editor in its own window, starts and stops the local server for you, and keeps a separate workspace by default. The [build guide](doc/desktop.md#build-a-release) covers Linux x64, Windows x64 and Intel Macs.
 
+Choose **… → Check for updates** to check GitHub for a newer release. [Daily startup checks](doc/desktop.md#updates-and-privacy) are optional and off by default.
+
 Choose **New → [Pip and the Spotlight](Examples/Pip-and-the-Spotlight.mooncut)** and press **F5** to watch the chase. To direct your own take on the same stage, choose **New → Pip starter scene**.
 
 > Have the spotlight chase Pip. The first two times it catches him, he bolts. The third time, hold for half a second. Then he realizes he has an audience and starts dancing.

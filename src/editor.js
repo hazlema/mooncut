@@ -533,7 +533,8 @@ $('#project').onclick=e=>dropdown(e.currentTarget,[
   ['Scene length',()=>$('#duration').click()],['Workspace projects…',WorkspacePicker.browse],
   ['Save to workspace',WorkspacePicker.save,null,'S'],['Save as…',WorkspacePicker.saveAs],
   ['Open project…',()=>$('#load').click()],
-  ['Commands & shortcuts',()=>$('#help').click()]
+  ['Commands & shortcuts',()=>$('#help').click()],
+  [Updates.label(),Updates.open]
 ],{heading:Scenes.name});
 $('#export').onclick=e=>dropdown(e.currentTarget,[
   ['Video · WebM'+(Scenes.count>1?' · All '+Scenes.count+' scenes':''),exportVideo],
@@ -610,4 +611,4 @@ document.addEventListener('keydown',e=>{
   const btn={' ':'play',arrowleft:'prev',arrowright:'next',home:'first',end:'last',f:'full'}[key];
   if(btn){e.preventDefault();$('#'+btn).click()}
 });
-refresh();intro();WorkspacePicker.resume();
+refresh();intro();WorkspacePicker.resume();Updates.start();

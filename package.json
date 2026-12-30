@@ -9,6 +9,7 @@
     "release": "node tools/desktop.mjs release",
     "test:release": "node tests/test-release.mjs",
     "test:desktop": "node --test tests/test-desktop.mjs",
+    "usage": "node tools/usage.mjs",
     "voices": "node tools/setup-voices.mjs",
     "build": "node build.mjs",
     "test": "node tests/test.mjs"

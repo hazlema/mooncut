@@ -48,6 +48,14 @@
 #welcome p{font-size:14px;color:#bdbbcf;margin:9px 0 21px}
 #welcome .group{gap:10px}
 #welcome button{pointer-events:auto;height:39px;padding:0 16px;font-size:13px;gap:9px}
+#welcome #welcomeUpdates{position:absolute;bottom:10px;right:10px;height:28px;padding:0 8px;color:var(--lav);font-size:12px}
+@container (max-height:340px) or (max-width:420px){#welcome #welcomeUpdates{display:none}}
+#project.hasUpdate{position:relative}
+#project.hasUpdate::after{content:'';position:absolute;top:3px;right:1px;background:#79f1d5;width:7px;height:7px;border-radius:50%}
+.updates label{justify-content:flex-start;gap:8px}
+.updates input[type=checkbox]{width:auto;accent-color:var(--lav)}
+.updates #releaseUrl{flex:1;font-size:12px}
+.updates p:last-child{font-size:13px;color:#bdbbcf}
 #examples span{display:flex;margin-left:4px}
 #examples img{margin-left:-6px;width:26px;height:26px;object-fit:cover;background:#854a45;border:1.5px solid #25252d;border-radius:50%}
 #app:not(.advanced,.big,.empty) #fileNames{display:block}
