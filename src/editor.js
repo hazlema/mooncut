@@ -237,9 +237,9 @@ function inspector(id) {
     }
     $('#recordKey').onclick=()=>{
       if(!value.reportValidity()||value.value==='')return;
-      const k=channel.value,points=new Map(target.keys[k]||[]);
-      if(!points.size&&keyFrame>l.from)points.set(l.from,target[k]);
-      points.set(keyFrame,+value.value);saveKeys([...points].sort((a,b)=>a[0]-b[0]));
+      const k=channel.value,points=structuredClone(target.keys[k]||[]);
+      if(!points.length&&keyFrame>l.from)points.push([l.from,target[k]]);
+      Scene.putKey(points,keyFrame,+value.value);saveKeys(points);
     };
     $('#dropKeys').onclick=()=>saveKeys(null);
   }
@@ -386,12 +386,12 @@ for(const el of [$('#file'),$('#photos'),$('#svgImage')])el.onchange=()=>{import
 for(const el of [$('#svgRig'),$('#editSvg')])el.onchange=()=>{SvgRig.open(el.files[0],el.id==='editSvg'?'edit':'auto');el.value=''};
 document.addEventListener('dragover',e=>{
   e.preventDefault();
-  if($('dialog[open]'))return;
+  if($('dialog[open]')||MotionDesigner.active)return;
   $('#drop').textContent=e.dataTransfer.items[0]?.type==='image/svg+xml'?'Drop an SVG to rig it or add a saved rig':'Drop images, SVGs, audio or .glsl backgrounds here';
   document.body.classList.add('dragging');
 });
 document.addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('dragging')});
-document.addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('dragging');if(!$('dialog[open]'))importFiles([...e.dataTransfer.files])});
+document.addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('dragging');if(!$('dialog[open]')&&!MotionDesigner.active)importFiles([...e.dataTransfer.files])});
 function rigData(project) {
   return {version:2,scene:project,media:Movie.media([project],files),frame,folded:[...folded].filter(id=>Scene.get(project,id)),rig:true};
 }
@@ -579,6 +579,13 @@ document.addEventListener('keydown',e=>{
   runProjectShortcut(action);
 },true);
 document.addEventListener('keydown',e=>{
+  if(MotionDesigner.active&&!dialog.open){
+    if(e.key==='Escape'){if(!drag)MotionDesigner.exit();return}
+    if(!e.target.matches('input,select')&&['Delete','Backspace'].includes(e.key)){
+      e.preventDefault();if(!drag&&!e.repeat)MotionDesigner.remove();return;
+    }
+    if(['s','g','b','a'].includes(e.key.toLowerCase())||e.altKey)return;
+  }
   if(e.key==='Escape'){
     menu.hidden=true;
     if(!dialog.open){

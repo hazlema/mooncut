@@ -30,6 +30,7 @@ const Workspace=(()=>{
   window.addEventListener('resize',fit);
   function switchView(full){
     if(drag||recording||dialog.open||(!full&&expanded()))return;
+    if(MotionDesigner.active)MotionDesigner.exit();
     if(advanced()&&!expanded()){
       scrollTop=$('#scroll').scrollTop;scrollLeft=$('#scroll').scrollLeft;
       lastSelection=focusLayer;lastFrame=frame;

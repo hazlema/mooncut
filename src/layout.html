@@ -61,6 +61,7 @@
       </div>
       <div id="fileNames"></div>
       <svg width="0" height="0" aria-hidden="true" style="position:absolute;visibility:hidden"><path id="measurePath"/></svg>
+      <canvas id="motionOverlay" width="1280" height="720" hidden aria-label="Motion path and keyframes"></canvas>
       <div id="resizeBox" role="group" aria-label="Resize selection" hidden>
         <button data-corner="nw" aria-label="Resize from top left"></button>
         <button data-corner="ne" aria-label="Resize from top right"></button>
@@ -95,6 +96,7 @@
         <button id="sceneTracks" aria-controls="rows" aria-pressed="true" title="Show whole drawings, groups and standalone layers">Scene</button>
         <button id="partTracks" aria-controls="rows" aria-pressed="false" title="Show every layer and rig part">All parts</button>
       </div>
+      <button id="motionToggle" aria-label="Motion Designer" aria-pressed="false" title="Motion Designer" disabled><i data-i="motion"></i><span>Motion Designer</span></button>
       <button class="mini" id="add" title="Add a layer" data-i="plus"></button>
       <i class="sep"></i>
       <div id="regionTools">
@@ -134,6 +136,68 @@
   </section>
 </main>
 <aside>
+  <section id="motionPanel" aria-label="Motion Designer" hidden>
+    <div class="panelhead"><i class="lav" data-i="motion"></i><strong>Motion Designer</strong><div class="flex"></div><button id="motionDone" class="accent" title="Exit Motion Designer (Esc)">Done</button></div>
+    <div class="motionBody">
+      <div class="group"><strong id="motionName"></strong><div class="flex"></div><span id="autoKey">◆ Auto-key</span></div>
+      <p id="motionHint"></p>
+      <div id="motionProperties" role="group" aria-label="Animated properties"></div>
+      <button id="motionReaction" class="outline" hidden>Edit reaction</button>
+      <div class="group" id="motionPreset" hidden><span id="motionPresetName"></span><div class="flex"></div><button class="outline" id="motionConvert" title="Replace the preset with fitted keys. Undo restores the preset.">Convert to keyframes</button></div>
+      <div class="motionSection">
+        <div class="group">
+          <button id="motionPrev" data-i="prev" title="Previous key"></button>
+          <strong id="motionFrame"></strong>
+          <button id="motionNext" data-i="next" title="Next key"></button><div class="flex"></div>
+          <button class="outline" id="motionKey"></button>
+        </div>
+        <div id="motionValues"></div>
+        <div class="group" id="motionBounds">
+          <label><input id="motionConstrain" type="checkbox" checked> Keep points in frame</label>
+          <button id="motionRecover" class="outline" hidden>Bring into frame</button>
+        </div>
+      </div>
+      <div class="motionSection" id="motionCurve">
+        <div id="motionVisibility">
+          <div class="group">
+            <label for="motionNearby">Nearby keys</label>
+            <output for="motionNearby" id="motionCount">3 each side</output>
+            <button id="motionAll" aria-pressed="false" title="Show and edit the full path">All</button>
+          </div>
+          <input id="motionNearby" type="range" min="1" max="10" value="3" aria-valuetext="3 each side">
+          <div class="group">
+            <label title="Uncheck to hide distant keys completely"><input id="motionFade" type="checkbox" checked> Fade distant keys</label>
+            <label><input id="motionDots" type="checkbox" checked> Frame dots</label>
+          </div>
+        </div>
+        <div id="motionShape">
+          <strong>Path point</strong>
+          <div class="group">
+            <button data-shape="smooth" title="Link the two handles">Smooth</button>
+            <button data-shape="corner" title="Move handles independently">Corner</button>
+            <button data-shape="straight" title="Straighten the adjoining segments">Straight</button>
+          </div>
+        </div>
+        <label class="group" id="motionTiming">To next key
+          <select id="motionEase">
+            <option value="" disabled>Original timing</option>
+            <option value="linear">Linear</option>
+            <option value="in">Ease in</option>
+            <option value="out">Ease out</option>
+            <option value="both">Ease in &amp; out</option>
+          </select>
+        </label>
+      </div>
+      <div class="motionSection" id="motionView">
+        <div class="group"><label><input id="motionGhosts" type="checkbox"> Onion skin</label>
+          <select id="motionOffset" aria-label="Onion skin interval">
+            <option value="0">Adjacent keys</option><option value="1">±1 frame</option>
+            <option value="5" selected>±5 frames</option><option value="10">±10 frames</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </section>
   <div id="conversation">
     <div class="panelhead"><i class="lav" data-i="spark"></i><strong>Scene agent</strong><div class="flex"></div>
       <button id="help" data-i="help" title="Commands and shortcuts"></button>
@@ -268,6 +332,14 @@
     <p>Click the workspace name to choose a folder, the project name to browse movies or the scene number to browse shots. Projects in one workspace share assets. Use <strong>… → Save to workspace</strong> to save or <strong>Save as…</strong> for a separate version.</p>
     <p>In <strong>Scenes</strong>, choose <strong>New scene</strong> to add a blank shot. Click a thumbnail to open it and close the grid. Drag the six dots to reorder shots or focus a thumbnail and press Alt+← or →.</p>
     <p>Use <strong>…</strong> under a thumbnail to save that scene as an editable file, duplicate it or delete it. A duplicate appears after the original. Deleting a scene asks for confirmation.</p>
+  </details>
+  <details>
+    <summary>Motion Designer</summary>
+    <p><strong>Keep points in frame</strong> limits position edits. For a deliberate entrance or exit, turn it off. To recover an offscreen point, select its timeline diamond and drag the gold arrow at the edge or click <strong>Bring into frame</strong>.</p>
+    <p>When a path doubles back, use <strong>Nearby keys</strong> to focus on the keys before and after the playhead. Faded points ignore clicks. Clear <strong>Fade distant keys</strong> to hide them, or choose <strong>All</strong> to edit the full path.</p>
+    <p>Open <strong>Timeline</strong> and select an unlocked drawing. Choose <strong>Motion Designer</strong> beside <strong>All parts</strong>. Drag at one frame, scrub, then drag again. Mooncut adds position keys and shows a dot for each frame. Pick <strong>All parts</strong> before starting to pose a joint.</p>
+    <p>Click a point to go to its frame. Drag it to change the pose, double-click the path to add a point or drag a timeline diamond to change its timing. At a key, choose <strong>Smooth</strong> for linked handles, <strong>Corner</strong> for independent handles or <strong>Straight</strong> to straighten adjoining segments.</p>
+    <p>Choose a property to edit it. Try <strong>Onion skin</strong> to see neighboring poses. <strong>Space</strong> previews the scene. <strong>Done</strong> or <strong>Escape</strong> returns to normal editing.</p>
   </details>
   <details>
     <summary>Timeline, trimming and layers</summary>

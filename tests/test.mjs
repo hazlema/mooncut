@@ -1,3 +1,4 @@
+import './test-motion.mjs';
 import './test-rig.mjs';
 import './test-stage.mjs';
 import './test-command-templates.mjs';

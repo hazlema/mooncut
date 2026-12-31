@@ -1,6 +1,7 @@
 // The project is a stack of addressable layers. Neither rendering nor
 // changing a property depends on the layer's display name.
 const Scene=(()=>{
+  const curves=typeof module!=='undefined'?require('./curves.js'):Curves;
   const artwork=()=>typeof module!=='undefined'?require('./template.js').parts:Template.parts;
   const fps=30,clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const fadeKeys=['fadeIn','fadeOut'];
@@ -10,7 +11,7 @@ const Scene=(()=>{
   const createTypes=['folder','text','path',...shapes];
   const rig=(typeof module!=='undefined'?require('./rig.js'):setupRig)({
     get:(s,id)=>get(s,id),check,clamp,object:x=>object(x),only,basePose,segmentAt:(...args)=>segmentAt(...args),
-    segments,ranges,sample,timelineFrame,moveClip:editSegment,anchor,sourceTime:sourceFrame
+    segments,ranges,sample,putKey:curves.put,timelineFrame,moveClip:editSegment,anchor,sourceTime:sourceFrame
   });
   const copy=x=>structuredClone(x);
   const get=(s,id)=>s.layers.find(l=>l.id===id);
@@ -120,7 +121,7 @@ const Scene=(()=>{
         const track=l.keys[k];let last=-1;
         check(Array.isArray(track)&&track.length>0&&track.length<=240,'Use 1–240 keyframes per property.');
         for(const pair of track){
-          check(Array.isArray(pair)&&pair.length===2&&Number.isInteger(pair[0])&&pair[0]>last&&pair[0]<s.length&&valid(pair[1]),'Check keyframes on '+l.name+' · '+k+'. Frames must be in increasing order.');
+          check(Array.isArray(pair)&&(pair.length===2||pair.length===3&&curves.valid(pair[2]))&&Number.isInteger(pair[0])&&pair[0]>last&&pair[0]<s.length&&valid(pair[1]),'Check keyframes on '+l.name+' · '+k+'. Frames must be in increasing order.');
           last=pair[0];
         }
       }
@@ -450,17 +451,20 @@ const Scene=(()=>{
     for(let i=1;i<track.length;i++){
       const [t,b]=track[i];if(f>t)continue;
       const [prev,a]=track[i-1],u=(f-prev)/(t-prev);
+      if(track[i-1][2]||track[i][2])return curves.sample(track[i-1],track[i],u);
       return a+(b-a)*u*u*(3-2*u);
     }
     return track.at(-1)[1];
   }
-  function basePose(s,l,f){
-    const source=sourceFrame(s,l,f)??f;
+  function basePose(s,l,f,source=sourceFrame(s,l,f)??f){
     const folder=l.type==='folder'&&(l.fade||l.motion!=='still')?rig.span(s,l,true)[0]:null;
     const p={...l},age=source-(folder?folder.from:l.segments?l.from:anchor(s,l));
     const length=!l.fade&&l.motion==='still'?1:folder?folder.to-folder.from+1:l.segments?l.to-l.from+1:finish(s,l)-start(s,l)+1;
     p.age=age;
-    for(const [k,track] of Object.entries(l.keys))p[k]=sample(track,source);
+    for(const [k,track] of Object.entries(l.keys)){
+      const v=sample(track,source);
+      p[k]=visual[k]?clamp(v,...visual[k]):v;
+    }
     if(l.fade)p.opacity*=clamp(Math.min(age+1,length-age)/l.fade,0,1);
     if(l.type!=='audio'&&(l.fadeIn||l.fadeOut||l.segments))p.opacity*=fadeLevel(segmentAt(s,l,f),f);
     const t=age/Math.max(1,length-1);
@@ -559,7 +563,7 @@ const Scene=(()=>{
           if(k==='placementAngle'&&v===0){delete l.placementAngle;continue}
           if(Object.hasOwn(l.keys,k)&&typeof v==='number'){
             const shift=v-l[k];
-            l.keys[k]=l.keys[k].map(([t,n])=>[t,n+shift]);
+            for(const key of l.keys[k])key[1]+=shift;
           }
           l[k]=copy(v);
         }
@@ -668,7 +672,14 @@ const Scene=(()=>{
       for(const k of ['x','y','scale']){
         const adjust=v=>clamp(k==='scale'?v*factor:v+shift[k]*(factor-1),...visual[k]);
         op.set[k]=adjust(part[k]);
-        if(part.keys[k])op.keys[k]=part.keys[k].map(([t,v])=>[t,adjust(v)]);
+        if(part.keys[k])op.keys[k]=part.keys[k].map(([t,v,c])=>{
+          const key=[t,adjust(v)];
+          if(c){
+            key.push({...c});
+            if(k==='scale')for(const side of ['in','out'])if(c[side]!=null)key[2][side]*=factor;
+          }
+          return key;
+        });
       }
       if(part.reaction?.keys.scale){
         op.reaction=copy(part.reaction);
@@ -762,7 +773,7 @@ const Scene=(()=>{
       if(l.follow)l.follow.offset=time(l.follow.offset);
       if(l.segmentAnchor!==undefined)l.segmentAnchor=time(l.segmentAnchor);
       for(const [k,points] of Object.entries(l.keys))
-        l.keys[k]=Array.from(new Map(points.map(([t,n])=>[time(t),n])));
+        l.keys[k]=Array.from(new Map(points.map(([t,...rest])=>[time(t),[time(t),...rest]])).values());
     }
     s.length=length;
     for(const l of s.layers)if(l.speech)fitDialogue(scene,s,l);
@@ -778,7 +789,7 @@ const Scene=(()=>{
     });
     return validate(s);
   }
-  const api={rig,basePose,fps,clamp,shapes,createTypes,motion,blank,layer,isShader,withShader,sample,validate,ranges,fields,apply,pose,start,finish,uid,get,idOK,resize,storyboard,members,translate,toggleLock,
+  const api={rig,putKey:curves.put,basePose,fps,clamp,shapes,createTypes,motion,blank,layer,isShader,withShader,sample,validate,ranges,fields,apply,pose,start,finish,uid,get,idOK,resize,storyboard,members,translate,toggleLock,
     segments,segmentAt,sourceFrame,timelineFrame,moveBounds,trimBounds,trim,audioFrames,audioRange,audioRoom,audioVolume,fadeKeys,fadeLevel,audioFadeLevel,audible,withAudioIn,dialogueEnd,scaleAbout,rotateAbout};
   const speech=(typeof module!=='undefined'?require('./speech.js'):setupSpeech)(api);
   return {...api,speech};

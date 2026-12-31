@@ -1,6 +1,6 @@
 // Layer positions and keys remain in their original project coordinates.
 // A mount converts that rest space into the parent's local space.
-function setupRig({get,check,clamp,object,only,basePose,segmentAt,segments,ranges,sample,timelineFrame,moveClip,anchor,sourceTime}){
+function setupRig({get,check,clamp,object,only,basePose,segmentAt,segments,ranges,sample,putKey,timelineFrame,moveClip,anchor,sourceTime}){
   const visual=l=>l&&l.type!=='audio'&&l.type!=='background';
   // Keep dormant position tracks in the project so releasing a pin is lossless.
   function controls(l){
@@ -297,13 +297,13 @@ function setupRig({get,check,clamp,object,only,basePose,segmentAt,segments,range
     return degrees(angle(to)-angle(from));
   }
   function rotationKey(s,l,f,delta){
-    const t=sourceTime(s,l,f),track=new Map(l.keys.rotation||[]);
+    const t=sourceTime(s,l,f),track=structuredClone(l.keys.rotation||[]);
     check(t!=null,'Move the playhead onto the joint’s clip first.');
-    const start=track.size?sample(l.keys.rotation,t):l.rotation;
-    if(!track.size&&t>l.from)track.set(l.from,l.rotation);
+    const start=track.length?sample(l.keys.rotation,t):l.rotation;
+    if(!track.length&&t>l.from)track.push([l.from,l.rotation]);
     const limits=l.limits||[-7200,7200];
-    track.set(t,clamp(clamp(start,...limits)+delta,...limits));
-    return {id:l.id,keys:{rotation:[...track].sort((a,b)=>a[0]-b[0])}};
+    putKey(track,t,clamp(clamp(start,...limits)+delta,...limits));
+    return {id:l.id,keys:{rotation:track}};
   }
   function turn(s,l,f,from,to){
     const center=point(matrix(pose(s,l,f)),...l.pivot);

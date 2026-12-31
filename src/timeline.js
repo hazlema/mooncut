@@ -296,7 +296,7 @@ function rows(preview=false) {
   body.innerHTML=list.map(row=>{
     const l=row.layer;
     const {id,type}=l, title=esc(l.name);
-    const keys=Object.entries(l.keys),clip=esc(clipLabel(l,keys));
+    const keys=Object.entries(l.keys).filter(([k])=>!MotionDesigner.active||id!==focusLayer||MotionDesigner.channels.includes(k)),clip=esc(clipLabel(l,keys));
     const markers=[...new Set(keys.flatMap(([,points])=>points.map(p=>p[0])))].sort((a,b)=>a-b);
     const keyframes=markers.map(t=>{
       const at=Scene.timelineFrame(scene,l,t);
@@ -345,6 +345,12 @@ function rows(preview=false) {
       layerLabel(row,title,movable)+
       '<div class="track">'+clips+keyframes+cue+'</div></div>';
   }).join('');
+  if(MotionDesigner.active){
+    for(const row of body.children){
+      if(!row.classList.contains('selected'))row.inert=true;
+      else for(const node of row.querySelectorAll('.label,.clip,.reactionBar'))node.inert=true;
+    }
+  }
   if(shift)scroll.scrollTop=top+shift;
   for(const thumb of body.querySelectorAll('[data-thumb]')){
     const old=thumbs?.get(thumb.dataset.thumb);
@@ -393,7 +399,17 @@ function keyEdit(id,old,f,base){
     if(!part||f<part.from||f>part.to)throw Error('Keep the keyframe inside its segment.');
     old=Scene.sourceFrame(base,l,old);f=Scene.sourceFrame(base,l,f);
   }
-  for(const points of Object.values(keys))for(const p of points)if(p[0]===old)p[0]=f;
+  if(MotionDesigner.active&&MotionDesigner.channels.length===2&&old!==f){
+    // A position marker may originally belong to just one axis. Keep the
+    // point in place when retiming it across the other axis's animation.
+    for(const k of MotionDesigner.channels)if(keys[k]&&!keys[k].some(p=>p[0]===old)){
+      Scene.putKey(keys[k],old,Scene.sample(keys[k],old),true);
+    }
+  }
+  for(const [k,points] of Object.entries(keys)){
+    if(MotionDesigner.active&&!MotionDesigner.channels.includes(k))continue;
+    for(const p of points)if(p[0]===old)p[0]=f;
+  }
   return Scene.apply(base,[{id,keys}]);
 }
 function atFrame(e) {
@@ -577,9 +593,10 @@ $('#tracks').onpointerdown=e=>{
   document.activeElement?.blur();
   const key=target.closest('[data-key]')?.dataset.key;
   const id=target.closest('[data-id]')?.dataset.id;
-  if(id)selectLayer(id);
+  if(MotionDesigner.active&&id&&id!==focusLayer)return;
+  if(id&&!MotionDesigner.active)selectLayer(id);
   drag={id,key:Rig.locked(scene,Scene.get(scene,id))?undefined:key,base:scene};$('#tracks').setPointerCapture(e.pointerId);
-  const clip=target.closest('.movable');
+  const clip=!MotionDesigner.active&&target.closest('.movable');
   if(clip){
     const l=Scene.get(scene,id),part=Scene.segmentAt(scene,l,+clip.dataset.from);
     const edge=target.closest('[data-edge]')?.dataset.edge;
@@ -689,6 +706,7 @@ $('#tracks').onkeydown=e=>{
   }catch(error){toast(error.message)}
 };
 $('#tracks').onclick=e=>{
+  if(MotionDesigner.active)return;
   if(audioClick&&e.detail){
     const id=audioClick;audioClick=null;inspector(id);return;
   }
@@ -725,6 +743,7 @@ $('#tracks').onclick=e=>{
   }
 };
 $('#tracks').ondblclick=e=>{
+  if(MotionDesigner.active)return;
   if(e.target.closest('[data-edge]'))return;
   const id=e.target.closest('[data-clip]')?.dataset.clip;
   if(id)inspector(id);

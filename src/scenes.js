@@ -43,6 +43,7 @@ const Scenes=(()=>{
     document.title='Mooncut · '+movie.name+' · '+label;
   }
   function activate(){
+    MotionDesigner.exit(false);
     const entry=current(),saved=entry.session;
     Region.clear();
     scene=entry.scene;

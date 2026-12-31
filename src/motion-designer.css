@@ -1,0 +1,61 @@
+#motionToggle{height:28px;font-size:12px;gap:6px;color:var(--lav);border:1px solid #504566}
+#motionToggle svg{width:17px}
+#motionToggle[aria-pressed=true]{color:#79f1d5;background:#203735;border-color:#467d72}
+#motionOverlay{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#motionPanel{overflow:auto;flex:1;min-height:0;font-variant-numeric:tabular-nums}
+#motionPanel[hidden],#motionOverlay[hidden],.designing aside>:not(#motionPanel){display:none!important}
+.designing #rows .row:not(.selected),.designing .toolbar [inert],.designing #soundtrackRow{opacity:.42}
+.designing #rows .selected .track{cursor:crosshair}
+#motionDone{height:29px;padding:0 15px;color:#1d1432}
+.motionBody{padding:18px}
+#motionName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px}
+#autoKey{font-size:12px;color:#79f1d5;white-space:nowrap}
+#motionHint{color:var(--muted);font-size:13px;margin:8px 0 15px}
+.motionSection{border-top:1px solid var(--line);padding:15px 0}
+#motionFrame{min-width:76px;text-align:center}
+#motionKey{padding:0 10px;font-size:13px}
+#motionKey[data-has=true]{color:#ffd28f}
+#motionValues{display:flex;gap:10px;margin-top:12px}
+#motionBounds{justify-content:space-between;flex-wrap:wrap;margin-top:9px;font-size:13px}
+#motionRecover{font-size:12px;color:#ffd28f;height:28px}
+#motionValues label{display:flex;align-items:center;gap:8px;flex:1;min-width:0;font-size:12px;color:var(--lav)}
+#motionPanel :is(input[type=number],select){min-width:0;width:100%;color:var(--text);background:#141418;border-radius:5px;border:1px solid #414149;padding:5px 8px;font-size:14px}
+#motionPanel input[type=checkbox]{accent-color:#79f1d5;vertical-align:middle}
+@container (max-width:1020px){#motionToggle span{display:none}}
+@container (max-width:885px){#segmentTools button span{display:none}}
+@container (max-width:630px){#timeline .toolbar #region{width:100px;font-size:11px}#region svg{display:none}#zoom{width:38px}}
+@container (max-width:540px){
+  #motionToggle{grid-area:2/2;min-width:26px;padding:0}
+  #timeline .toolbar #region{width:132px}
+  #timeline .toolbar #segmentTools{grid-area:2/3/3/-1}
+  #timeline .toolbar #segmentTools button span{display:none}
+}
+#motionVisibility{margin-bottom:15px;padding-bottom:12px;border-bottom:1px solid var(--line);font-size:13px}
+#motionVisibility .group{justify-content:space-between}
+#motionVisibility label[for]{font-weight:600}
+#motionCount{margin-left:auto;color:var(--mint)}
+#motionAll{height:26px;margin-left:8px;padding:0 12px;border-color:#504566}
+#motionAll[aria-pressed=true]{background:#203735;color:var(--mint);border-color:#467d72}
+#motionNearby{width:100%;margin:7px 0 10px;accent-color:var(--mint);cursor:pointer}
+#motionAll[aria-pressed=true]:hover{color:white}
+#motionVisibility label:has(:disabled){opacity:.5}
+#motionShape .group{margin:10px 0 14px;border-radius:7px;padding:3px;background:#111116}
+#motionShape button{flex:1;font-size:13px}
+#motionShape button[aria-pressed=true]{background:#433659;color:#e2d5ff}
+#motionTiming{font-size:13px;justify-content:space-between}
+#motionPanel #motionEase{width:55%;font-size:13px}
+#motionProperties{margin-bottom:14px;display:grid;gap:3px}
+#motionProperties button{display:grid;grid-template-columns:82px 1fr 80px;justify-items:start;text-align:left;gap:5px;width:100%;height:40px;padding:0 9px;font-size:13px}
+#motionProperties button[aria-pressed=true]{color:#e3d8ff;background:#332b46;border-color:#604f83}
+#motionProperties output{justify-self:end;font-size:12px}
+#motionProperties canvas{width:100%;min-width:0;height:28px}
+#motionReaction{margin-bottom:12px;font-size:13px;color:var(--mint)}
+#motionPreset{margin:0 0 12px;color:var(--lav);text-transform:capitalize}
+#motionPreset button{font-size:13px}
+#motionPanel [hidden]{display:none}
+#motionView{display:grid;gap:10px;font-size:13px}
+#motionView .group{justify-content:space-between}
+#motionPanel #motionOffset{width:55%;font-size:13px}
+@media(max-height:780px){.motionBody{padding:12px 16px}.motionSection{padding:10px 0}#motionProperties button{height:33px}}
+@container (min-width:541px) and (max-width:600px){#zoom{display:none}}
+@container (max-width:1120px){.toolbar .fps,#segmentRange{display:none}}

@@ -35,7 +35,8 @@ const CanvasTransform=(()=>{
     if(drag?.rotate){showTurn(drag.rotate);return}
     bounds=null;
     const l=Scene.get(scene,focusLayer);
-    if(playing||recording||picked.size>1||!Rig.visual(l)||!Rig.visible(scene,l,frame)){
+    MotionDesigner.update();
+    if(MotionDesigner.active||playing||recording||picked.size>1||!Rig.visual(l)||!Rig.visible(scene,l,frame)){
       box.hidden=true;return;
     }
     const parts=Scene.members(scene,l);

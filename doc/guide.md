@@ -126,6 +126,22 @@ When you move a drawing or drag a corner, nearby edges snap to the video frame. 
 
 To use an image as a background, right-click it or select it and choose **Arrange → Fill canvas**. Mooncut centers the image and scales it proportionally to cover the frame at the current playhead. Excess artwork extends beyond the frame, so you can drag it to adjust the crop. Choose **Arrange → Send to back** to put the background behind your other drawings.
 
+## Motion Designer
+
+Open **Timeline** with **T**, select one unlocked drawing or clip, then click **Motion Designer** beside **All parts**. For a limb or joint, switch to **All parts** and select it before starting. The other layers keep playing, but you can only grab the selected drawing. Their saved locks stay intact.
+
+Try a three-point flight. Move the drawing at frame 0, scrub to 60 and drag it higher, then scrub to 120 and drag it down. Select the middle point and choose **Smooth**. Pull the gold handles to shape the arc. Press **Space** to watch it without guides.
+
+- **Position** traces the pivot. Each white dot represents one frame. Wide gaps mean faster motion. Drag a point to move it, double-click the path to insert a key or use **Add key** for a precise frame. The arrows beside the frame number step between keys, including overlapping points.
+- **Keep points in frame** limits position drags and coordinate edits to the visible frame. Turn it off to stage an entrance or exit. Existing offscreen keys stay where they are. Select one on the timeline and drag the gold arrow at the edge, or click **Bring into frame** to move its pivot just inside the nearest edge. The artwork and Bézier handles can still extend past the frame.
+- **Nearby keys** keeps three position keys before and three after the playhead bright by default, plus the current key. Slide from 1 to 10 per side or click **All** for the full path. Distant passes fade and ignore clicks, even where the path crosses itself. Clear **Fade distant keys** to hide those passes entirely. Use the timeline to jump to any key.
+- **Smooth** links the handles. **Corner** lets you adjust them separately. **Straight** straightens the adjoining path segments. **To next key** controls acceleration on the outgoing segment. Timeline diamonds retime just the selected property. **Delete** removes its key at the playhead.
+- **Rotation** turns around the pivot. Hold **Shift** for 15° steps. A pinned joint uses **Joint angle** and retains its pin and rotation limits. For **Scale**, drag the square handle. For **Opacity**, drag vertically or type a value between 0 and 1.
+- The graphs show the resulting motion, including parents, fades and reactions. Number fields edit the layer’s own keys, before those effects. **Edit reaction** changes the selected part’s event and relative keys. **Onion skin** shows earlier poses in purple and later ones in mint.
+- **Convert to keyframes** replaces a bounce, float, slide, spin or zoom preset with fitted editable keys. Mooncut leaves the preset intact if the conversion would exceed the property limits or the 240-key budget. **Ctrl+Z** undoes a conversion or a drag.
+
+**Done**, **Escape** or hiding the timeline ends the session. Edits are already in your scene. Outside the designer, dragging the drawing still moves the whole path. Use this version of Mooncut or newer to reopen projects with Bézier handles or timing curves.
+
 ## Reuse assets across episodes
 
 Open **Assets** in the header or press **A** outside a text field. Mooncut starts in the **default** workspace. Search by name, type or episode. Click a thumbnail to insert a fresh layer, or type a search and press Enter for the first match. Click more thumbnails, including the same one again, without losing your place. The check marks and counts show what you added during this visit.

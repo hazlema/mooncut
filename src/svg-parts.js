@@ -116,9 +116,9 @@ const SvgParts=(()=>{
       else{
         const t=S.sourceFrame(scene,l,frame);
         if(t==null)throw Error('Move the playhead onto this part’s clip first.');
-        const track=new Map(l.keys[k]);
-        track.set(t,initial[k]);
-        op.keys[k]=[...track].sort((a,b)=>a[0]-b[0]);
+        const track=structuredClone(l.keys[k]);
+        S.putKey(track,t,initial[k]);
+        op.keys[k]=track;
       }
     }
     return S.apply(scene,[op]);
