@@ -4,7 +4,7 @@ The Tauri app opens the same editor and examples as [MoonCut in a browser](../RE
 
 ## Try a build
 
-Extract the entire archive. Keep the executable, supporting files and **resources** folder together. Versioned releases include Node.js.
+[Download the latest release](https://github.com/hazlema/mooncut/releases/latest) for your platform and extract the whole archive into a new folder. Keep the executable and its resources together. Node.js is included.
 
 | Platform | Archive | How to start |
 | --- | --- | --- |
@@ -12,7 +12,7 @@ Extract the entire archive. Keep the executable, supporting files and **resource
 | Windows x64 | `windows-x64.zip` | Open **MoonCut.exe** after extraction. If prompted, install or repair the [Microsoft Edge WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). |
 | Intel Mac | `macos-x64.zip` | Open **MoonCut.app** on macOS 13.5 or later. The bundled Intel Node runtime sets this minimum. |
 
-These are test builds. Windows builds are unsigned. The Mac app has a local ad hoc signature and has not been notarized. Windows or macOS may warn or block launch. Only run builds from a source you trust.
+Windows builds are unsigned. The Mac app has a local ad hoc signature and has not been notarized. Windows or macOS may warn or block launch. Only run builds from a source you trust.
 
 1. Choose **New → Talking Bear · voice demo** and press **F5**. Press **Ctrl+S** to save it, close the window and reopen MoonCut. Try **New → Three Scenes** and **F6** to play all the shots.
 2. Press **Ctrl+P** to publish a WebM, save a PNG or choose **Project Export** for an editable `.mooncut` copy. These files go to your system’s Downloads folder. A repeat download gets a numbered name.

@@ -22,7 +22,9 @@ The scene started as a mouse, a spotlight and an empty stage. This is the direct
 
 The director staged 12 seconds across 17 layers: the chase, Pip’s expressions, the footwork and the bow. All of it lands as ordinary keyframes, so you can still grab a hand, move a key or give the joke another half second to land.
 
-**[Download MoonCut and the examples](https://github.com/hazlema/mooncut/archive/refs/heads/main.zip)** · [Prompts to try](doc/prompts.md) · [Full guide](doc/guide.md) · [Desktop app](doc/desktop.md) · [Roadmap](doc/roadmap.md)
+**[Download MoonCut for Linux, Windows or Intel Mac](https://github.com/hazlema/mooncut/releases/latest)** · [Desktop setup](doc/desktop.md) · [Browser edition and examples](https://github.com/hazlema/mooncut/archive/refs/heads/main.zip)
+
+[Prompts to try](doc/prompts.md) · [Full guide](doc/guide.md) · [Roadmap](doc/roadmap.md)
 
 ## How it works
 
@@ -56,7 +58,7 @@ No artwork yet? [Describe a drawing](doc/guide.md#generate-a-drawing) and name t
 
 ## Try it
 
-Unzip the download, open the folder and double-click **MoonCut.html**. There is nothing to install and no account to set up.
+Open the [desktop app](doc/desktop.md) or unzip the [browser edition](https://github.com/hazlema/mooncut/archive/refs/heads/main.zip) and double-click **MoonCut.html**. You can try the examples offline without an account.
 
 **See a direction land, offline.** Choose **New → Pip starter scene**. Open [Pip-animation.json](Examples/Pip-animation.json), copy the whole file, paste it into the prompt and press **Enter**. The empty stage becomes the chase above. Press **F6** to watch and **Ctrl+Z** to take it all back.
 
