@@ -11,6 +11,9 @@ import {checksum,releaseRuntime} from './release-runtime.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const desktop=join(root,'src-tauri');
 const config=JSON.parse(await readFile(join(desktop,'tauri.conf.json'),'utf8'));
+const cargoVersion=(await readFile(join(desktop,'Cargo.toml'),'utf8')).match(/^version = "([^"]+)"$/m)?.[1];
+if(!/^\d+\.\d+\.\d+$/.test(config.version)||config.version!==cargoVersion)
+  throw Error('Match the versions in Cargo.toml and tauri.conf.json before building.');
 const mode=process.argv[2],release=mode==='release';
 const host={linux:'linux',win32:'windows',darwin:'macos'}[process.platform];
 const target=release?(process.argv[3]||host+'-x64'):host+'-'+process.arch;

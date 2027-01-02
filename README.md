@@ -42,6 +42,12 @@ The director staged 12 seconds across 17 layers: the chase, Pip’s expressions,
 
 Each of these comes with a starter scene and a finished take in [Prompts to try](doc/prompts.md).
 
+## Shape a move by hand
+
+Select a layer in **Timeline** and open [Motion Designer](doc/guide.md#motion-designer). Scrub to the top of a jump and drag the character higher. MoonCut adds a key at that moment. Pull the Bézier handles to round out the arc.
+
+For another view of the jump, try **… → [2.5D stage preview](doc/stage.md)**. Turn the stage, place the characters on the floor and export a still or a scene with audio. This experimental view resets when you close it, so export before you leave.
+
 ## Bring your own artwork
 
 Drop a drawing onto the picture and it joins the scene. To make a character bend, [rig the SVG once](doc/guide.md#rig-an-svg-once-and-reuse-it) by pinning the parts together. After that the director moves the lamp’s elbow or turns the character’s head for you, in every scene you use it. A face with a mouth becomes [an actor who can talk](doc/guide.md#set-up-a-drawing).

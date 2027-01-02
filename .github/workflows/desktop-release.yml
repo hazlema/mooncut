@@ -47,6 +47,8 @@ jobs:
         run: npm test
       - name: Build the portable archive and run native tests
         run: npm run release -- ${{ matrix.target }}
+      - name: Verify the bundled editor matches the tagged HTML
+        run: git diff --exit-code --stat -- MoonCut.html
       - name: Check the archive and run its bundled server
         run: npm run test:release -- ${{ matrix.target }}
       - name: Open the Windows editor
