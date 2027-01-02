@@ -11,8 +11,8 @@ const cast=['Unit 404','Channel Zero','Santa 404','Anna','Anna with paper','Fros
 const demo=JSON.parse(await readFile(new URL('../Examples/Talking-Bear.mooncut',import.meta.url)));
 const take=demo.scene.layers.find(l=>l.speech);
 const audio={name:'Line.wav',mimeType:'audio/wav',buffer:Buffer.from(demo.media[take.asset].split(',')[1],'base64')};
-const dir=await mkdtemp(join(tmpdir(),'mooncut-cast-')),html=join(dir,'Mooncut.html');
-await copyFile(new URL('../Mooncut.html',import.meta.url),html);
+const dir=await mkdtemp(join(tmpdir(),'mooncut-cast-')),html=join(dir,'MoonCut.html');
+await copyFile(new URL('../MoonCut.html',import.meta.url),html);
 const browser=await chromium.launch(),errors=[];
 try{
   const page=await browser.newPage({viewport:{width:1280,height:800}});
@@ -46,7 +46,7 @@ try{
     await page.setViewportSize({width,height:800});
     assert.ok(await q('.assetTools').evaluate(e=>e.scrollWidth<=e.clientWidth),'toolbar at '+width);
   }
-  // Every tile is first serialized to a Mooncut SVG, then inserted as a
+  // Every tile is first serialized to a MoonCut SVG, then inserted as a
   // fresh rig. Check the actual pixels at two points in a real line.
   for(const [index,name] of cast.entries()){
     if(index){await page.evaluate(()=>fresh(Scene.blank()));await open()}

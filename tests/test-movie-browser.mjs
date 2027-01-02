@@ -5,7 +5,7 @@ import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright-core';
 import {exportProject} from './project-export.mjs';
 
-const html=new URL('../Mooncut.html',import.meta.url).href;
+const html=new URL('../MoonCut.html',import.meta.url).href;
 const wav=Buffer.alloc(44+8000);
 wav.write('RIFF');wav.writeUInt32LE(wav.length-8,4);wav.write('WAVEfmt ',8);wav.writeUInt32LE(16,16);
 wav.writeUInt16LE(1,20);wav.writeUInt16LE(1,22);wav.writeUInt32LE(8000,24);wav.writeUInt32LE(16000,28);

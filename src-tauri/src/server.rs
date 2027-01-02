@@ -30,7 +30,7 @@ impl Server {
         // the checkout and its own Node binary, independent of the cwd.
         let root = resource_dir().ok_or("files")?;
         let entry = root.join("server/desktop.mjs");
-        if !entry.is_file() || !root.join("Mooncut.html").is_file() {
+        if !entry.is_file() || !root.join("MoonCut.html").is_file() {
             return Err("files");
         }
         let bundled = root.join(if cfg!(target_os = "macos") {

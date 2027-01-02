@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Mooncut",
+  "productName": "MoonCut",
   "identifier": "studio.mooncut.desktop",
   "version": "0.1.2",
   "build": {

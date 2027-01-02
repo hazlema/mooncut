@@ -8,7 +8,7 @@ try{
   page.setDefaultTimeout(6000);
   page.on('pageerror',e=>errors.push(e));
   await page.route(/^https?:/,r=>r.abort());
-  await page.goto(new URL('../Mooncut.html',import.meta.url).href);
+  await page.goto(new URL('../MoonCut.html',import.meta.url).href);
   const q=s=>page.locator(s);
   const open=async()=>{
     await q('#project').click();

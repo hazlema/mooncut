@@ -23,6 +23,8 @@ for(const name of ['Pip-and-the-Spotlight','Pip-starter','Northern-Lights','Thre
 const embed=value=>JSON.stringify(value).replaceAll('<','\\u003c');
 const version=JSON.parse(readFileSync(new URL('./src-tauri/tauri.conf.json',import.meta.url),'utf8')).version;
 const code='const mooncutVersion='+embed(version)+';\n'+
+  'const aboutCow='+embed(read('cow.svg'))+';\n'+
+  read('moontools.js').replace('export function mountAbout','function mountAbout')+'\n'+
   'const bearSvg='+embed(example('Bear'))+',lampSvg='+embed(example('Lamp-rigged'))+',exampleDrawings='+embed(drawings)+';\n'+
   'const exampleBackgrounds='+embed(backgrounds)+',exampleActors='+embed(actors)+';\n'+
   'const exampleProjects='+embed(projects)+',exampleMedia='+embed([...mediaIndex.keys()])+';\n'+
@@ -32,5 +34,5 @@ const html=read('layout.html')
   .replace('/*mooncut-favicon*/',imageUrl('mooncut-favicon.png','png'))
   .replace('/*mooncut-icon*/',imageUrl('mooncut-icon.svg','svg+xml'))
   .replace('/*mooncut-wordmark*/',imageUrl('mooncut-wordmark.svg','svg+xml'))
-  .replace('/*styles*/',()=>['styles','workspace','assets','backgrounds','audio-panel','scenes','soundtrack','talk','workspace-picker','command-panel','stage-preview','motion-designer'].map(name=>read(name+'.css')).join('\n')).replace('/*scripts*/',()=>code);
-writeFileSync(new URL('./Mooncut.html',import.meta.url),html);
+  .replace('/*styles*/',()=>['styles','workspace','assets','backgrounds','audio-panel','scenes','soundtrack','talk','workspace-picker','command-panel','stage-preview','motion-designer','moontools'].map(name=>read(name+'.css')).join('\n')).replace('/*scripts*/',()=>code);
+writeFileSync(new URL('./MoonCut.html',import.meta.url),html);

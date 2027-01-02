@@ -43,7 +43,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         Ok(pair) => pair,
         Err(reason) => {
             WebviewWindowBuilder::new(app, "startup", WebviewUrl::App("index.html".into()))
-                .title("Mooncut")
+                .title("MoonCut")
                 .initialization_script(format!("window.startupError='{reason}'"))
                 .inner_size(470., 285.)
                 .center()
@@ -58,7 +58,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let origin = launch.origin();
     app.manage(Mutex::new(Some(server)));
     WebviewWindowBuilder::new(app, "main", WebviewUrl::External(launch.clone()))
-        .title("Mooncut")
+        .title("MoonCut")
         .initialization_script("window.mooncutDesktop = true")
         .inner_size(1440., 900.)
         .min_inner_size(760., 520.)
@@ -115,8 +115,8 @@ fn main() {
         unsafe {
             MessageBoxW(
                 std::ptr::null_mut(),
-                w!("Mooncut needs the Microsoft Edge WebView2 Runtime.\n\nInstall or repair the Evergreen Runtime at\nhttps://developer.microsoft.com/microsoft-edge/webview2/\nthen reopen Mooncut."),
-                w!("Mooncut"),
+                w!("MoonCut needs the Microsoft Edge WebView2 Runtime.\n\nInstall or repair the Evergreen Runtime at\nhttps://developer.microsoft.com/microsoft-edge/webview2/\nthen reopen MoonCut."),
+                w!("MoonCut"),
                 MB_ICONERROR | MB_OK,
             );
         }
@@ -125,7 +125,7 @@ fn main() {
     let app = tauri::Builder::default()
         .setup(setup)
         .build(tauri::generate_context!())
-        .expect("Unable to start Mooncut");
+        .expect("Unable to start MoonCut");
     app.run(|handle, event| {
         if let RunEvent::Exit = event {
             if let Some(state) = handle.try_state::<Mutex<Option<Server>>>() {

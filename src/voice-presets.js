@@ -9,7 +9,7 @@ const VoicePresets=(()=>{
   const sameVoice=(a,b)=>a.voice===b.voice&&(sound(a)?a.direction===b.direction:a.speed===b.speed&&a.pitch===b.pitch);
   const sameName=(a,b)=>a.name.toLowerCase()===b.toLowerCase();
   function preset(name,settings){
-    if(!validName(name)||!valid(settings))throw Error('Choose a voice preset saved by Mooncut.');
+    if(!validName(name)||!valid(settings))throw Error('Choose a voice preset saved by MoonCut.');
     return {name:name.trim(),...Scene.speech.profile(settings)};
   }
   // If browser storage is blocked, keep working in this tab and let the
@@ -77,7 +77,7 @@ const VoicePresets=(()=>{
       const matches=sameVoice(settings(),p);
       if(!matches&&!available(p.voice)){
         const soundHelp=needsCodexSetup()?'Set up Codex and enable the Sound plugin to use OpenAI Sound.':
-          'Open Mooncut with npm start to use OpenAI Sound.';
+          'Open MoonCut with npm start to use OpenAI Sound.';
         note(sound(p)?soundHelp:
           'Install '+label(p.voice)+' in your voice pack to use “'+p.name+'”.',true);
         return;
@@ -178,7 +178,7 @@ const VoicePresets=(()=>{
         put(p);
       }catch{
         if(!panel.isConnected||!dialog.open)return;
-        close(picker);note('Choose a .voice.json file saved by Mooncut.',true);
+        close(picker);note('Choose a .voice.json file saved by MoonCut.',true);
       }
     };
     function outside(e){if(!field.contains(e.target))close()}

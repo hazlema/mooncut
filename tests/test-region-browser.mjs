@@ -10,7 +10,7 @@ try{
   page.setDefaultTimeout(5000);
   page.on('pageerror',error=>errors.push(error));
   await page.route(/^https?:/,route=>route.abort());
-  await page.route(url,route=>route.fulfill({path:fileURLToPath(new URL('../Mooncut.html',import.meta.url)),contentType:'text/html'}));
+  await page.route(url,route=>route.fulfill({path:fileURLToPath(new URL('../MoonCut.html',import.meta.url)),contentType:'text/html'}));
   await page.route(url+'config',route=>route.fulfill({json:{model:'Codex'}}));
   await page.route(url+'direct',route=>{
     requests.push(route.request().postDataJSON());

@@ -55,21 +55,21 @@ function cargoTarget(){
 async function editorFiles(resources){
   await mkdir(join(resources,'server'),{recursive:true});
   await mkdir(join(resources,'src'));
-  await copyFile(join(root,'Mooncut.html'),join(resources,'Mooncut.html'));
+  await copyFile(join(root,'MoonCut.html'),join(resources,'MoonCut.html'));
   await writeFile(join(resources,'package.json'),'{"private":true,"type":"commonjs"}\n');
   for(const file of ['server','desktop','library','codex','codex-sound','sound']){
     await copyFile(join(root,'server',file+'.mjs'),join(resources,'server',file+'.mjs'));
   }
-  for(const file of ['asset-spec','catalog','contract','movie','request-time','rig','scene','shader-spec','speech','template']){
+  for(const file of ['asset-spec','catalog','contract','curves','movie','request-time','rig','scene','shader-spec','speech','template']){
     await copyFile(join(root,'src',file+'.js'),join(resources,'src',file+'.js'));
   }
 }
 
 async function macBundle(folder,resources){
-  await copyFile(join(desktop,'icons','icon.icns'),join(resources,'Mooncut.icns'));
+  await copyFile(join(desktop,'icons','icon.icns'),join(resources,'MoonCut.icns'));
   const keys={
-    CFBundleDisplayName:'Mooncut',CFBundleName:'Mooncut',CFBundleExecutable:'Mooncut',
-    CFBundleIdentifier:config.identifier,CFBundleIconFile:'Mooncut.icns',CFBundlePackageType:'APPL',
+    CFBundleDisplayName:'MoonCut',CFBundleName:'MoonCut',CFBundleExecutable:'MoonCut',
+    CFBundleIdentifier:config.identifier,CFBundleIconFile:'MoonCut.icns',CFBundlePackageType:'APPL',
     CFBundleShortVersionString:config.version,CFBundleVersion:config.version,
     LSMinimumSystemVersion:macMinimum,NSPrincipalClass:'NSApplication'
   };
@@ -94,14 +94,14 @@ function pack(staging,name,archive){
 
 async function stage(executable,triple){
   const output=release?join(dist,'releases'):dist;
-  const name='Mooncut'+(systemNode?'-slim':'')+(mac?'.app':'');
+  const name='MoonCut'+(systemNode?'-slim':'')+(mac?'.app':'');
   await mkdir(output,{recursive:true});
   const staging=await mkdtemp(join(dist,'.desktop-'));
   try{
     const folder=join(staging,name);
     const resources=mac?join(folder,'Contents','Resources'):join(folder,'resources');
     const binaries=mac?join(folder,'Contents','MacOS'):folder;
-    const app=win?'Mooncut.exe':'Mooncut';
+    const app=win?'MoonCut.exe':'MoonCut';
     await editorFiles(resources);
     await mkdir(binaries,{recursive:true});
     await copyFile(executable,join(binaries,app));
@@ -122,7 +122,7 @@ async function stage(executable,triple){
       if(os==='linux')run('strip',['--strip-unneeded',node]);
     }
     if(mac)await macBundle(folder,resources);
-    const base=release?'Mooncut-v'+config.version:(systemNode?'Mooncut-slim':'Mooncut');
+    const base=release?'MoonCut-v'+config.version:(systemNode?'MoonCut-slim':'MoonCut');
     const archive=base+'-'+target+(os==='linux'?'.tar.xz':'.zip');
     pack(staging,name,archive);
     if(!release){

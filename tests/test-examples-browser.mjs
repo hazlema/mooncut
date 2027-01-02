@@ -25,9 +25,9 @@ function unpack(doc){
   return movie;
 }
 const browser=await chromium.launch({args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
-const dir=await mkdtemp(join(tmpdir(),'mooncut-examples-')),html=join(dir,'Mooncut.html');
+const dir=await mkdtemp(join(tmpdir(),'mooncut-examples-')),html=join(dir,'MoonCut.html');
 try{
-  await copyFile(new URL('../Mooncut.html',import.meta.url),html);
+  await copyFile(new URL('../MoonCut.html',import.meta.url),html);
   const page=await browser.newPage(),errors=[];
   page.setDefaultTimeout(6000);
   page.on('pageerror',e=>errors.push(e.message));

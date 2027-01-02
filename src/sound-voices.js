@@ -9,7 +9,7 @@ const SoundVoices=(()=>{
         headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     }catch{
       throw Error(body.action==='speak'?'Lost the connection. Check Sound history before requesting another take.':
-        'Could not reach Mooncut. Check that npm start is running.');
+        'Could not reach MoonCut. Check that npm start is running.');
     }
     if(!response.ok){
       const data=await response.json().catch(()=>null);
@@ -83,7 +83,7 @@ const SoundVoices=(()=>{
       const current=selected(),available=!!current&&(!catalog||!!current.description);
       const offline=needsCodexSetup()?'Saved lines play offline. To generate a new take, set up Codex and enable its Sound plugin.':location.protocol==='file:'?
         'Run npm start and open http://127.0.0.1:4318 to generate speech. Saved lines play offline.':
-        'Save your work, restart the Mooncut server with npm start and refresh to enable Sound.';
+        'Save your work, restart the MoonCut server with npm start and refresh to enable Sound.';
       notice.textContent=enabled?disclosure:offline;
       $('#soundField').hidden=!enabled&&!current;
       search.hidden=!catalog;

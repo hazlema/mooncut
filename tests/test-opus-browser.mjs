@@ -8,7 +8,7 @@ const browser=await chromium.launch();
 try{
   const page=await browser.newPage();
   await page.route(/^https?:/,r=>r.abort());
-  await page.goto(new URL('../Mooncut.html',import.meta.url).href);
+  await page.goto(new URL('../MoonCut.html',import.meta.url).href);
   await page.evaluate(()=>{
     // WebKitGTK 2.50 gives each packet the time of the input buffer that
     // completed it. It emits only whole packets, even on flush.

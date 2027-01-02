@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright-core';
 
-const html=await readFile(new URL('../Mooncut.html',import.meta.url));
+const html=await readFile(new URL('../MoonCut.html',import.meta.url));
 const url='http://127.0.0.1:4319/desktop/',requests=[],errors=[];
 const browser=await chromium.launch();
 try{
@@ -61,7 +61,7 @@ try{
   await q('#assetMenu').getByText('Generate asset').click();
   assert.equal(await q('#generateSource option[value="server"]').count(),0);
   assert.ok(await q('#copyAssetBrief').isVisible());
-  assert.doesNotMatch(await q('#generateInfo').innerText(),/open Mooncut through the local server/);
+  assert.doesNotMatch(await q('#generateInfo').innerText(),/open MoonCut through the local server/);
   // Browser AI may be present, but it should only be used by choice.
   await page.addInitScript(()=>Object.defineProperty(window,'LanguageModel',{
     value:{availability:async()=>'available'},configurable:true

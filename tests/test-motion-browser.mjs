@@ -5,7 +5,7 @@ try{
   const page=await browser.newPage({viewport:{width:1440,height:900}});
   page.setDefaultTimeout(3000);
   page.on('pageerror',e=>{console.error(e);errors.push(e)});
-  await page.goto(new URL('../Mooncut.html',import.meta.url).href);
+  await page.goto(new URL('../MoonCut.html',import.meta.url).href);
   const read=()=>page.evaluate(()=>({scene,frame,focusLayer,keys:Scene.get(scene,'ball')?.keys}));
   const click=s=>page.locator(s).click();
   await page.evaluate(()=>{

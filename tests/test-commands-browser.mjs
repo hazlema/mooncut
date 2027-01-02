@@ -10,7 +10,7 @@ try{
   page.setDefaultTimeout(5000);
   page.on('pageerror',e=>{errors.push(e);console.error(e)});
   await page.route(/^https?:/,r=>r.abort());
-  await page.route(url,r=>r.fulfill({path:fileURLToPath(new URL('../Mooncut.html',import.meta.url)),contentType:'text/html'}));
+  await page.route(url,r=>r.fulfill({path:fileURLToPath(new URL('../MoonCut.html',import.meta.url)),contentType:'text/html'}));
   await page.route(url+'config',r=>r.fulfill({json:{model:'Codex'}}));
   const shift=req=>({edits:[{id:req.scene.layers[1].id,set:{x:req.scene.layers[1].x+15}}]});
   let respond=shift;

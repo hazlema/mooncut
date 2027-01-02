@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright-core';
 
-const html=new URL('../Mooncut.html',import.meta.url),base='http://127.0.0.1:4319/private/';
+const html=new URL('../MoonCut.html',import.meta.url),base='http://127.0.0.1:4319/private/';
 const api='https://api.github.com/repos/hazlema/mooncut/releases/latest';
 const browser=await chromium.launch(),errors=[];
 try{
@@ -29,6 +29,23 @@ try{
     await el('#menu').getByText(/updates|available/).click();
   };
   await page.goto(base);
+  await el('header .brand').click();
+  const about=el('dialog .about');
+  assert.deepEqual(await about.locator('a').evaluateAll(links=>links.map(a=>a.href)),[
+    'https://github.com/hazlema/moondraw','https://github.com/hazlema/mooncut',
+    'https://github.com/hazlema/moongen','https://www.frostyscorner.info/'
+  ]);
+  assert.deepEqual(await about.locator('.about-credits > *').allTextContents(),['Frosty ↗','Astra','Opus','Neon']);
+  assert.ok(await about.getByRole('button',{name:'Make the cow jump again'}).isVisible());
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await about.locator('button').waitFor({state:'hidden'});
+  assert.equal(await about.evaluate(el=>el.getAnimations({subtree:true}).length),0);
+  await page.keyboard.press('Escape');
+  await el('#project').click();
+  await el('#menu').getByText('About MoonCut').click();
+  assert.ok(await about.locator('[data-part=cow]').isVisible());
+  await el('dialog .foot button').click();
+  await page.emulateMedia({reducedMotion:'no-preference'});
   await el('#welcomeUpdates').click();
   assert.equal(await el('#autoUpdates').isChecked(),false);
   assert.equal(calls.length,0,'Browser automation should stay out of the usage tally');

@@ -73,7 +73,7 @@ test('desktop owns its port, isolates the editor URL, and reopens saved examples
     assert.match(editor.pathname,/^\/[a-f0-9-]{36}\/$/);
     const page=await fetch(editor);
     assert.equal(page.status,200);
-    assert.match(await page.text(),/<title>Mooncut/);
+    assert.match(await page.text(),/<title>MoonCut/);
     const get=path=>fetch(new URL(path,editor));
     assert.equal((await get('/')).status,404);
     assert.equal((await get('/config')).status,404);

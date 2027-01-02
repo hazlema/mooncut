@@ -5,7 +5,7 @@ import {chromium} from 'playwright-core';
 import {exportProject} from './project-export.mjs';
 
 const browser=await chromium.launch(),errors=[];
-const html=new URL('../Mooncut.html',import.meta.url).href;
+const html=new URL('../MoonCut.html',import.meta.url).href;
 try{
   const page=await browser.newPage({viewport:{width:1440,height:900}});
   page.setDefaultTimeout(4500);page.on('pageerror',e=>{errors.push(e);console.error(e)});
@@ -132,6 +132,10 @@ try{
     for(const selector of ['#project','#currentScene','#studio','#send']){
       const r=await q(selector).boundingBox();
       assert.ok(r&&r.width>10&&r.x>=0&&r.x+r.width<=width+1,selector+' at '+width);
+    }
+    if(width<=560){
+      const logo=await q('header .brand').boundingBox(),tools=await q('#newProject').boundingBox();
+      assert.ok(logo.y+logo.height<=tools.y,'About stays beside the project menu at '+width);
     }
     const fits=await page.evaluate(()=>{
       const rect=s=>$(s).getBoundingClientRect();

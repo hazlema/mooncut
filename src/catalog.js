@@ -150,7 +150,7 @@ const AssetCatalog=(()=>{
     }
     if(action==='saveMovie'){
       const {source,preview,revision}=request;
-      check(typeof source==='string'&&source.length,'Choose an editable Mooncut project.');
+      check(typeof source==='string'&&source.length,'Choose an editable MoonCut project.');
       const doc=JSON.parse(source);
       check(!doc?.rig&&doc?.library?.workspace===workspace,'Choose a movie from this workspace.');
       const movies=typeof module!=='undefined'?require('./movie.js'):Movie;

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1291.5" height="268" viewBox="0 0 1291.5 268">
+<title>MoonCut horizontal logo</title>
+<defs>
+<linearGradient id="cut-dark-tint-shadow-phase" x1="5%" y1="5%" x2="80%" y2="93%"><stop offset="0" stop-color="#D2B8FF"/><stop offset="0.31" stop-color="#AD8AFF"/><stop offset="0.69" stop-color="#8157FC"/><stop offset="1" stop-color="#623BDD"/></linearGradient>
+<linearGradient id="cut-dark-tint-lit-phase" x1="28%" y1="-3%" x2="63%" y2="104%"><stop offset="0" stop-color="#F4EEFF"/><stop offset="0.21" stop-color="#D2B8FF"/><stop offset="0.6" stop-color="#AD8AFF"/><stop offset="1" stop-color="#8157FC"/></linearGradient>
+</defs>
+<g aria-label="MoonCut symbol" transform="translate(-44 -43) scale(1.38)">
+<g aria-label="Moon">
+<path aria-label="Orbit" d="M121.597 35.722C97.861 37.369 75.672 48.099 59.643 65.682C43.613 83.265 34.975 106.349 35.525 130.136C36.074 153.923 45.768 176.583 62.593 193.407C79.417 210.232 102.077 219.926 125.864 220.475C149.651 221.025 172.735 212.387 190.318 196.357C207.901 180.328 218.631 158.139 220.278 134.403C215.072 152.128 203.856 167.486 188.557 177.84C173.258 188.194 154.831 192.896 136.441 191.14C118.052 189.383 100.848 181.278 87.785 168.215C74.722 155.152 66.617 137.948 64.86 119.559C63.104 101.169 67.806 82.742 78.16 67.443C88.514 52.144 103.872 40.928 121.597 35.722Z" fill="url(#cut-dark-tint-shadow-phase)"/>
+<path aria-label="Moon and play" d="M-70 0A70 70 0 1 0 70 0A70 70 0 1 0 -70 0Z M-27.8 -31.3C-27.8 -40.8 -20.2 -44.3 -12 -39.6L37.8 -9.2Q52 0 37.8 9.2L-12 39.6C-20.2 44.3 -27.8 40.8 -27.8 31.3Z" fill="url(#cut-dark-tint-lit-phase)" transform="translate(144 112)" fill-rule="evenodd"/>
+</g>
+</g><g aria-label="Name" transform="translate(310 53) scale(1)">
+<g aria-label="MoonCut lettering">
+<path aria-label="M" transform="translate(0 0)" d="M0 8Q0 1 7 1H40Q44 1 47 6L89 72L131 5Q134 1 138 1H171Q178 1 178 8V151Q178 158 171 158H143Q136 158 136 151V68L99 126Q97 130 92 130H85Q81 130 78 126L42 68V151Q42 158 35 158H7Q0 158 0 151Z" fill="#F7F6FF" fill-rule="evenodd"/>
+<path aria-label="o" transform="translate(188 0)" d="M0 98a66 63.5 0 1 0 132 0a66 63.5 0 1 0 -132 0M40.5 98a25.5 26 0 1 0 51 0a25.5 26 0 1 0 -51 0" fill="#F7F6FF" fill-rule="evenodd"/>
+<path aria-label="o" transform="translate(327 0)" d="M0 98a66 63.5 0 1 0 132 0a66 63.5 0 1 0 -132 0M40.5 98a25.5 26 0 1 0 51 0a25.5 26 0 1 0 -51 0" fill="#F7F6FF" fill-rule="evenodd"/>
+<path aria-label="n" transform="translate(468 0)" d="M0 44Q0 37 7 37H34Q41 37 41 44V51Q55 34.5 77 34.5C105 34.5 122.5 53 122.5 84V151Q122.5 158 115.5 158H88Q81 158 81 151V93Q81 72 62 72Q41 72 41 94V151Q41 158 34 158H7Q0 158 0 151Z" fill="#F7F6FF" fill-rule="evenodd"/>
+<path aria-label="C" transform="translate(600.5 0)" d="M84 0C111.5 0 134 8.5 150 27Q154.5 32.5 149.5 37L130 54.5Q125 59 120 54C110 44.5 100 40 85 40C61 40 44 58 44 81C44 104.5 61 121.5 85 121.5C100 121.5 111 116.5 121 105.5Q125.5 100.5 130.5 105L151 121Q156.5 125 152 131C136 151 112.5 161.5 84 161.5C36 161.5 0 128.5 0 81C0 34.5 36 0 84 0Z" fill="#A38AFF" fill-rule="evenodd"/>
+<path aria-label="u" transform="translate(760 0)" d="M122.5 151.5Q122.5 158.5 115.5 158.5H88.5Q81.5 158.5 81.5 151.5V144.5Q67.5 161 45.5 161C17.5 161 0 142.5 0 111.5V44.5Q0 37.5 7 37.5H34.5Q41.5 37.5 41.5 44.5V102.5Q41.5 123.5 60.5 123.5Q81.5 123.5 81.5 101.5V44.5Q81.5 37.5 88.5 37.5H115.5Q122.5 37.5 122.5 44.5Z" fill="#A38AFF" fill-rule="evenodd"/>
+<path aria-label="t" transform="translate(891.5 0)" d="M13.5 13Q13.5 6 20.5 6H48Q55 6 55 13V37H75Q82 37 82 44V65Q82 72 75 72H55V111Q55 128 75 122.5Q83 121 83 129V150Q83 155 78 157C48 168 13.5 158 13.5 119V72H7Q0 72 0 65V44Q0 37 7 37H13.5Z" fill="#A38AFF" fill-rule="evenodd"/>
+</g>
+</g>
+</svg>

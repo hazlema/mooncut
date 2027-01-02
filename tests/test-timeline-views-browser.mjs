@@ -10,7 +10,7 @@ try{
   page.setDefaultTimeout(5000);
   page.on('pageerror',e=>errors.push(e));
   await page.route(/^https?:/,route=>route.abort());
-  await page.goto(new URL('../Mooncut.html',import.meta.url).href);
+  await page.goto(new URL('../MoonCut.html',import.meta.url).href);
   const q=s=>page.locator(s),timeline=q('#timeline'),sceneButton=q('#sceneTracks'),parts=q('#partTracks');
   const load=async(file,title)=>{
     await q('#load').setInputFiles(fileURLToPath(new URL('../Examples/'+file+'.mooncut',import.meta.url)));

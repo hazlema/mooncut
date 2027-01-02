@@ -5,7 +5,7 @@ import {readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {chromium} from 'playwright-core';
 
-const html=new URL('../Mooncut.html',import.meta.url);
+const html=new URL('../MoonCut.html',import.meta.url);
 const url='http://127.0.0.1:4318/';
 const fan="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 264'><title>Desk fan</title><g data-part='' aria-label='Stand'><path d='M130 71h40v149q76 9 76 28H54q0-19 76-28Z' fill='#8edbc7' stroke='#312d47' stroke-width='6'/><path d='M130 192h40v25h-40Z' fill='#58968f'/><circle cx='150' cy='109' r='98' fill='#a5dfcd' stroke='#312d47' stroke-width='6'/><circle cx='150' cy='109' r='86' fill='#326377' stroke='#312d47' stroke-width='4'/></g><g data-part='' aria-label='Blades' fill='#f39770' stroke='#312d47' stroke-width='5'><path d='M150 109C77 -3 214 17 162 109Z'/><path d='M150 109C77 -3 214 17 162 109Z' transform='rotate(120 150 109)'/><path d='M150 109C77 -3 214 17 162 109Z' transform='rotate(240 150 109)'/></g><g data-part='' aria-label='Hub'><circle cx='150' cy='109' r='19' fill='#fad276' stroke='#312d47' stroke-width='5'/></g></svg>";
 const request='A mint-green desk fan with three orange blades that rotate as a unit.';

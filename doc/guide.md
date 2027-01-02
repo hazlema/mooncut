@@ -1,6 +1,6 @@
-# Mooncut
+# MoonCut
 
-**Put your cast on the stage. Say what happens. Mooncut animates it.**
+**Put your cast on the stage. Say what happens. MoonCut animates it.**
 
 [Quick access](#quick-access) · [Keyboard shortcuts](#playback-and-project-shortcuts) · [Prompts to try](prompts.md) · [Voices](#give-an-actor-a-line) · [Batch commands](#run-a-batch) · [Music](#play-music-across-scenes) · [Transitions](#add-a-scene-transition) · [Saving](#switch-workspaces)
 
@@ -25,7 +25,7 @@ The director button under the prompt tells you what will handle your words. **Qu
 
 **Scene** is the default. It shows whole drawings, groups, standalone layers and audio. If Grandma rides in a rocking chair, her row sits under the chair. Animate the chair to move them together or select Grandma to move her on her own. Use the arrow beside the chair to fold them into one row.
 
-Choose **All parts** for individual joints, shapes and mouth poses. To find a particular piece, click it on the canvas and choose **All parts**. Mooncut opens the folders leading to that piece. Each view remembers which groups you folded while you work. Switching views keeps your playhead, zoom, region and undo history.
+Choose **All parts** for individual joints, shapes and mouth poses. To find a particular piece, click it on the canvas and choose **All parts**. MoonCut opens the folders leading to that piece. Each view remembers which groups you folded while you work. Switching views keeps your playhead, zoom, region and undo history.
 
 ## Switch workspaces
 
@@ -35,7 +35,7 @@ Think of a workspace as a TV series. Each episode can be its own **project** wit
 2. Choose **New project** for a blank movie. Use **… → Save to workspace** to name an untitled project or save your changes to its file. **… → Save as…** creates a separate project and takes you into that copy. Renaming the movie and saving under a new name also leaves the original intact.
 3. Click the **project name** at the top left to open another movie in this workspace. On narrow screens use **… → Workspace projects…**. Choose **Save and switch** to keep your latest edits, **Don’t save** to leave the saved file alone, or **Cancel** to stay in the current movie.
 
-Mooncut starts in **default** and reopens the last project saved there. Press **Ctrl+S** before closing the app. Opening **Mooncut.html** directly saves in this browser. Running the local server saves to [workspace folders on disk](#where-the-artwork-lives). Draft prompts, chat and undo history last only while that movie is open. **Publish → Project Export** downloads a separate editable copy.
+MoonCut starts in **default** and reopens the last project saved there. Press **Ctrl+S** before closing the app. Opening **MoonCut.html** directly saves in this browser. Running the local server saves to [workspace folders on disk](#where-the-artwork-lives). Draft prompts, chat and undo history last only while that movie is open. **Publish → Project Export** downloads a separate editable copy.
 
 ## Playback and project shortcuts
 
@@ -45,7 +45,7 @@ These four shortcuts work in the editor, including while you’re typing a direc
 | --- | --- |
 | **F5** | Play or pause the current scene. From Scenes, return to the editor and play the selected scene. |
 | **F6** | Play all scenes from the beginning. Press Escape to return to the editor or the scene grid. |
-| **Ctrl+S** | Save the current project in its workspace, including every scene. Mooncut asks for a name on the first save of an untitled movie. |
+| **Ctrl+S** | Save the current project in its workspace, including every scene. MoonCut asks for a name on the first save of an untitled movie. |
 | **Ctrl+P** | Open Publish. Use the arrow keys and Enter to choose an option. |
 
 On a Mac, **Command+S** and **Command+P** also work. Inside the SVG rig editor, **Ctrl+S** saves the rig. In **Publish**, choose **Project Export** for a portable `.mooncut` file.
@@ -102,13 +102,13 @@ Open **Scenes** and click **No transition** under the shot you’re leaving. The
 | Dissolve | 2 seconds | The first picture fades away as the next appears. |
 | Wipe | 0.5 seconds | The next picture sweeps across the screen. Choose right, left, up or down. |
 
-Type a **Length** or use **−** and **+** to change it one frame at a time. Mooncut rounds to the nearest frame at 30 frames per second. Drag the preview slider to see a single frame or press play to watch the change.
+Type a **Length** or use **−** and **+** to change it one frame at a time. MoonCut rounds to the nearest frame at 30 frames per second. Drag the preview slider to see a single frame or press play to watch the change.
 
 For **Static**, drag **Static volume** to adjust the hiss for this transition. It starts at **50%**. Set it to **0%** for silent snow. Press play to hear the effect with any movie soundtrack, then click **Apply** and choose **Play movie** to hear the scene sounds crossfade too. The exported video uses the saved level even if you mute the preview.
 
 The two shots overlap for the length of the effect. A two-second dissolve between two five-second scenes makes an eight-second movie. The original scenes stay intact. **Movie** shows the new running time before you apply the change.
 
-Click the effect name to adjust it or choose **No transition** to remove it. When you reorder shots, transitions stay in their slots. Mooncut shortens an effect if needed to fit the scenes on either side.
+Click the effect name to adjust it or choose **No transition** to remove it. When you reorder shots, transitions stay in their slots. MoonCut shortens an effect if needed to fit the scenes on either side.
 
 **Try a channel change.** In [Three Scenes](../Examples/Three-Scenes.mooncut), choose **Static** under Scene 1. Set **Length** to **267 ms** and **Static volume** to **20%**. That gives you eight frames of snow. Under Scene 2, try a one-second **Dissolve** into the fireplace. Apply both changes and check the total. The original **0:25** now reads **0:23.73**. Press **F6** to compare the abrupt switch with the softer ending. If a word disappears into the overlap, move the voice clip earlier or shorten the transition.
 
@@ -124,7 +124,7 @@ For example, tilting the rocking chair by 35° preserves its 10° rocking motion
 
 When you move a drawing or drag a corner, nearby edges snap to the video frame. A mint line appears along each aligned edge while you drag. Move farther to release it, or hold **Ctrl** or **Command** to place the drawing freely. The middle of the canvas stays free of snap points.
 
-To use an image as a background, right-click it or select it and choose **Arrange → Fill canvas**. Mooncut centers the image and scales it proportionally to cover the frame at the current playhead. Excess artwork extends beyond the frame, so you can drag it to adjust the crop. Choose **Arrange → Send to back** to put the background behind your other drawings.
+To use an image as a background, right-click it or select it and choose **Arrange → Fill canvas**. MoonCut centers the image and scales it proportionally to cover the frame at the current playhead. Excess artwork extends beyond the frame, so you can drag it to adjust the crop. Choose **Arrange → Send to back** to put the background behind your other drawings.
 
 ## Motion Designer
 
@@ -138,13 +138,13 @@ Try a three-point flight. Move the drawing at frame 0, scrub to 60 and drag it h
 - **Smooth** links the handles. **Corner** lets you adjust them separately. **Straight** straightens the adjoining path segments. **To next key** controls acceleration on the outgoing segment. Timeline diamonds retime just the selected property. **Delete** removes its key at the playhead.
 - **Rotation** turns around the pivot. Hold **Shift** for 15° steps. A pinned joint uses **Joint angle** and retains its pin and rotation limits. For **Scale**, drag the square handle. For **Opacity**, drag vertically or type a value between 0 and 1.
 - The graphs show the resulting motion, including parents, fades and reactions. Number fields edit the layer’s own keys, before those effects. **Edit reaction** changes the selected part’s event and relative keys. **Onion skin** shows earlier poses in purple and later ones in mint.
-- **Convert to keyframes** replaces a bounce, float, slide, spin or zoom preset with fitted editable keys. Mooncut leaves the preset intact if the conversion would exceed the property limits or the 240-key budget. **Ctrl+Z** undoes a conversion or a drag.
+- **Convert to keyframes** replaces a bounce, float, slide, spin or zoom preset with fitted editable keys. MoonCut leaves the preset intact if the conversion would exceed the property limits or the 240-key budget. **Ctrl+Z** undoes a conversion or a drag.
 
-**Done**, **Escape** or hiding the timeline ends the session. Edits are already in your scene. Outside the designer, dragging the drawing still moves the whole path. Use this version of Mooncut or newer to reopen projects with Bézier handles or timing curves.
+**Done**, **Escape** or hiding the timeline ends the session. Edits are already in your scene. Outside the designer, dragging the drawing still moves the whole path. Use this version of MoonCut or newer to reopen projects with Bézier handles or timing curves.
 
 ## Reuse assets across episodes
 
-Open **Assets** in the header or press **A** outside a text field. Mooncut starts in the **default** workspace. Search by name, type or episode. Click a thumbnail to insert a fresh layer, or type a search and press Enter for the first match. Click more thumbnails, including the same one again, without losing your place. The check marks and counts show what you added during this visit.
+Open **Assets** in the header or press **A** outside a text field. MoonCut starts in the **default** workspace. Search by name, type or episode. Click a thumbnail to insert a fresh layer, or type a search and press Enter for the first match. Click more thumbnails, including the same one again, without losing your place. The check marks and counts show what you added during this visit.
 
 Choose **Done** or press Escape to return to the canvas. Each drawing or sound gets its own layer and undo step. A rig comes in as one expandable layer with its pins, starting pose and editable parts. Animated backgrounds share the fixed layer behind your artwork.
 
@@ -186,13 +186,13 @@ Open **Assets → Backgrounds** or **+ → Backgrounds**. Hover over a tile or f
 2. Edit the code if needed. **Preview shader** or **Ctrl / Command Enter** checks changes before saving. Errors refer to lines in the pasted source.
 3. Give it a name. **Save & use** fills the current scene and saves the source to the selected asset folder. **Save to Assets** keeps the scene unchanged.
 
-Mooncut supports self-contained Shadertoy Image passes with `void mainImage(out vec4 fragColor, in vec2 fragCoord)`. It supplies `iResolution`, `iTime`, `iGlobalTime`, `iFrame`, `iTimeDelta`, `iFrameRate` and a centered, unpressed `iMouse`. Speed and audio response drive the shader clock. The shader supplies RGB, and the layer’s opacity blends it over the base color. For effects that need WebGL 2, use a browser with graphics acceleration enabled.
+MoonCut supports self-contained Shadertoy Image passes with `void mainImage(out vec4 fragColor, in vec2 fragCoord)`. It supplies `iResolution`, `iTime`, `iGlobalTime`, `iFrame`, `iTimeDelta`, `iFrameRate` and a centered, unpressed `iMouse`. Speed and audio response drive the shader clock. The shader supplies RGB, and the layer’s opacity blends it over the base color. For effects that need WebGL 2, use a browser with graphics acceleration enabled.
 
 Use a single pass up to 32 KB. Simple single-line `#define` expressions and separate fixed loops up to 128 steps each (256 total) are supported. Copy any required helper functions into the same source. Channel textures, external files, feedback buffers, audio textures, video and multiple passes are unsupported.
 
 ### Share a folder of backgrounds
 
-With the local server, put `.glsl` or `.frag` files directly in [Backgrounds/](../Backgrounds/README.md) beside **Mooncut.html**. Reopen **Assets → Backgrounds** or click the refresh arrow beside **Backgrounds/** to see new or changed files without rebuilding. The **Backgrounds folder** section is available across workspaces and episodes. Identical files already visible in your library appear once.
+With the local server, put `.glsl` or `.frag` files directly in [Backgrounds/](../Backgrounds/README.md) beside **MoonCut.html**. Reopen **Assets → Backgrounds** or click the refresh arrow beside **Backgrounds/** to see new or changed files without rebuilding. The **Backgrounds folder** section is available across workspaces and episodes. Identical files already visible in your library appear once.
 
 Selecting a folder file leaves the original in place and copies its source into the scene. **Recently used** remembers that version while it remains in the folder. To update a scene after editing the file, refresh and select it again. Removing a file leaves saved movies intact. Opening the standalone HTML supports pasting and file drops. Folder scanning requires the local server.
 
@@ -202,7 +202,7 @@ Choose **Assets → New asset → Generate background**. Try “A dark pine fore
 
 Use **Test audio response** to simulate a pulse in the preview. Give the result a name and choose **Save & use** to put it in this scene, or **Save to Assets** to keep it for later. If a retry fails, the last working preview is still available. With **Another chat**, copy the prompt and paste back the GLSL or JSON reply, then choose **Preview background**.
 
-For the Unit 404 format, see [Context-Window.glsl](../Examples/Backgrounds/Context-Window.glsl). Mooncut expects a self-contained WebGL 1 function `vec3 bg(vec2 p, float t, float lvl, vec3 a, vec3 b)` up to 32 KB. Coordinates are centered with positive Y up, `t` is scene animation time, `lvl` is smoothed loudness from 0 to 1, and `a` and `b` are the palette. Mooncut provides `hash(vec2)`, `rot(float)` and `line(float,float)`. Use short, separate loops such as `for(int i=0;i<6;i++)`. Omit main, uniforms, directives and textures.
+For the Unit 404 format, see [Context-Window.glsl](../Examples/Backgrounds/Context-Window.glsl). MoonCut expects a self-contained WebGL 1 function `vec3 bg(vec2 p, float t, float lvl, vec3 a, vec3 b)` up to 32 KB. Coordinates are centered with positive Y up, `t` is scene animation time, `lvl` is smoothed loudness from 0 to 1, and `a` and `b` are the palette. MoonCut provides `hash(vec2)`, `rot(float)` and `line(float,float)`. Use short, separate loops such as `for(int i=0;i<6;i++)`. Omit main, uniforms, directives and textures.
 
 ### Generate a drawing
 
@@ -213,9 +213,9 @@ For the Unit 404 format, see [Context-Window.glsl](../Examples/Backgrounds/Conte
 5. Check the preview and part count, then give the drawing a name. Edit the description or change the references and choose **Generate again** for another version.
 6. Choose **Save to Assets** for a plain SVG, or **Rig drawing** to place joints and pins first. Cancelling the rig editor returns to the draft with its references. Saving returns to the library. Click the new thumbnail when you want to insert it into the scene.
 
-Reference images are temporary. Mooncut prepares a still PNG of each image, up to 1,024 pixels on its longest side. Original filenames, metadata and SVG rig instructions stay out of the request. References are cleared when you return to Assets. Only the generated drawing is saved.
+Reference images are temporary. MoonCut prepares a still PNG of each image, up to 1,024 pixels on its longest side. Original filenames, metadata and SVG rig instructions stay out of the request. References are cleared when you return to Assets. Only the generated drawing is saved.
 
-For the standalone HTML without a connected model, choose **Another chat**. **Copy prompt** copies text only. Paste it into your preferred chat and attach the reference images there in the same order. Paste the SVG or JSON reply into Mooncut and click **Preview SVG**. Mooncut checks the drawing before you save. Use a static, self-contained SVG with a viewBox, named groups, simple shapes and presentation attributes.
+For the standalone HTML without a connected model, choose **Another chat**. **Copy prompt** copies text only. Paste it into your preferred chat and attach the reference images there in the same order. Paste the SVG or JSON reply into MoonCut and click **Preview SVG**. MoonCut checks the drawing before you save. Use a static, self-contained SVG with a viewBox, named groups, simple shapes and presentation attributes.
 
 ### Where the artwork lives
 
@@ -233,41 +233,41 @@ workspaces/
         Assets/
 ```
 
-You can also copy a project into a workspace folder and reopen the project list. Mooncut shows it by filename, even if the original title was “Untitled”. Older numbered saves still open in place. Use **Save as…** to give one a new filename while keeping the old version. Import library assets through Mooncut. When backing up, keep the whole workspace tree, including its hidden `.mooncut-library.json` catalog. If a managed asset goes missing, import the same file into its folder again to restore it.
+You can also copy a project into a workspace folder and reopen the project list. MoonCut shows it by filename, even if the original title was “Untitled”. Older numbered saves still open in place. Use **Save as…** to give one a new filename while keeping the old version. Import library assets through MoonCut. When backing up, keep the whole workspace tree, including its hidden `.mooncut-library.json` catalog. If a managed asset goes missing, import the same file into its folder again to restore it.
 
-Opening **Mooncut.html** directly uses this browser’s local storage. This library is separate from the server’s Workspaces folder. Clearing browser data can erase it. **Publish → Project Export** embeds the media used in the video and remembers the workspace and episode when available. It opens even if the library is missing. Library files and thumbnails stay local.
+Opening **MoonCut.html** directly uses this browser’s local storage. This library is separate from the server’s Workspaces folder. Clearing browser data can erase it. **Publish → Project Export** embeds the media used in the video and remembers the workspace and episode when available. It opens even if the library is missing. Library files and thumbnails stay local.
 
 ## Try the fireplace scene
 
 1. On a blank canvas, open **Assets**, click **Fireplace**, **Rocking chair** and **Grandma**, then click **Done**. You can also choose **Try example files** or drop the three saved SVGs from **Examples/Fireplace** together. Each drawing appears separately with its name. The names are editor controls and stay out of exports. After you position or animate the drawings, later imports leave your placements alone.
 2. With Codex connected, choose **Use fireplace prompt**. The **15 s** beside Animate is the requested running time. Edit the direction as you like, then choose **Animate**.
 3. Preview the result. Type a revision like “Slow down the rocking and hold the sign higher.” Open the conversation button beside **@** for past directions, replies and replay controls.
-4. To change just the sign, click it on the canvas and choose **Timeline → All parts**. Mooncut selects **Hands and sign** under Grandma. Scrub to a frame, click the layer name, open **Animation** and set a keyframe. Return to Canvas to keep directing. The same scene, draft, playhead, selection, zoom and undo history carry across views.
+4. To change just the sign, click it on the canvas and choose **Timeline → All parts**. MoonCut selects **Hands and sign** under Grandma. Scrub to a frame, click the layer name, open **Animation** and set a keyframe. Return to Canvas to keep directing. The same scene, draft, playhead, selection, zoom and undo history carry across views.
 5. Choose **Publish → Project Export** to keep the art and animation together, or **Publish → Video** for a WebM.
 
-For the finished example offline, open **Mooncut.html** and choose **New → Fireside break · 15 s demo**. Press Space to play. The editable project is also in **Examples/Fireside-break.mooncut**. The standalone file supports manual editing, SVG rigging, Quick edits and export. To direct a new animation with Codex, use the local server below.
+For the finished example offline, open **MoonCut.html** and choose **New → Fireside break · 15 s demo**. Press Space to play. The editable project is also in **Examples/Fireside-break.mooncut**. The standalone file supports manual editing, SVG rigging, Quick edits and export. To direct a new animation with Codex, use the local server below.
 
 ## Start with Codex
 
 If the desktop app or local server can’t find a signed-in Codex CLI, it starts in **Quick edits** unless you’ve [configured another model](#alternative-model-server). Click **Set up Codex** beside **Commands** on a blank scene, or click **Quick edits** below the prompt. [Install the Codex CLI](https://developers.openai.com/codex/cli/) and run `codex login` in a terminal. A ChatGPT login needs no separate API key.
 
-**Desktop app** — Save your work and reopen Mooncut. The app starts the server for you. Look for **Codex** under the prompt. See [desktop setup](desktop.md#workspaces-and-voices) if Mooncut can’t find the CLI.
+**Desktop app** — Save your work and reopen MoonCut. The app starts the server for you. Look for **Codex** under the prompt. See [desktop setup](desktop.md#workspaces-and-voices) if MoonCut can’t find the CLI.
 
-**Browser with a local server** — Use Node 22 or later. Open a terminal in the folder containing **Mooncut.html** and start the server after signing in. If the server was already running, restart it and refresh the page.
+**Browser with a local server** — Use Node 22 or later. Open a terminal in the folder containing **MoonCut.html** and start the server after signing in. If the server was already running, restart it and refresh the page.
 
 ```sh
 npm start
 ```
 
-You can also run `node server/server.mjs` directly. The server reads **Mooncut.html**, **workspaces/** (or an existing **Workspaces/**) and **Backgrounds/** from the project root.
+You can also run `node server/server.mjs` directly. The server reads **MoonCut.html**, **workspaces/** (or an existing **Workspaces/**) and **Backgrounds/** from the project root.
 
-Open [Mooncut](http://127.0.0.1:4318/) and look for **Codex** under the prompt. Leave the terminal open while editing, then use Ctrl C to stop the server. After rebuilding the editor, save your project and refresh the page. Restart the server if you update the server code or its settings. If your terminal cannot find Codex, set `MOONCUT_CODEX_BIN` to the absolute executable path. The CLI flags target Codex 0.179.0.
+Open [MoonCut](http://127.0.0.1:4318/) and look for **Codex** under the prompt. Leave the terminal open while editing, then use Ctrl C to stop the server. After rebuilding the editor, save your project and refresh the page. Restart the server if you update the server code or its settings. If your terminal cannot find Codex, set `MOONCUT_CODEX_BIN` to the absolute executable path. The CLI flags target Codex 0.179.0.
 
 Try a direction like “Add a shooting star from the right edge to the left between frames 0 and 40, with a bright core and a fading tail.” Or choose **New → [Shooting Star](../Examples/Shooting-Star.mooncut)** to try a finished example. Drag the star down at frame 17, then ask “Make its trail gold and keep the same flight path.” Dragging shifts all 14 parts and their paths. Hold Alt while dragging to move a single part. Set the same **Drag group** name in any two visual layers to link them for dragging, or clear it to detach one.
 
-The server listens only on the loopback address. Each direction runs `codex exec` in a fresh temporary directory with read-only sandboxing and an ephemeral session. It uses the saved login, skips the user config and disables shell, apps, plugins and hooks for that request. Animation directions include the current scene metadata and recent conversation. Drawing requests include the drawing instructions, description and any images you explicitly attach. Mooncut removes the temporary reference copies when the request finishes or is cancelled. Codex usage counts toward the signed-in account. Cancel stops a pending request. If the scene changes while Codex is working, Mooncut discards the stale edit. Errors leave the scene intact and the direction available to retry.
+The server listens only on the loopback address. Each direction runs `codex exec` in a fresh temporary directory with read-only sandboxing and an ephemeral session. It uses the saved login, skips the user config and disables shell, apps, plugins and hooks for that request. Animation directions include the current scene metadata and recent conversation. Drawing requests include the drawing instructions, description and any images you explicitly attach. MoonCut removes the temporary reference copies when the request finishes or is cancelled. Codex usage counts toward the signed-in account. Cancel stops a pending request. If the scene changes while Codex is working, MoonCut discards the stale edit. Errors leave the scene intact and the direction available to retry.
 
-Mooncut allows **10 minutes per animation request** and **10 minutes per drawing** by default. The clock beside **Cancel** shows how long the director has been working. You can cancel and revise your prompt at any time. Mooncut never resends a request automatically.
+MoonCut allows **10 minutes per animation request** and **10 minutes per drawing** by default. The clock beside **Cancel** shows how long the director has been working. You can cancel and revise your prompt at any time. MoonCut never resends a request automatically.
 
 For longer requests, start the server with `MOONCUT_EDIT_TIMEOUT_SECONDS=900 npm start` to give the director 15 minutes. Use `MOONCUT_ASSET_TIMEOUT_SECONDS` to change the drawing limit independently. Both settings accept whole seconds from 1 to 3600. Save your project and reload the editor after restarting the server. These limits do not change how long a scene plays.
 
@@ -297,8 +297,8 @@ For another example, choose **New → [Postcard](../Examples/Postcard.mooncut)**
 
 For an angled view, open **… → [2.5D stage preview](stage.md)**. Choose **Scene · WebM** to export the current scene with audio or **Frame · PNG** to save a still. Both stage exports are **1280 × 1024**.
 
-- **Rendering every frame** appears for a movie with sound, transitions or an animated background when the browser supports WebCodecs VP8 and, for sound, Opus. If the browser can encode individual frames but can’t record a WebM stream, Mooncut uses this mode for silent scenes too. Mooncut renders and mixes the movie locally. A complex background can take longer than the movie’s running time.
-- **Real-time recording** captures playback and can skip frames. Mooncut uses it when available for a silent movie with a plain background, such as the Pip example, or when the required frame encoders are unavailable. Keep the tab visible. To share the exact editable timing, choose **Publish → Project Export**.
+- **Rendering every frame** appears for a movie with sound, transitions or an animated background when the browser supports WebCodecs VP8 and, for sound, Opus. If the browser can encode individual frames but can’t record a WebM stream, MoonCut uses this mode for silent scenes too. MoonCut renders and mixes the movie locally. A complex background can take longer than the movie’s running time.
+- **Real-time recording** captures playback and can skip frames. MoonCut uses it when available for a silent movie with a plain background, such as the Pip example, or when the required frame encoders are unavailable. Keep the tab visible. To share the exact editable timing, choose **Publish → Project Export**.
 
 ## Give an actor a line
 
@@ -312,19 +312,19 @@ To start with a different speaker, choose **Assets → Actors** or **+ → Actor
 | --- | --- | --- |
 | Direct an expressive performance | **Engine → OpenAI Sound** | The [local server with Codex and Sound](#direct-a-performance-with-openai-sound). Audition a stock voice and describe the delivery in words. |
 | Generate English speech offline | **Engine → Kokoro · local** | The [local voice pack](#local-speech-and-recordings). Adjust pace, pitch, emphasis, pauses and whispers. |
-| Perform the line yourself | **Use recording…** | A local recording. Mooncut animates the mouth from the audio. |
+| Perform the line yourself | **Use recording…** | A local recording. MoonCut animates the mouth from the audio. |
 
 All three keep the chosen audio and mouth timing in the project. Anyone with the saved file can play it offline.
 
 1. Pause where the line should start. Click any part of the actor and choose **Talk**. You can also right-click the drawing and choose **Talk**.
-2. Choose [OpenAI Sound](#direct-a-performance-with-openai-sound), [Kokoro or a recording](#local-speech-and-recordings). With Kokoro, try `I thought *you* packed the sandwiches!` Select words and click **Emphasis** or **Whisper**, or place the cursor between words and click **+ Pause**. Mooncut adds 350 ms of silence and looks for a quiet spot so the preceding word can finish. **Pace** changes speaking speed and **Pitch** is in semitones.
+2. Choose [OpenAI Sound](#direct-a-performance-with-openai-sound), [Kokoro or a recording](#local-speech-and-recordings). With Kokoro, try `I thought *you* packed the sandwiches!` Select words and click **Emphasis** or **Whisper**, or place the cursor between words and click **+ Pause**. MoonCut adds 350 ms of silence and looks for a quiet spot so the preceding word can finish. **Pace** changes speaking speed and **Pitch** is in semitones.
 3. Choose **Generate** for a new Sound line or **Preview** to listen. **Ctrl/Command + Enter** activates that same button. Drag the scrubber to check the mouth. **Camera zoom** at 100% keeps the full picture. Increase it up to 300% to follow the speaker for this line. Changing the zoom reuses the audio. The crop is part of the exported movie.
-4. Choose **Add line**. Press Play to hear the line with the rest of the scene. If needed, Mooncut extends the scene up to 60 seconds, keeping existing keyframes and audio at their original times. Uncut visual layers that ran to the end continue to the new end.
+4. Choose **Add line**. Press Play to hear the line with the rest of the scene. If needed, MoonCut extends the scene up to 60 seconds, keeping existing keyframes and audio at their original times. Uncut visual layers that ran to the end continue to the new end.
 5. To revise the take, select the actor and open **Talk**. The list at the top lets you pick a line or start a new one. If the playhead is inside a line, **New line** starts after it. Different actors can speak together.
 
 Changing **Scene length** keeps each voice at its recorded speed. The start of each piece, any gaps, lip movements and close-ups stay at the same times. The length dialog shows when the last line ends. To shorten the scene past that point, move the last line earlier or cut off the part you no longer need. You can keep the original recording.
 
-If an older take cuts a word in two, open the line in **Talk**. When Mooncut finds a misplaced pause, **Fix pauses** previews a repair using the saved recording. It keeps the same length and works offline without the voice pack. Choose **Update line** to keep the repair or **Cancel** to keep the original.
+If an older take cuts a word in two, open the line in **Talk**. When MoonCut finds a misplaced pause, **Fix pauses** previews a repair using the saved recording. It keeps the same length and works offline without the voice pack. Choose **Update line** to keep the repair or **Cancel** to keep the original.
 
 For other editable Kokoro lines, **Regenerate** previews a new take with the same text and settings if the original voice is installed. A new reading can vary slightly in timing. Reopening a project or adjusting the zoom keeps the saved audio.
 
@@ -332,16 +332,16 @@ In the timeline, each take has a microphone icon and an audio waveform. Click th
 
 ### Direct a performance with OpenAI Sound
 
-[Start Mooncut with Codex](#start-with-codex) and enable the **Sound** plugin in your signed-in Codex CLI. Restart an older Mooncut server after updating. Sound uses that account and its usage limits. You can use it without installing the local voice pack or entering an API key.
+[Start MoonCut with Codex](#start-with-codex) and enable the **Sound** plugin in your signed-in Codex CLI. Restart an older MoonCut server after updating. Sound uses that account and its usage limits. You can use it without installing the local voice pack or entering an API key.
 
 1. Open **Talk → Engine → OpenAI Sound**. Search stock voices by description, such as `robot`, `raspy` or `Welsh`. **Sample** plays the voice's existing audition. The number distinguishes similar descriptions.
 2. Type the words in **Dialogue** and the performance in **Acting direction**. Try “For some reason Grandma is rocking” with “Start puzzled, then whisper the last two words.” Leave **Length** blank for an estimate or enter 1 to 60 seconds in tenths. The line must fit before the end of the 60-second scene limit.
 3. Click **Generate** to hear the take with the actor. Check the first and last words. Sound can add a phrase or misread a word. Try a different length or direction, or choose **New take** for another performance. Each generation uses Sound. **Preview** replays the current recording.
-4. For the same dialogue, use the take list to hear the last two takes and the saved line, if any. **Add line** or **Update line** keeps the selected recording. Changing lines or closing Talk discards unsaved takes. Cancel stops Mooncut from waiting. A request already sent to Sound can still finish.
+4. For the same dialogue, use the take list to hear the last two takes and the saved line, if any. **Add line** or **Update line** keeps the selected recording. Changing lines or closing Talk discards unsaved takes. Cancel stops MoonCut from waiting. A request already sent to Sound can still finish.
 
-Mooncut connects to Sound separately from the scene director. It requests the stock catalog and auditions by voice ID. Generating sends the selected voice ID, line, length and acting instructions, without scene artwork, recordings or other lines. The service may keep the generation in your Sound history. If the connection drops during generation, check that history before requesting another take.
+MoonCut connects to Sound separately from the scene director. It requests the stock catalog and auditions by voice ID. Generating sends the selected voice ID, line, length and acting instructions, without scene artwork, recordings or other lines. The service may keep the generation in your Sound history. If the connection drops during generation, check that history before requesting another take.
 
-Mooncut lifts quiet recordings and derives mouth movement from the audio. Saved projects include the WAV and mouth timing. You can play, trim, adjust zoom and export offline. Choose **Browse voices** to load the catalog when editing a saved Sound line.
+MoonCut lifts quiet recordings and derives mouth movement from the audio. Saved projects include the WAV and mouth timing. You can play, trim, adjust zoom and export offline. Choose **Browse voices** to load the catalog when editing a saved Sound line.
 
 **Try two readings.** Keep the **Dialogue** exactly the same for both takes.
 
@@ -357,34 +357,34 @@ Open **Talk**, choose a **Voice**, then set **Pace** and **Pitch** for Kokoro or
 
 Choose a name from the **Preset** dropdown to use it with any actor. You can adjust the settings before you preview. The dialogue, recording and camera zoom stay with the line. Click **×** beside a preset to remove it. **Undo removal** brings it back while the list is open. Existing lines keep their voices.
 
-Presets are shared across projects and workspaces in this browser at the same Mooncut address. To take one elsewhere, select it, open **Preset** again and choose **Save voice file**. You can also save the current custom settings directly. Choose **Load voice file…** in another copy of Mooncut to add the `.voice.json` file to its list. The file contains the preset name, voice and delivery settings. The dialogue, audio, length and camera stay with the line. The corresponding voice engine must be available to generate speech.
+Presets are shared across projects and workspaces in this browser at the same MoonCut address. To take one elsewhere, select it, open **Preset** again and choose **Save voice file**. You can also save the current custom settings directly. Choose **Load voice file…** in another copy of MoonCut to add the `.voice.json` file to its list. The file contains the preset name, voice and delivery settings. The dialogue, audio, length and camera stay with the line. The corresponding voice engine must be available to generate speech.
 
 ### Pose a Unit 404 actor
 
 Add two or three portraits to a blank scene to stage them side by side. In **Timeline → All parts**, rotate **Head** to tilt it around the neck. Eyes, brows and accessories move with the head. You can animate those parts separately with keyframes.
 
-**Talk** switches among seven mouth drawings for most of the cast. Channel Zero stretches a single mouth. Choose a voice in Mooncut or use a recording. The drawings come without Unit 404 voice profiles, automatic expressions or scripted gestures.
+**Talk** switches among seven mouth drawings for most of the cast. Channel Zero stretches a single mouth. Choose a voice in MoonCut or use a recording. The drawings come without Unit 404 voice profiles, automatic expressions or scripted gestures.
 
 ### Set up a drawing
 
 In **Assets**, look for **Actor rig**. Ordinary **SVG rig** drawings have movable parts. Actors also have a mouth.
 
 - For a smile painted into a face, select the drawing and choose **Rig → Set up actor**. Drag from one corner of the mouth to the other, or click the center and adjust **Mouth width**. Use the arrow keys on the preview for small adjustments. **Animate original** works well for a detailed open smile. **Draw new** adds a moving mouth over a simple smile. Watch the **Talking** preview or choose a still pose, then select **Save & talk**. Use **Rig → Adjust mouth** to refine it later.
-- For an SVG with a separate mouth, give a painted part the ID or label `mouth` and draw it open. Mooncut can animate a single pose. If you only drew a thin smile, it keeps your smile at rest and draws an opening during speech.
-- For more control, start with `mouth-closed` and `mouth-open`. Add `mouth-mid`, `mouth-wide`, `mouth-round`, `mouth-teeth` and `mouth-fv` for finer articulation. An optional `mouth-rest` supplies the idle expression. Mooncut also recognizes `mouth-a` through `mouth-h` and `mouth-x`. Each pose should occupy the same place on the face.
+- For an SVG with a separate mouth, give a painted part the ID or label `mouth` and draw it open. MoonCut can animate a single pose. If you only drew a thin smile, it keeps your smile at rest and draws an opening during speech.
+- For more control, start with `mouth-closed` and `mouth-open`. Add `mouth-mid`, `mouth-wide`, `mouth-round`, `mouth-teeth` and `mouth-fv` for finer articulation. An optional `mouth-rest` supplies the idle expression. MoonCut also recognizes `mouth-a` through `mouth-h` and `mouth-x`. Each pose should occupy the same place on the face.
 - To reuse the cast, select the actor after adding a line and choose **Assets → New asset → Save selection** or **Publish → Selected rig**. The SVG keeps the mouth setup, voice and delivery settings. The movie keeps the dialogue and recordings.
 
 ### Local speech and recordings
 
-**Use recording** accepts an audio file up to 60 seconds and 32 MB. The mouth follows its loudness. For timed mouth shapes, choose a matching WAV and [Unit 404 performance JSON](https://github.com/hazlema/unit-404/blob/main/docs/PERFORMANCE.md) together in the file picker. This imports speech timing. Set the camera in Mooncut.
+**Use recording** accepts an audio file up to 60 seconds and 32 MB. The mouth follows its loudness. For timed mouth shapes, choose a matching WAV and [Unit 404 performance JSON](https://github.com/hazlema/unit-404/blob/main/docs/PERFORMANCE.md) together in the file picker. This imports speech timing. Set the camera in MoonCut.
 
-To generate English lines offline, use a local [Unit 404 installation with Kokoro and its phonemizer set up](https://github.com/hazlema/unit-404/blob/main/docs/VOICES.md). In the Mooncut folder, run this once with Node 22 or later.
+To generate English lines offline, use a local [Unit 404 installation with Kokoro and its phonemizer set up](https://github.com/hazlema/unit-404/blob/main/docs/VOICES.md). In the MoonCut folder, run this once with Node 22 or later.
 
 ```sh
 npm run voices -- /path/to/unit-404
 ```
 
-If Mooncut is in `tools/mooncut` and Unit 404 is in `t3/unit-404` under the same parent, `npm run voices` finds it automatically. The installer builds a local `Voices/` folder beside `Mooncut.html` with the stock American English voices, engine and pronunciation data. The full 20-voice pack occupies about 259 MB. It excludes personal voices and pronunciation overrides.
+If MoonCut is in `MoonTools/MoonCut` and Unit 404 is in `t3/unit-404` under the same parent, `npm run voices` finds it automatically. The installer builds a local `Voices/` folder beside `MoonCut.html` with the stock American English voices, engine and pronunciation data. The full 20-voice pack occupies about 259 MB. It excludes personal voices and pronunciation overrides.
 
 Reopen the HTML file or restart an older `npm start` server. The first generated line loads the model into a browser worker. Later takes reuse it until it has been idle for three minutes. Generation runs on this computer. To create new lines on another machine, keep the pack beside the HTML or install it there. Saved projects contain the recordings and timing, so playback and export work without the pack.
 
@@ -413,7 +413,7 @@ Click the mint soundtrack row in **Scenes** or **Timeline** to edit, replace or 
 
 ## Choose part of a song
 
-Place the playhead where you want the music to begin. Import a file, drop it onto the canvas or choose a track in **Assets → Audio** and click **Done**. Mooncut adds the whole recording immediately. The clip initially fills the space from the playhead to the end of the scene or the end of the song, whichever comes first.
+Place the playhead where you want the music to begin. Import a file, drop it onto the canvas or choose a track in **Assets → Audio** and click **Done**. MoonCut adds the whole recording immediately. The clip initially fills the space from the playhead to the end of the scene or the end of the song, whichever comes first.
 
 The **Full song** strip shows the entire recording whenever the music is selected, even with the timeline zoomed in. The mint window marks the part you hear. For a five-second scene and a one-minute song, drag the window to **0:55** to play the last five seconds. The scene stays five seconds long.
 
@@ -430,7 +430,7 @@ To set one level across the row, check **Apply to all segments** before applying
 
 ### Time a move to the music
 
-Add a song, then ask for something on the beat, like “Make @Spotlight brighten on each hit and settle before the next one.” The director cannot hear audio. Mooncut finds the frames where each sound hits, such as kicks, claps and strong accents, and includes them with the direction. For a movie soundtrack, each scene gets the hits that fall within it. The beats follow the passage you chose, the clip’s start and every cut, so pick the part of the song first. [Try it with Pip](prompts.md#the-last-beat).
+Add a song, then ask for something on the beat, like “Make @Spotlight brighten on each hit and settle before the next one.” The director cannot hear audio. MoonCut finds the frames where each sound hits, such as kicks, claps and strong accents, and includes them with the direction. For a movie soundtrack, each scene gets the hits that fall within it. The beats follow the passage you chose, the clip’s start and every cut, so pick the part of the song first. [Try it with Pip](prompts.md#the-last-beat).
 
 Hits closer than a fifth of a second count as one. A drone, soft ambience or silence has no beats, and the director is told to say so rather than guess. The keys it writes are ordinary keyframes. If you later move the clip or choose another passage, send the direction again to match the new timing.
 
@@ -450,7 +450,7 @@ The region tells the AI where to focus. Preview the result and use **Undo** if i
 
 Click **Commands** just above the chat box. Pick a command to see the direction, where it will run and which director will handle it. Nothing runs until you click **Run command** or **Run on … scenes**. If you’re using Quick edits, **Smooth & enhance** offers **Choose director** first.
 
-- **Smooth & enhance** asks your [AI director](#how-directions-work) to refine the motion between beats while keeping your staging and pauses. It starts on **All scenes**. Choose **This scene** to try one shot first. Mooncut checks that the response keeps the existing layers, cuts, audio and scene length.
+- **Smooth & enhance** asks your [AI director](#how-directions-work) to refine the motion between beats while keeping your staging and pauses. It starts on **All scenes**. Choose **This scene** to try one shot first. MoonCut checks that the response keeps the existing layers, cuts, audio and scene length.
 - **Fade in segment** brings the picture or sound up to its existing level at the start of the selected clip.
 - **Fade out segment** takes the picture to transparent or the sound to silence at the end of the clip.
 
@@ -462,7 +462,7 @@ Choose **Commands → New command**. If you have an unsent draft, it appears in 
 
 Type `@` in chat or a command step to see the layers in the current view. Keep typing to narrow the list. Click a name or use the arrow keys and press **Enter** or **Tab** to insert it. **Escape** closes the list. Use **Timeline → All parts** to pick a part inside a rig.
 
-An `@Grandma` mention keeps that name. For a reusable direction like `Fade in the segment %segment% over 12 frames`, click a macro below the direction or type it in chat. Mooncut fills it in when you run the command.
+An `@Grandma` mention keeps that name. For a reusable direction like `Fade in the segment %segment% over 12 frames`, click a macro below the direction or type it in chat. MoonCut fills it in when you run the command.
 
 | Macro | What it uses |
 | --- | --- |
@@ -480,11 +480,11 @@ Try adding a second step with `Fade out the segment %segment% over 15 frames` to
 
 Choose **All scenes** to run every step in the first scene, then every step in the next, in movie order. A two-step AI command across three scenes can send six requests. Each scene starts with its own settings and playhead. A marked region applies only to **This scene**.
 
-For `%layer%` and `%segment%`, Mooncut looks for the same layer name and type in each scene. For a segment, park each scene’s playhead over the piece you want to edit. If a target is missing or the playhead is in a gap, the preview tells you which scene needs attention. When macros produce different directions, use the **Preview** menu to check each scene without leaving your current one. A command that uses `%region%` needs **This scene**.
+For `%layer%` and `%segment%`, MoonCut looks for the same layer name and type in each scene. For a segment, park each scene’s playhead over the piece you want to edit. If a target is missing or the playhead is in a gap, the preview tells you which scene needs attention. When macros produce different directions, use the **Preview** menu to check each scene without leaving your current one. A command that uses `%region%` needs **This scene**.
 
 To try batching offline, [save a two-step fade and run it on duplicate shots](prompts.md#fade-a-caption-in-every-scene). You can also use a different selection each time you run the same command in **This scene**.
 
-You can **Cancel** while the director is working. Mooncut applies the batch together after every reply passes validation. A failure or cancellation leaves the movie as it was. Requests already sent may still count toward your provider's usage. Use **Undo** to reverse the batch in one step. If another scene has newer edits, Mooncut tells you which scene to undo first.
+You can **Cancel** while the director is working. MoonCut applies the batch together after every reply passes validation. A failure or cancellation leaves the movie as it was. Requests already sent may still count toward your provider's usage. Use **Undo** to reverse the batch in one step. If another scene has newer edits, MoonCut tells you which scene to undo first.
 
 ## Trim, cut, move and delete
 
@@ -524,12 +524,12 @@ A locked part stops a group drag. Alt-drag an unlocked part to move it or turn i
 
 ### Rig an SVG once and reuse it
 
-1. Drop **Examples/Lamp.svg** on Mooncut, or choose **+ → Import SVG rig**. The drawing opens on its own. Nothing is added to the timeline yet.
+1. Drop **Examples/Lamp.svg** on MoonCut, or choose **+ → Import SVG rig**. The drawing opens on its own. Nothing is added to the timeline yet.
 2. Use **Move** to select and drag pieces. You can also select a part or a whole group in the parts list. Drag empty space to pan, scroll to zoom, and use the fit button to see the whole drawing.
 3. Select **Base**, choose **Pin**, click the round hinge where the arm meets the base (213, 334), then select **Lower arm**. Pick the part on the drawing, in **Parts** or in the **Attach** list. Press Escape to cancel a pin.
 4. Select **Lower arm**, choose **Pin**, click the elbow (329, 194) and choose **Upper arm**. Repeat from **Upper arm** at the collar (173, 95) to attach **Shade**. Set **Bulb**’s parent to **Shade** and **Switch**’s parent to **Base** for the pieces that simply travel with them.
 5. Select **Lower arm** and drag it in **Move** or use **Test turn**. The elbow, shade and bulb follow. Use **Set as start** to keep the turn as the starting angle. To keep the shade aimed down as the arms turn, select **Shade** and check **Keep angle**. It can still turn independently and follows rotation of the whole drawing.
-6. Choose **Save to Assets** to reuse the lamp in Mooncut. **Save rig** (Ctrl S) downloads **Lamp-rigged.svg**, which you can drop into any scene, even after restarting Mooncut or renaming the file. **Add to scene** places a copy in the current video.
+6. Choose **Save to Assets** to reuse the lamp in MoonCut. **Save rig** (Ctrl S) downloads **Lamp-rigged.svg**, which you can drop into any scene, even after restarting MoonCut or renaming the file. **Add to scene** places a copy in the current video.
 
 **If you already placed pivots**, choose a part, set its **Parent**, then click **Pin to parent**. The mint pin holds that pivot on the parent through every frame. When you use the **Pin** tool, a piece with an existing pivot snaps that pivot to the new pin, carrying its children with it. A piece without a pivot gets one at the clicked point and stays where it is. Each piece can carry several others and has one parent.
 
@@ -549,7 +549,7 @@ In the scene, **Alt-drag** the lower arm to turn it, or **Shift-drag** the shade
 
 To try the finished example, drop **Examples/Lamp-rigged.svg** directly into a shot. **Rig → Edit SVG file** opens an already rigged drawing for editing. To edit a copy in a shot, select one of its parts and choose **Rig → Rig & pivots**. **Save rig** downloads an updated SVG. **Apply to scene** updates only that copy, preserving its animation. **Publish → Selected rig** on an SVG part downloads the bound drawing. Test turns, scene placement, clips, keyframes and reactions stay out of the SVG. **Publish → Project Export** keeps the entire movie, including a copy of each drawing.
 
-The original artwork remains in the SVG. Mooncut writes file-local part IDs, parent links, labels and rest offsets as `data-mooncut-*` attributes. A part’s local starting turn is stored in degrees as `data-mooncut-angle`. A pinned part stores `data-mooncut-pin="follow"` or `data-mooncut-pin="keep-angle"`. Its pivot gives the shared contact in the root viewBox, which also supplies the units for layout offsets. Other SVG viewers display the source artwork. Keep custom attributes when optimizing a rigged drawing. **Examples/Bear.svg** also shows the supported hand-authored tags `data-base-type`, `data-role`, `data-joint`, `data-facing`, `data-actions`, `data-pivot="x y"` and `data-limits="-45 45"` in degrees. Drawings with existing joints or pivots open ready to animate.
+The original artwork remains in the SVG. MoonCut writes file-local part IDs, parent links, labels and rest offsets as `data-mooncut-*` attributes. A part’s local starting turn is stored in degrees as `data-mooncut-angle`. A pinned part stores `data-mooncut-pin="follow"` or `data-mooncut-pin="keep-angle"`. Its pivot gives the shared contact in the root viewBox, which also supplies the units for layout offsets. Other SVG viewers display the source artwork. Keep custom attributes when optimizing a rigged drawing. **Examples/Bear.svg** also shows the supported hand-authored tags `data-base-type`, `data-role`, `data-joint`, `data-facing`, `data-actions`, `data-pivot="x y"` and `data-limits="-45 45"` in degrees. Drawings with existing joints or pivots open ready to animate.
 
 Use a self-contained static SVG under 3 MB with a viewBox or pixel dimensions. Groups become folders and painted shapes become parts. Labels come from Inkscape labels, accessible names, titles and IDs. Put `data-part=""` on a group to keep its shapes together as one part. A flattened path stays one piece. Effects spanning multiple parts can look different when separated. Scripts, embedded media, external resources and animated SVGs are unsupported. **+ → Import SVG as image** keeps the drawing flat.
 
@@ -571,11 +571,11 @@ Use @ to point out the main actors. The director can also adjust other layers to
 
 To let the director choose the running time, add “Choose the length and pacing of this scene.” A direction about individual actions keeps the current scene length. A locked layer prevents whole-scene retiming.
 
-You can ask for “a 15-second video” or “make the whole video 12 seconds long.” Without a marked region or the %segment% macro, “make this segment 10 seconds” and “make this section 10 seconds” also set the active scene’s length. Mooncut prepares the requested length for the director, including existing cues, then applies the timing and edits together. Undo reverses the entire direction. A cue such as “raise the sign at 2 seconds” is a local instruction. For a duration change alone, “set video length to 8.5 seconds” also works offline.
+You can ask for “a 15-second video” or “make the whole video 12 seconds long.” Without a marked region or the %segment% macro, “make this segment 10 seconds” and “make this section 10 seconds” also set the active scene’s length. MoonCut prepares the requested length for the director, including existing cues, then applies the timing and edits together. Undo reverses the entire direction. A cue such as “raise the sign at 2 seconds” is a local instruction. For a duration change alone, “set video length to 8.5 seconds” also works offline.
 
 - **Quick edits** is a limited offline parser. It matches layer names, tags, simple commands, basic colors and existing animation controls. It can ask which object you meant. It cannot invent arbitrary actions.
-- **Browser AI** is offered when the browser reports a usable on-device language model. If it is installed and ready, Mooncut selects it automatically when no server is configured. If a download is needed, choose Browser AI before sending your first request. The download can be large. Model availability and output quality depend on the browser and device.
-- **Use another chat** works with an existing assistant. Type a direction without sending it. Click the director button and choose Use another chat. Copy the prompt, send it to your agent, then paste the JSON response into Mooncut and press Enter.
+- **Browser AI** is offered when the browser reports a usable on-device language model. If it is installed and ready, MoonCut selects it automatically when no server is configured. If a download is needed, choose Browser AI before sending your first request. The download can be large. Model availability and output quality depend on the browser and device.
+- **Use another chat** works with an existing assistant. Type a direction without sending it. Click the director button and choose Use another chat. Copy the prompt, send it to your agent, then paste the JSON response into MoonCut and press Enter.
 - **Codex** is the default when the local server finds a signed-in CLI and you haven’t configured another model. The editor accepts a list of changes and checks the whole list before applying it. Undo reverses the entire edit.
 
 Try this with a model in a blank video.

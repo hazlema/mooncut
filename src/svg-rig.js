@@ -58,7 +58,7 @@ const SvgRig=(()=>{
     Scene.speech.shape(label(el,''));
   const hasMouth=root=>!!root.querySelector('[data-mouth]')||[...root.querySelectorAll('*')].some(mouth);
   // Unit 404 marks the neck with an invisible circle. Its center is local to
-  // the containing groups, while Mooncut pivots use root viewBox coordinates.
+  // the containing groups, while MoonCut pivots use root viewBox coordinates.
   function unitRig(root,named){
     const head=root.querySelector('g#head'),neck=root.querySelector('circle#neck'),body=root.querySelector('g#body');
     if(!head||!neck||!body||![...named].some(el=>head.contains(el)))return;

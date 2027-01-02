@@ -8,7 +8,7 @@ import {chromium} from 'playwright-core';
 import {makeHandler} from '../server/server.mjs';
 import {makeLibrary} from '../server/library.mjs';
 
-const html=new URL('../Mooncut.html',import.meta.url).href;
+const html=new URL('../MoonCut.html',import.meta.url).href;
 const url='http://127.0.0.1:'+(process.env.PORT||'4318')+'/';
 const temp=await mkdtemp(join(tmpdir(),'mooncut-glsl-test-'));
 const glsl=await readFile(new URL('../Examples/Backgrounds/Context-Window.glsl',import.meta.url),'utf8');

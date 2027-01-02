@@ -6,7 +6,7 @@ const modelIO={expectedInputs:[{type:'text',languages:['en']}],expectedOutputs:[
 function bubble(role,text) {
   const div=document.createElement('div');div.className=role;
   if(role==='user')div.textContent=text;
-  else div.innerHTML='<div class="agent-name"><i>'+icon('spark',17)+'</i>Mooncut</div><p>'+esc(text)+'</p>';
+  else div.innerHTML='<div class="agent-name"><i>'+icon('spark',17)+'</i>MoonCut</div><p>'+esc(text)+'</p>';
   $('#messages').append(div);scrollChat();
   return div;
 }
@@ -200,7 +200,7 @@ async function requestPlan(request,controller,status,engine=mode){
       return parse(await res.text());
     }catch(err){
       if(controller.signal.aborted)throw Error(controller.signal.reason==='timeout'?RequestTime.editTimeout(name,editLimit):'Edit cancelled.');
-      if(err instanceof TypeError)throw Error('Couldn’t reach the Mooncut server. Check that it is still running.');
+      if(err instanceof TypeError)throw Error('Couldn’t reach the MoonCut server. Check that it is still running.');
       throw err;
     }finally{clearTimeout(timer)}
   }
@@ -426,7 +426,7 @@ function handoff() {
     const {project,at}=Commands.prepare(scene,frame,timing?.length,focusLayer);
     contents=contract+'\n\n'+JSON.stringify(chatRequest(direction,project,at,timing?.length,part));
   }catch(e){toast(e.message);return}
-  popup('Use another chat','<p>Copy this scene and direction into a chat with your agent. Paste its JSON reply into the Mooncut composer and press Enter. You can undo the edit.</p><p>This includes the layer names, settings and recent chat. Media files stay here.</p><textarea readonly aria-label="Scene prompt"></textarea>',[
+  popup('Use another chat','<p>Copy this scene and direction into a chat with your agent. Paste its JSON reply into the MoonCut composer and press Enter. You can undo the edit.</p><p>This includes the layer names, settings and recent chat. Media files stay here.</p><textarea readonly aria-label="Scene prompt"></textarea>',[
     ['Close',()=>dialog.close()],
     ['Copy prompt',async()=>{
       const area=$('dialog textarea');area.select();
@@ -443,17 +443,17 @@ function choose(next,close=true){
   if(close&&dialog.open)dialog.close();
 }
 function codexSetup(){
-  if(!needsCodexSetup())return modelName||window.mooncutDesktop?'':'<p>To use <b>Codex</b>, run <code>npm start</code> in the project folder containing Mooncut.html and open the address it prints.</p>';
+  if(!needsCodexSetup())return modelName||window.mooncutDesktop?'':'<p>To use <b>Codex</b>, run <code>npm start</code> in the project folder containing MoonCut.html and open the address it prints.</p>';
   const missing=codexStatus==='missing';
-  const why=missing?'Mooncut couldn’t find the Codex CLI. Use the guide below to install it.':codexStatus==='login'?
-    'The Codex CLI is installed. Sign in to enable AI edits and artwork.':'Mooncut couldn’t check your Codex login.';
-  const restart=window.mooncutDesktop?'Save your work and reopen Mooncut.':'Save your work, restart the Mooncut server and refresh this page.';
+  const why=missing?'MoonCut couldn’t find the Codex CLI. Use the guide below to install it.':codexStatus==='login'?
+    'The Codex CLI is installed. Sign in to enable AI edits and artwork.':'MoonCut couldn’t check your Codex login.';
+  const restart=window.mooncutDesktop?'Save your work and reopen MoonCut.':'Save your work, restart the MoonCut server and refresh this page.';
   return '<section class="codexSetup"><h3>Set up Codex</h3><p>'+why+'</p>'+
     (missing?'<div class="group">'+
       '<input id="codexGuide" aria-label="Codex installation guide" readonly value="https://developers.openai.com/codex/cli/">'+
       '<button id="copyCodexGuide" class="outline">Copy link</button></div>':'')+
     '<p>Run <code>codex login</code> in a terminal and finish signing in. '+restart+'</p>'+
-    '<details><summary>Already signed in?</summary><p>Run <code>codex login status</code> to check. If Mooncut can’t find the CLI, set <code>MOONCUT_CODEX_BIN</code> to its full executable path before starting Mooncut.</p></details></section>';
+    '<details><summary>Already signed in?</summary><p>Run <code>codex login status</code> to check. If MoonCut can’t find the CLI, set <code>MOONCUT_CODEX_BIN</code> to its full executable path before starting MoonCut.</p></details></section>';
 }
 function modelSettings(){
   const browser=nativeState!=='unavailable';

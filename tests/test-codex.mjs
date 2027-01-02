@@ -19,7 +19,7 @@ async function request(handler,data,{origin='http://'+host,url='/direct'}={}){
 const sample={scene:S.blank(),frame:20,selected:null,conversation:[],direction:'Make a moving shape'};
 
 test('refresh serves the latest editor without restarting the loopback server',async t=>{
-  const dir=await mkdtemp(join(tmpdir(),'mooncut-editor-')),editor=join(dir,'Mooncut.html');
+  const dir=await mkdtemp(join(tmpdir(),'mooncut-editor-')),editor=join(dir,'MoonCut.html');
   t.after(()=>rm(dir,{force:true,recursive:true}));
   await writeFile(editor,'original');
   const handle=makeHandler({editor});

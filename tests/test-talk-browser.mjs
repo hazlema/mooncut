@@ -9,8 +9,8 @@ import {chromium} from 'playwright-core';
 import {exportProject} from './project-export.mjs';
 import S from '../src/scene.js';
 
-const html=new URL('../Mooncut.html',import.meta.url),real=process.env.MOONCUT_TEST_VOICES==='1';
-const dir=await mkdtemp(join(tmpdir(),'mooncut-talk-')),copy=join(dir,'Mooncut.html');
+const html=new URL('../MoonCut.html',import.meta.url),real=process.env.MOONCUT_TEST_VOICES==='1';
+const dir=await mkdtemp(join(tmpdir(),'mooncut-talk-')),copy=join(dir,'MoonCut.html');
 await copyFile(html,copy);
 const browser=await chromium.launch(),errors=[];
 try{

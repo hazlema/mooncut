@@ -28,7 +28,7 @@ const args=['--ephemeral','--skip-git-repo-check','--sandbox','read-only',
   '-c','web_search="disabled"','--color','never','-'];
 
 function failure(error,stderr) {
-  if(error.code==='ENOENT')return 'Codex CLI was not found. Start Mooncut from a terminal where codex works or set MOONCUT_CODEX_BIN.';
+  if(error.code==='ENOENT')return 'Codex CLI was not found. Start MoonCut from a terminal where codex works or set MOONCUT_CODEX_BIN.';
   if(error.code==='ABORT_ERR')return 'Cancelled the request.';
   if(error.code==='ERR_CHILD_PROCESS_STDIO_MAXBUFFER')return 'Codex returned too much output. Try a smaller request.';
   // The CLI can echo the scene to stderr. Never send its transcript to the browser.
@@ -36,7 +36,7 @@ function failure(error,stderr) {
   if(/not logged in|codex login|authentication failed|unauthorized|401 Unauthorized/i.test(stderr))return 'Run codex login in your terminal and try again.';
   if(/usage limit|rate limit|quota exceeded/i.test(stderr))return 'Codex reached a usage limit. Try again later.';
   if(/does not support image|image inputs? (?:are )?not supported/i.test(stderr))return 'This model can’t use reference images. Change models or remove the images.';
-  if(/unexpected argument|unknown feature|unrecognized (option|flag)/i.test(stderr))return 'Update Codex CLI to use Mooncut’s director options.';
+  if(/unexpected argument|unknown feature|unrecognized (option|flag)/i.test(stderr))return 'Update Codex CLI to use MoonCut’s director options.';
   if(/connection failed|network error|disconnected|error sending request|failed to connect/i.test(stderr))return 'Codex could not connect. Check your connection and try again.';
 }
 

@@ -1,16 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="236 277 322 322">
-  <defs>
-    <linearGradient id="moon" x1="30%" y1="0%" x2="65%" y2="100%">
-      <stop stop-color="#d6bfff"/>
-      <stop offset="1" stop-color="#9175fc"/>
-    </linearGradient>
-  </defs>
-  <path fill="url(#moon)" fill-rule="evenodd" d="
-    M403 278C367 300 348 333 348 371Q348 400 363 423L262 522
-    C247 497 240 470 240 443C240 356 314 284 403 278Z
-    M268 531L370 432C415 491 514 484 551 412
-    C570 511 489 598 396 598C345 598 299 573 268 531Z
-    M358 496Q358 482 373 486L421 513C428 517 428 527 421 531L374 557
-    C366 561 358 557 358 548Z"/>
-  <path fill="#fff2b2" d="M463 294Q470 353 529 360Q470 367 463 425Q456 367 397 360Q456 353 463 294Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="32 32 192 192">
+<title>MoonCut symbol</title>
+<defs>
+<linearGradient id="cut-emblem-dark-shadow-phase" x1="5%" y1="5%" x2="80%" y2="93%"><stop offset="0" stop-color="#D2B8FF"/><stop offset="0.31" stop-color="#AD8AFF"/><stop offset="0.69" stop-color="#8157FC"/><stop offset="1" stop-color="#623BDD"/></linearGradient>
+<linearGradient id="cut-emblem-dark-lit-phase" x1="28%" y1="-3%" x2="63%" y2="104%"><stop offset="0" stop-color="#F4EEFF"/><stop offset="0.21" stop-color="#D2B8FF"/><stop offset="0.6" stop-color="#AD8AFF"/><stop offset="1" stop-color="#8157FC"/></linearGradient>
+</defs>
+<g aria-label="Moon">
+<path aria-label="Orbit" d="M121.597 35.722C97.861 37.369 75.672 48.099 59.643 65.682C43.613 83.265 34.975 106.349 35.525 130.136C36.074 153.923 45.768 176.583 62.593 193.407C79.417 210.232 102.077 219.926 125.864 220.475C149.651 221.025 172.735 212.387 190.318 196.357C207.901 180.328 218.631 158.139 220.278 134.403C215.072 152.128 203.856 167.486 188.557 177.84C173.258 188.194 154.831 192.896 136.441 191.14C118.052 189.383 100.848 181.278 87.785 168.215C74.722 155.152 66.617 137.948 64.86 119.559C63.104 101.169 67.806 82.742 78.16 67.443C88.514 52.144 103.872 40.928 121.597 35.722Z" fill="url(#cut-emblem-dark-shadow-phase)"/>
+<path aria-label="Moon and play" d="M-70 0A70 70 0 1 0 70 0A70 70 0 1 0 -70 0Z M-27.8 -31.3C-27.8 -40.8 -20.2 -44.3 -12 -39.6L37.8 -9.2Q52 0 37.8 9.2L-12 39.6C-20.2 44.3 -27.8 40.8 -27.8 31.3Z" fill="url(#cut-emblem-dark-lit-phase)" transform="translate(144 112)" fill-rule="evenodd"/>
+</g>
 </svg>

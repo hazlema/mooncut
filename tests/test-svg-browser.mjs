@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright-core';
 import {exportProject} from './project-export.mjs';
 
-const url=new URL('../Mooncut.html',import.meta.url).href;
+const url=new URL('../MoonCut.html',import.meta.url).href;
 const lamp={name:'Lamp.svg',mimeType:'image/svg+xml',buffer:await readFile(new URL('../Examples/Lamp.svg',import.meta.url))};
 const browser=await chromium.launch();
 const errors=[];
@@ -117,7 +117,7 @@ try{
   pair(attrs['#shade']['data-pivot'],173,95);
   pair(attrs['#bulb']['data-mooncut-offset'],10,17);
   assert.match(xml,/linearGradient id="enamel"/);
-  assert.doesNotMatch(xml,/Bear &|Mooncut\.html|reaction|keyframes|;base64|<script|data-mooncut-id="part/);
+  assert.doesNotMatch(xml,/Bear &|MoonCut\.html|reaction|keyframes|;base64|<script|data-mooncut-id="part/);
   assert.deepEqual(await workspace(),before,'Saving a drawing must not add it to the scene');
   await button('Cancel').click();
   assert.deepEqual(await workspace(),before);

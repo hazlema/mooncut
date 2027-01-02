@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 
 const browser=await chromium.launch();
 try{
-  await checkTimeline(await browser.newPage(),fileURLToPath(new URL('../Mooncut.html',import.meta.url)));
+  await checkTimeline(await browser.newPage(),fileURLToPath(new URL('../MoonCut.html',import.meta.url)));
   console.log('Timeline layout, history, preview, additions, locks, draw order, segment edits, playback, rigs and live timing passed.');
 }finally{await browser.close()}
 
@@ -78,7 +78,7 @@ async function checkTimeline(page,html){
         throw Error('Requested preview is not visible');
     });
   }
-  // Exercise the actual model path. Pasted JSON bypasses the name check.
+  // Exercise the actual model path with a local response.
   await openDemo();
   const send=async(text,edits)=>{
     await page.route(url+'direct',route=>route.fulfill({json:{edits}}),{times:1});
@@ -109,9 +109,19 @@ async function checkTimeline(page,html){
     await page.locator('#undo').click();
     if(!await page.evaluate(original=>same(scene,original),original))throw Error('Undo failed');
   }
-  await send('Add a shape over the background',[ship,{id:'bear',set:{hidden:true}}]);
-  if(!await page.evaluate(original=>same(scene,original)&&promptBox.value.length>0,original))
-    throw Error('Wrong-target edit was not rejected atomically');
+  // Mentions guide the director. Coordinated edits to unlocked layers are allowed.
+  const arrange=[ship,{id:'bear',set:{hidden:true}}];
+  const direction='Add a shape over the background and hide the foreground character';
+  await send(direction,arrange);
+  if(!await page.evaluate(()=>Scene.get(scene,'ship')&&Scene.get(scene,'bear').hidden))
+    throw Error('The director could not coordinate unlocked layers');
+  await page.locator('#undo').click();
+  if(!await page.evaluate(original=>same(scene,original),original))throw Error('Undo failed');
+  await page.locator('[data-lock="bear"]').click();
+  const protectedScene=await page.evaluate(()=>scene);
+  await send(direction,arrange);
+  if(!await page.evaluate(before=>same(scene,before)&&promptBox.value.length>0,protectedScene))
+    throw Error('Locked-layer edit was not rejected atomically');
 
   await openDemo();
   await checkStack(page,paste,send);
@@ -333,8 +343,9 @@ async function checkRig(page,html,paste,send){
     const picker=page.waitForEvent('filechooser');
     await page.locator('#menu').getByText(label,{exact:true}).click();
     await (await picker).setFiles(file);
+    await page.locator('#placementWarning [value=continue]').click();
   };
-  await importFromPlus('#attach','Import SVG rig…',html.replace(/Mooncut\.html$/,'Examples/Bear.svg'));
+  await importFromPlus('#attach','Import SVG rig…',html.replace(/MoonCut\.html$/,'Examples/Bear.svg'));
   await page.waitForFunction(()=>scene.layers.some(l=>l.baseType==='Humanoid'),null,{timeout:5000});
   const hand=await page.evaluate(()=>{
     const bear=Scene.get(scene,focusLayer);
@@ -424,7 +435,7 @@ async function checkRig(page,html,paste,send){
 }
 
 async function checkStar(page,html,send){
-  await page.locator('#load').setInputFiles(html.replace(/Mooncut\.html$/,'Examples/Shooting-Star.mooncut'));
+  await page.locator('#load').setInputFiles(html.replace(/MoonCut\.html$/,'Examples/Shooting-Star.mooncut'));
   await page.waitForFunction(()=>frame===17&&!!Scene.get(scene,'starFace'));
   const members=()=>page.evaluate(()=>Scene.members(scene,Scene.get(scene,'starFace')));
   async function move(dx,dy,single){

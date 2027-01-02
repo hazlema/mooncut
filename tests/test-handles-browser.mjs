@@ -7,7 +7,7 @@ import {chromium} from 'playwright-core';
 import {exportProject} from './project-export.mjs';
 import {signal} from './audio-fixture.mjs';
 
-const html=new URL('../Mooncut.html',import.meta.url).href;
+const html=new URL('../MoonCut.html',import.meta.url).href;
 const browser=await chromium.launch(),errors=[];
 async function open(options){
   const page=await browser.newPage(options);

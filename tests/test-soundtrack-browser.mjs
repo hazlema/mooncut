@@ -8,7 +8,7 @@ import {exportProject} from './project-export.mjs';
 import {signal} from './audio-fixture.mjs';
 
 const browser=await chromium.launch(),errors=[];
-const html=new URL('../Mooncut.html',import.meta.url).href;
+const html=new URL('../MoonCut.html',import.meta.url).href;
 try{
   const page=await browser.newPage({viewport:{width:1320,height:840}});
   page.setDefaultTimeout(8000);

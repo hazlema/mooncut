@@ -26,14 +26,14 @@ const Updates=(()=>{
   // Keep an available update visible across launches. Only claim to be
   // current after a successful check in this session.
   if(!newer())latest=null;
-  function label(){return newer()?'Mooncut '+latest+' available':'Check for updates…'}
+  function label(){return newer()?'MoonCut '+latest+' available':'Check for updates…'}
   function render(){
     $('#welcomeUpdates').textContent=label();
     $('#project').classList.toggle('hasUpdate',newer());
     const status=$('#versionStatus');
     if(!status)return;
     status.textContent=checking?'Checking GitHub…':failed?'Couldn’t check GitHub. Try again later.':
-      newer()?'Mooncut '+latest+' is available.':valid(latest)?'You’re up to date.':'Check GitHub for a newer release.';
+      newer()?'MoonCut '+latest+' is available.':valid(latest)?'You’re up to date.':'Check GitHub for a newer release.';
     $('#checkVersion').disabled=checking;
     $('#autoUpdates').disabled=checking;
   }
@@ -51,7 +51,7 @@ const Updates=(()=>{
       if(release.draft||release.prerelease||!valid(release.tag_name))throw Error();
       latest=release.tag_name;
       try{localStorage.setItem(key+'latest',latest)}catch{}
-      if(automatic&&newer()&&!dialog.open)toast('Mooncut '+latest+' is available. See the … menu for updates.');
+      if(automatic&&newer()&&!dialog.open)toast('MoonCut '+latest+' is available. See the … menu for updates.');
     }catch{failed=true}
     finally{checking=false;render()}
   }
@@ -64,12 +64,12 @@ const Updates=(()=>{
     check(true);
   }
   function open(){
-    popup('Mooncut v'+mooncutVersion,
+    popup('MoonCut v'+mooncutVersion,
       '<section class="updates"><p id="versionStatus" role="status"></p>'+
       (window.mooncutDesktop?'<div class="group"><input id="releaseUrl" readonly aria-label="GitHub releases" value="'+releases+'"><button class="outline" id="copyRelease">Copy link</button></div>':
         '<a class="lav" target="_blank" rel="noopener noreferrer" href="'+releases+'">View latest release on GitHub ↗</a>')+
       '<hr><label><input type="checkbox" id="autoUpdates">Check on startup once a day</label>'+
-      '<p>GitHub receives your IP address. Mooncut sends no project data or device ID. '+
+      '<p>GitHub receives your IP address. MoonCut sends no project data or device ID. '+
       (local?'GitHub counts downloads of the version file during automatic checks. This helps us estimate usage. ':'')+
       'Updates are installed manually.</p></section>',
       [['Close',()=>dialog.close()],['Check now',()=>check(false)]]);

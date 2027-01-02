@@ -39,7 +39,7 @@ export async function draw(body,config,request=fetch,signal,timeout=AssetSpec.ti
 // An explicit compatible model opts into the previous HTTP provider.
 export function makeHandler({name=model||'Codex',port=PORT,library=makeLibrary(),sound=makeSound(),assetTimeoutMs=drawingLimit,editTimeoutMs=editLimit,
   fetchVersion=fetch,
-  editor=new URL('../Mooncut.html',import.meta.url),voices=new URL('../Voices/',import.meta.url),
+  editor=new URL('../MoonCut.html',import.meta.url),voices=new URL('../Voices/',import.meta.url),
   run=model?(data,{signal,timeout})=>direct(data,{model,base,key},fetch,signal,timeout):directCodex,
   generate=model?(data,{signal,timeout})=>draw(data,{model,base,key},fetch,signal,timeout):drawCodex}={}) {
   const suffix=Number(port)===80?'':':'+port;
@@ -61,7 +61,7 @@ export function makeHandler({name=model||'Codex',port=PORT,library=makeLibrary()
     if(req.method==='GET'&&req.url==='/') {
       // Read on navigation so rebuilding never forces a restart or disrupts an open tab.
       const html=await readFile(editor).catch(()=>null);
-      if(!html?.length)return send(503,{error:'The editor is unavailable. Rebuild Mooncut.html and refresh.'});
+      if(!html?.length)return send(503,{error:'The editor is unavailable. Rebuild MoonCut.html and refresh.'});
       res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});
       return res.end(html);
     }
@@ -139,6 +139,6 @@ export function makeHandler({name=model||'Codex',port=PORT,library=makeLibrary()
 export const handle=makeHandler();
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href) {
   http.createServer(handle).listen(Number(PORT),'127.0.0.1',()=>{
-    console.log('Mooncut on http://127.0.0.1:'+PORT+(model?' · '+model:''));
+    console.log('MoonCut on http://127.0.0.1:'+PORT+(model?' · '+model:''));
   });
 }

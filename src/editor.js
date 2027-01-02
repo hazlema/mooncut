@@ -526,8 +526,15 @@ async function readProject(file,append){
     Scenes.load(movie);
     if(doc.library)await AssetBrowser.restore(doc.library);
     return true;
-  }catch(e){toast(append&&e.message?e.message:'Couldn’t open this Mooncut project.')}
+  }catch(e){toast(append&&e.message?e.message:'Couldn’t open this MoonCut project.')}
 }
+function showAbout(){
+  popup('MoonCut','<div class="about"></div>',[['Done',()=>dialog.close()]]);
+  dialog.querySelector('h2').innerHTML=$('header .brand').innerHTML;
+  const scene=new DOMParser().parseFromString(aboutCow,'image/svg+xml').documentElement;
+  mountAbout(dialog,document.importNode(scene,true),mooncutVersion,{desktop:window.mooncutDesktop});
+}
+$('header .brand').onclick=showAbout;
 $('#project').onclick=e=>dropdown(e.currentTarget,[
   ['Rename project',()=>inputPopup('Rename project','Name',Scenes.name,Scenes.rename)],
   ['Scene length',()=>$('#duration').click()],['Workspace projects…',WorkspacePicker.browse],
@@ -535,6 +542,7 @@ $('#project').onclick=e=>dropdown(e.currentTarget,[
   ['Open project…',()=>$('#load').click()],
   ['2.5D stage preview',openStagePreview,'prop'],
   ['Commands & shortcuts',()=>$('#help').click()],
+  ['About MoonCut',showAbout],
   [Updates.label(),Updates.open]
 ],{heading:Scenes.name});
 $('#export').onclick=e=>dropdown(e.currentTarget,[

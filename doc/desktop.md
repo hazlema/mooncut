@@ -1,6 +1,6 @@
-# Mooncut for desktop
+# MoonCut for desktop
 
-The Tauri app opens the same editor and examples as [Mooncut in a browser](../README.md). Launching the window starts a private local server. Closing the window stops it. You can leave the browser version running.
+The Tauri app opens the same editor and examples as [MoonCut in a browser](../README.md). Launching the window starts a private local server. Closing the window stops it. You can leave the browser version running.
 
 ## Try a build
 
@@ -8,20 +8,20 @@ Extract the entire archive. Keep the executable, supporting files and **resource
 
 | Platform | Archive | How to start |
 | --- | --- | --- |
-| Linux x64 | `linux-x64.tar.xz` | Run `./Mooncut` in the extracted folder. Use GTK 3, a recent [WebKitGTK 4.1](https://v2.tauri.app/reference/webview-versions/) and GStreamer with VP8 and Opus support. |
-| Windows x64 | `windows-x64.zip` | Open **Mooncut.exe** after extraction. If prompted, install or repair the [Microsoft Edge WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). |
-| Intel Mac | `macos-x64.zip` | Open **Mooncut.app** on macOS 13.5 or later. The bundled Intel Node runtime sets this minimum. |
+| Linux x64 | `linux-x64.tar.xz` | Run `./MoonCut` in the extracted folder. Use GTK 3, a recent [WebKitGTK 4.1](https://v2.tauri.app/reference/webview-versions/) and GStreamer with VP8 and Opus support. |
+| Windows x64 | `windows-x64.zip` | Open **MoonCut.exe** after extraction. If prompted, install or repair the [Microsoft Edge WebView2 Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). |
+| Intel Mac | `macos-x64.zip` | Open **MoonCut.app** on macOS 13.5 or later. The bundled Intel Node runtime sets this minimum. |
 
 These are test builds. Windows builds are unsigned. The Mac app has a local ad hoc signature and has not been notarized. Windows or macOS may warn or block launch. Only run builds from a source you trust.
 
-1. Choose **New → Talking Bear · voice demo** and press **F5**. Press **Ctrl+S** to save it, close the window and reopen Mooncut. Try **New → Three Scenes** and **F6** to play all the shots.
+1. Choose **New → Talking Bear · voice demo** and press **F5**. Press **Ctrl+S** to save it, close the window and reopen MoonCut. Try **New → Three Scenes** and **F6** to play all the shots.
 2. Press **Ctrl+P** to publish a WebM, save a PNG or choose **Project Export** for an editable `.mooncut` copy. These files go to your system’s Downloads folder. A repeat download gets a numbered name.
 
 ## Updates and privacy
 
-Mooncut checks GitHub for the latest published release on the first launch each UTC day. A green dot on **…** means a newer release is available. On desktop, copy the release link into your browser. Download and install updates yourself.
+MoonCut checks GitHub for the latest published release on the first launch each UTC day. A green dot on **…** means a newer release is available. On desktop, copy the release link into your browser. Download and install updates yourself.
 
-To turn off daily checks, choose **Check for updates** on the welcome screen or in the **…** menu and clear **Check on startup once a day**. The setting stays in this browser or desktop profile. You can still use **Check now** at any time. GitHub receives ordinary network information including your IP address. Mooncut sends no project content, prompts or installation identifier.
+To turn off daily checks, choose **Check for updates** on the welcome screen or in the **…** menu and clear **Check on startup once a day**. The setting stays in this browser or desktop profile. You can still use **Check now** at any time. GitHub receives ordinary network information including your IP address. MoonCut sends no project content, prompts or installation identifier.
 
 On desktop and with `npm start`, automatic checks download the latest release’s small `mooncut-version.json` file. GitHub’s public download count for this file gives us a rough measure of use. Manual checks, standalone HTML and fallback checks for releases missing the file use the public releases API and don’t add to that count.
 
@@ -29,7 +29,7 @@ On desktop and with `npm start`, automatic checks download the latest release’
 
 Run `npm run usage` in the repository to see version checks and platform archive downloads separately. The command reads public metadata and leaves the counters unchanged. **Checks** counts downloads while that release was the latest, regardless of the version people were running. A dash means the release has no version file. Turn off automatic checks on development machines to exclude your own future checks. Automated browser sessions default to checks off.
 
-One person opening Mooncut on five different days can contribute five checks. Offline use and people who turn off checks are missing, and bots can fetch release files. Use this to gauge activity over time. It can’t tell you how many distinct people used Mooncut.
+One person opening MoonCut on five different days can contribute five checks. Offline use and people who turn off checks are missing, and bots can fetch release files. Use this to gauge activity over time. It can’t tell you how many distinct people used MoonCut.
 
 ## Workspaces and voices
 
@@ -39,19 +39,19 @@ Projects, workspace assets and shared backgrounds stay in your desktop library w
 - On Windows, use `%LOCALAPPDATA%\studio.mooncut.desktop\`.
 - On macOS, use `~/Library/Application Support/studio.mooncut.desktop/`.
 
-To work directly in an existing Mooncut library, set `MOONCUT_HOME` to the **parent** of `workspaces/` and `Backgrounds/`. Mooncut also recognizes a legacy `Workspaces/` folder. Close the other editor before using the same library from two places.
+To work directly in an existing MoonCut library, set `MOONCUT_HOME` to the **parent** of `workspaces/` and `Backgrounds/`. MoonCut also recognizes a legacy `Workspaces/` folder. Close the other editor before using the same library from two places.
 
 ```sh
-MOONCUT_HOME="$HOME/path/to/mooncut" ./Mooncut
+MOONCUT_HOME="$HOME/path/to/mooncut" ./MoonCut
 ```
 
-Mooncut starts in **Quick edits** if it can’t find a signed-in Codex CLI. You can edit, save and publish offline. Recorded lines still play, and you can import a recording in **Talk**.
+MoonCut starts in **Quick edits** if it can’t find a signed-in Codex CLI. You can edit, save and publish offline. Recorded lines still play, and you can import a recording in **Talk**.
 
-- **Codex** is optional. Click **Set up Codex** beside **Commands** on a blank scene, or click **Quick edits** below the prompt. [Install the CLI](https://developers.openai.com/codex/cli/), run `codex login` in a terminal, then save your work and reopen Mooncut. Look for **Codex** under the prompt. If `codex login status` works in your terminal but Mooncut can’t find Codex, set `MOONCUT_CODEX_BIN` to the full path of the executable before launching. A [configured alternative director](guide.md#alternative-model-server) stays selected even without Codex.
+- **Codex** is optional. Click **Set up Codex** beside **Commands** on a blank scene, or click **Quick edits** below the prompt. [Install the CLI](https://developers.openai.com/codex/cli/), run `codex login` in a terminal, then save your work and reopen MoonCut. Look for **Codex** under the prompt. If `codex login status` works in your terminal but MoonCut can’t find Codex, set `MOONCUT_CODEX_BIN` to the full path of the executable before launching. A [configured alternative director](guide.md#alternative-model-server) stays selected even without Codex.
 - **OpenAI Sound** also needs the [Sound plugin](guide.md#direct-a-performance-with-openai-sound) enabled in Codex for new takes.
-- **Kokoro** is optional. An existing recording plays without the [local voice pack](guide.md#local-speech-and-recordings). For new local takes, set `MOONCUT_VOICES_DIR` to the pack folder containing `kokoro.js`, or place the pack in `Voices/` under the desktop data folder. Mooncut also looks beside the editor in `resources/Voices/` or the checkout’s `Voices/` during development. The archives omit the pack and your personal library.
+- **Kokoro** is optional. An existing recording plays without the [local voice pack](guide.md#local-speech-and-recordings). For new local takes, set `MOONCUT_VOICES_DIR` to the pack folder containing `kokoro.js`, or place the pack in `Voices/` under the desktop data folder. MoonCut also looks beside the editor in `resources/Voices/` or the checkout’s `Voices/` during development. The archives omit the pack and your personal library.
 
-The default desktop port is **4319**. The browser server uses **4318**. If the desktop port is busy, close the other desktop window or launch with `MOONCUT_DESKTOP_PORT=4320 ./Mooncut`. Keep that port consistent to reuse your desktop Quick Commands and voice presets. They’re stored by the webview under that origin.
+The default desktop port is **4319**. The browser server uses **4318**. If the desktop port is busy, close the other desktop window or launch with `MOONCUT_DESKTOP_PORT=4320 ./MoonCut`. Keep that port consistent to reuse your desktop Quick Commands and voice presets. They’re stored by the webview under that origin.
 
 ## Run from source
 
@@ -61,7 +61,7 @@ Use Node.js 22 or later, stable Rust with Cargo and the [Tauri build prerequisit
 npm run desktop
 ```
 
-This rebuilds the editor, compiles the native window and starts the app. The first build fetches Rust dependencies. You can still use `npm start` or open `Mooncut.html` directly.
+This rebuilds the editor, compiles the native window and starts the app. The first build fetches Rust dependencies. You can still use `npm start` or open `MoonCut.html` directly.
 
 ## Build a release
 
@@ -113,7 +113,7 @@ npm run desktop:build
 npm run desktop:build -- --system-node
 ```
 
-The first command creates `dist/Mooncut/` and an archive for the build machine’s Linux architecture. The second creates `dist/Mooncut-slim/` and a separate archive. Run either command on its own. Packaging uses `tar` and `xz`. The regular build also uses `strip` from binutils to remove debug symbols from the packaged copy of Node.
+The first command creates `dist/MoonCut/` and an archive for the build machine’s Linux architecture. The second creates `dist/MoonCut-slim/` and a separate archive. Run either command on its own. Packaging uses `tar` and `xz`. The regular build also uses `strip` from binutils to remove debug symbols from the packaged copy of Node.
 
 For the regular build, use an official Node binary with its matching license one directory above `bin/`, or point `MOONCUT_NODE_LICENSE` at that license. A dynamically linked distribution build of Node can require extra system libraries on another machine.
 

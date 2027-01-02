@@ -1,8 +1,8 @@
-# Prompts to try in Mooncut
+# Prompts to try in MoonCut
 
-[Mooncut](../README.md) · [Full guide](guide.md) · [Keyboard shortcuts](guide.md#playback-and-project-shortcuts)
+[MoonCut](../README.md) · [Full guide](guide.md) · [Keyboard shortcuts](guide.md#playback-and-project-shortcuts)
 
-Start with the part you can picture. What should the audience expect? What should surprise them? You can give Mooncut the whole idea in one sentence, watch it, then direct the moment that needs work.
+Start with the part you can picture. What should the audience expect? What should surprise them? You can give MoonCut the whole idea in one sentence, watch it, then direct the moment that needs work.
 
 | Try this | Start with | What you’ll practice |
 | --- | --- | --- |
@@ -44,9 +44,9 @@ Those two prompts give the director different amounts of freedom. The finished f
 
 ### Try the whole edit offline
 
-Want to see how much one direction can change? Choose **New → Pip starter scene**. Open [Pip-animation.json](../Examples/Pip-animation.json) in a text editor, copy the whole file and paste it into Mooncut’s prompt. Press **Enter**.
+Want to see how much one direction can change? Choose **New → Pip starter scene**. Open [Pip-animation.json](../Examples/Pip-animation.json) in a text editor, copy the whole file and paste it into MoonCut’s prompt. Press **Enter**.
 
-Mooncut reads the pasted edit locally. It adds the chase, expressions, footwork and bow across **17 layers** in a single step. Press **F6** to watch from the start, **Esc** to return, then click **Undo** and **Redo** to compare the two versions. This example uses the same reply format as [Use another chat](guide.md#how-directions-work).
+MoonCut reads the pasted edit locally. It adds the chase, expressions, footwork and bow across **17 layers** in a single step. Press **F6** to watch from the start, **Esc** to return, then click **Undo** and **Redo** to compare the two versions. This example uses the same reply format as [Use another chat](guide.md#how-directions-work).
 
 ### Direct just the punchline
 
@@ -118,7 +118,7 @@ Choose **New → Pip and the Spotlight**. Open **Scenes → Soundtrack** and add
 
 > Use the detected music hits in this region. On each hit, raise @Spotlight from 60% opacity to full brightness, then settle back to 60% before the next hit. Have @Pip alternate left and right kicks. On the very last hit, let the light pulse alone. Pip stays perfectly still.
 
-Mooncut sends [detected beat frames](guide.md#time-a-move-to-the-music) to the director. If you change the passage later, ask for the timing again. If there are no clear hits, pick a stronger passage or specify the frames.
+MoonCut sends [detected beat frames](guide.md#time-a-move-to-the-music) to the director. If you change the passage later, ask for the timing again. If there are no clear hits, pick a stronger passage or specify the frames.
 
 **Try a channel change.** Clear the region. In **Scenes**, duplicate the shot and choose **No transition → Static** under the first thumbnail. Set **267 ms** and **Static volume** to **20%**, then **Apply**. Press **F6**. The two 12-second shots now run **23.73 seconds** with an eight-frame overlap. A [movie soundtrack](guide.md#play-music-across-scenes) keeps its place across the cut. Choose a long enough recording or enable **Loop to end** for the extra shot.
 

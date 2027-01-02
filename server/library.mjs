@@ -41,7 +41,7 @@ async function listBackgrounds(path){
     entries=await readdir(path,{withFileTypes:true});
   }catch(error){
     if(error.code==='ENOENT')return [];
-    throw Error('Couldn’t read the Backgrounds folder. Choose a local directory beside Mooncut.html.');
+    throw Error('Couldn’t read the Backgrounds folder. Choose a local directory beside MoonCut.html.');
   }
   const files=[];
   for(const entry of entries){
@@ -181,7 +181,7 @@ export function makeLibrary(root=workspaceRoot,backgrounds=root===workspaceRoot?
     if(item){
       const file=await location(item);
       // A user may restore a missing original by importing it again. Never
-      // overwrite a file that is present, including any edits made outside Mooncut.
+      // overwrite a file that is present, including any edits made outside MoonCut.
       const stat=op.existing&&await lstat(file).catch(e=>{if(e.code!=='ENOENT')throw e});
       if(stat){
         if(!stat.isFile()||stat.nlink!==1)throw Error('Expected a regular asset file.');

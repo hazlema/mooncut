@@ -9,7 +9,7 @@ import {makeHandler} from '../server/server.mjs';
 import {makeSound} from '../server/sound.mjs';
 
 const voice='voice_vc_example00001_abcdefabcdefabcdefabcdefabcdefab';
-const take={action:'speak',voice,text:'Hello, "Mooncut"!\nOver here.',direction:'Dry and quiet.',seconds:3.2};
+const take={action:'speak',voice,text:'Hello, "MoonCut"!\nOver here.',direction:'Dry and quiet.',seconds:3.2};
 const voices={structuredContent:{voices:[{voice_id:voice,description:'Test host',secret:'excluded'}]}};
 const pcm=Buffer.from(S.speech.wav({samples:new Float32Array([0,.05,-.05,0]),sampleRate:24000}));
 const url='https://sdmnttest1.oaiusercontent.com/test.wav?private';
@@ -99,7 +99,7 @@ test('Codex RPC uses an ephemeral read-only thread and calls only the four Sound
   for(const {method,params,args} of calls){
     assert.ok(['initialize','initialized','thread/start','mcpServerStatus/list','mcpServer/tool/call'].includes(method));
     assert.deepEqual(args.slice(0,2),['app-server','--stdio']);
-    assert.ok(!args.join(' ').includes('Mooncut'));
+    assert.ok(!args.join(' ').includes('MoonCut'));
     if(method==='thread/start'){
       assert.ok(params.ephemeral);assert.equal(params.approvalPolicy,'never');
       assert.equal(params.sandbox,'read-only');assert.notEqual(params.cwd,process.cwd());

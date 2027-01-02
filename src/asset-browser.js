@@ -63,7 +63,7 @@ const AssetBrowser=(()=>{
     shader:[{title:'Unit 404 backgrounds',start:100,entries:exampleBackgrounds}],
     actor:[
       {title:'Unit 404 actors',start:200,entries:exampleActors},
-      {title:'Mooncut actors',start:300,entries:[['Bear',bearSvg],...drawings.filter(([name])=>name==='Grandma')]}
+      {title:'MoonCut actors',start:300,entries:[['Bear',bearSvg],...drawings.filter(([name])=>name==='Grandma')]}
     ]
   };
   const samples=new Map();
@@ -351,7 +351,7 @@ const AssetBrowser=(()=>{
         if(!alive()||request!==tabLoad)return;
         refresh.hidden=!config.shaderFolder;
         if(config.assetLibrary==='disk'&&!config.shaderFolder)
-          folderError='Restart the local Mooncut server and refresh the page to use the Backgrounds folder.';
+          folderError='Restart the local MoonCut server and refresh the page to use the Backgrounds folder.';
         try{
           const rows=await readBackgrounds();
           if(!alive()||request!==tabLoad)return;
@@ -489,7 +489,7 @@ const AssetBrowser=(()=>{
           Object.assign(item,where,{example:false,id:saved.id,name:saved.name});
           items.push(item);
         }else if(item.fromFolder){
-          if(!catalog.folderUses)throw Error('Restart the local Mooncut server and refresh to track folder backgrounds in Recently used.');
+          if(!catalog.folderUses)throw Error('Restart the local MoonCut server and refresh to track folder backgrounds in Recently used.');
           catalog.folderUses=await AssetStore.send({action:'useFolderBackground',...where,digest:item.digest});
           item.lastUsed=catalog.folderUses[0].lastUsed;
         }else await AssetStore.send({action:'use',...address(item)});

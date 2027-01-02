@@ -60,7 +60,7 @@ export async function withSound(run,{bin=process.env.MOONCUT_CODEX_BIN||'codex',
       });
     }
     try{
-      await rpc('initialize',{clientInfo:{name:'mooncut',title:'Mooncut',version:'1.0.0'},capabilities:{experimentalApi:true}});
+      await rpc('initialize',{clientInfo:{name:'mooncut',title:'MoonCut',version:'1.0.0'},capabilities:{experimentalApi:true}});
       send({method:'initialized'});
       const session=await rpc('thread/start',{cwd,sandbox:'read-only',approvalPolicy:'never',ephemeral:true});
       const threadId=session?.thread?.id,server='codex_apps';

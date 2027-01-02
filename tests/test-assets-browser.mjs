@@ -8,7 +8,7 @@ import {chromium} from 'playwright-core';
 import {makeHandler} from '../server/server.mjs';
 import {makeLibrary} from '../server/library.mjs';
 
-const html=new URL('../Mooncut.html',import.meta.url).href;
+const html=new URL('../MoonCut.html',import.meta.url).href;
 const lamp={name:'Lamp-rigged.svg',mimeType:'image/svg+xml',buffer:await readFile(new URL('../Examples/Lamp-rigged.svg',import.meta.url))};
 const sketch={name:'Landscape.svg',mimeType:'image/svg+xml',buffer:Buffer.from(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 60"><rect width="100" height="60" fill="#32d9df"/></svg>')};

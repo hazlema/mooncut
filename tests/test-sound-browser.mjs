@@ -9,8 +9,8 @@ import {chromium} from 'playwright-core';
 import {exportProject} from './project-export.mjs';
 import S from '../src/scene.js';
 
-const dir=await mkdtemp(join(tmpdir(),'mooncut-sound-ui-')),file=join(dir,'Mooncut.html');
-await copyFile(new URL('../Mooncut.html',import.meta.url),file);
+const dir=await mkdtemp(join(tmpdir(),'mooncut-sound-ui-')),file=join(dir,'MoonCut.html');
+await copyFile(new URL('../MoonCut.html',import.meta.url),file);
 const html=await readFile(file),url='http://127.0.0.1:4318/';
 const voices=[
   {id:'voice_vc_test_one',description:'Radio host, a gentle bass voice.'},

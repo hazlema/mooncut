@@ -8,7 +8,7 @@ for(let page=1;;page++){
   for(const {tag_name,published_at,draft,prerelease,assets} of releases){
     if(draft||prerelease)continue;
     const count=name=>assets.find(a=>a.name===name)?.download_count;
-    const archive=suffix=>count('Mooncut-'+tag_name+'-'+suffix)??0;
+    const archive=suffix=>count('MoonCut-'+tag_name+'-'+suffix)??count('Mooncut-'+tag_name+'-'+suffix)??0;
     rows.push({Release:tag_name,Published:published_at.slice(0,10),Checks:count('mooncut-version.json')??'—',
       Linux:archive('linux-x64.tar.xz'),Windows:archive('windows-x64.zip'),Mac:archive('macos-x64.zip')});
   }

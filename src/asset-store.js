@@ -49,13 +49,13 @@ const AssetStore=(()=>{
     const storage=await config;
     if(storage.assetLibrary!=='disk')return local(request);
     if(!storage.shaderFolder&&request.kind==='shader'&&ShaderSpec.inspect(request.source).toy)
-      throw Error('Restart the local Mooncut server and refresh this page to save Shadertoy backgrounds.');
+      throw Error('Restart the local MoonCut server and refresh this page to save Shadertoy backgrounds.');
     if(!storage.shaderBackgrounds&&request.kind==='shader')
-      throw Error('Restart the local Mooncut server and refresh this page to save shader backgrounds.');
+      throw Error('Restart the local MoonCut server and refresh this page to save shader backgrounds.');
     if(!storage.workspaceProjects&&['workspaces','projects','loadMovie','saveMovie','describe'].includes(request.action))
-      throw Error('Restart the local Mooncut server and refresh this page to use workspace projects.');
+      throw Error('Restart the local MoonCut server and refresh this page to use workspace projects.');
     const response=await fetch('library',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify(request)}).catch(()=>{throw Error('Could not reach the local Mooncut server.')});
+      body:JSON.stringify(request)}).catch(()=>{throw Error('Could not reach the local MoonCut server.')});
     const data=await response.json();
     if(!response.ok)throw Error(data.error||'Could not access the asset library.');
     return data.result;

@@ -11,7 +11,7 @@ try{
   page.setDefaultTimeout(7000);
   page.on('pageerror',e=>{errors.push(e);console.error(e)});
   await page.route(/^https?:/,r=>r.abort());
-  await page.goto(new URL('../Mooncut.html',import.meta.url).href);
+  await page.goto(new URL('../MoonCut.html',import.meta.url).href);
   const q=s=>page.locator(s),click=s=>q(s).click(),open=i=>q('.sceneTransition').nth(i).click();
   const choose=type=>click('[data-effect="'+type+'"]'),length=q('#transitionDuration');
   const volume=q('#staticVolume');

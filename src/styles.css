@@ -1,16 +1,16 @@
 *{box-sizing:border-box}
-:root{--bg:#141417;--panel:#1b1b20;--line:#34343b;--text:#f1f0f6;--muted:#aaa9b5;--lav:#bca6ff;--pink:#ff7596;--label:210px;--row:clamp(32px,4.45vh,46px);--bar:clamp(40px,5vh,50px);color-scheme:dark;font:14px/1.5 Inter,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+:root{--bg:#141417;--panel:#1b1b20;--line:#34343b;--text:#f1f0f6;--muted:#aaa9b5;--iris:#a38aff;--lav:#b99aff;--pink:#ff7596;--label:210px;--row:clamp(32px,4.45vh,46px);--bar:clamp(40px,5vh,50px);color-scheme:dark;font:14px/1.5 Inter,"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
 body{margin:0}button,input,select,textarea{font:inherit;color:inherit}button{border:1px solid transparent;background:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;color:#c6c5d0;border-radius:7px;min-width:32px;height:32px;padding:0 6px;transition:background .12s,color .12s,border-color .12s}
 button:hover:not(:disabled){background:#ffffff0e;color:white}button:disabled{opacity:.35;cursor:default}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--lav);outline-offset:1px}
 strong{font-weight:600}svg{flex-shrink:0;display:block}i{display:inline-flex}i.sep{margin:0 9px;width:1px;height:22px;background:var(--line);flex-shrink:0}
-.accent{background:var(--lav);color:#1d1432;font-weight:600}.accent:hover:not(:disabled){background:#cebfff;color:#0f0920}
+.accent{background:var(--iris);color:#1d1432;font-weight:600}.accent:hover:not(:disabled){background:#cebfff;color:#0f0920}
 .outline{border-color:#414149;background:#26262d;color:#ebebf3}
 .flex{flex:1}.group{display:flex;align-items:center;gap:4px}.muted{color:var(--muted)}.lav,button.active{color:var(--lav)}
 #app{height:100vh;height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) clamp(325px,26vw,405px);grid-template-rows:62px minmax(0,1fr)}
 header,aside,#timeline,#transport{background:var(--panel)}
 header{grid-column:1/-1;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 20px}
-.brand{display:flex;align-items:center;gap:4px;margin-right:4px}
+.brand{padding:0;border:none;display:flex;align-items:center;gap:6px;margin-right:4px}
 #project svg,#engine svg{width:15px;color:var(--muted)}
 header .outline,header .accent{padding:0 15px;height:35px;font-size:13px;font-weight:600}header .group{gap:3px}
 main{min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) 55px auto}

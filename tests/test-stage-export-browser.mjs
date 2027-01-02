@@ -12,7 +12,7 @@ try{
   page.on('pageerror',e=>errors.push(e));
   page.on('download',file=>downloads.push(file.suggestedFilename()));
   await page.route(/^https?:/,r=>r.abort());
-  await page.goto(new URL('../Mooncut.html',import.meta.url).href);
+  await page.goto(new URL('../MoonCut.html',import.meta.url).href);
   const q=s=>page.locator(s);
   async function open(){
     await q('#project').click();

@@ -1,5 +1,5 @@
 // Optional third key item. Handles are offsets from the key, in layer units.
-// Plain [frame, value] pairs retain Mooncut's original smoothstep exactly.
+// Plain [frame, value] pairs retain MoonCut's original smoothstep exactly.
 const Curves=(()=>{
   const easing={linear:t=>t,in:t=>t*t,out:t=>t*(2-t),both:t=>t*t*(3-2*t)};
   const mix=(a,b,t)=>a+(b-a)*t;

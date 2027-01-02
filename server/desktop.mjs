@@ -34,7 +34,7 @@ function stop(){
 async function start(){
   if(!home)throw Error('Missing desktop data directory.');
   if(!/^\d{1,5}$/.test(port)||Number(port)>65535)throw Error('Invalid desktop port.');
-  await access(join(root,'Mooncut.html'));
+  await access(join(root,'MoonCut.html'));
   await mkdir(home,{recursive:true});
   const backgrounds=join(home,'Backgrounds');
   await mkdir(backgrounds,{recursive:true});
@@ -63,7 +63,7 @@ async function start(){
   });
 }
 start().catch(error=>{
-  console.error('Mooncut desktop:',error.message);
+  console.error('MoonCut desktop:',error.message);
   process.stdout.write('FAILED\n');
   process.exitCode=1;
 });

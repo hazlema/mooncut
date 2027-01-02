@@ -43,7 +43,7 @@ const WebM=(()=>{
   function file({video,audio,opus,colorSpace,width,height,rate,frames}){
     const duration=frames*1000/rate;
     const info=element(0x1549a966,element(0x2ad7b1,1000000),element(0x4489,float(duration)),
-      element(0x4d80,'Mooncut'),element(0x5741,'Mooncut'));
+      element(0x4d80,'MoonCut'),element(0x5741,'MoonCut'));
     const track=(id,codec,...data)=>element(0xae,element(0xd7,id),element(0x73c5,id),element(0x83,id),
       element(0x9c,0),element(0x86,codec),...data);
     const entries=[track(1,'V_VP8',element(0x23e383,Math.round(1e9/rate)),

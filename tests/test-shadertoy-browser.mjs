@@ -179,7 +179,7 @@ try{
       return kind==='webgl2'?null:get.call(this,kind,...args);
     };
   });
-  await offline.goto(new URL('../Mooncut.html',import.meta.url).href);
+  await offline.goto(new URL('../MoonCut.html',import.meta.url).href);
   await offline.locator('#openAssets').click();
   await offline.locator('#assetBackgrounds').click();
   await offline.locator('#pasteShader').click();

@@ -7,8 +7,8 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {chromium} from 'playwright-core';
 
-const dir=await mkdtemp(join(tmpdir(),'mooncut-presets-')),html=join(dir,'Mooncut.html');
-await copyFile(new URL('../Mooncut.html',import.meta.url),html);
+const dir=await mkdtemp(join(tmpdir(),'mooncut-presets-')),html=join(dir,'MoonCut.html');
+await copyFile(new URL('../MoonCut.html',import.meta.url),html);
 const browser=await chromium.launch(),errors=[];
 async function editor(options={},context){
   context??=await browser.newContext(options);

@@ -40,7 +40,7 @@ const Scenes=(()=>{
     $('#project').title='Project menu · '+movie.name;
     $('#project').setAttribute('aria-label','Project menu for '+movie.name);
     $('#currentScene').title=$('#openScenes').title='Browse scenes · '+label+' of '+movie.scenes.length;
-    document.title='Mooncut · '+movie.name+' · '+label;
+    document.title='MoonCut · '+movie.name+' · '+label;
   }
   function activate(){
     MotionDesigner.exit(false);

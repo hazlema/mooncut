@@ -107,12 +107,12 @@ const AssetGenerator=(()=>{
       note('');brief.hidden=true;
       if(pasting){controls();return}
       const info=el('#generateInfo'),n=references.items.length;
-      if(needsRestart())info.textContent='Restart the local Mooncut server and refresh this page to use '+(shader?'background generation.':'reference images.');
+      if(needsRestart())info.textContent='Restart the local MoonCut server and refresh this page to use '+(shader?'background generation.':'reference images.');
       else if(manual())info.textContent=n?
         'Copy the prompt, then attach the same images in order in your chat. Paste the reply below.':
         'Copy the prompt into another chat, then paste its reply below.'+
         (serverAvailable?'':needsCodexSetup()?' To enable Codex, open the director menu below the scene.':
-          ' For direct generation with Codex, open Mooncut through the local server.');
+          ' For direct generation with Codex, open MoonCut through the local server.');
       else if(source.value==='browser')info.textContent='Your browser creates the '+(shader?'background':'SVG')+' on this device.'+
         (nativeState==='available'?'':' The first use may download a model.');
       else info.textContent=(n?'Only your description and '+n+' reference image'+(n===1?'':'s')+' go to ':

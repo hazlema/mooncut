@@ -1,8 +1,13 @@
-# Mooncut
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="doc/media/logo-on-dark.svg">
+    <img src="doc/media/logo-on-light.svg" alt="MoonCut" height="56">
+  </picture>
+</h1>
 
-**Put your cast on the stage. Say what happens. Mooncut animates it.**
+**Put your cast on the stage. Say what happens. MoonCut animates it.**
 
-Mooncut is a 2D animation editor that runs in your browser. Drop in your own drawings or pick from the included cast, then direct the scene in plain English. An AI director works out the poses, the timing and the keyframes using the artwork already in your scene. You never build a walk cycle or pose a joint frame by frame.
+MoonCut is a 2D animation editor that runs in your browser. Drop in your own drawings or pick from the included cast, then direct the scene in plain English. An AI director works out the poses, the timing and the keyframes using the artwork already in your scene. You never build a walk cycle or pose a joint frame by frame.
 
 <p align="center">
   <picture>
@@ -17,7 +22,7 @@ The scene started as a mouse, a spotlight and an empty stage. This is the direct
 
 The director staged 12 seconds across 17 layers: the chase, Pip’s expressions, the footwork and the bow. All of it lands as ordinary keyframes, so you can still grab a hand, move a key or give the joke another half second to land.
 
-**[Download Mooncut and the examples](https://github.com/hazlema/mooncut/archive/refs/heads/main.zip)** · [Prompts to try](doc/prompts.md) · [Full guide](doc/guide.md) · [Desktop app](doc/desktop.md) · [Roadmap](doc/roadmap.md)
+**[Download MoonCut and the examples](https://github.com/hazlema/mooncut/archive/refs/heads/main.zip)** · [Prompts to try](doc/prompts.md) · [Full guide](doc/guide.md) · [Desktop app](doc/desktop.md) · [Roadmap](doc/roadmap.md)
 
 ## How it works
 
@@ -45,7 +50,7 @@ No artwork yet? [Describe a drawing](doc/guide.md#generate-a-drawing) and name t
 
 ## Try it
 
-Unzip the download, open the folder and double-click **Mooncut.html**. There is nothing to install and no account to set up.
+Unzip the download, open the folder and double-click **MoonCut.html**. There is nothing to install and no account to set up.
 
 **See a direction land, offline.** Choose **New → Pip starter scene**. Open [Pip-animation.json](Examples/Pip-animation.json), copy the whole file, paste it into the prompt and press **Enter**. The empty stage becomes the chase above. Press **F6** to watch and **Ctrl+Z** to take it all back.
 
@@ -53,7 +58,7 @@ Unzip the download, open the folder and double-click **Mooncut.html**. There is 
 
 | Director | Setup |
 | --- | --- |
-| **Use another chat** | None. Copy the prompt Mooncut prepares, send it to the assistant you already use and paste the reply back. |
+| **Use another chat** | None. Copy the prompt MoonCut prepares, send it to the assistant you already use and paste the reply back. |
 | **[Codex](doc/guide.md#start-with-codex)** | Install the Codex CLI and run `codex login`. The [desktop app](doc/desktop.md) or `npm start` finds it. A ChatGPT login needs no API key. |
 | **Browser AI** | Offered when your browser has an on-device model. |
 | **[Your own model](doc/guide.md#alternative-model-server)** | Point the local server at any OpenAI-compatible endpoint. |
@@ -64,14 +69,14 @@ Without a director, **Quick edits** still handles simple changes offline, such a
 
 Choose **New → Wave goodbye · rig demo** and press **Play**. Watch the bear’s eyes as the spaceship goes by. The ship is the bear’s cue to wave. What happens if the ship is late?
 
-![Mooncut with the purple spaceship selected and “Make the spaceship bigger” typed below the picture.](doc/media/wave-goodbye.png)
+![MoonCut with the purple spaceship selected and “Make the spaceship bigger” typed below the picture.](doc/media/wave-goodbye.png)
 
 1. **Delay the flyby.** Click **Timeline** and drag the [purple bar beside **Spaceship**](doc/media/timeline.png) a little to the right. Play from the start. The bear waits to wave, even though you only moved the ship.
 2. **Give the bear stage fright.** With an AI director, type “As @Spaceship passes, have @Bear lift a paw, hesitate, then wave twice as fast to catch up.” Move the ship again. The new performance still follows it.
 3. **Touch up the ship.** Pause while it is in view. Type “Make the spaceship bigger” and press **Enter**, then “Make the saucer gold.” These work offline in **Quick edits** too.
 4. **Bring out the northern lights.** Type “Hide the night sky” and press **Enter**. Choose **Assets → Backgrounds**, click **Aurora Lake**, then **Done**. Press **Play** to see the lights move across the water.
 
-![Six of Mooncut’s 15 animated backgrounds, including Aurora Lake in the top left and Midnight Run in the bottom right.](doc/media/backgrounds.png)
+![Six of MoonCut’s 15 animated backgrounds, including Aurora Lake in the top left and Midnight Run in the bottom right.](doc/media/backgrounds.png)
 
 **Save your version** with **Ctrl+S**. To open a finished take, choose **New → [Northern Lights](Examples/Northern-Lights.mooncut)**.
 
@@ -91,7 +96,7 @@ Use **Sample** to audition a voice and **Generate** to hear the line. Try **New 
 ## What will you make next?
 
 - **A two-person comedy.** Add Grandma and Santa from the [cast](doc/guide.md#give-an-actor-a-line). Give them [three lines and an awkward silence](doc/prompts.md#grandma-and-santa). Slide their voice clips to change who interrupts whom. The mouths and camera close-ups follow the clips.
-- **A birthday greeting.** Choose **New → Photo slideshow** and pick up to 20 photos. Mooncut adds gentle zooms and fades. Use **+ → Add text** for the birthday message, then drag it into place.
+- **A birthday greeting.** Choose **New → Photo slideshow** and pick up to 20 photos. MoonCut adds gentle zooms and fades. Use **+ → Add text** for the birthday message, then drag it into place.
 - **A story with sound.** Pause where the door should slam, then drop in a sound file. Drag the highlight in **Full song** to [choose the part you want](doc/guide.md#choose-part-of-a-song). For [music across scenes](doc/guide.md#play-music-across-scenes), open **Scenes → Soundtrack** and choose a song once. Click **Play mix** to set the volume against dialogue.
 
 Use **Scenes** to add a shot or change the order. Click a thumbnail to jump back to the editor. Choose **New → [Three Scenes](Examples/Three-Scenes.mooncut)**, open **Scenes** and click **No transition** under the postcard. [Dissolve into the night sky](doc/guide.md#add-a-scene-transition), wipe across the frame or switch channels with a burst of **Static**. Set **Static volume** to taste. Press **F6** to hear the cut with your soundtrack.
@@ -106,7 +111,7 @@ When the shots are in place, try **Commands → Smooth & enhance → This scene*
 
 ## Keep a copy and share your movie
 
-Opening **Mooncut.html** directly keeps workspace saves in this browser. The [local server](doc/guide.md#start-with-codex) saves projects in [workspace folders on disk](doc/guide.md#where-the-artwork-lives).
+Opening **MoonCut.html** directly keeps workspace saves in this browser. The [local server](doc/guide.md#start-with-codex) saves projects in [workspace folders on disk](doc/guide.md#where-the-artwork-lives).
 
 - **To work on a series**, put its projects in one [workspace](doc/guide.md#switch-workspaces). Choose **… → Save to workspace** to save your movie, or **Save as…** for a separate version. Click the project name at the top left to open another movie or start a new one with the same assets.
 - **To download a copy**, press **Ctrl+P** to open **Publish** and choose **Project Export**. The `.mooncut` file keeps your scenes, artwork, and sound together. Reopen it with **New → Open project**.
@@ -116,9 +121,11 @@ Opening **Mooncut.html** directly keeps workspace saves in this browser. The [lo
 
 ## Desktop app
 
-**[Mooncut for desktop](doc/desktop.md)** opens the editor in its own window, starts and stops the local server for you, and keeps a separate workspace by default. The [build guide](doc/desktop.md#build-a-release) covers Linux x64, Windows x64 and Intel Macs.
+**[MoonCut for desktop](doc/desktop.md)** opens the editor in its own window, starts and stops the local server for you, and keeps a separate workspace by default. The [build guide](doc/desktop.md#build-a-release) covers Linux x64, Windows x64 and Intel Macs.
 
-Mooncut [checks GitHub for updates](doc/desktop.md#updates-and-privacy) on the first launch each day. Choose **… → Check for updates** to turn off daily checks or check manually.
+MoonCut [checks GitHub for updates](doc/desktop.md#updates-and-privacy) on the first launch each day. Choose **… → Check for updates** to turn off daily checks or check manually.
+
+Click the logo or choose **… → About MoonCut** for the version, MoonTools links and contributors. Click the sky to replay the jump. The links open in a new browser tab. In the desktop app, click a link to copy it.
 
 ## Keep these keys handy
 
@@ -131,4 +138,4 @@ Mooncut [checks GitHub for updates](doc/desktop.md#updates-and-privacy) on the f
 | **A** / **T** | Open **Assets** or toggle the **Timeline**. |
 | **@** | Find a layer by name while writing a direction. |
 
-On a Mac, **Command+S** and **Command+P** work too. Open **… → Commands & shortcuts** in Mooncut for a reminder or [see the editing shortcuts](doc/guide.md#editing-shortcuts).
+On a Mac, **Command+S** and **Command+P** work too. Open **… → Commands & shortcuts** in MoonCut for a reminder or [see the editing shortcuts](doc/guide.md#editing-shortcuts).
